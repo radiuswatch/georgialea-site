@@ -17,6 +17,11 @@ RewriteRule ^(index\.html|studio/?|campaigns/?|stats/?|affiliates/?)?$ coming-so
 # Clipper U episode share page: clipnow.vip/clipper-u (always public, even in coming-soon mode)
 RewriteRule ^clipper-u/?$ clipper-u.html [L]
 
+# SEO landing pages (always public): clipnow.vip/ai-clip-generator etc. The .html address redirects to the clean one.
+RewriteCond %{THE_REQUEST} \s/(ai-clip-generator|whop-clipping-tool|opus-clip-alternative)\.html[\s?]
+RewriteRule ^ /%1 [L,R=301]
+RewriteRule ^(ai-clip-generator|whop-clipping-tool|opus-clip-alternative)/?$ $1.html [L]
+
 # The Studio page: clipnow.vip/studio is the same app file, showing only the Studio
 RewriteRule ^studio/$ /studio [L,R=301]
 RewriteRule ^studio$ index.html [L]
