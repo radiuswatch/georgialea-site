@@ -827,6 +827,8 @@
   .app-banner b{color:var(--text);font-size:14.5px}
   .app-banner .ct-x{font-size:24px;min-width:40px}
   @media (min-width:701px){.app-banner{display:none}}
+  /* While the install banner shows, the Ask ClipNow button sits just above it instead of on top of it */
+  @media (max-width:700px){html.ab-on .cnc-btn{bottom:calc(96px + var(--ab-h,72px) + env(safe-area-inset-bottom))}}
   .install-box{max-width:440px}
   .install-steps{margin:0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:st}
   .install-steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:15.5px;line-height:1.45}
@@ -4730,7 +4732,7 @@ $$('[data-plan]').forEach(function(a){
   }
   function closeHowTo(){ $('#installModal').classList.remove('on'); if (location.hash === '#install') try { history.replaceState(null, '', location.pathname + location.search); } catch(e){} }
 
-  function hideBanner(){ $('#appBanner').hidden = true; }
+  function hideBanner(){ $('#appBanner').hidden = true; document.documentElement.classList.remove('ab-on'); }
   function install(){
     hideBanner();
     if (!deferred) return openHowTo();
@@ -4756,7 +4758,8 @@ $$('[data-plan]').forEach(function(a){
     var later = store('cn_install_later');
     if (later && Date.now() - later < 14 * 864e5) return;
     if ($('.modal.on') || (document.querySelector('dialog[open]'))) return setTimeout(maybeShowBanner, 8000);
-    $('#appBanner').hidden = false;
+    var ab = $('#appBanner'); ab.hidden = false;
+    document.documentElement.style.setProperty('--ab-h', ab.offsetHeight + 'px'); document.documentElement.classList.add('ab-on');
   }
   $('#abClose').addEventListener('click', function(){ hideBanner(); store('cn_install_later', Date.now()); });
 
