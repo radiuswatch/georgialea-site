@@ -460,6 +460,16 @@ function cn_rate_ok(string $key, int $max): bool {
   cn_lock_close($lk);
   return true;
 }
+/** Site-wide counter for $name in the current hour (UTC), under a lock. True and counted while under $max, else false.
+ *  Per-IP limits don't stop a burst from many addresses; this keeps one burst from using up a whole day (2026-11-29). */
+function cn_site_cap_ok(string $name, int $max): bool {
+  $f = cn_dir('rate') . '/site-' . preg_replace('/[^a-z0-9-]/', '', $name) . '-' . gmdate('Y-m-d-H') . '.json';
+  $lk = cn_lock_open($f);
+  $n = (int)(cn_json_file($f, ['n' => 0])['n'] ?? 0);
+  $ok = $n < $max; if ($ok) file_put_contents($f, json_encode(['n' => $n + 1]));
+  cn_lock_close($lk);
+  return $ok;
+}
 /** An exclusive lock beside $f (held until cn_lock_close). */
 function cn_lock_open(string $f) { $h = @fopen($f . '.lock', 'c'); if ($h) flock($h, LOCK_EX); return $h; }
 function cn_lock_close($h): void { if ($h) { flock($h, LOCK_UN); fclose($h); } }

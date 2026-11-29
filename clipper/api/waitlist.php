@@ -11,6 +11,7 @@ try {
   $email = strtolower(trim((string)($in['email'] ?? '')));
   if (strlen($email) > 120 || !filter_var($email, FILTER_VALIDATE_EMAIL)) cn_json_out(['ok' => false, 'error' => 'Enter a valid email address.'], 422);
   if (!cn_rate_ok('waitlist:' . ($_SERVER['REMOTE_ADDR'] ?? ''), 10)) cn_json_out(['ok' => false, 'error' => 'Too many tries. Please wait a few minutes.'], 429);
+  if (!cn_site_cap_ok('waitlist-hour', 300)) cn_json_out(['ok' => false, 'error' => 'Lots of sign-ups right now. Please try again in a few minutes.'], 429);
   $already = cn_locked('waitlist.json', function (&$d) use ($email) {
     if (isset($d[$email])) return true;
     if (count($d) >= 50000) return false;

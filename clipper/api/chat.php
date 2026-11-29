@@ -14,6 +14,7 @@ const CN_CHAT_TURNS = 12;          // messages kept from the conversation
 const CN_CHAT_MAX_CHARS = 1000;    // per message
 const CN_CHAT_IP_15MIN = 20;       // questions per visitor per 15 minutes
 const CN_CHAT_DAILY = 1500;        // questions per day across the whole site (protects the API bill)
+const CN_CHAT_HOURLY = 250;        // questions per hour across the whole site (a burst can't use up the whole day)
 const CN_CHAT_HELP = 'helpdesk@clipnow.vip';
 
 const CN_CHAT_FACTS = <<<'TXT'
@@ -97,10 +98,13 @@ $busy = 'The assistant is busy right now. Please try again in a few minutes, or 
 if ((string)(cn_config()['anthropic_key'] ?? '') === '') cn_json_out(['ok' => false, 'error' => 'The assistant isn’t switched on yet. Email ' . CN_CHAT_HELP . ' and we’ll answer.'], 503);
 $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '?');
 if (!cn_rate_ok('chat:' . $ip, CN_CHAT_IP_15MIN)) cn_json_out(['ok' => false, 'error' => 'That’s a lot of questions in a few minutes. Wait a bit and try again, or email ' . CN_CHAT_HELP . '.'], 429);
+if (!cn_site_cap_ok('chat-hour', CN_CHAT_HOURLY)) cn_json_out(['ok' => false, 'error' => $busy], 429);
 $dayFile = cn_dir('rate') . '/chat-day-' . gmdate('Y-m-d') . '.json';
+$dayLock = cn_lock_open($dayFile);   // read-check-write under one lock (2026-11-29)
 $used = (int)(cn_json_file($dayFile, ['n' => 0])['n'] ?? 0);
+if ($used < CN_CHAT_DAILY) file_put_contents($dayFile, json_encode(['n' => $used + 1]));
+cn_lock_close($dayLock);
 if ($used >= CN_CHAT_DAILY) cn_json_out(['ok' => false, 'error' => $busy], 429);
-file_put_contents($dayFile, json_encode(['n' => $used + 1]), LOCK_EX);
 
 try {
   $r = cn_claude([

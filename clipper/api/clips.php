@@ -64,7 +64,14 @@ if ($act === 'done') {
   if (!isset($items[$id])) cn_json_out(['ok' => false, 'error' => 'unknown clip'], 404);
   [$code, , $h] = cn_r2_request($c, 'HEAD', $items[$id]['key']);
   if ($code !== 200) cn_json_out(['ok' => false, 'error' => 'The upload didn’t arrive. It will try again.'], 409);
-  $items[$id]['size'] = (int)($h['content-length'] ?? $items[$id]['size']);
+  // The upload link can't limit the size by itself, so check what actually arrived (security leftover, 2026-11-29):
+  // bigger than 60 MB or more than 1 MB over the size declared at 'start' is deleted and refused.
+  $real = (int)($h['content-length'] ?? 0);
+  if ($real < 1 || $real > CN_CLIP_MAX_BYTES || $real > (int)$items[$id]['size'] + 1048576) {
+    cn_r2_request($c, 'DELETE', $items[$id]['key']); unset($items[$id]); cn_clip_save($m, $items);
+    cn_json_out(['ok' => false, 'error' => 'That upload was bigger than allowed, so it wasn’t saved.', 'skip' => true], 422);
+  }
+  $items[$id]['size'] = $real;
   $items[$id]['ready'] = true; unset($items[$id]['started']);
   cn_clip_save($m, $items);
   cn_json_out(['ok' => true]);
