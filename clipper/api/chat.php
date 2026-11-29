@@ -67,7 +67,7 @@ My stats shows views (and likes, comments and shares where the platform reports 
 Mostly: paid clipping campaigns (paid per 1,000 views), platform programs that pay for views (they have follower and region requirements), and affiliate links in their bio. Earnings depend on views and take time to build; nobody can promise daily income.
 
 == Affiliates ==
-The affiliate program pays 50% of each new customer's first payment for people who sign up with your link. Launch bonus: for customers who sign up through January 31, 2027, affiliates get 100% of the customer's first month instead (on a yearly plan, half the first payment). Commissions are payable 30 days after the customer's payment. Influencer partners get 100% of the first month, then 50% of every payment through month 6. It opens at launch; the affiliates page is at clipnow.vip/affiliates.
+The affiliate program pays 50% of each new customer's first payment for people who sign up with your link. Launch bonus: for customers who sign up through January 31, 2027, affiliates get 100% of the customer's first month instead (on a yearly plan, half the first payment; on the Corporate plan, capped at $150). Commissions are payable 30 days after the customer's payment. Influencer partners get 100% of the first month, then 50% of every payment through month 6. It opens at launch; the affiliates page is at clipnow.vip/affiliates.
 
 == Account, sign-in and billing ==
 - No password: enter the email used at checkout and ClipNow emails a 6-digit sign-in code (from helpdesk@clipnow.vip) to type in, plus a link. The code works once and expires in 20 minutes. Check spam if it doesn't arrive.

@@ -1726,13 +1726,13 @@ const CN_AFF_HOLD_DAYS = 30;   // 30 days from 2026-11-29 (was 7); commissions a
  * get the 100% first month always (not only during the bonus), then CN_INF_RATE of each payment in months 2-6. */
 const CN_AFF_BONUS_RATE = 1.00;
 const CN_AFF_BONUS_UNTIL = 1801458000;   // 2027-02-01 00:00 New York time (the bonus runs through January 31, 2027)
+const CN_AFF_CORP_CAP = 15000;   // Corporate plan: first-payment commission capped at $150 (Joseph, 2026-11-29)
 function cn_aff_bonus_on(int $t): bool { return $t < CN_AFF_BONUS_UNTIL; }
 /** Commission on a referred customer's first payment ($base cents, before tax). */
-function cn_aff_first_commission(int $base, bool $yearly, bool $influencer, int $signedUpAt): int {
+function cn_aff_first_commission(int $base, bool $yearly, bool $influencer, int $signedUpAt, bool $corporate = false): int {
   $std = (int)round($base * CN_AFF_RATE);
-  if (!$influencer && !cn_aff_bonus_on($signedUpAt)) return $std;
-  $month = $yearly ? (int)round($base / 10) : $base;
-  return max($std, (int)round($month * CN_AFF_BONUS_RATE));
+  $c = (!$influencer && !cn_aff_bonus_on($signedUpAt)) ? $std : max($std, (int)round(($yearly ? (int)round($base / 10) : $base) * CN_AFF_BONUS_RATE));
+  return $corporate ? min($c, CN_AFF_CORP_CAP) : $c;
 }
 /* Influencer partners (Joseph, 2026-11-29): affiliates the owner marks as influencers in the admin portal earn CN_INF_RATE of
  * EVERY payment a referred customer makes during the first CN_INF_DAYS after their first payment (about 6 months), not only the
@@ -1899,10 +1899,11 @@ function cn_aff_sync(): array {
           $base = (int)$i['amount_paid'] - (int)($i['tax'] ?? 0);
           $price = $i['lines']['data'][0]['price'] ?? [];
           $yearly = ($price['recurring']['interval'] ?? '') === 'year' || in_array((int)($price['unit_amount'] ?? 0), [9990, 19990, 39990], true);
-          $r['commission_cents'] = cn_aff_first_commission($base, $yearly, !empty($r['inf']), (int)$r['created']);
+          $r['plan'] = cn_plan_name('', (int)($price['unit_amount'] ?? 0), '');
+          $corp = stripos($r['plan'], 'corporate') !== false || (int)($price['unit_amount'] ?? 0) === 29999;
+          $r['commission_cents'] = cn_aff_first_commission($base, $yearly, !empty($r['inf']), (int)$r['created'], $corp);
           $r['yearly'] = $yearly;
           $r['sale_cents'] = $base;
-          $r['plan'] = cn_plan_name('', (int)($i['lines']['data'][0]['price']['unit_amount'] ?? 0), '');
           $r['charge'] = (string)($i['charge'] ?? '');
           $r['earned_at'] = (int)($i['status_transitions']['paid_at'] ?? $i['created']);
           $r['payable_at'] = $r['earned_at'] + CN_AFF_HOLD_DAYS * 86400;
