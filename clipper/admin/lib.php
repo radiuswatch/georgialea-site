@@ -1711,14 +1711,29 @@ function cn_stats_background(int $budget = 70): array {
  * Anyone can sign up (email link sign-in, separate from member accounts) and gets a link
  * clipnow.vip/?ref=CODE. The site remembers the code for 60 days and passes it to Stripe
  * checkout as client_reference_id "aff_CODE". Once a day cn_aff_sync() matches completed
- * checkouts to affiliates and pays 50% of each new customer's first real payment (after any
- * trial, before tax), one time per sale, payable after a 7-day hold if not refunded (was 14 days until 2026-11-27).
+ * checkouts to affiliates and pays a commission on each new customer's first real payment (after any
+ * trial, before tax), one time per sale, payable after a 30-day hold if not refunded (7 days 2026-11-27..29, 14 before).
+ * Rate: 50%, or 100% of the first month during the launch bonus (see CN_AFF_BONUS_UNTIL).
  * Affiliates also get their own single-use 50% off the first payment on any plan (cn_aff_own_promo).
  * Payouts are made by the owner (PayPal etc.) and recorded in the admin portal.
  * Data: ~/clipnow-data/affiliates.json and referrals.json.
  */
 const CN_AFF_RATE = 0.50;
-const CN_AFF_HOLD_DAYS = 7;
+const CN_AFF_HOLD_DAYS = 30;   // 30 days from 2026-11-29 (was 7); commissions already waiting keep their 7-day date
+/* Launch bonus (Joseph, 2026-11-29): customers who sign up through a link before CN_AFF_BONUS_UNTIL earn the affiliate 100% of
+ * the customer's first MONTH instead of 50% of the first payment. On a yearly plan, "one month" is the yearly payment / 10 (yearly
+ * = 10 months' price), and the affiliate gets whichever is bigger, so nobody earns less than the standard 50%. Influencer partners
+ * get the 100% first month always (not only during the bonus), then CN_INF_RATE of each payment in months 2-6. */
+const CN_AFF_BONUS_RATE = 1.00;
+const CN_AFF_BONUS_UNTIL = 1801458000;   // 2027-02-01 00:00 New York time (the bonus runs through January 31, 2027)
+function cn_aff_bonus_on(int $t): bool { return $t < CN_AFF_BONUS_UNTIL; }
+/** Commission on a referred customer's first payment ($base cents, before tax). */
+function cn_aff_first_commission(int $base, bool $yearly, bool $influencer, int $signedUpAt): int {
+  $std = (int)round($base * CN_AFF_RATE);
+  if (!$influencer && !cn_aff_bonus_on($signedUpAt)) return $std;
+  $month = $yearly ? (int)round($base / 10) : $base;
+  return max($std, (int)round($month * CN_AFF_BONUS_RATE));
+}
 /* Influencer partners (Joseph, 2026-11-29): affiliates the owner marks as influencers in the admin portal earn CN_INF_RATE of
  * EVERY payment a referred customer makes during the first CN_INF_DAYS after their first payment (about 6 months), not only the
  * first one. Same 7-day hold and refund check per payment. Applies to customers referred while the affiliate is an influencer
@@ -1882,7 +1897,10 @@ function cn_aff_sync(): array {
         if ($paid) {
           $i = $paid[0];
           $base = (int)$i['amount_paid'] - (int)($i['tax'] ?? 0);
-          $r['commission_cents'] = (int)round($base * CN_AFF_RATE);
+          $price = $i['lines']['data'][0]['price'] ?? [];
+          $yearly = ($price['recurring']['interval'] ?? '') === 'year' || in_array((int)($price['unit_amount'] ?? 0), [9990, 19990, 39990], true);
+          $r['commission_cents'] = cn_aff_first_commission($base, $yearly, !empty($r['inf']), (int)$r['created']);
+          $r['yearly'] = $yearly;
           $r['sale_cents'] = $base;
           $r['plan'] = cn_plan_name('', (int)($i['lines']['data'][0]['price']['unit_amount'] ?? 0), '');
           $r['charge'] = (string)($i['charge'] ?? '');

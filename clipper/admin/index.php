@@ -160,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
   if (in_array($do, ['aff_inf_on', 'aff_inf_off'], true)) {   // influencer partners: 6 months of revenue sharing (2026-11-29)
     $ok = cn_aff_set_influencer((string)($_POST['aff'] ?? ''), $do === 'aff_inf_on');
-    flash($ok ? ($do === 'aff_inf_on' ? 'Influencer partner on: they now earn ' . (int)(CN_INF_RATE * 100) . '% of every payment for the first 6 months of each customer they refer.' : 'Influencer partner off: new customers earn on the first payment only.') : 'That affiliate wasn\'t found.', $ok);
+    flash($ok ? ($do === 'aff_inf_on' ? 'Influencer partner on: they now earn 100% of the first month, then ' . (int)(CN_INF_RATE * 100) . '% of every payment through month 6 of each customer they refer.' : 'Influencer partner off: new customers earn on the first payment only.') : 'That affiliate wasn\'t found.', $ok);
     back('affiliates');
   }
   if (in_array($do, ['aff_payout', 'aff_disable', 'aff_enable'], true)) {
@@ -828,7 +828,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
 ?>
   <div class="panel">
     <h2>Affiliates</h2>
-    <p>Anyone can join at clipnow.vip/affiliates. They earn <?= (int)(CN_AFF_RATE * 100) ?>% of each new customer's first payment (after any trial, before tax), one time per sale. <b>Influencer partners</b> (turn it on per affiliate below) earn <?= (int)(CN_INF_RATE * 100) ?>% of every payment for the first 6 months of each customer they refer. A commission becomes payable <?= CN_AFF_HOLD_DAYS ?> days after the payment if it wasn't refunded. You pay affiliates yourself, then record it here.
+    <p>Anyone can join at clipnow.vip/affiliates. They earn <?= (int)(CN_AFF_RATE * 100) ?>% of each new customer's first payment (after any trial, before tax), one time per sale<?= cn_aff_bonus_on(time()) ? '; <b>launch bonus:</b> 100% of the first month for customers who sign up through ' . e((new DateTime('@' . (CN_AFF_BONUS_UNTIL - 1)))->setTimezone(new DateTimeZone('America/New_York'))->format('F j, Y')) . ' (yearly plans: the bigger of one month or 50%)' : '' ?>. <b>Influencer partners</b> (turn it on per affiliate below) earn 100% of the first month, then <?= (int)(CN_INF_RATE * 100) ?>% of every payment through month 6 of each customer they refer. A commission becomes payable <?= CN_AFF_HOLD_DAYS ?> days after the payment if it wasn't refunded. You pay affiliates yourself, then record it here.
       Stripe is checked once a day by the cron job<?= $sync['last'] ? '; last check ' . e(date('M j, Y g:i a', (int)$sync['last'])) : '' ?>.</p>
     <form method="post" class="inline"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><button class="btn" name="do" value="aff_sync" <?= $cfg['stripe_key'] === '' ? 'disabled' : '' ?>>Check Stripe for new referrals now</button></form>
   </div>
@@ -853,7 +853,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
         <form method="post" class="inline"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="aff" value="<?= e($a['id']) ?>">
           <input name="amount" inputmode="decimal" placeholder="Amount" value="<?= $s['balance_cents'] ? number_format($s['balance_cents'] / 100, 2, '.', '') : '' ?>" style="width:90px">
           <button class="btn go" name="do" value="aff_payout">Record payout</button>
-          <?php if (cn_aff_is_influencer($a)): ?><button class="btn" name="do" value="aff_inf_off" onclick="return confirm('Turn off influencer revenue sharing? Customers already covered keep their 6 months; new ones earn on the first payment only.')">Influencer off</button><?php else: ?><button class="btn" name="do" value="aff_inf_on" title="50% of every payment for 6 months">Make influencer</button><?php endif; ?>
+          <?php if (cn_aff_is_influencer($a)): ?><button class="btn" name="do" value="aff_inf_off" onclick="return confirm('Turn off influencer revenue sharing? Customers already covered keep their 6 months; new ones earn on the first payment only.')">Influencer off</button><?php else: ?><button class="btn" name="do" value="aff_inf_on" title="100% of the first month, then 50% of every payment through month 6">Make influencer</button><?php endif; ?>
           <?php if ($a['status'] === 'active'): ?><button class="btn warn" name="do" value="aff_disable" onclick="return confirm('Close this affiliate? Their link stops earning; what they already earned stays.')">Close</button><?php else: ?><button class="btn" name="do" value="aff_enable">Reopen</button><?php endif; ?>
         </form>
       </td>

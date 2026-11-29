@@ -912,7 +912,7 @@
   <a href="/affiliates">
     <span class="cash" aria-hidden="true">💸</span>
     <b>Influencers: make ClipNow your <em>personal cash drawer</em>.</b>
-    <span class="big">Earn <strong>50%</strong> on every sale you refer</span>
+    <span class="big" data-bonus-after="Earn &lt;strong&gt;50%&lt;/strong&gt; on every sale you refer">Earn <strong>100%</strong> of the first month on every sale you refer</span>
     <span class="go">Join free →</span>
   </a>
 </div>
@@ -1396,19 +1396,19 @@
   <div class="wrap">
     <div class="sect-head">
       <p class="eyebrow">Affiliate program</p>
-      <h2>Earn 50% of every sale you refer</h2>
-      <p class="sub">Share ClipNow with clippers, streamers and creators. When someone you refer buys a plan, you get 50% of their first payment. Free to join, and you don’t need a ClipNow plan. <b>Bonus:</b> affiliates get 50% off their first payment on any ClipNow plan.</p>
+      <h2 data-bonus-after="Earn 50% of every sale you refer">Earn 100% of every new customer’s first month</h2>
+      <p class="sub">Share ClipNow with clippers, streamers and creators. When someone you refer buys a plan, their whole first month is yours. <b>Launch bonus</b> for customers who sign up through January 31, 2027; after that it’s 50% of the first payment. Free to join, and you don’t need a ClipNow plan. <b>Bonus:</b> affiliates get 50% off their first payment on any ClipNow plan.</p>
     </div>
 
     <div class="cp-gate-grid af-steps">
       <div class="cp-card"><h3>1. Join free</h3><p>Sign up with your email. You get your own link right away.</p></div>
       <div class="cp-card"><h3>2. Share your link</h3><p>Post it in your bio, videos, Discord or anywhere your audience is, or post one of our ready-made promo videos. We remember your referral for 60 days.</p></div>
-      <div class="cp-card"><h3>3. Get 50%</h3><p>When they make their first payment, half is yours: about $5 for Silver, $10 for Gold, $20 for Platinum and $150 for Corporate (more on yearly plans).</p></div>
+      <div class="cp-card"><h3>3. Get their first month</h3><p>When they make their first payment, the first month is yours: $9.99 for Silver, $19.99 for Gold, $39.99 for Platinum and $299.99 for Corporate. On a yearly plan you get half their first payment ($49.95 to $199.95). Paid 30 days after their payment.</p></div>
     </div>
 
     <div class="af-new">
       <span class="af-new-tag">Influencers</span>
-      <div><b>Big audience? Earn for 6 months, not once.</b> Influencer partners earn 50% of <i>every</i> payment for the first 6 months of each customer they refer. Join below, then email <a href="mailto:helpdesk@clipnow.vip?subject=Influencer%20partner">helpdesk@clipnow.vip</a> with your channel and we'll upgrade your account.</div>
+      <div><b>Big audience? Earn for 6 months, not once.</b> Influencer partners earn 100% of each customer’s first month, then 50% of <i>every</i> payment through month 6. Join below, then email <a href="mailto:helpdesk@clipnow.vip?subject=Influencer%20partner">helpdesk@clipnow.vip</a> with your channel and we'll upgrade your account.</div>
     </div>
     <div class="af-new">
       <span class="af-new-tag">New</span>
@@ -1691,7 +1691,7 @@
 <footer>
   <div class="wrap foot">
     <span><span data-brand>ClipNow</span> <span class="by-ap">· by <a href="https://appplanetusa.com/" target="_blank" rel="noopener">App Planet USA</a></span></span>
-    <nav class="foot-legal" aria-label="Help"><b>Help</b><a href="#faq">FAQ</a><a href="#contact" data-contact>Contact us</a><a href="/affiliates">Affiliates: earn 50%</a><a href="#install" data-install hidden>Get the app</a></nav>
+    <nav class="foot-legal" aria-label="Help"><b>Help</b><a href="#faq">FAQ</a><a href="#contact" data-contact>Contact us</a><a href="/affiliates" data-bonus-after="Affiliates: earn 50%">Affiliates: earn 100%</a><a href="#install" data-install hidden>Get the app</a></nav>
     <nav class="foot-legal" aria-label="Guides"><b>Guides</b><a href="/ai-clip-generator">AI clip generator</a><a href="/whop-clipping-tool">Whop clipping tool</a><a href="/opus-clip-alternative">Opus Clip alternative</a></nav>
     <nav class="foot-legal" aria-label="Policies"><b>Policies</b><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="refunds.html">Refunds &amp; Cancellation</a></nav>
   </div>
@@ -5769,8 +5769,9 @@ window.Push = (function(){
         return '<div class="af-ref"><span>' + esc(day(r.date)) + ' · ' + esc(r.who) + (r.plan ? ' · ' + esc(r.plan) : '') + '</span>' + st + '</div>';
       }).join('') : '<p class="note" style="margin:0">No referrals yet. Share your link to get started.</p>';
       $('#afRule').textContent = (j.influencer
-        ? 'Influencer partner: you earn ' + Math.round(j.inf_rate * 100) + '% of every payment each customer you refer makes during their first ' + j.inf_months + ' months (after any free trial, before tax). Each payment becomes payable ' + j.hold_days + ' days later if it wasn’t refunded. New sales show up within a day.'
-        : 'You earn ' + Math.round(j.rate * 100) + '% of each new customer’s first payment (after any free trial, before tax), one time per customer. It becomes payable ' + j.hold_days + ' days later if it wasn’t refunded. New sales show up within a day. Big audience? Ask us about our influencer partner program: ' + Math.round(j.rate * 100) + '% of every payment for 6 months.') + (me.handle ? '' : ' Add your payout details below so we can pay you.');
+        ? 'Influencer partner: you earn 100% of each customer’s first month, then ' + Math.round(j.inf_rate * 100) + '% of every payment they make through month ' + j.inf_months + ' (after any free trial, before tax; on a yearly plan, half the first payment). Each payment becomes payable ' + j.hold_days + ' days later if it wasn’t refunded. New sales show up within a day.'
+        : (j.bonus ? 'Launch bonus: you earn 100% of each new customer’s first month for customers who sign up through ' + j.bonus_until + ' (on a yearly plan, half their first payment). After that it’s ' + Math.round(j.rate * 100) + '% of the first payment.' : 'You earn ' + Math.round(j.rate * 100) + '% of each new customer’s first payment (after any free trial, before tax), one time per customer.')
+          + ' It becomes payable ' + j.hold_days + ' days after their payment if it wasn’t refunded. New sales show up within a day. Big audience? Ask us about our influencer partner program: 100% of the first month, then ' + Math.round(j.inf_rate * 100) + '% of every payment through month 6.') + (me.handle ? '' : ' Add your payout details below so we can pay you.');
     });
   }
   $('#afDiscCopy').addEventListener('click', function(){ var t = $('#afDiscCode').value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast('Code copied'); }, function(){ window.prompt('Copy your code:', t); }); });
@@ -5902,6 +5903,9 @@ if (/[?&]preview=(on|retry)/.test(location.search)){
     });
   });
 })();
+
+// Affiliate launch bonus ends Feb 1, 2027 (New York time): headlines fall back to the standard 50% wording.
+if (Date.now() >= 1801458000 * 1000) $$('[data-bonus-after]').forEach(function(el){ var t = document.createElement('textarea'); t.innerHTML = el.dataset.bonusAfter; el.innerHTML = t.value; });
 
 window.__clip = S; // handy for debugging in the console
 })();

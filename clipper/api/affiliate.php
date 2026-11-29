@@ -41,6 +41,7 @@ try {
     cn_json_out(['ok' => true, 'me' => ['name' => $a['name'], 'email' => $a['email'], 'code' => $a['code'], 'handle' => $a['handle'],
       'link' => CN_SITE . '/?ref=' . $a['code'], 'clicks' => (int)($a['clicks'] ?? 0)], 'stats' => $s, 'referrals' => $list,
       'rate' => CN_AFF_RATE, 'hold_days' => CN_AFF_HOLD_DAYS, 'discount' => $disc,
+      'bonus' => cn_aff_bonus_on(time()), 'bonus_until' => 'January 31, 2027',
       'influencer' => cn_aff_is_influencer($a), 'inf_rate' => CN_INF_RATE, 'inf_months' => 6]);
   }
 
