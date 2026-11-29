@@ -177,6 +177,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     back('affiliates');
   }
 
+  /* Results wall (2026-11-29): approve, hide or delete members' results; add ones collected elsewhere (with permission). */
+  if ($do === 'wall_add') {
+    [$row, $err] = cn_wall_row($_POST);
+    if (!$row) { flash($err, false); back('wall'); }
+    cn_wall_update(function (array &$l) use ($row) { $l[] = $row + ['id' => 'w' . bin2hex(random_bytes(6)), 'email' => '', 'source' => 'admin', 'status' => 'approved', 'created' => time(), 'approved_at' => time()]; });
+    flash('Result added to the wall.'); back('wall');
+  }
+  if (in_array($do, ['wall_approve', 'wall_hide', 'wall_delete'], true)) {
+    $wid = (string)($_POST['wid'] ?? '');
+    $ok = cn_wall_update(function (array &$l) use ($wid, $do) {
+      foreach ($l as $i => &$r) {
+        if ($r['id'] !== $wid) continue;
+        if ($do === 'wall_delete') { unset($l[$i]); return true; }
+        $r['status'] = $do === 'wall_approve' ? 'approved' : 'hidden';
+        if ($do === 'wall_approve') $r['approved_at'] = time();
+        return true;
+      }
+      return false;
+    });
+    flash($ok ? ['wall_approve' => 'Approved: it shows on the wall.', 'wall_hide' => 'Hidden from the wall.', 'wall_delete' => 'Deleted.'][$do] : 'That result wasn\'t found.', $ok);
+    back('wall');
+  }
+
   if ($do === 'trending_run') {
     if ((string)($cfg['anthropic_key'] ?? '') === '') { flash('Add your Anthropic API key in Settings first.', false); back('settings'); }
     $t = cn_trending_run();
@@ -478,6 +501,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
       <a href="?view=promo" class="<?= $view === 'promo' ? 'on' : '' ?>">Promo codes</a>
       <a href="?view=campaigns" class="<?= $view === 'campaigns' ? 'on' : '' ?>">Campaigns</a>
       <a href="?view=affiliates" class="<?= $view === 'affiliates' ? 'on' : '' ?>">Affiliates</a>
+      <a href="?view=wall" class="<?= $view === 'wall' ? 'on' : '' ?>">Results wall<?php $wp = count(array_filter(cn_wall_all(), fn($r) => ($r['status'] ?? '') === 'pending')); echo $wp ? ' (' . $wp . ')' : ''; ?></a>
       <a href="?view=traffic" class="<?= $view === 'traffic' ? 'on' : '' ?>">Traffic</a>
       <a href="?view=site" class="<?= $view === 'site' ? 'on' : '' ?>">Site status</a>
       <a href="?view=log" class="<?= $view === 'log' ? 'on' : '' ?>">Notice log</a>
@@ -848,6 +872,49 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
     <?php endforeach; ?>
     </tbody></table></div>
   <?php endif; ?>
+
+<?php elseif ($view === 'wall'):
+  $wall = cn_wall_all(); usort($wall, fn($a, $b) => ['pending' => 0, 'approved' => 1, 'hidden' => 2][$a['status']] <=> ['pending' => 0, 'approved' => 1, 'hidden' => 2][$b['status']] ?: $b['created'] <=> $a['created']);
+  $nApp = count(array_filter($wall, fn($r) => $r['status'] === 'approved'));
+?>
+  <div class="panel">
+    <h2>Results wall</h2>
+    <p>Real results from members, shown on the home page above Pricing. <b><?= $nApp ?> approved</b>: <?= $nApp >= CN_WALL_MIN ? '<span style="color:var(--green)">the wall is showing.</span>' : 'the wall appears once ' . CN_WALL_MIN . ' are approved (' . (CN_WALL_MIN - $nApp) . ' more).' ?>
+      Members send theirs from <b>My stats → Share your result</b>, with a tick saying ClipNow may show it. Only approve real results; never edit what someone said into a bigger claim.</p>
+  </div>
+  <div class="card"><div class="scroll">
+  <?php if (!$wall): ?><div class="empty">No results yet. Ask your first clippers for one, or add one you collected below.</div><?php else: ?>
+  <table class="members"><thead><tr><th>Who</th><th>What they said</th><th>Numbers</th><th>Status</th><th></th></tr></thead><tbody>
+  <?php foreach ($wall as $r): ?>
+    <tr>
+      <td class="who"><b><?= e($r['name']) ?></b><span><?= e($r['handle']) ?> · <?= e(CN_WALL_PLATFORMS[$r['platform']] ?? 'Other') ?><?= $r['email'] ? ' · ' . e($r['email']) : ' · added by admin' ?></span></td>
+      <td style="max-width:420px">“<?= e($r['quote']) ?>”<?php if ($r['link']): ?><div class="sub"><a href="<?= e($r['link']) ?>" target="_blank" rel="noopener noreferrer">Open the post</a></div><?php endif; ?></td>
+      <td class="num"><?= $r['views'] ? number_format((int)$r['views']) . ' views' : '—' ?><?= $r['earned_cents'] !== null ? '<div class="sub">$' . number_format($r['earned_cents'] / 100, 2) . ' earned</div>' : '' ?></td>
+      <td><?= ['pending' => '<b style="color:var(--warn)">Waiting</b>', 'approved' => '<b style="color:var(--green)">On the wall</b>', 'hidden' => 'Hidden'][$r['status']] ?? e($r['status']) ?><div class="sub"><?= e(date('M j, Y', (int)$r['created'])) ?></div></td>
+      <td class="acts" style="white-space:nowrap"><form method="post" class="inline"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="wid" value="<?= e($r['id']) ?>">
+        <?php if ($r['status'] !== 'approved'): ?><button class="btn go" name="do" value="wall_approve">Approve</button><?php endif; ?>
+        <?php if ($r['status'] !== 'hidden'): ?><button class="btn" name="do" value="wall_hide">Hide</button><?php endif; ?>
+        <button class="btn warn" name="do" value="wall_delete" onclick="return confirm('Delete this result for good?')">Delete</button></form></td>
+    </tr>
+  <?php endforeach; ?>
+  </tbody></table>
+  <?php endif; ?>
+  </div></div>
+  <div class="panel" style="margin-top:18px">
+    <h2>Add a result you collected</h2>
+    <p>From a DM, email or comment. Ask the person first and only add it once they say yes.</p>
+    <form method="post" class="fields" style="display:grid;gap:10px;max-width:640px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>">
+      <label>Name to show <input name="name" maxlength="40" required placeholder="e.g. Marcus"></label>
+      <label>Handle (optional) <input name="handle" maxlength="40" placeholder="@handle"></label>
+      <label>Platform <select name="platform"><?php foreach (CN_WALL_PLATFORMS as $k => $v): ?><option value="<?= e($k) ?>"><?= e($v) ?></option><?php endforeach; ?></select></label>
+      <label>What they said <textarea name="quote" maxlength="400" rows="3" required placeholder="Their words, as they said them"></textarea></label>
+      <label>Views (optional) <input name="views" inputmode="numeric" placeholder="e.g. 250000"></label>
+      <label>Earned in dollars (optional) <input name="earned" inputmode="decimal" placeholder="e.g. 180"></label>
+      <label>Link to the post (optional) <input name="link" type="url" placeholder="https://"></label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="consent" value="1" required style="width:auto"> They said ClipNow may show this on its website</label>
+      <div><button class="btn go" name="do" value="wall_add">Add to the wall</button></div>
+    </form>
+  </div>
 
 <?php elseif ($view === 'campaigns'):
   $camps = cn_camp_all();

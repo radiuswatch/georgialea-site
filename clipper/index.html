@@ -159,6 +159,14 @@
   .cp-steps li::before{counter-increment:cps;content:counter(cps);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--green-deep);color:var(--green);display:grid;place-items:center;font-weight:700;font-size:13px}
   .cp-trend{margin-top:34px}
   .clip-uq{display:flex;gap:14px;margin-top:8px;font-size:13.5px}.uq-all{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer;white-space:nowrap}
+  #wall[hidden]{display:none}
+  .wall-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px} @media (max-width:900px){.wall-grid{grid-template-columns:1fr 1fr}} @media (max-width:600px){.wall-grid{grid-template-columns:1fr}}
+  .wall-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px}
+  .wall-card q{font-size:16px;line-height:1.55;color:var(--text);quotes:"\201C" "\201D"}
+  .wall-nums{display:flex;flex-wrap:wrap;gap:8px} .wall-nums span{font:600 13px var(--mono);color:var(--green);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .wall-who{margin-top:auto;font-size:14px;color:var(--muted)} .wall-who b{color:var(--text);font-weight:600}
+  .wall-fine{font-size:13px;color:var(--faint);margin-top:16px}
+  .share-box{margin-top:34px}
   .oc-box{margin-top:34px}.oc-list{display:grid;gap:12px}.oc-card h4{margin:6px 0 2px}.oc-card details{margin-top:6px;font-size:14px;color:var(--muted)}
   .cp-trend-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
   .cp-trend-head h3{font-family:var(--sans);font-weight:600;font-size:22px;margin:0}
@@ -1356,6 +1364,28 @@
       </div>
       <div class="st-filter" id="stFilter"></div>
       <div id="stClips"></div>
+      <div class="cp-box share-box" id="shBox">
+        <h4>Share your result</h4>
+        <p class="cp-fine" style="margin-top:0">Had a clip take off or a campaign pay out? Tell us in a sentence or two. With your OK, we may show it on the ClipNow home page (we read every one first).</p>
+        <div class="fields" id="shFields" hidden>
+          <div class="cp-2">
+            <div class="field"><label for="shName">Name to show</label><input type="text" id="shName" maxlength="40" placeholder="e.g. Marcus or Marcus T."></div>
+            <div class="field"><label for="shHandle">Your handle (optional)</label><input type="text" id="shHandle" maxlength="40" placeholder="@yourhandle"></div>
+          </div>
+          <div class="field"><label for="shQuote">What happened?</label><textarea id="shQuote" maxlength="400" rows="3" placeholder="e.g. My first campaign clip hit 180K views on TikTok and paid $90."></textarea></div>
+          <div class="cp-2">
+            <div class="field"><label for="shPlat">Where</label><select id="shPlat"><option value="tiktok">TikTok</option><option value="youtube">YouTube Shorts</option><option value="instagram">Instagram Reels</option><option value="facebook">Facebook Reels</option><option value="x">X</option><option value="whop">Whop</option><option value="other">Other</option></select></div>
+            <div class="field"><label for="shViews">Views (optional)</label><input type="text" id="shViews" inputmode="numeric" placeholder="e.g. 180000"></div>
+          </div>
+          <div class="cp-2">
+            <div class="field"><label for="shEarned">Earned in dollars (optional)</label><input type="text" id="shEarned" inputmode="decimal" placeholder="e.g. 90"></div>
+            <div class="field"><label for="shLink">Link to the post (optional)</label><input type="url" id="shLink" inputmode="url" placeholder="https://"></div>
+          </div>
+          <label class="cp-fine" style="display:flex;gap:8px;align-items:flex-start;margin:4px 0 0"><input type="checkbox" id="shOk" style="margin-top:4px"> ClipNow may show this, with the name and handle above, on its website. It’s true and in my own words.</label>
+        </div>
+        <div class="cp-acts"><button class="btn btn-green" type="button" id="shBtn">Share my result</button><button class="btn btn-ghost" type="button" id="shCancel" hidden>Cancel</button></div>
+        <p class="cp-msg" id="shMsg"></p>
+      </div>
     </div>
   </div>
 </section>
@@ -1544,6 +1574,18 @@
         <p class="note">This is arithmetic, not a promise. Views vary a lot, most new accounts start well below their goal, and campaigns often cap payouts or only count views that meet their rules.</p>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="wall" hidden>
+  <div class="wrap">
+    <div class="sect-head reveal">
+      <p class="eyebrow">Results</p>
+      <h2>Real clippers. Real results.</h2>
+      <p class="sub">What ClipNow members say, in their own words. Shared with their permission.</p>
+    </div>
+    <div class="wall-grid" id="wallGrid"></div>
+    <p class="wall-fine">These are individual results, not typical ones. Earnings depend on campaigns and views and aren’t guaranteed.</p>
   </div>
 </section>
 
@@ -5815,6 +5857,48 @@ if (/[?&]preview=(on|retry)/.test(location.search)){
     setSource(v, true);
     if (!v.title || v.title === 'YouTube video') ytTitle(v.id).then(function(full){ if (S.source && S.source.id === full.id) setSource(full, true); });
   }
+})();
+
+/* ---------- Results wall (home page) + Share your result (My stats) ----------
+   The wall only appears once the admin has approved at least 3 real results (api/results.php returns none before). */
+(function(){
+  var sec = document.getElementById('wall');
+  if (sec && !IS_SUBPAGE) cnApi('results.php').then(function(j){
+    var items = (j && j.ok && j.items) || []; if (!items.length) return;
+    var short = function(n){ return n >= 1e6 ? (n/1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M' : n >= 1e3 ? Math.round(n/1e3) + 'K' : String(n); };
+    var g = document.getElementById('wallGrid'); g.innerHTML = '';
+    items.forEach(function(r){
+      var c = document.createElement('figure'); c.className = 'wall-card'; c.style.margin = '0';
+      var q = document.createElement('q'); q.textContent = r.quote; c.appendChild(q);
+      var nums = [];
+      if (r.views) nums.push(short(r.views) + ' views');
+      if (r.earned_cents) nums.push('$' + (r.earned_cents / 100).toLocaleString('en-US', { maximumFractionDigits: r.earned_cents % 100 ? 2 : 0 }) + ' earned');
+      nums.push(r.platform);
+      var n = document.createElement('div'); n.className = 'wall-nums'; nums.forEach(function(t){ var s = document.createElement('span'); s.textContent = t; n.appendChild(s); }); c.appendChild(n);
+      var w = document.createElement('figcaption'); w.className = 'wall-who';
+      var b = document.createElement('b'); b.textContent = r.name; w.appendChild(b);
+      w.appendChild(document.createTextNode((r.handle ? ' ' + r.handle : '') + ' · ' + r.when));
+      if (r.link){ var a = document.createElement('a'); a.href = r.link; a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; a.textContent = ' · See the post'; w.appendChild(a); }
+      c.appendChild(w); g.appendChild(c);
+    });
+    sec.hidden = false;
+  });
+
+  var btn = document.getElementById('shBtn'); if (!btn) return;
+  var f = document.getElementById('shFields'), cancel = document.getElementById('shCancel'), msg = document.getElementById('shMsg');
+  function close(){ f.hidden = true; cancel.hidden = true; btn.textContent = 'Share my result'; }
+  cancel.addEventListener('click', function(){ close(); msg.textContent = ''; });
+  btn.addEventListener('click', function(){
+    if (f.hidden){ f.hidden = false; cancel.hidden = false; btn.textContent = 'Send it'; msg.textContent = ''; document.getElementById('shQuote').focus(); return; }
+    var v = function(id){ return document.getElementById(id).value; };
+    btn.disabled = true; msg.textContent = 'Sending…';
+    cnApi('results.php', { action:'submit', name:v('shName'), handle:v('shHandle'), quote:v('shQuote'), platform:v('shPlat'), views:v('shViews'), earned:v('shEarned'), link:v('shLink'), consent:document.getElementById('shOk').checked }).then(function(j){
+      btn.disabled = false;
+      if (!j.ok){ msg.textContent = j.error || 'That didn’t send. Please try again.'; return; }
+      ['shQuote','shViews','shEarned','shLink'].forEach(function(id){ document.getElementById(id).value = ''; }); document.getElementById('shOk').checked = false;
+      close(); msg.textContent = 'Thanks! We’ll read it soon. If it goes on the website, it shows on the home page.'; toast('Result sent. Thank you!');
+    });
+  });
 })();
 
 window.__clip = S; // handy for debugging in the console

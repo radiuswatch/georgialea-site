@@ -2285,3 +2285,46 @@ function cn_short_num(int $n): string {
   if ($n >= 1000) return rtrim(rtrim(number_format($n / 1000, 1), '0'), '.') . 'K';
   return (string)$n;
 }
+
+/* ---------- Results wall (2026-11-29) ----------
+   Real results from members, shown on the home page only after the admin approves them, and only once at least
+   CN_WALL_MIN are approved (a wall with one or two cards looks empty). Members send theirs from My stats with a
+   permission tick; results the admin collects elsewhere (DMs, emails) are added in Admin → Results wall, also with
+   the person's permission. Never invent results. Emails stay private: the public list has display fields only. */
+const CN_WALL_MIN = 3;
+const CN_WALL_PLATFORMS = ['tiktok' => 'TikTok', 'youtube' => 'YouTube Shorts', 'instagram' => 'Instagram Reels', 'facebook' => 'Facebook Reels', 'x' => 'X', 'whop' => 'Whop', 'other' => 'Other'];
+function cn_wall_file(): string { return cn_dir('results-wall') . '/wall.json'; }
+function cn_wall_all(): array { return cn_json_file(cn_wall_file(), []); }
+/** Runs $fn on the list under a lock and saves what it returns. */
+function cn_wall_update(callable $fn) {
+  $f = cn_wall_file(); $h = cn_lock_open($f);
+  try { $l = cn_json_file($f, []); $out = $fn($l); file_put_contents($f, json_encode(array_values($l), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX); @chmod($f, 0600); return $out; }
+  finally { cn_lock_close($h); }
+}
+function cn_wall_clean(string $s, int $max): string { return mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags($s))), 0, $max); }
+/** Checks and tidies a submitted result. Returns [row, error]. */
+function cn_wall_row(array $in): array {
+  $name = cn_wall_clean((string)($in['name'] ?? ''), 40);
+  $handle = cn_wall_clean((string)($in['handle'] ?? ''), 40);
+  if ($handle !== '' && $handle[0] !== '@') $handle = '@' . $handle;
+  $plat = (string)($in['platform'] ?? 'other'); if (!isset(CN_WALL_PLATFORMS[$plat])) $plat = 'other';
+  $quote = cn_wall_clean((string)($in['quote'] ?? ''), 400);
+  $views = (int)preg_replace('/\D/', '', (string)($in['views'] ?? ''));
+  $earned = trim(str_replace([',', '$'], '', (string)($in['earned'] ?? '')));
+  $earned = $earned === '' ? null : (int)round((float)$earned * 100);
+  $link = trim((string)($in['link'] ?? ''));
+  if ($name === '') return [null, 'Add the name to show (a first name is fine).'];
+  if (mb_strlen($quote) < 20) return [null, 'Tell us a little more: at least a sentence about what happened.'];
+  if ($link !== '' && (!preg_match('~^https://[^\s<>"]+$~i', $link) || !filter_var($link, FILTER_VALIDATE_URL))) return [null, 'The link should start with https://'];
+  if ($views > 2000000000 || ($earned !== null && ($earned < 0 || $earned > 100000000))) return [null, 'Check the numbers.'];
+  if (empty($in['consent'])) return [null, 'Tick the box to say ClipNow may show this on its website.'];
+  return [['name' => $name, 'handle' => $handle, 'platform' => $plat, 'quote' => $quote, 'views' => $views, 'earned_cents' => $earned, 'link' => $link, 'consent' => true], ''];
+}
+/** What the website shows: approved results, newest first, without private fields. Empty until CN_WALL_MIN are approved. */
+function cn_wall_public(): array {
+  $l = array_values(array_filter(cn_wall_all(), fn($r) => ($r['status'] ?? '') === 'approved'));
+  if (count($l) < CN_WALL_MIN) return [];
+  usort($l, fn($a, $b) => ($b['approved_at'] ?? 0) <=> ($a['approved_at'] ?? 0));
+  return array_map(fn($r) => ['name' => $r['name'], 'handle' => $r['handle'], 'platform' => CN_WALL_PLATFORMS[$r['platform']] ?? 'Other', 'quote' => $r['quote'],
+    'views' => (int)$r['views'], 'earned_cents' => $r['earned_cents'], 'link' => $r['link'], 'when' => date('M Y', (int)($r['created'] ?? time()))], array_slice($l, 0, 24));
+}
