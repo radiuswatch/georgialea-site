@@ -3,5 +3,7 @@ Disallow: /studio
 Disallow: /hooks/
 Disallow: /api/
 Disallow: /admin
+Disallow: /luxury-preview.html
+Disallow: /*-backup-
 
 Sitemap: https://clipnow.vip/sitemap.xml
