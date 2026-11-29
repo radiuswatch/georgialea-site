@@ -506,7 +506,6 @@
   .clip-actions .btn{flex:1;padding:8px 8px;font-size:13px}
   .nudge{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
   .nudge button{background:var(--bg);border:1px solid var(--line);border-radius:6px;font-family:var(--mono);font-size:11px;color:var(--muted);padding:4px 2px;cursor:pointer;white-space:nowrap}
-  .bill-toggle button{white-space:nowrap;padding:9px 16px}
   .nudge button:hover{color:var(--text)}
 
   .modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:50;padding:16px}
@@ -685,7 +684,6 @@
   .price-list li.soon::before{border-color:var(--faint)}
   .soon-tag{display:inline-block;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--warn);border:1px solid #5A4418;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px;white-space:nowrap}
   .price-list li::before{content:"";position:absolute;left:2px;top:9px;width:10px;height:6px;border-left:2px solid var(--green);border-bottom:2px solid var(--green);transform:rotate(-45deg)}
-  .bill-toggle{display:inline-flex;margin-bottom:26px}
   .terms{color:var(--faint);font-size:14px;margin-top:24px;max-width:80ch}
 
   .faq details{border-bottom:1px solid var(--line);padding:18px 0}
@@ -1600,14 +1598,11 @@
       <h2>Simple plans. Cancel anytime.</h2>
       <p class="sub">Silver, Gold and Platinum start with a 7-day free trial with full access. Cancel before day 7 and you pay nothing.</p>
     </div>
-    <div class="seg bill-toggle reveal" id="billing">
-      <button data-v="y" class="on">Yearly (2 months free)</button><button data-v="m">Monthly</button>
-    </div>
     <div class="price-grid">
       <div class="price-card reveal">
         <div class="price-head"><div class="price-name">Silver</div><div class="seg card-bill" role="group" aria-label="Billing"><button type="button" data-v="y" class="on">Yearly</button><button type="button" data-v="m">Monthly</button></div></div>
         <div class="price-amt" data-m="9.99" data-y="99.90">$8.33<small>/mo</small></div>
-        <div class="price-billed">Billed $99.90 yearly</div>
+        <div class="price-billed">Billed $99.90 yearly (2 months free)</div>
         <div class="price-for">For getting started with clipping</div>
         <ul class="price-list">
           <li>60 clips a month</li>
@@ -1623,7 +1618,7 @@
       <div class="price-card reveal">
         <div class="price-head"><div class="price-name">Gold</div><div class="seg card-bill" role="group" aria-label="Billing"><button type="button" data-v="y" class="on">Yearly</button><button type="button" data-v="m">Monthly</button></div></div>
         <div class="price-amt" data-m="19.99" data-y="199.90">$16.66<small>/mo</small></div>
-        <div class="price-billed">Billed $199.90 yearly</div>
+        <div class="price-billed">Billed $199.90 yearly (2 months free)</div>
         <div class="price-for">For daily clippers chasing payouts</div>
         <ul class="price-list">
           <li>Unlimited clips</li>
@@ -1639,7 +1634,7 @@
         <span class="pop-red">Most popular</span>
         <div class="price-head"><div class="price-name">Platinum</div><div class="seg card-bill" role="group" aria-label="Billing"><button type="button" data-v="y" class="on">Yearly</button><button type="button" data-v="m">Monthly</button></div></div>
         <div class="price-amt" data-m="39.99" data-y="399.90">$33.33<small>/mo</small></div>
-        <div class="price-billed">Billed $399.90 yearly</div>
+        <div class="price-billed">Billed $399.90 yearly (2 months free)</div>
         <div class="price-for">For teams running many accounts</div>
         <ul class="price-list">
           <li>Everything in Gold</li>
@@ -4630,14 +4625,14 @@ function showPrices(){
     if (mo || bill === 'm'){ el.innerHTML = '$' + el.dataset.m + '<small>/month</small>'; if (billed) billed.textContent = 'Billed monthly'; return; }
     var cents = Math.round(Math.round(parseFloat(el.dataset.y) * 100) / 12);
     el.innerHTML = '$' + (cents / 100).toFixed(2) + '<small>/mo</small>';
-    if (billed) billed.textContent = 'Billed $' + el.dataset.y + ' yearly';
+    if (billed) billed.textContent = 'Billed $' + el.dataset.y + ' yearly (2 months free)';
   });
 }
-// The switch at the top and the one in each plan card stay in sync.
+// Each plan card has its own Yearly / Monthly switch; they all stay in sync.
 $('#pricing').addEventListener('click', function(e){
-  var b = e.target.closest('#billing button, .card-bill button'); if (!b) return;
+  var b = e.target.closest('.card-bill button'); if (!b) return;
   bill = b.dataset.v;
-  $$('#billing button, .card-bill button').forEach(function(x){ x.classList.toggle('on', x.dataset.v === bill); });
+  $$('.card-bill button').forEach(function(x){ x.classList.toggle('on', x.dataset.v === bill); });
   showPrices();
 });
 showPrices();
