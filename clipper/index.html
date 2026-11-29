@@ -738,6 +738,14 @@
   .yt-row input:focus{outline:none;border-color:var(--green)}
   .yt-row input[aria-invalid=true]{border-color:var(--warn)}
   .yt-err{margin:0;font-size:14px;color:var(--warn)} .yt-err:empty{display:none}
+  .cl-box{display:flex;flex-direction:column;gap:8px;margin:-4px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+  .cl-box[hidden]{display:none}
+  .cl-box p{margin:0;font-size:14.5px;color:var(--text)} .cl-box small{color:var(--faint);font-size:13px}
+  .cl-bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden} .cl-bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+  .cl-list{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+  .cl-list button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:transparent;border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);font-size:14.5px;cursor:pointer}
+  .cl-list button:hover{border-color:var(--green)} .cl-list button span{color:var(--green);white-space:nowrap;font-weight:600}
+  .cl-row{display:flex;gap:8px;flex-wrap:wrap}
   .or-line{display:flex;align-items:center;gap:12px;margin:2px 0 14px;color:var(--faint);font-size:13px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase}
   .or-line::before,.or-line::after{content:'';flex:1;height:1px;background:var(--line)}
   .src-help{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -1023,13 +1031,14 @@
       <!-- Stage 1 -->
       <div class="stage on" data-stage="1">
         <form class="yt-link" id="ytForm" novalidate>
-          <label for="ytUrl">Have a YouTube link? Paste it here</label>
+          <label for="ytUrl">Have a YouTube, Google Drive or Dropbox link? Paste it here</label>
           <div class="yt-row">
-            <input type="url" id="ytUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://youtube.com/watch?v=…">
+            <input type="url" id="ytUrl" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="YouTube, Google Drive or Dropbox link">
             <button class="btn btn-green btn-sm" type="submit">Use link</button>
           </div>
           <p class="yt-err" id="ytErr" role="alert"></p>
         </form>
+        <div class="cl-box" id="clBox" hidden aria-live="polite"></div>
         <div class="src-banner" id="srcBanner" hidden>
           <div class="src-top">
             <img alt="">
@@ -1042,7 +1051,7 @@
               <button type="button" data-help="camp" role="tab" aria-selected="false">From a clipping campaign</button>
             </div>
             <p data-for="own">On a computer, open the video in <b>YouTube Studio</b>, click <b>⋮</b> at the top right and choose <b>Download</b>. Then drop the file in below. <a id="studioLink" target="_blank" rel="noopener" href="https://studio.youtube.com">Open it in YouTube Studio ↗</a></p>
-            <p data-for="camp" hidden>Use the <b>download link</b> the campaign gives you (on Whop, Discord or Google Drive), save the file, then drop it in below.</p>
+            <p data-for="camp" hidden>Got a <b>Google Drive</b> or <b>Dropbox</b> link from the campaign? Close this and paste it in the link box: ClipNow brings the video in for you. For other download links, save the file, then drop it in below.</p>
             <p class="src-fine">YouTube only lets the video's owner download it, so ClipNow can't pull the file straight from the link.</p>
           </div>
         </div>
@@ -3170,6 +3179,7 @@ function useLink(q){
   var err = $('#ytErr'), inp = $('#ytUrl');
   q = (q || '').trim(); err.textContent = ''; inp.setAttribute('aria-invalid', 'false');
   if (!q){ inp.focus(); return; }
+  var c = cloudLink(q); if (c){ cloudStart(c, q); return; }
   var p = parseQuery(q);
   if (p.kind !== 'video'){
     inp.setAttribute('aria-invalid', 'true');
@@ -3180,7 +3190,7 @@ function useLink(q){
   ytTitle(p.id).then(function(v){ btn.disabled = false; btn.textContent = 'Use link'; setSource(v, true); });
 }
 $('#ytForm').addEventListener('submit', function(e){ e.preventDefault(); useLink($('#ytUrl').value); });
-$('#ytUrl').addEventListener('paste', function(){ setTimeout(function(){ if (parseQuery($('#ytUrl').value).kind === 'video') useLink($('#ytUrl').value); }, 0); });
+$('#ytUrl').addEventListener('paste', function(){ setTimeout(function(){ var v = $('#ytUrl').value; if (parseQuery(v).kind === 'video' || cloudLink(v)) useLink(v); }, 0); });
 // Ctrl+V / Cmd+V anywhere on the Upload step (not while typing in another box)
 document.addEventListener('paste', function(e){
   var stage = document.querySelector('.stage[data-stage="1"]');
@@ -3189,9 +3199,89 @@ document.addEventListener('paste', function(e){
   if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
   var r = stage.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
   var text = ((e.clipboardData || window.clipboardData).getData('text') || '').trim();
-  if (parseQuery(text).kind !== 'video') return;
+  if (parseQuery(text).kind !== 'video' && !cloudLink(text)) return;
   e.preventDefault(); $('#ytUrl').value = text; useLink(text);
 });
+
+/* ---------- Google Drive & Dropbox import ----------
+   Campaigns share their videos as Drive or Dropbox links. Browsers can't download those from another site, so the
+   file comes through ClipNow's import relay (relay/import in the repo), which streams it and stores nothing.
+   The video ends up only on this device, like a file you dropped in. */
+var IMPORT_RELAY = 'https://clipnow-import.pages.dev/fetch';
+var CL = { ctl:null };
+/** {kind:'file'|'folder', from:'Google Drive'|'Dropbox'} for a Drive or Dropbox link, else null. */
+function cloudLink(q){
+  var u; try { u = new URL((q || '').trim()); } catch(e){ return null; }
+  var h = u.hostname.toLowerCase();
+  if (/^(drive|docs)\.google\.com$|^drive\.usercontent\.google\.com$/.test(h)) return { kind: /\/folders\//.test(u.pathname) ? 'folder' : 'file', from:'Google Drive' };
+  if (/(^|\.)dropbox\.com$|dropboxusercontent\.com$/.test(h)) return { kind: /\/(scl\/fo|sh)\//.test(u.pathname) ? 'folder' : 'file', from:'Dropbox' };
+  return null;
+}
+function mb(n){ return n >= 1073741824 ? (n/1073741824).toFixed(1) + ' GB' : Math.max(1, Math.round(n/1048576)) + ' MB'; }
+function clShow(html){ var b = $('#clBox'); b.innerHTML = html; b.hidden = false; return b; }
+function clHide(){ var b = $('#clBox'); b.hidden = true; b.innerHTML = ''; }
+function clErr(msg){ var inp = $('#ytUrl'); inp.setAttribute('aria-invalid', 'true'); $('#ytErr').textContent = msg; clHide(); }
+function relayJson(r){ return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.error || 'The link couldn’t be opened. Try again.'); }); }
+function cloudStart(c, link){
+  if (!IS_STUDIO){ try { sessionStorage.setItem('cn_cloud', link); } catch(e){} location.href = '/studio'; return; }
+  if (c.from === 'Dropbox' && c.kind === 'folder') return clErr('That’s a Dropbox folder. Open it, click the video, and paste that video’s link.');
+  if (c.kind === 'folder') return cloudFolder(link);
+  cloudFile(link, c.from);
+}
+function cloudFolder(link){
+  clShow('<p>Looking in the Google Drive folder…</p>');
+  fetch(IMPORT_RELAY + '?list=' + encodeURIComponent(link)).then(function(r){ return r.ok ? r.json() : relayJson(r); }).then(function(j){
+    var vids = (j.files || []).filter(function(f){ return f.video; });
+    if (!vids.length) return clErr((j.files || []).length ? 'That folder has no video files at the top level. Open the folder that holds the videos and paste its link.' : 'That folder is empty, or it isn’t shared publicly.');
+    var b = clShow('<p>' + vids.length + ' video' + (vids.length > 1 ? 's' : '') + ' in this folder. Pick the ones to clip:</p><div class="cl-list"></div><div class="cl-row"><button type="button" class="btn btn-ghost btn-sm" data-cl="x">Close</button></div>');
+    var list = $('.cl-list', b);
+    vids.forEach(function(f){
+      var btn = document.createElement('button'); btn.type = 'button';
+      btn.innerHTML = '<b></b><span>Bring In</span>'; $('b', btn).textContent = f.name;
+      btn.addEventListener('click', function(){ cloudFile(f.url, 'Google Drive', f.name); });
+      list.appendChild(btn);
+    });
+    $('[data-cl=x]', b).addEventListener('click', clHide);
+  }).catch(function(e){ clErr(e.message); });
+}
+function cloudFile(link, from, name){
+  if (CL.ctl){ toast('One video is already coming in. Wait for it to finish.'); return; }
+  $('#ytErr').textContent = ''; $('#ytUrl').setAttribute('aria-invalid', 'false');
+  var ctl = CL.ctl = window.AbortController ? new AbortController() : null;
+  var b = clShow('<p>Bringing in <b></b> from ' + from + '…</p><div class="cl-bar"><i></i></div><small>Starting…</small><div class="cl-row"><button type="button" class="btn btn-ghost btn-sm" data-cl="stop">Cancel</button></div>');
+  $('p b', b).textContent = name || 'the video';
+  $('[data-cl=stop]', b).addEventListener('click', function(){ if (ctl) ctl.abort(); });
+  var done = function(){ CL.ctl = null; };
+  fetch(IMPORT_RELAY + '?url=' + encodeURIComponent(link), ctl ? { signal:ctl.signal } : {}).then(function(r){
+    if (!r.ok) return relayJson(r);
+    var total = +(r.headers.get('Content-Length') || 0), fname = name;
+    try { fname = decodeURIComponent(r.headers.get('X-File-Name') || '') || name || 'campaign-video.mp4'; } catch(e){ fname = name || 'campaign-video.mp4'; }
+    $('p b', b).textContent = fname;
+    var type = (r.headers.get('Content-Type') || '').split(';')[0];
+    if (!/^video\//.test(type)) type = /\.mov$/i.test(fname) ? 'video/quicktime' : /\.webm$/i.test(fname) ? 'video/webm' : 'video/mp4';
+    if (!/\.(mp4|mov|webm|m4v|mkv)$/i.test(fname) && !/^video\//.test((r.headers.get('Content-Type') || ''))) throw new Error('That link isn’t a video file (' + fname + '). Paste the link to the video itself.');
+    if (MOBILE && total > 1.6e9) throw new Error('That video is ' + mb(total) + ', too big for a phone. Open ClipNow on a computer to bring it in.');
+    if (!r.body || !r.body.getReader) return r.blob().then(function(bl){ return new File([bl], fname, { type:type }); });
+    var reader = r.body.getReader(), parts = [], got = 0, t0 = Date.now(), bar = $('.cl-bar i', b), note = $('small', b);
+    return (function pump(){
+      return reader.read().then(function(x){
+        if (x.done) return new File(parts, fname, { type:type });
+        parts.push(x.value); got += x.value.length;
+        if (total) bar.style.width = Math.min(100, got / total * 100).toFixed(1) + '%';
+        var secs = (Date.now() - t0) / 1000, rate = got / Math.max(secs, .5);
+        note.textContent = mb(got) + (total ? ' of ' + mb(total) + (secs > 3 && got < total ? ' · about ' + fmt((total - got) / rate) + ' left' : '') : '');
+        return pump();
+      });
+    })();
+  }).then(function(f){
+    done(); clHide(); $('#ytUrl').value = '';
+    addVideos([f]); toast('Video brought in from ' + from);
+  }).catch(function(e){
+    done();
+    if (e && e.name === 'AbortError'){ clHide(); toast('Stopped'); return; }
+    clErr(e && e.message && !/fetch|network/i.test(e.message) ? e.message : 'The download stopped (connection lost). Paste the link again to retry.');
+  });
+}
 
 /* ---------- Mobile app bar ---------- */
 var tabLinks = $$('.tabbar a');
@@ -5702,6 +5792,8 @@ if (/[?&]preview=(on|retry)/.test(location.search)){
   if (IS_STUDIO) try { var cc = JSON.parse(sessionStorage.getItem('cn_camp')); sessionStorage.removeItem('cn_camp'); if (cc && cc.tags) { $('#campTags').value = cc.tags; toast('Campaign tags added: ' + cc.tags); } if (cc && cc.id) { sessionStorage.setItem('cn_camp_on', JSON.stringify(cc)); } } catch(e){}
   if (IS_STUDIO) campOnShow();
   if (!IS_STUDIO) return;
+  // A Google Drive / Dropbox link pasted on the home page
+  try { var cl = sessionStorage.getItem('cn_cloud'); sessionStorage.removeItem('cn_cloud'); if (cl && cloudLink(cl)){ $('#ytUrl').value = cl; useLink(cl); } } catch(e){}
   // A video picked with "Clip this" on the home page
   var v = null; try { v = JSON.parse(sessionStorage.getItem('cn_src')); sessionStorage.removeItem('cn_src'); } catch(e){}
   if (v && v.id){
