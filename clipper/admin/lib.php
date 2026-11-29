@@ -1717,6 +1717,13 @@ function cn_stats_background(int $budget = 70): array {
  */
 const CN_AFF_RATE = 0.50;
 const CN_AFF_HOLD_DAYS = 7;
+/* Influencer partners (Joseph, 2026-11-29): affiliates the owner marks as influencers in the admin portal earn CN_INF_RATE of
+ * EVERY payment a referred customer makes during the first CN_INF_DAYS after their first payment (about 6 months), not only the
+ * first one. Same 7-day hold and refund check per payment. Applies to customers referred while the affiliate is an influencer
+ * (and to their customers whose first payment was in the last 6 months when the owner turns it on). Everyone else: first payment only. */
+const CN_INF_RATE = 0.50;
+const CN_INF_DAYS = 183;
+function cn_aff_is_influencer(array $a): bool { return !empty($a['influencer']); }
 const CN_AFF_COOKIE = 'cn_aff';
 
 /** Read-modify-write a JSON file in ~/clipnow-data under a lock. $fn gets the data by reference. */
@@ -1814,6 +1821,11 @@ function cn_aff_summary(array $a, ?array $refs = null): array {
     if ($r['status'] === 'earned') {
       $o['sales']++; $o['earned_cents'] += $r['commission_cents'];
       if ($r['payable_at'] <= $now) $o['payable_cents'] += $r['commission_cents']; else $o['pending_cents'] += $r['commission_cents'];
+      foreach ($r['renewals'] ?? [] as $x) {   // influencer partners: later payments in the first 6 months
+        if ($x['status'] !== 'earned') continue;
+        $o['renewal_payments'] = ($o['renewal_payments'] ?? 0) + 1; $o['earned_cents'] += $x['cents'];
+        if ($x['payable_at'] <= $now) $o['payable_cents'] += $x['cents']; else $o['pending_cents'] += $x['cents'];
+      }
     }
     $o['list'][] = $r;
   }
@@ -1843,7 +1855,8 @@ function cn_aff_sync(): array {
       if ($email !== '' && $email === $a['email']) continue;   // no self-referrals
       $found[$cs['id']] = ['aff' => $aid, 'session' => $cs['id'], 'customer' => (string)($cs['customer'] ?? ''), 'subscription' => (string)$cs['subscription'],
         'who' => $email !== '' ? substr($email, 0, 2) . '•••@' . (explode('@', $email)[1] ?? '') : 'customer', 'email' => $email,
-        'created' => (int)$cs['created'], 'status' => 'signed_up', 'plan' => '', 'commission_cents' => 0, 'payable_at' => 0, 'charge' => ''];
+        'created' => (int)$cs['created'], 'status' => 'signed_up', 'plan' => '', 'commission_cents' => 0, 'payable_at' => 0, 'charge' => '',
+        'inf' => cn_aff_is_influencer($a)];
     }
     if (empty($r['has_more']) || empty($r['data'])) break;
     $after = end($r['data'])['id'];
@@ -1883,12 +1896,53 @@ function cn_aff_sync(): array {
           $r['status'] = 'void'; $r['why'] = 'Payment refunded or disputed'; $rep['void']++;
         }
       }
+      if ($r['status'] === 'earned' && !empty($r['inf'])) cn_aff_sync_renewals($r, $now, $rep);
     } catch (Throwable $e) { $r['last_error'] = $e->getMessage(); }
   }
   unset($r);
   cn_write('referrals.json', $refs);
   cn_write('aff-sync.json', ['last' => $now, 'report' => $rep]);
   return $rep;
+}
+
+/** Influencer referral: credit CN_INF_RATE of each later payment made within CN_INF_DAYS of the first one; void refunded ones. */
+function cn_aff_sync_renewals(array &$r, int $now, array &$rep): void {
+  $end = (int)($r['earned_at'] ?? 0) + CN_INF_DAYS * 86400;
+  $ren = $r['renewals'] ?? [];
+  if ($now < $end + 2 * 86400) {   // still inside the 6-month window (plus a day or two for late invoices)
+    $inv = cn_stripe('GET', '/v1/invoices', ['subscription' => $r['subscription'], 'status' => 'paid', 'limit' => 20]);
+    foreach ($inv['data'] ?? [] as $i) {
+      $paidAt = (int)($i['status_transitions']['paid_at'] ?? $i['created']);
+      $amt = (int)($i['amount_paid'] ?? 0) - (int)($i['tax'] ?? 0);
+      if ($amt <= 0 || (string)($i['charge'] ?? '') === $r['charge'] || $paidAt <= (int)$r['earned_at'] || $paidAt > $end || isset($ren[$i['id']])) continue;
+      $ren[$i['id']] = ['sale_cents' => $amt, 'cents' => (int)round($amt * CN_INF_RATE), 'paid_at' => $paidAt, 'payable_at' => $paidAt + CN_AFF_HOLD_DAYS * 86400,
+        'charge' => (string)($i['charge'] ?? ''), 'status' => 'earned'];
+      $rep['renewals'] = ($rep['renewals'] ?? 0) + 1;
+    }
+  }
+  foreach ($ren as $id => &$x) {   // refunds during the hold void that payment's commission
+    if ($x['status'] !== 'earned' || $x['payable_at'] < $now - 86400 || $x['charge'] === '') continue;
+    $ch = cn_stripe('GET', '/v1/charges/' . rawurlencode($x['charge']));
+    if (!empty($ch['refunded']) || (int)($ch['amount_refunded'] ?? 0) > 0 || !empty($ch['disputed'])) { $x['status'] = 'void'; $rep['void']++; }
+  }
+  unset($x);
+  $r['renewals'] = $ren;
+}
+
+/** Turn influencer revenue sharing on or off for an affiliate (admin). Turning it on also covers their customers whose first
+ *  payment was in the last 6 months, and anyone still in a free trial. */
+function cn_aff_set_influencer(string $aid, bool $on): bool {
+  $ok = cn_locked('affiliates.json', function (&$d) use ($aid, $on) {
+    if (!isset($d['by_id'][$aid])) return false;
+    if ($on) $d['by_id'][$aid]['influencer'] = ['since' => time(), 'rate' => CN_INF_RATE, 'days' => CN_INF_DAYS]; else unset($d['by_id'][$aid]['influencer']);
+    return true;
+  });
+  if ($ok && $on) {
+    $refs = cn_refs(); $now = time();
+    foreach ($refs as &$r) if ($r['aff'] === $aid && ($r['status'] === 'signed_up' || ($r['status'] === 'earned' && (int)($r['earned_at'] ?? 0) > $now - CN_INF_DAYS * 86400))) $r['inf'] = true;
+    unset($r); cn_write('referrals.json', $refs);
+  }
+  return $ok;
 }
 
 /* ---------- Clip sync: members' clips in Cloudflare R2 (S3-compatible) ----------

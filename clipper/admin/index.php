@@ -154,8 +154,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   }
 
   if ($do === 'aff_sync') {
-    try { $r = cn_aff_sync(); flash("Checked Stripe: {$r['new']} new referrals, {$r['earned']} commissions earned, {$r['void']} voided."); }
+    try { $r = cn_aff_sync(); flash("Checked Stripe: {$r['new']} new referrals, {$r['earned']} commissions earned, " . (int)($r['renewals'] ?? 0) . " influencer monthly payments, {$r['void']} voided."); }
     catch (Throwable $ex) { flash('Stripe said: ' . $ex->getMessage(), false); }
+    back('affiliates');
+  }
+  if (in_array($do, ['aff_inf_on', 'aff_inf_off'], true)) {   // influencer partners: 6 months of revenue sharing (2026-11-29)
+    $ok = cn_aff_set_influencer((string)($_POST['aff'] ?? ''), $do === 'aff_inf_on');
+    flash($ok ? ($do === 'aff_inf_on' ? 'Influencer partner on: they now earn ' . (int)(CN_INF_RATE * 100) . '% of every payment for the first 6 months of each customer they refer.' : 'Influencer partner off: new customers earn on the first payment only.') : 'That affiliate wasn\'t found.', $ok);
     back('affiliates');
   }
   if (in_array($do, ['aff_payout', 'aff_disable', 'aff_enable'], true)) {
@@ -799,7 +804,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
 ?>
   <div class="panel">
     <h2>Affiliates</h2>
-    <p>Anyone can join at clipnow.vip/affiliates. They earn <?= (int)(CN_AFF_RATE * 100) ?>% of each new customer's first payment (after any trial, before tax), one time per sale. A commission becomes payable <?= CN_AFF_HOLD_DAYS ?> days after the payment if it wasn't refunded. You pay affiliates yourself, then record it here.
+    <p>Anyone can join at clipnow.vip/affiliates. They earn <?= (int)(CN_AFF_RATE * 100) ?>% of each new customer's first payment (after any trial, before tax), one time per sale. <b>Influencer partners</b> (turn it on per affiliate below) earn <?= (int)(CN_INF_RATE * 100) ?>% of every payment for the first 6 months of each customer they refer. A commission becomes payable <?= CN_AFF_HOLD_DAYS ?> days after the payment if it wasn't refunded. You pay affiliates yourself, then record it here.
       Stripe is checked once a day by the cron job<?= $sync['last'] ? '; last check ' . e(date('M j, Y g:i a', (int)$sync['last'])) : '' ?>.</p>
     <form method="post" class="inline"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><button class="btn" name="do" value="aff_sync" <?= $cfg['stripe_key'] === '' ? 'disabled' : '' ?>>Check Stripe for new referrals now</button></form>
   </div>
@@ -815,7 +820,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
   <table class="members"><thead><tr><th>Affiliate</th><th>Pay to</th><th>Clicks · sign-ups · sales</th><th>Earned · waiting</th><th>Ready to pay</th><th></th></tr></thead><tbody>
   <?php foreach ($rows as [$a, $s]): ?>
     <tr>
-      <td class="who"><b><?= e($a['name'] ?: $a['email']) ?></b><span><?= e($a['email']) ?> · code <?= e($a['code']) ?><?= $a['status'] !== 'active' ? ' · <b style="color:var(--warn)">closed</b>' : '' ?></span></td>
+      <td class="who"><b><?= e($a['name'] ?: $a['email']) ?></b><span><?= e($a['email']) ?> · code <?= e($a['code']) ?><?= $a['status'] !== 'active' ? ' · <b style="color:var(--warn)">closed</b>' : '' ?><?= cn_aff_is_influencer($a) ? ' · <b style="color:var(--green)">Influencer partner (6 months)</b>' : '' ?></span></td>
       <td><?= e($a['handle'] ?: 'Not set yet') ?></td>
       <td class="num"><?= (int)($a['clicks'] ?? 0) ?> · <?= $s['signups'] ?> · <?= $s['sales'] ?></td>
       <td class="num"><?= $money($s['earned_cents']) ?><div class="sub"><?= $money($s['pending_cents']) ?> in the <?= CN_AFF_HOLD_DAYS ?>-day hold · <?= $money($s['paid_cents']) ?> paid</div></td>
@@ -824,6 +829,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
         <form method="post" class="inline"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="aff" value="<?= e($a['id']) ?>">
           <input name="amount" inputmode="decimal" placeholder="Amount" value="<?= $s['balance_cents'] ? number_format($s['balance_cents'] / 100, 2, '.', '') : '' ?>" style="width:90px">
           <button class="btn go" name="do" value="aff_payout">Record payout</button>
+          <?php if (cn_aff_is_influencer($a)): ?><button class="btn" name="do" value="aff_inf_off" onclick="return confirm('Turn off influencer revenue sharing? Customers already covered keep their 6 months; new ones earn on the first payment only.')">Influencer off</button><?php else: ?><button class="btn" name="do" value="aff_inf_on" title="50% of every payment for 6 months">Make influencer</button><?php endif; ?>
           <?php if ($a['status'] === 'active'): ?><button class="btn warn" name="do" value="aff_disable" onclick="return confirm('Close this affiliate? Their link stops earning; what they already earned stays.')">Close</button><?php else: ?><button class="btn" name="do" value="aff_enable">Reopen</button><?php endif; ?>
         </form>
       </td>
@@ -838,7 +844,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
     <?php foreach (array_slice($refs, 0, 50) as $r): $a = $affs[$r['aff']] ?? ['name' => '?', 'email' => '']; ?>
       <tr><td class="num"><?= e(date('M j, Y', (int)$r['created'])) ?></td><td><?= e($a['name'] ?: $a['email']) ?></td><td><?= e($r['email'] ?: $r['who']) ?><div class="sub"><?= e($r['plan']) ?></div></td>
         <td><?= ['signed_up' => 'Signed up, no payment yet', 'earned' => ($r['payable_at'] <= time() ? 'Earned, payable' : 'Earned, payable ' . date('M j', (int)$r['payable_at'])), 'void' => 'Void: ' . e($r['why'] ?? '')][$r['status']] ?? e($r['status']) ?></td>
-        <td class="num"><?= $r['status'] === 'earned' ? $money($r['commission_cents']) : '—' ?></td></tr>
+        <td class="num"><?= $r['status'] === 'earned' ? $money($r['commission_cents']) : '—' ?><?php $rn = array_filter($r['renewals'] ?? [], fn($x) => $x['status'] === 'earned'); if ($rn): ?><div class="sub">+ <?= $money(array_sum(array_column($rn, 'cents'))) ?> from <?= count($rn) ?> monthly payment<?= count($rn) > 1 ? 's' : '' ?></div><?php elseif (!empty($r['inf'])): ?><div class="sub">influencer · 6 months</div><?php endif; ?></td></tr>
     <?php endforeach; ?>
     </tbody></table></div>
   <?php endif; ?>

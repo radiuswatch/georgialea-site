@@ -34,12 +34,14 @@ try {
     if (!$a) cn_json_out(['ok' => false, 'signedIn' => false], 401);
     $s = cn_aff_summary($a);
     $list = array_map(fn($r) => ['date' => $r['created'], 'who' => $r['who'], 'plan' => $r['plan'], 'status' => $r['status'],
-      'commission_cents' => $r['commission_cents'], 'payable_at' => $r['payable_at'], 'why' => $r['why'] ?? ''], array_slice($s['list'], 0, 200));
+      'commission_cents' => $r['commission_cents'] + array_sum(array_map(fn($x) => $x['status'] === 'earned' ? $x['cents'] : 0, $r['renewals'] ?? [])),
+      'monthly_payments' => count(array_filter($r['renewals'] ?? [], fn($x) => $x['status'] === 'earned')), 'payable_at' => $r['payable_at'], 'why' => $r['why'] ?? ''], array_slice($s['list'], 0, 200));
     unset($s['list']);
     $disc = ['code' => '', 'used' => false]; try { $disc = cn_aff_own_promo($a); } catch (Throwable $e) {}
     cn_json_out(['ok' => true, 'me' => ['name' => $a['name'], 'email' => $a['email'], 'code' => $a['code'], 'handle' => $a['handle'],
       'link' => CN_SITE . '/?ref=' . $a['code'], 'clicks' => (int)($a['clicks'] ?? 0)], 'stats' => $s, 'referrals' => $list,
-      'rate' => CN_AFF_RATE, 'hold_days' => CN_AFF_HOLD_DAYS, 'discount' => $disc]);
+      'rate' => CN_AFF_RATE, 'hold_days' => CN_AFF_HOLD_DAYS, 'discount' => $disc,
+      'influencer' => cn_aff_is_influencer($a), 'inf_rate' => CN_INF_RATE, 'inf_months' => 6]);
   }
 
   if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !cn_same_origin()) cn_json_out(['ok' => false, 'error' => 'bad request'], 400);

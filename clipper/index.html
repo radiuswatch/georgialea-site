@@ -1340,6 +1340,10 @@
     </div>
 
     <div class="af-new">
+      <span class="af-new-tag">Influencers</span>
+      <div><b>Big audience? Earn for 6 months, not once.</b> Influencer partners earn 50% of <i>every</i> payment for the first 6 months of each customer they refer. Join below, then email <a href="mailto:helpdesk@clipnow.vip?subject=Influencer%20partner">helpdesk@clipnow.vip</a> with your channel and we'll upgrade your account.</div>
+    </div>
+    <div class="af-new">
       <span class="af-new-tag">New</span>
       <div><b>Free promo videos for affiliates.</b> Get a library of ready-made 30-second ClipNow ads, with real people and our animated Clipper U crew, to post on TikTok, Reels, Shorts or anywhere. Download any video and copy its caption, which already has your link in it. You’ll find them in your dashboard after you join.</div>
     </div>
@@ -5453,11 +5457,14 @@ window.Push = (function(){
       $('#afStats').innerHTML = [[me.clicks, 'Visits through your link'], [s.signups, 'Sign-ups'], [s.sales, 'Paid sales'], [money(s.earned_cents), 'Earned'], [money(s.pending_cents), 'In the ' + j.hold_days + '-day hold'], [money(s.balance_cents), 'Ready to be paid'], [money(s.paid_cents), 'Paid to you']]
         .map(function(x){ return '<div class="cp-stat"><b>' + (typeof x[0] === 'number' ? x[0].toLocaleString() : x[0]) + '</b><span>' + x[1] + '</span></div>'; }).join('');
       $('#afRefs').innerHTML = j.referrals.length ? j.referrals.map(function(r){
-        var st = r.status === 'earned' ? (r.payable_at * 1000 <= Date.now() ? '<span class="cp-st">Earned ' + money(r.commission_cents) + '</span>' : '<span class="cp-st warn">Earned ' + money(r.commission_cents) + ', payable ' + day(r.payable_at) + '</span>')
+        var mp = r.monthly_payments ? ' (first payment + ' + r.monthly_payments + ' monthly)' : '';
+        var st = r.status === 'earned' ? (r.payable_at * 1000 <= Date.now() ? '<span class="cp-st">Earned ' + money(r.commission_cents) + mp + '</span>' : '<span class="cp-st warn">Earned ' + money(r.commission_cents) + mp + ', payable ' + day(r.payable_at) + '</span>')
           : r.status === 'void' ? '<span class="cp-st off">No commission' + (r.why ? ': ' + esc(r.why) : '') + '</span>' : '<span class="cp-st me">Signed up, waiting for first payment</span>';
         return '<div class="af-ref"><span>' + esc(day(r.date)) + ' · ' + esc(r.who) + (r.plan ? ' · ' + esc(r.plan) : '') + '</span>' + st + '</div>';
       }).join('') : '<p class="note" style="margin:0">No referrals yet. Share your link to get started.</p>';
-      $('#afRule').textContent = 'You earn ' + Math.round(j.rate * 100) + '% of each new customer’s first payment (after any free trial, before tax), one time per customer. It becomes payable ' + j.hold_days + ' days later if it wasn’t refunded. New sales show up within a day.' + (me.handle ? '' : ' Add your payout details below so we can pay you.');
+      $('#afRule').textContent = (j.influencer
+        ? 'Influencer partner: you earn ' + Math.round(j.inf_rate * 100) + '% of every payment each customer you refer makes during their first ' + j.inf_months + ' months (after any free trial, before tax). Each payment becomes payable ' + j.hold_days + ' days later if it wasn’t refunded. New sales show up within a day.'
+        : 'You earn ' + Math.round(j.rate * 100) + '% of each new customer’s first payment (after any free trial, before tax), one time per customer. It becomes payable ' + j.hold_days + ' days later if it wasn’t refunded. New sales show up within a day. Big audience? Ask us about our influencer partner program: ' + Math.round(j.rate * 100) + '% of every payment for 6 months.') + (me.handle ? '' : ' Add your payout details below so we can pay you.');
     });
   }
   $('#afDiscCopy').addEventListener('click', function(){ var t = $('#afDiscCode').value; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ toast('Code copied'); }, function(){ window.prompt('Copy your code:', t); }); });
