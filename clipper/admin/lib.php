@@ -1504,11 +1504,13 @@ function cn_stats_import(array $m, array &$s): void {
     $s['imported'][$rid] = time();
     // Posted for a campaign: only the platforms that campaign pays for go to it.
     $cp = !empty($p['campaign']) ? (cn_camp_load((string)$p['campaign'])['platforms'] ?? []) : [];
+    $ext = is_array($p['ext'] ?? null) ? $p['ext'] : null;   // Whop / outside campaign (api/outside.php)
     foreach ((array)($p['platforms'] ?? []) as $pf) {
       $forCamp = in_array((string)$pf, $cp, true);
+      $forExt = $ext && (!$ext['platforms'] || in_array((string)$pf, $ext['platforms'], true));
       $s['clips'][] = ['id' => 'k' . bin2hex(random_bytes(6)), 'source' => 'autopost', 'request_id' => $rid, 'platform' => (string)$pf, 'set' => max(1, (int)($p['set'] ?? 1)),
         'url' => '', 'post_id' => '', 'title' => (string)($p['title'] ?? ''), 'views' => 0, 'likes' => null, 'comments' => null,
-        'auto' => true, 'checked' => 0, 'error' => '', 'history' => [], 'campaign' => $forCamp ? ['kind' => 'clipnow', 'id' => (string)$p['campaign']] : null,
+        'auto' => true, 'checked' => 0, 'error' => '', 'history' => [], 'campaign' => $forCamp ? ['kind' => 'clipnow', 'id' => (string)$p['campaign']] : ($forExt ? ['kind' => 'other', 'name' => (string)$ext['name'], 'rate_cents' => (int)$ext['rate_cents'], 'link' => (string)($ext['link'] ?? ''), 'source' => (string)($ext['source'] ?? 'other')] : null),
         'camp_submit' => $forCamp ? ['id' => (string)$p['campaign'], 'email' => (string)($p['camp_email'] ?? '')] : null,
         'posted' => (int)(($p['scheduled'] ?? 0) ?: ($p['at'] ?? time())), 'created' => time()];
     }

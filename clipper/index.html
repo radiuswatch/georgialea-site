@@ -158,6 +158,7 @@
   .cp-steps li b{color:var(--text);font-weight:600}
   .cp-steps li::before{counter-increment:cps;content:counter(cps);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--green-deep);color:var(--green);display:grid;place-items:center;font-weight:700;font-size:13px}
   .cp-trend{margin-top:34px}
+  .oc-box{margin-top:34px}.oc-list{display:grid;gap:12px}.oc-card h4{margin:6px 0 2px}.oc-card details{margin-top:6px;font-size:14px;color:var(--muted)}
   .cp-trend-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
   .cp-trend-head h3{font-family:var(--sans);font-weight:600;font-size:22px;margin:0}
   .tr-list{display:grid;gap:12px;margin:0;padding:0;list-style:none;counter-reset:tr}
@@ -1259,6 +1260,28 @@
         <p class="cp-fine">You pay clippers yourself for the views you approve. ClipNow doesn't hold or send money. Only post content you own or have the rights to.</p>
         <p class="ct-err" id="cfErr" role="alert"></p>
         <div class="cta-row"><button class="btn btn-green" type="submit" id="cfSave">Publish campaign</button><button class="btn btn-ghost" type="button" data-back>Cancel</button></div>
+      </form>
+    </div>
+
+    <div class="oc-box" id="ocBox" hidden>
+      <div class="cp-trend-head"><h3>Whop &amp; other campaigns</h3><span class="cp-st me">New</span></div>
+      <p class="sub" style="margin:0 0 14px">Clipping for a campaign on Whop or another site? Save it here once. ClipNow adds its required tags in the Studio, warns you before you post somewhere it doesn't pay, tracks the views and estimated earnings in My stats, and gives every published clip a <b>Submit on Whop</b> button that copies the post link for you.</p>
+      <div id="ocList" class="oc-list"></div>
+      <div class="cta-row" style="margin-top:12px"><button class="btn btn-green btn-sm" type="button" id="ocAdd">Add a Whop campaign</button></div>
+      <form id="ocForm" class="cp-form" hidden novalidate>
+        <h3 id="ocFormTitle">Add a Whop campaign</h3>
+        <div class="fields">
+          <div class="field"><label for="ocUrl">Campaign link</label><input type="url" id="ocUrl" inputmode="url" maxlength="500" placeholder="https://whop.com/…"></div>
+          <div class="cp-2">
+            <div class="field"><label for="ocTitle">Campaign name</label><input type="text" id="ocTitle" maxlength="80" placeholder="e.g. Wil Hat Live clips"></div>
+            <div class="field"><label for="ocRate">Pays per 1,000 views ($)</label><input type="text" id="ocRate" inputmode="decimal" placeholder="1.50"></div>
+          </div>
+          <div class="field"><label for="ocTags">Required tags, @mentions or disclosure</label><input type="text" id="ocTags" maxlength="300" placeholder="@creator #ad"></div>
+          <div class="field"><span class="lbl">Platforms this campaign pays for</span><div class="cp-checks" id="ocPlats"></div></div>
+          <div class="field"><label for="ocRules">Rules to remember (optional)</label><textarea id="ocRules" maxlength="1500" rows="3" placeholder="Copy the campaign's rules here: clip length, what to avoid, deadlines."></textarea></div>
+        </div>
+        <p class="ct-err" id="ocErr" role="alert"></p>
+        <div class="cta-row"><button class="btn btn-green" type="submit" id="ocSave">Save Campaign</button><button class="btn btn-ghost" type="button" id="ocCancel">Cancel</button></div>
       </form>
     </div>
 
@@ -3528,9 +3551,87 @@ function campOn(){ try { return JSON.parse(sessionStorage.getItem('cn_camp_on'))
 function campOnShow(){
   var box = document.getElementById('campOn'), c = campOn(); if (!box) return;
   if (!c || !c.id){ box.hidden = true; return; }
-  box.innerHTML = '<span>Posting for <b>' + esc(c.title || 'your campaign') + '</b>. Clips you post are submitted to the campaign for you.</span><button class="cp-link" type="button" id="campOff">Not for this campaign</button>';
+  box.innerHTML = c.kind === 'outside'
+    ? '<span>Posting for <b>' + esc(c.title || 'your campaign') + '</b>' + (c.source === 'whop' ? ' on Whop' : '') + '. Its tags are added, and each clip shows a <b>Submit' + (c.source === 'whop' ? ' on Whop' : '') + '</b> button in My stats once it’s live.' + (c.platforms && c.platforms.length ? ' It pays for ' + esc(c.platforms.map(function(p){ return ({tiktok:'TikTok',youtube:'YouTube Shorts',instagram:'Instagram Reels',facebook:'Facebook Reels',x:'X',snapchat:'Snapchat'})[p] || p; }).join(', ')) + ' only.' : '') + '</span><button class="cp-link" type="button" id="campOff">Not for this campaign</button>'
+    : '<span>Posting for <b>' + esc(c.title || 'your campaign') + '</b>. Clips you post are submitted to the campaign for you.</span><button class="cp-link" type="button" id="campOff">Not for this campaign</button>';
   box.hidden = false;
   document.getElementById('campOff').onclick = function(){ try { sessionStorage.removeItem('cn_camp_on'); } catch(e){} campOnShow(); toast('Clips won’t be submitted to the campaign'); };
+}
+
+/* ---------- Whop & other campaigns (api/outside.php, 2026-11-29) ----------
+ * Members save outside campaigns once (link, pay per 1,000 views, required tags, platforms). "Clip for This Campaign"
+ * opens the Studio with the tags added and the green "Posting for…" bar; posts are tagged in My stats with the rate. */
+var OC = { list:[], plats:[], edit:'' };
+var OC_NM = { tiktok:'TikTok', youtube:'YouTube Shorts', instagram:'Instagram Reels', facebook:'Facebook Reels', x:'X', snapchat:'Snapchat Spotlight' };
+function ocLoad(){
+  var box = document.getElementById('ocBox'); if (!box) return;
+  var app = document.getElementById('cpApp'); if (app && app.nextElementSibling !== box) app.after(box);
+  cnApi('outside.php').then(function(j){
+    if (!j.ok){ box.hidden = true; return; }
+    OC.list = j.campaigns || []; OC.plats = j.platforms || []; box.hidden = false; ocRender();
+  });
+}
+function ocMoney(c){ return '$' + (c / 100).toFixed(2); }
+function ocRender(){
+  var L = document.getElementById('ocList');
+  if (!OC.list.length){ L.innerHTML = '<p class="cp-empty" style="margin:0">No outside campaigns yet. Find one on Whop (or anywhere), then tap <b>Add a Whop campaign</b>.</p>'; return; }
+  L.innerHTML = OC.list.map(function(c){
+    return '<div class="cp-card oc-card" data-oc="' + esc(c.id) + '"><div class="cp-meta"><span class="cp-tag">' + (c.source === 'whop' ? 'Whop' : 'Outside campaign') + '</span><span class="cp-tag">' + ocMoney(c.rate_cents) + ' per 1K views</span>' +
+      (c.platforms && c.platforms.length ? '<span class="cp-tag">' + esc(c.platforms.map(function(p){ return OC_NM[p] || p; }).join(' · ')) + '</span>' : '') + '</div>' +
+      '<h4>' + esc(c.title) + '</h4>' + (c.tags ? '<p style="margin:4px 0"><b>Required tags:</b> ' + esc(c.tags) + '</p>' : '') +
+      (c.rules ? '<details><summary>Rules</summary><p style="white-space:pre-wrap">' + esc(c.rules) + '</p></details>' : '') +
+      '<div class="cp-acts" style="margin-top:8px"><button class="btn btn-green btn-sm" type="button" data-oca="clip">Clip for This Campaign</button><a class="btn btn-ghost btn-sm" href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer">Open Campaign ↗</a><button class="cp-link" type="button" data-oca="edit">Edit</button><button class="cp-link" type="button" data-oca="del">Delete</button></div></div>';
+  }).join('');
+}
+function ocForm(c){
+  OC.edit = c ? c.id : '';
+  document.getElementById('ocFormTitle').textContent = c ? 'Edit campaign' : 'Add a Whop campaign';
+  document.getElementById('ocUrl').value = c ? c.url : ''; document.getElementById('ocTitle').value = c ? c.title : '';
+  document.getElementById('ocRate').value = c ? (c.rate_cents / 100).toFixed(2) : ''; document.getElementById('ocTags').value = c ? c.tags : '';
+  document.getElementById('ocRules').value = c ? (c.rules || '') : ''; document.getElementById('ocErr').textContent = '';
+  var on = c ? (c.platforms || []) : ['tiktok', 'youtube', 'instagram'];
+  document.getElementById('ocPlats').innerHTML = OC.plats.map(function(p){ return '<label><input type="checkbox" value="' + p + '"' + (on.indexOf(p) > -1 ? ' checked' : '') + '> ' + esc(OC_NM[p] || p) + '</label>'; }).join('');
+  var f = document.getElementById('ocForm'); f.hidden = false; document.getElementById('ocAdd').hidden = true; f.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (t.id === 'ocAdd') return ocForm(null);
+  if (t.id === 'ocCancel'){ document.getElementById('ocForm').hidden = true; document.getElementById('ocAdd').hidden = false; return; }
+  var b = t.closest && t.closest('[data-oca]'); if (!b) return;
+  var card = b.closest('[data-oc]'), c = OC.list.filter(function(x){ return x.id === card.getAttribute('data-oc'); })[0]; if (!c) return;
+  var a = b.getAttribute('data-oca');
+  if (a === 'edit') return ocForm(c);
+  if (a === 'del'){ if (!confirm('Delete “' + c.title + '”? Clips already tagged keep their numbers in My stats.')) return;
+    return cnApi('outside.php', { action:'delete', id:c.id }).then(function(j){ if (!j.ok) return toast(j.error || 'Couldn’t delete it.'); OC.list = j.campaigns; ocRender(); toast('Campaign deleted'); }); }
+  if (a === 'clip'){
+    try { sessionStorage.setItem('cn_camp', JSON.stringify({ kind:'outside', id:c.id, title:c.title, tags:c.tags || '', platforms:c.platforms || [], url:c.url, source:c.source })); } catch(err){}
+    location.href = '/studio';
+  }
+});
+document.addEventListener('submit', function(e){
+  if (e.target.id !== 'ocForm') return; e.preventDefault();
+  var body = { action:'save', id:OC.edit, url:document.getElementById('ocUrl').value.trim(), title:document.getElementById('ocTitle').value, rate:document.getElementById('ocRate').value,
+    tags:document.getElementById('ocTags').value, rules:document.getElementById('ocRules').value,
+    platforms:[].slice.call(document.querySelectorAll('#ocPlats input:checked')).map(function(i){ return i.value; }) };
+  var btn = document.getElementById('ocSave'); btn.disabled = true;
+  cnApi('outside.php', body).then(function(j){
+    btn.disabled = false;
+    if (!j.ok){ document.getElementById('ocErr').textContent = j.error || 'Couldn’t save it.'; return; }
+    OC.list = j.campaigns; ocRender(); document.getElementById('ocForm').hidden = true; document.getElementById('ocAdd').hidden = false; toast('Campaign saved. Tap “Clip for This Campaign” to start.');
+  });
+});
+
+/** Whop/outside campaign: warn about the top rejection reasons before a clip goes out (wrong platform, missing tags, reused clip). */
+function ocWarn(oc, plats, x){
+  var NM = {tiktok:'TikTok',youtube:'YouTube',instagram:'Instagram',facebook:'Facebook',x:'X',snapchat:'Snapchat'}, w = [];
+  if (oc.platforms && oc.platforms.length){ var off = plats.filter(function(p){ return oc.platforms.indexOf(p) < 0; }); if (off.length) w.push(off.map(function(p){ return NM[p] || p; }).join(' and ') + ' isn’t part of this campaign, so those posts won’t count'); }
+  var tagEl = document.getElementById('campTags'), have = ((tagEl && tagEl.value) || '').toLowerCase();
+  var miss = String(oc.tags || '').split(/[\s,]+/).filter(function(t){ return t && have.indexOf(t.toLowerCase()) < 0; });
+  if (miss.length) w.push('add the required tag' + (miss.length > 1 ? 's ' : ' ') + miss.join(' '));
+  try { var k = 'cn_oc_sent_' + oc.id, sent = JSON.parse(localStorage.getItem(k) || '[]'), sig = (x && (x.name + ':' + x.size)) || '';
+    if (sig && sent.indexOf(sig) > -1) w.push('you already posted this exact clip for this campaign; reused clips are often rejected');
+    else if (sig){ sent.push(sig); localStorage.setItem(k, JSON.stringify(sent.slice(-200))); } } catch(e){}
+  if (w.length) toast('Heads up for ' + (oc.title || 'this campaign') + ': ' + w.join('; ') + '.');
 }
 
 /* ---------- Auto-post (via api/social.php + api/post.php) ---------- */
@@ -3974,7 +4075,8 @@ function campOnShow(){
       });
       if (when){ fd.append('schedule', when); fd.append('tz', (Intl.DateTimeFormat().resolvedOptions().timeZone) || 'UTC'); }
       if (draft) fd.append('tiktok_mode', 'draft');
-      var oc = campOn(); if (oc && oc.id) fd.append('campaign', oc.id);   // posted for a campaign: ClipNow submits it there by itself
+      var oc = campOn(); if (oc && oc.id) fd.append(oc.kind === 'outside' ? 'outside' : 'campaign', oc.id);   // posted for a campaign: ClipNow submits it there by itself (Whop/outside: tagged in My stats)
+      if (oc && oc.kind === 'outside') ocWarn(oc, t, x);
       // Same clip + same platforms + same time = same key, so a retry (or a resumed batch) can't post twice.
       x.postKey = x.postKey || (Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
       fd.append('key', x.postKey + '-' + t.join('').slice(0, 20) + '-' + (when ? when.replace(/\D/g, '') : 'now') + (draft ? '-d' : ''));
@@ -4684,6 +4786,7 @@ window.Push = (function(){
       busy = false;
       if (!j.ok){ if (j._status === 401) return gate('out'); if (j._status === 403) return gate('plan'); $('#cpList').innerHTML = '<p class="cp-empty">' + esc(j.error || 'Campaigns couldn’t load.') + '</p>'; return; }
       $('#cpLoading').hidden = true; $('#cpGate').hidden = true; $('#cpApp').hidden = false;
+      if (typeof ocLoad === 'function') ocLoad();
       LIST = j.campaigns || []; loaded = true; QUOTA = j.quota || null; CAN_CREATE = !!j.can_create; showQuota(); route();
       if (window.Push) Push.nudge($('#cpApp'));
     });
@@ -5126,7 +5229,7 @@ window.Push = (function(){
       return '<div class="st-clip" data-id="' + esc(c.id) + '"><div class="st-top"><div class="st-pick"><input type="checkbox" class="x-sel" data-sel="' + esc(c.id) + '"' + (stSel[c.id] ? ' checked' : '') + ' aria-label="Select this clip"><div><div class="cp-meta"><span class="cp-tag">' + esc(PL[c.platform] || c.platform) + '</span>' + (c.account_known ? '<span class="cp-tag" title="The account this clip is on">' + esc(c.account) + '</span>' : '') + (c.source === 'autopost' ? '<span class="cp-tag">Posted with ClipNow</span>' : '') + (c.campaign ? '<span class="cp-st me">' + esc(c.campaign.label || '') + '</span>' : '') + '</div>' +
         '<h4>' + (c.url ? '<a href="' + esc(c.url) + '" target="_blank" rel="noopener noreferrer" style="color:inherit">' + esc(title) + ' ↗</a>' : esc(title)) + '</h4></div></div>' +
         '<div class="st-views"><b>' + num(c.views) + '</b><span>' + (c.week ? '+' + num(c.week) + ' this week' : 'views') + '</span></div></div>' + line +
-        '<div class="cp-acts">' + (stDidntPost(c) && c.request_id ? '<button class="btn btn-green btn-sm" type="button" data-act="again">↻ Post again</button>' : '') + '<button class="cp-link st-watch-btn" type="button" data-act="watch">▶ Watch clip</button><button class="cp-link st-watch-btn" type="button" data-act="save" hidden>' + SAVE_LABEL + '</button>' + (!c.auto || c.error ? '<button class="cp-link" type="button" data-act="views-open">Update views</button>' : '') + (c.auto && !c.waiting ? '<button class="cp-link" type="button" data-act="refresh">Refresh</button>' : '') + '<button class="cp-link" type="button" data-act="acct-open">' + (c.account_known ? 'Change account' : 'Set account') + '</button><button class="cp-link" type="button" data-act="camp-open">' + (c.campaign ? 'Change campaign' : 'Add to a campaign') + '</button><button class="cp-link" type="button" data-act="remove">Remove</button></div>' +
+        '<div class="cp-acts">' + (stDidntPost(c) && c.request_id ? '<button class="btn btn-green btn-sm" type="button" data-act="again">↻ Post again</button>' : '') + (c.campaign && c.campaign.link && c.url ? '<button class="btn btn-green btn-sm" type="button" data-act="ocsubmit">' + (c.campaign.source === 'whop' ? 'Submit on Whop' : 'Submit to Campaign') + '</button>' : '') + '<button class="cp-link st-watch-btn" type="button" data-act="watch">▶ Watch clip</button><button class="cp-link st-watch-btn" type="button" data-act="save" hidden>' + SAVE_LABEL + '</button>' + (!c.auto || c.error ? '<button class="cp-link" type="button" data-act="views-open">Update views</button>' : '') + (c.auto && !c.waiting ? '<button class="cp-link" type="button" data-act="refresh">Refresh</button>' : '') + '<button class="cp-link" type="button" data-act="acct-open">' + (c.account_known ? 'Change account' : 'Set account') + '</button><button class="cp-link" type="button" data-act="camp-open">' + (c.campaign ? 'Change campaign' : 'Add to a campaign') + '</button><button class="cp-link" type="button" data-act="remove">Remove</button></div>' +
         '<div class="st-edit" data-edit="views" hidden><div class="cp-acts"><input type="text" inputmode="numeric" placeholder="Views now" data-v><button class="btn btn-green btn-sm" type="button" data-act="views">Save</button></div></div>' +
         '<div class="st-edit" data-edit="acct" hidden><div class="field"><select data-a>' + acctOptions(c.platform || 'other', c.account_picked || c.account_known ? c.account : '') + '</select></div><div class="field" data-anew hidden><input type="text" maxlength="60" placeholder="Account name, e.g. @mypage" data-at></div><div class="cp-acts"><button class="btn btn-green btn-sm" type="button" data-act="acct">Save</button></div></div>' +
         '<div class="st-edit" data-edit="camp" hidden><div class="field"><select data-c>' + campOptions(tagKey(c.campaign)) + '</select></div><div class="cp-2" data-other hidden><div class="field"><input type="text" maxlength="80" placeholder="Campaign name" data-cn></div><div class="field"><input type="text" inputmode="decimal" placeholder="Pays per 1,000 views ($)" data-cr></div></div><div class="cp-acts"><button class="btn btn-green btn-sm" type="button" data-act="camp">Save</button></div></div>' +
@@ -5369,6 +5472,13 @@ window.Push = (function(){
     var row = b.closest('.st-clip'), id = row.dataset.id, msg = row.querySelector('.cp-msg'), act = b.dataset.act;
     function run(body, ok){ b.disabled = true; return post(body).then(function(j){ b.disabled = false; if (!j.ok) return say(msg, j.error || 'Something went wrong.', true); show(j); if (ok) toast(ok); }); }
     if (act === 'watch'){ var cc = (D.clips || []).filter(function(x){ return x.id === id; })[0]; if (cc) watch(cc); return; }
+    if (act === 'ocsubmit'){   // Whop/outside campaign: copy the post link and open the campaign's submit page
+      var sc = (D.clips || []).filter(function(x){ return x.id === id; })[0]; if (!sc || !sc.url || !sc.campaign) return;
+      var go = function(){ window.open(sc.campaign.link, '_blank', 'noopener'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(sc.url).then(function(){ toast('Post link copied. Paste it into the campaign’s Submit form' + (sc.campaign.source === 'whop' ? ' on Whop' : '') + ', and upload the clip if they ask for the file (“Save clip” here).'); go(); }, function(){ prompt('Copy this post link, then submit it on the campaign page:', sc.url); go(); });
+      else { prompt('Copy this post link, then submit it on the campaign page:', sc.url); go(); }
+      return;
+    }
     if (act === 'again'){
       var ca = clipById(id);
       // The Studio posts it again from the copy kept on this device (or synced from your other devices).

@@ -80,6 +80,13 @@ try {
   $campId = '';
   $cid = (string)($_POST['campaign'] ?? '');
   if ($cid !== '' && ($cc = cn_camp_load($cid)) && isset($cc['clippers'][strtolower((string)$m['email'])])) $campId = $cc['id'];
+  // Posted for a Whop or other outside campaign the member saved (api/outside.php): tag the posts in My stats with its rate.
+  $ext = null;
+  $oid = (string)($_POST['outside'] ?? '');
+  if ($campId === '' && $oid !== '' && preg_match('/^o[a-f0-9]{12}$/', $oid)) {
+    foreach (cn_json_file(cn_dir('outside-campaigns') . '/' . hash('sha256', cn_data_id($m)) . '.json', []) as $oc)
+      if ($oc['id'] === $oid) $ext = ['id' => $oc['id'], 'name' => $oc['title'], 'rate_cents' => (int)$oc['rate_cents'], 'platforms' => $oc['platforms'] ?? [], 'link' => $oc['url'], 'source' => $oc['source'] ?? 'other'];
+  }
   $sets = cn_up_sets($m);   // [set => [platform => ['connected', 'name']]]
   $draftTk = ($_POST['tiktok_mode'] ?? '') === 'draft' && in_array('tiktok', $want, true);
   $pin = (int)($_POST['set'] ?? 0);
@@ -191,6 +198,7 @@ try {
 
     $entry = ['platforms' => $plats, 'title' => $title, 'scheduled' => $scheduled, 'set' => $set,
               'campaign' => $campId, 'camp_email' => $campId !== '' ? strtolower((string)$m['email']) : '',
+              'ext' => $ext,
               'draft' => $draftTk && in_array('tiktok', $plats, true) ? ['tiktok'] : [],
               'request_id' => (string)($r['request_id'] ?? ''), 'job_id' => (string)($r['job_id'] ?? '')];
     cn_post_log($m, $entry);
