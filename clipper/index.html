@@ -481,6 +481,8 @@
   .seg button{flex:1;background:var(--bg);border:0;padding:9px 6px;font-size:14px;color:var(--muted);cursor:pointer}
   .seg button+button{border-left:1px solid var(--line)}
   .seg button.on{background:var(--green-deep);color:var(--green)}
+  .price-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .card-bill{display:inline-flex;flex:none} .card-bill button{padding:6px 11px;font-size:13px;flex:none}
 
   .progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:12px;display:none}
   .progress.on{display:block}
@@ -1603,7 +1605,7 @@
     </div>
     <div class="price-grid">
       <div class="price-card reveal">
-        <div class="price-name">Silver</div>
+        <div class="price-head"><div class="price-name">Silver</div><div class="seg card-bill" role="group" aria-label="Billing"><button type="button" data-v="y" class="on">Yearly</button><button type="button" data-v="m">Monthly</button></div></div>
         <div class="price-amt" data-m="9.99" data-y="99.90">$8.33<small>/mo</small></div>
         <div class="price-billed">Billed $99.90 yearly</div>
         <div class="price-for">For getting started with clipping</div>
@@ -1619,7 +1621,7 @@
         <a class="btn btn-green" data-plan="starter" href="#">Start free trial</a>
       </div>
       <div class="price-card reveal">
-        <div class="price-name">Gold</div>
+        <div class="price-head"><div class="price-name">Gold</div><div class="seg card-bill" role="group" aria-label="Billing"><button type="button" data-v="y" class="on">Yearly</button><button type="button" data-v="m">Monthly</button></div></div>
         <div class="price-amt" data-m="19.99" data-y="199.90">$16.66<small>/mo</small></div>
         <div class="price-billed">Billed $199.90 yearly</div>
         <div class="price-for">For daily clippers chasing payouts</div>
@@ -1635,7 +1637,7 @@
       </div>
       <div class="price-card hot reveal">
         <span class="pop-red">Most popular</span>
-        <div class="price-name">Platinum</div>
+        <div class="price-head"><div class="price-name">Platinum</div><div class="seg card-bill" role="group" aria-label="Billing"><button type="button" data-v="y" class="on">Yearly</button><button type="button" data-v="m">Monthly</button></div></div>
         <div class="price-amt" data-m="39.99" data-y="399.90">$33.33<small>/mo</small></div>
         <div class="price-billed">Billed $399.90 yearly</div>
         <div class="price-for">For teams running many accounts</div>
@@ -4631,10 +4633,12 @@ function showPrices(){
     if (billed) billed.textContent = 'Billed $' + el.dataset.y + ' yearly';
   });
 }
-$('#billing').addEventListener('click', function(e){
-  var b = e.target.closest('button'); if (!b) return;
-  $$('#billing button').forEach(function(x){ x.classList.toggle('on', x===b); });
-  bill = b.dataset.v; showPrices();
+// The switch at the top and the one in each plan card stay in sync.
+$('#pricing').addEventListener('click', function(e){
+  var b = e.target.closest('#billing button, .card-bill button'); if (!b) return;
+  bill = b.dataset.v;
+  $$('#billing button, .card-bill button').forEach(function(x){ x.classList.toggle('on', x.dataset.v === bill); });
+  showPrices();
 });
 showPrices();
 /** Adds the affiliate who referred this visitor (if any) to a Stripe checkout link. */
