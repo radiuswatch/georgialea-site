@@ -1739,6 +1739,7 @@ function cn_aff_first_commission(int $base, bool $yearly, bool $influencer, int 
  * first one. Same 7-day hold and refund check per payment. Applies to customers referred while the affiliate is an influencer
  * (and to their customers whose first payment was in the last 6 months when the owner turns it on). Everyone else: first payment only. */
 const CN_INF_RATE = 0.50;
+const CN_INF_RATE_CORP = 0.25;   // Corporate plan renewals, months 2-6 (Joseph, 2026-11-29)
 const CN_INF_DAYS = 183;
 function cn_aff_is_influencer(array $a): bool { return !empty($a['influencer']); }
 const CN_AFF_COOKIE = 'cn_aff';
@@ -1936,7 +1937,8 @@ function cn_aff_sync_renewals(array &$r, int $now, array &$rep): void {
       $paidAt = (int)($i['status_transitions']['paid_at'] ?? $i['created']);
       $amt = (int)($i['amount_paid'] ?? 0) - (int)($i['tax'] ?? 0);
       if ($amt <= 0 || (string)($i['charge'] ?? '') === $r['charge'] || $paidAt <= (int)$r['earned_at'] || $paidAt > $end || isset($ren[$i['id']])) continue;
-      $ren[$i['id']] = ['sale_cents' => $amt, 'cents' => (int)round($amt * CN_INF_RATE), 'paid_at' => $paidAt, 'payable_at' => $paidAt + CN_AFF_HOLD_DAYS * 86400,
+      $corp = ($r['plan'] ?? '') === 'Corporate' || (int)($i['lines']['data'][0]['price']['unit_amount'] ?? 0) === 29999;
+      $ren[$i['id']] = ['sale_cents' => $amt, 'cents' => (int)round($amt * ($corp ? CN_INF_RATE_CORP : CN_INF_RATE)), 'paid_at' => $paidAt, 'payable_at' => $paidAt + CN_AFF_HOLD_DAYS * 86400,
         'charge' => (string)($i['charge'] ?? ''), 'status' => 'earned'];
       $rep['renewals'] = ($rep['renewals'] ?? 0) + 1;
     }

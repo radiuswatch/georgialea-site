@@ -1408,7 +1408,7 @@
 
     <div class="af-new">
       <span class="af-new-tag">Influencers</span>
-      <div><b>Big audience? Earn for 6 months, not once.</b> Influencer partners earn 100% of each customer’s first month, then 50% of <i>every</i> payment through month 6. Join below, then email <a href="mailto:helpdesk@clipnow.vip?subject=Influencer%20partner">helpdesk@clipnow.vip</a> with your channel and we'll upgrade your account.</div>
+      <div><b>Big audience? Earn for 6 months, not once.</b> Influencer partners earn 100% of each customer’s first month, then 50% of <i>every</i> payment through month 6 (Corporate: $150, then 25%). Join below, then email <a href="mailto:helpdesk@clipnow.vip?subject=Influencer%20partner">helpdesk@clipnow.vip</a> with your channel and we'll upgrade your account.</div>
     </div>
     <div class="af-new">
       <span class="af-new-tag">New</span>
@@ -5769,7 +5769,7 @@ window.Push = (function(){
         return '<div class="af-ref"><span>' + esc(day(r.date)) + ' · ' + esc(r.who) + (r.plan ? ' · ' + esc(r.plan) : '') + '</span>' + st + '</div>';
       }).join('') : '<p class="note" style="margin:0">No referrals yet. Share your link to get started.</p>';
       $('#afRule').textContent = (j.influencer
-        ? 'Influencer partner: you earn 100% of each customer’s first month, then ' + Math.round(j.inf_rate * 100) + '% of every payment they make through month ' + j.inf_months + ' (after any free trial, before tax; on a yearly plan, half the first payment). Each payment becomes payable ' + j.hold_days + ' days later if it wasn’t refunded. New sales show up within a day.'
+        ? 'Influencer partner: you earn 100% of each customer’s first month, then ' + Math.round(j.inf_rate * 100) + '% of every payment they make through month ' + j.inf_months + ' (after any free trial, before tax; on a yearly plan, half the first payment; on Corporate, $150 and then 25%). Each payment becomes payable ' + j.hold_days + ' days later if it wasn’t refunded. New sales show up within a day.'
         : (j.bonus ? 'Launch bonus: you earn 100% of each new customer’s first month for customers who sign up through ' + j.bonus_until + ' (on a yearly plan, half their first payment). After that it’s ' + Math.round(j.rate * 100) + '% of the first payment.' : 'You earn ' + Math.round(j.rate * 100) + '% of each new customer’s first payment (after any free trial, before tax), one time per customer.')
           + ' It becomes payable ' + j.hold_days + ' days after their payment if it wasn’t refunded. New sales show up within a day. Big audience? Ask us about our influencer partner program: 100% of the first month, then ' + Math.round(j.inf_rate * 100) + '% of every payment through month 6.') + (me.handle ? '' : ' Add your payout details below so we can pay you.');
     });
