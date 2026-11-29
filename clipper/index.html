@@ -667,6 +667,7 @@
   .price-name{font-size:21px;font-family:var(--serif)}
   .price-amt{font-family:var(--mono);font-size:40px;color:var(--text);margin:6px 0 2px;font-variant-numeric:tabular-nums}
   .price-amt small{font-size:15px;color:var(--muted)}
+  .price-billed{font-size:13.5px;color:var(--muted);margin:0 0 4px;min-height:1.4em}
   .price-for{color:var(--muted);font-size:14.5px}
   .price-list{list-style:none;padding:0;margin:20px 0 26px;display:flex;flex-direction:column;gap:9px;font-size:15px;flex:1}
   .price-list li{padding-left:24px;position:relative}
@@ -1550,17 +1551,18 @@
   <div class="wrap">
     <div class="sect-head reveal">
       <p class="eyebrow">Pricing</p>
-      <h2>Monthly plans. Cancel anytime.</h2>
+      <h2>Simple plans. Cancel anytime.</h2>
       <p class="sub">Silver, Gold and Platinum start with a 7-day free trial with full access. Cancel before day 7 and you pay nothing.</p>
     </div>
     <div class="seg bill-toggle reveal" id="billing">
-      <button data-v="m" class="on">Monthly</button><button data-v="y">Yearly (2 months free)</button>
+      <button data-v="y" class="on">Yearly (2 months free)</button><button data-v="m">Monthly</button>
     </div>
     <div class="price-grid">
       <div class="price-card reveal">
         <div class="price-name">Silver</div>
-        <div class="price-amt" data-m="9.99" data-y="99.90">$9.99<small>/month</small></div>
-        <div class="price-for">For your first 30 days of clipping</div>
+        <div class="price-amt" data-m="9.99" data-y="99.90">$8.33<small>/mo</small></div>
+        <div class="price-billed">Billed $99.90 yearly</div>
+        <div class="price-for">For getting started with clipping</div>
         <ul class="price-list">
           <li>60 clips a month</li>
           <li>Auto-post to 3 platforms at once</li>
@@ -1574,7 +1576,8 @@
       </div>
       <div class="price-card reveal">
         <div class="price-name">Gold</div>
-        <div class="price-amt" data-m="19.99" data-y="199.90">$19.99<small>/month</small></div>
+        <div class="price-amt" data-m="19.99" data-y="199.90">$16.66<small>/mo</small></div>
+        <div class="price-billed">Billed $199.90 yearly</div>
         <div class="price-for">For daily clippers chasing payouts</div>
         <ul class="price-list">
           <li>Unlimited clips</li>
@@ -1589,7 +1592,8 @@
       <div class="price-card hot reveal">
         <span class="pop-red">Most popular</span>
         <div class="price-name">Platinum</div>
-        <div class="price-amt" data-m="39.99" data-y="399.90">$39.99<small>/month</small></div>
+        <div class="price-amt" data-m="39.99" data-y="399.90">$33.33<small>/mo</small></div>
+        <div class="price-billed">Billed $399.90 yearly</div>
         <div class="price-for">For teams running many accounts</div>
         <ul class="price-list">
           <li>Everything in Gold</li>
@@ -4572,13 +4576,23 @@ function againFromStats(){
 }
 
 /* ---------- Pricing ---------- */
-var bill = 'm';
+// Yearly is shown first (Joseph, 2026-11-29), as the monthly equivalent with the yearly total underneath.
+var bill = 'y';
+function showPrices(){
+  $$('.price-amt').forEach(function(el){
+    var mo = el.hasAttribute('data-monthly-only'), nx = el.nextElementSibling, billed = nx && nx.classList.contains('price-billed') ? nx : null;
+    if (mo || bill === 'm'){ el.innerHTML = '$' + el.dataset.m + '<small>/month</small>'; if (billed) billed.textContent = 'Billed monthly'; return; }
+    var cents = Math.round(Math.round(parseFloat(el.dataset.y) * 100) / 12);
+    el.innerHTML = '$' + (cents / 100).toFixed(2) + '<small>/mo</small>';
+    if (billed) billed.textContent = 'Billed $' + el.dataset.y + ' yearly';
+  });
+}
 $('#billing').addEventListener('click', function(e){
   var b = e.target.closest('button'); if (!b) return;
   $$('#billing button').forEach(function(x){ x.classList.toggle('on', x===b); });
-  bill = b.dataset.v;
-  $$('.price-amt').forEach(function(el){ var mo = el.hasAttribute('data-monthly-only'); el.innerHTML = '$' + el.dataset[mo ? 'm' : bill] + '<small>/' + (bill==='m' || mo ?'month':'year') + '</small>'; });
+  bill = b.dataset.v; showPrices();
 });
+showPrices();
 /** Adds the affiliate who referred this visitor (if any) to a Stripe checkout link. */
 function withRef(url){
   var ref = ''; try { ref = localStorage.getItem('cn_ref') || ''; var t = +localStorage.getItem('cn_ref_t') || 0; if (Date.now() - t > 60 * 864e5) ref = ''; } catch(e){}
