@@ -2031,20 +2031,23 @@ $('#findBtn').addEventListener('click', function(){
   if (!S.file) return;
   var btn = this; btn.disabled = true;
   var st = $('#anStatus');
-  var ready = S.duration ? Promise.resolve() : new Promise(function(r){ srcV.addEventListener('loadedmetadata', r, {once:true}); });
+  var ready = S.duration ? Promise.resolve() : new Promise(function(r){ srcV.addEventListener('loadedmetadata', r, {once:true}); srcV.addEventListener('error', r, {once:true}); setTimeout(r, 10000); });
   ready.then(function(){
     if (S.energy) return S.energy;
     st.textContent = 'Listening to the video…'; setProg('#anProg', .1);
     if (S.file.size > (MOBILE ? 4e8 : 1.2e9)) throw new Error('big');   // phones run out of memory decoding huge files
     return S.file.arrayBuffer().then(function(buf){
       setProg('#anProg', .35); st.textContent = 'Decoding audio…';
-      var AC = window.AudioContext || window.webkitAudioContext;
-      var ac = new AC();
-      return new Promise(function(res, rej){ ac.decodeAudioData(buf, res, rej); }).then(function(audio){
-        ac.close && ac.close();
+      // Phones decode into a small 22 kHz mono context (plenty for loudness; about 4x less memory), so long videos don't crash the tab.
+      var ac = null;
+      if (MOBILE && window.OfflineAudioContext){ try { ac = new OfflineAudioContext(1, 1, 22050); } catch(e){ ac = null; } }
+      if (!ac){ var AC = window.AudioContext || window.webkitAudioContext; ac = new AC(); }
+      function shut(){ try { ac.close && ac.state !== 'closed' && ac.close(); } catch(e){} }
+      return new Promise(function(res, rej){ var pr = ac.decodeAudioData(buf, res, rej); if (pr && pr.catch) pr.catch(function(){}); }).then(function(audio){
+        shut();
         setProg('#anProg', .7); st.textContent = 'Scoring every moment…';
         return energyOf(audio);
-      });
+      }, function(e){ shut(); throw e; });
     });
   }).catch(function(){
     st.textContent = 'Couldn’t read the audio, so clips are spread evenly. You can still nudge them.';
@@ -2709,7 +2712,8 @@ var Cloud = (function(){
       if (!j || !j.ok || !j.put){ failed[x.id] = 1; if (j && j.full) toast(j.error); throw 0; }
       return new Promise(function(res, rej){
         var r = new XMLHttpRequest(); r.open('PUT', j.put); r.setRequestHeader('Content-Type', x.blob.type || 'video/mp4');
-        r.onload = function(){ r.status >= 200 && r.status < 300 ? res() : rej(); }; r.onerror = rej; r.send(x.blob);
+        r.timeout = 600000 + Math.round(x.blob.size / 50);
+        r.onload = function(){ r.status >= 200 && r.status < 300 ? res() : rej(); }; r.onerror = r.ontimeout = r.onabort = rej; r.send(x.blob);
       });
     }).then(function(){ return api({ action:'done', id:x.id }); }).then(function(j){
       if (!j || !j.ok){ failed[x.id] = 1; return; }
@@ -3714,7 +3718,7 @@ function cnApi(path, body, retry){
     var m = !retry && t.match(/document\.cookie\s*=\s*"(humans_\d+=[^";]*)/);
     if (m){ document.cookie = m[1] + '; path=/'; return cnApi(path, body, true); }
     try { return JSON.parse(t); } catch(e){ return { ok:false }; }
-  });
+  }).catch(function(){ return { ok:false, net:true, error:'Couldn’t reach ClipNow. Check your connection and try again.' }; });
 }
 /** Opens the connect page for one platform (or all), and comes back to this page. */
 function ClipNowConnect(platform, set){
@@ -4014,7 +4018,7 @@ function ocWarn(oc, plats, x){
         info2.appendChild(document.createTextNode(' · ' + p.platforms.map(function(k){ return NAMES[k] || k; }).join(', ')));
         left.appendChild(cb); left.appendChild(info2);
         var when = p.scheduled ? 'Scheduled for ' + dayName(new Date(p.scheduled * 1000)) + ' at ' + timeName(new Date(p.scheduled * 1000)) : dayName(new Date(p.at * 1000)) + ' at ' + timeName(new Date(p.at * 1000));
-        var stTxt = { pending:'Posting…', processing:'Posting…', in_progress:'Posting…', scheduled:'Scheduled', completed:'Posted', success:'Posted', failed:'Failed', error:'Failed', sent:'Sent' }[String(p.status).toLowerCase()] || p.status;
+        var stTxt = { pending:'Posting…', processing:'Posting…', in_progress:'Posting…', queued:'Posting…', in_queue:'Posting…', scheduled:'Scheduled', completed:'Posted', success:'Posted', failed:'Failed', error:'Failed', sent:'Sent', unconfirmed:'Check the app' }[String(p.status).toLowerCase()] || 'Posting…';
         var res = p.results || [], good = res.filter(function(r){ return r.ok; }).length, pend = res.filter(function(r){ return r.pending; }).length;
         if (pend) stTxt = good + pend < res.length ? 'Partly posted' : 'Posting…';
         else if (res.length && good === 0) stTxt = 'Failed'; else if (res.length && good < res.length) stTxt = 'Partly posted';
@@ -4082,7 +4086,7 @@ function ocWarn(oc, plats, x){
             cx.disabled = false;
             if (!j || !j.ok){ msg.hidden = false; msg.textContent = (j && j.error) || 'Couldn’t cancel it. Please try again.'; msg.className = 'up-msg bad'; return; }
             var back = 0;
-            S.exports.forEach(function(x){ if (x.sent && (x.sent.rid === p.id || (x.sent.rids || []).indexOf(p.id) > -1)){ x.sent = null; x.sel = false; back++; } });
+            S.exports.forEach(function(x){ if (x.sent && (x.sent.rid === p.id || (x.sent.rids || []).indexOf(p.id) > -1)){ x.sent = null; x.sel = false; x.postKey = null; back++; } });
             renderExports(); toast(back ? 'Cancelled. The clip is back in Your clips.' : 'Cancelled. It won’t be posted.'); recent();
           });
         });
@@ -4269,15 +4273,21 @@ function ocWarn(oc, plats, x){
       if (oc && oc.kind === 'outside') ocWarn(oc, t, x);
       // Same clip + same platforms + same time = same key, so a retry (or a resumed batch) can't post twice.
       x.postKey = x.postKey || (Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
-      fd.append('key', x.postKey + '-' + t.join('').slice(0, 20) + '-' + (when ? when.replace(/\D/g, '') : 'now') + (draft ? '-d' : ''));
+      fd.append('key', x.postKey + '-' + t.join('').slice(0, 20) + (draft ? '-d' : ''));
       Keep.sync();
       var xhr = new XMLHttpRequest();
       xhr.open('POST', 'api/post.php'); xhr.withCredentials = true;
-      if (onProgress) xhr.upload.onprogress = function(e){ if (e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100)); };
+      xhr.upload.onprogress = function(e){ lastProg = Date.now(); if (onProgress && e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100)); };
       busy++;
-      var t0 = Date.now();
+      var t0 = Date.now(), settled = false, upDone = false, lastProg = Date.now();
+      // A phone that locks its screen or loses signal mid-upload can leave the upload hanging for many minutes.
+      // Give up after a fair time, or when no bytes have moved for 45 s; a retry can't post twice (same key).
+      xhr.timeout = 300000 + Math.round(x.size / 100);
+      xhr.upload.onload = function(){ upDone = true; };
+      var dog = setInterval(function(){ if (!upDone && Date.now() - lastProg > 45000) xhr.abort(); }, 5000);
+      function settle(){ if (settled) return false; settled = true; clearInterval(dog); busy--; return true; }
       xhr.onload = function(){
-        busy--;
+        if (!settle()) return;
         var j = {}, parsed = false; try { j = JSON.parse(xhr.responseText); parsed = true; } catch(e){}
         if (!parsed){
           // Not ClipNow's answer (a host error page, a firewall block, a time-out): report it so it can be fixed.
@@ -4297,10 +4307,11 @@ function ocWarn(oc, plats, x){
         }
         resolve(j.ok ? j : { ok:false, error:j.error || 'Posting failed. Please try again.', next_slot:j.next_slot, cap:j.cap, draft:j.draft, retry:j.retry });
       };
-      xhr.onerror = function(){
-        busy--;
-        try { fetch('api/post-report.php', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ status:0, text:'network error (upload did not complete)', bytes:x.size, seconds:(Date.now() - t0) / 1000, platforms:t }) }).catch(function(){}); } catch(e){}
-        resolve({ ok:false, error:'Upload failed. Check your connection and try again.', net:true });
+      xhr.onerror = xhr.ontimeout = xhr.onabort = function(ev){
+        if (!settle()) return;
+        var stalled = ev && (ev.type === 'abort' || ev.type === 'timeout');
+        try { fetch('api/post-report.php', { method:'POST', credentials:'same-origin', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ status:0, text:stalled ? 'upload stalled (' + ev.type + ', ' + (upDone ? 'waiting for reply' : 'sending') + ')' : 'network error (upload did not complete)', bytes:x.size, seconds:(Date.now() - t0) / 1000, platforms:t }) }).catch(function(){}); } catch(e){}
+        resolve({ ok:false, error:stalled ? 'The upload stalled (the connection dropped or the screen locked). Try again. It won’t post twice.' : 'Upload failed. Check your connection and try again.', net:true });
       };
       xhr.send(fd);
     });
@@ -4354,6 +4365,10 @@ function ocWarn(oc, plats, x){
       }
       var it = items[0];
       if (it.x.sent){ items.shift(); save(); return next(0); }
+      if (mode !== 'now' && it.when){
+        var wd = parseLocal(it.when), soonest = Date.now() + 7 * 60000;
+        if (wd && wd.getTime() < soonest){ var shift = soonest - wd.getTime(); items.forEach(function(i2){ var d2 = parseLocal(i2.when); if (d2) i2.when = localStr(new Date(d2.getTime() + shift)); }); save(); }
+      }
       status((mode === 'now' ? 'Posting ' : 'Scheduling ') + (done + 1) + ' of ' + total + ': “' + esc2(it.x.name) + '”… Keep this page open until it finishes.');
       postOne(it.x, it.when, function(pct){ status((drafting ? 'Sending to TikTok drafts ' : mode === 'now' ? 'Posting ' : 'Scheduling ') + (done + 1) + ' of ' + total + ': uploading ' + pct + '%… Keep this page open until it finishes.'); }, drafting).then(function(j){
         if (j.ok){ done++; if (drafting) drafted++; items.shift(); save(); renderExports(); return wait(mode === 'now' ? 6000 : 2500).then(function(){ next(0); }); }
@@ -4408,7 +4423,7 @@ function ocWarn(oc, plats, x){
       if (!IS_STUDIO) return;   // the Auto-post panel only lives on the Studio page
       if (!(MEMBER && MEMBER.signedIn)) { info = null; render(); recent(); return; }
       if (refreshing) return; refreshing = true;
-      get('social.php').then(function(j){ refreshing = false; info = j && j.ok ? j : { available:true, limit:0, accounts:null }; render(); recent(); }, function(){ refreshing = false; });
+      get('social.php').then(function(j){ refreshing = false; if (j && j.net && info){ render(); return; } info = j && j.ok ? j : { available:true, limit:0, accounts:null }; render(); recent(); }, function(){ refreshing = false; });
     },
     /** True while a clip is uploading to post (clip sync waits so it doesn't slow posting down). */
     uploading: function(){ return busy > 0 || queueRunning; },

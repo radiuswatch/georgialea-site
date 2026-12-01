@@ -76,7 +76,15 @@ try {
         $s = cn_up('GET', '/uploadposts/status', $rid !== '' ? ['request_id' => $rid] : ['job_id' => $jid]);
         $res = cn_post_results($s, empty($p['draft']));   // a drafts refusal mustn't be read as the posting limit
         $status = strtolower((string)($s['status'] ?? 'sent'));
-        $final = in_array($status, ['completed', 'failed', 'error', 'success'], true) && count($res) >= count($row['platforms']);
+        $final = in_array($status, ['failed', 'error'], true) || (in_array($status, ['completed', 'success'], true) && count($res) >= count($row['platforms']));
+        if (!$final && ($sched ?: (int)$p['at']) < $now - 12 * 3600) {
+          // Half a day on and the service still hasn't answered for some platforms: stop asking, and say so.
+          $final = true;
+          foreach ($res as &$r) if (!empty($r['pending'])) $r['error'] = 'No answer from the platform. Check the app to see if it posted.';
+          unset($r);
+          $status = count(array_filter($res, fn($x) => $x['ok'])) >= count($row['platforms']) ? 'completed' : 'unconfirmed';
+        }
+        if ($status === 'failed' || $status === 'error') { $top = (string)($s['error'] ?? $s['message'] ?? ''); if (!$res && $top !== '') $res = array_map(fn($pl) => ['platform' => $pl, 'ok' => false, 'url' => '', 'error' => $top, 'pending' => false], $row['platforms']); }
         if ($final) foreach ($res as &$r) $r['pending'] = false;   // finished: anything not posted really didn't post
         unset($r);
         $c = ['status' => $status, 'results' => $res, 'final' => $final, 'checked' => $now];

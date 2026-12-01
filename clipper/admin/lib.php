@@ -607,7 +607,10 @@ function cn_up(string $method, string $path, array $params = [], bool $multipart
   $url = (getenv('CLIPNOW_UP_BASE') ?: 'https://api.upload-post.com/api') . $path;
   $h = array_merge(['Authorization: Apikey ' . $key], $headers);
   $ch = curl_init();
-  $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 240, CURLOPT_CONNECTTIMEOUT => 20];
+  // Reads are quick; uploads get up to 4 minutes, but never more than the time left in the request (cn_up_deadline).
+  $lim = $method === 'GET' ? 30 : 240;
+  if (!empty($GLOBALS['cn_up_deadline'])) $lim = max(5, min($lim, (int)$GLOBALS['cn_up_deadline'] - time()));
+  $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $lim, CURLOPT_CONNECTTIMEOUT => min(20, $lim)];
   if ($method === 'GET') { $o[CURLOPT_URL] = $url . ($params ? '?' . http_build_query($params) : ''); }
   else {
     $o[CURLOPT_URL] = $url; $o[CURLOPT_CUSTOMREQUEST] = $method;

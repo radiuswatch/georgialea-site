@@ -54,6 +54,8 @@ function post_refuse(array $body, int $code): never {
   cn_json_out($body, $code);
 }
 @set_time_limit(300);
+// Every call to the posting service gets only the time left in this request, so a slow service can't hang it for minutes.
+$GLOBALS['cn_up_deadline'] = time() + 270;
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !cn_same_origin()) post_refuse(['ok' => false, 'error' => 'bad request'], 400);
 // When an upload is over PHP's size limit, PHP silently drops both the file and the form fields.
 if (empty($_FILES) && empty($_POST) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 1048576) post_refuse(['ok' => false, 'error' => 'That clip is too big to post (60 MB max). Export it at 720p or make it shorter.'], 413);
@@ -117,6 +119,19 @@ try {
     if ($scheduled > time() + 60 * 86400) post_refuse(['ok' => false, 'error' => 'You can schedule up to 60 days ahead.'], 422);
   }
 
+  // A retry of a clip that already went through (the phone lost the reply, or the member tapped again):
+  // answer with the first result instead of posting it again, possibly on another account.
+  $baseKey = preg_match('/^[A-Za-z0-9_-]{8,80}$/', (string)($_POST['key'] ?? '')) ? (string)$_POST['key'] : '';
+  if ($baseKey !== '') {
+    $prev = array_values(array_filter(cn_post_history($m, 300), fn($p) => ($p['key'] ?? '') === $baseKey && empty($p['cancelled'])));
+    if ($prev) {
+      $GLOBALS['cn_post_done'] = true;
+      post_note(['step' => 'repeat', 'customer' => (string)($m['customer_id'] ?? ''), 'request_ids' => array_column($prev, 'request_id')]);
+      cn_json_out(['ok' => true, 'repeat' => true, 'scheduled' => (int)($prev[0]['scheduled'] ?? 0), 'requestId' => (string)($prev[0]['request_id'] ?? ''),
+        'requestIds' => array_column($prev, 'request_id'), 'jobId' => (string)($prev[0]['job_id'] ?? ''), 'used' => [], 'drafted' => array_values(array_unique(array_merge(...array_map(fn($p) => (array)($p['draft'] ?? []), $prev))))]);
+    }
+  }
+
   // Pick an account for each platform: a connected one that still has room under the platform's daily
   // limit, preferring the least-used, so posts spread across the member's accounts.
   $groups = []; $used = [];
@@ -157,7 +172,6 @@ try {
   // One upload per account set.
   $first = $cap($want[0]);
   $title = mb_substr(trim(strtok($first, "\n") ?: 'New clip'), 0, 100);
-  $baseKey = preg_match('/^[A-Za-z0-9_-]{8,80}$/', (string)($_POST['key'] ?? '')) ? (string)$_POST['key'] : '';
   $rids = []; $jobs = [];
   foreach ($groups as $set => $plats) {
     $user = cn_up_username($m, $set);
@@ -200,7 +214,7 @@ try {
               'campaign' => $campId, 'camp_email' => $campId !== '' ? strtolower((string)$m['email']) : '',
               'ext' => $ext,
               'draft' => $draftTk && in_array('tiktok', $plats, true) ? ['tiktok'] : [],
-              'request_id' => (string)($r['request_id'] ?? ''), 'job_id' => (string)($r['job_id'] ?? '')];
+              'request_id' => (string)($r['request_id'] ?? ''), 'job_id' => (string)($r['job_id'] ?? ''), 'key' => $baseKey];
     cn_post_log($m, $entry);
     $rids[] = $entry['request_id']; $jobs[] = $entry['job_id'];
   }
