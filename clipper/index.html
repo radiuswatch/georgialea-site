@@ -2125,7 +2125,7 @@ function uqRand(seed){ var x = (seed >>> 0) || 1; return function(){ x ^= x << 1
 function uqMake(seed){
   seed = seed || Math.floor(Math.random() * 4e9) + 1; var r = uqRand(seed); r(); r();
   return { seed:seed, zoom:1.03 + Math.round(r() * 11) / 100, shift:Math.round((r() - 0.5) * 18), tone:1 + Math.floor(r() * (UQ_TONES.length - 1)),
-    font:Math.floor(r() * UQ_FONTS.length), scheme:Math.floor(r() * UQ_SCHEMES.length), y:[0.07, 0.1, 0.13, 0.17][Math.floor(r() * 4)], caps:r() < 0.6, bar:Math.floor(r() * UQ_BARS.length) };
+    font:Math.floor(r() * UQ_FONTS.length), scheme:Math.floor(r() * UQ_SCHEMES.length), y:[0.045, 0.055, 0.065, 0.075][Math.floor(r() * 4)], caps:r() < 0.6, bar:Math.floor(r() * UQ_BARS.length) };
 }
 function drawFrame(ctx, v, W, H, clip, t){
   ctx.fillStyle = '#000'; ctx.fillRect(0,0,W,H);
@@ -2150,11 +2150,11 @@ function drawFrame(ctx, v, W, H, clip, t){
   // hook text
   var hook = (clip.hook||'').trim();
   if (hook){
-    var fsz = Math.round(W*0.068), sc = u ? UQ_SCHEMES[u.scheme] : UQ_SCHEMES[0];
+    var fsz = Math.round(W*0.048), sc = u ? UQ_SCHEMES[u.scheme] : UQ_SCHEMES[0];   // smaller (was 0.068) so it doesn't cover faces
     ctx.font = '800 ' + fsz + 'px ' + ((u && UQ_FONTS[u.font]) || getComputedStyle(document.body).fontFamily);
     ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineJoin = 'round';
-    var lines = wrap(ctx, (u && !u.caps) ? hook : hook.toUpperCase(), W*0.84).slice(0,3);
-    var y = H * (u ? u.y : 0.12);
+    var lines = wrap(ctx, (u && !u.caps) ? hook : hook.toUpperCase(), W*0.86).slice(0,2);
+    var y = H * Math.min(u ? u.y : 0.06, 0.08);   // close to the top edge, above where faces usually are
     lines.forEach(function(line){
       if (sc.box){ var tw = ctx.measureText(line).width, px = fsz*0.32; ctx.fillStyle = sc.box; ctx.beginPath();
         if (ctx.roundRect) ctx.roundRect(W/2 - tw/2 - px, y - fsz*0.12, tw + px*2, fsz*1.22, fsz*0.22); else ctx.rect(W/2 - tw/2 - px, y - fsz*0.12, tw + px*2, fsz*1.22);
@@ -2210,7 +2210,7 @@ function renderClips(){
   S.clips.forEach(function(c, i){
     if (c.picked == null) c.picked = i < 3;
     if (uqAllOn() && !c.u) c.u = uqMake();
-    if (!c.hook) c.hook = suggestHook(topic, i);
+    if (c.hook == null) c.hook = '';   // no title on the video unless you type one or tap AI titles (Joseph, 2026-12-01)
     var el = document.createElement('div'); el.className = 'clip' + (c.picked?' picked':'');
     el.innerHTML =
       '<div class="clip-thumb"><canvas width="270" height="480"></canvas><span class="rank">#' + (i+1) + '</span><span class="len"></span></div>' +
@@ -2218,7 +2218,7 @@ function renderClips(){
         '<div class="clip-time"><span class="range"></span><span class="nudge">' +
           '<button data-n="s-" title="Start 2s earlier">◀ in</button><button data-n="s+" title="Start 2s later">in ▶</button><button data-n="e-" title="End 2s earlier">◀ out</button><button data-n="e+" title="End 2s later">out ▶</button></span></div>' +
         (c.score!=null ? '<div class="score">Hype <span class="bar"><i style="width:'+c.score+'%"></i></span>'+c.score+'</div>' : '') +
-        '<input type="text" maxlength="70" aria-label="Hook text on screen">' +
+        '<input type="text" maxlength="70" aria-label="Title on the video" placeholder="No title on the video. Type one, or tap AI titles">' +
         '<div class="clip-actions"><button class="btn btn-ghost" data-a="pv">Preview</button><button class="btn ' + (c.picked?'btn-green':'btn-ghost') + '" data-a="pick">' + (c.picked?'Selected':'Select') + '</button></div>' +
         '<div class="clip-uq"><button type="button" class="cp-link" data-a="uq" title="New crop, colors and title style">✦ ' + (c.u ? 'New look' : 'Make unique') + '</button><button type="button" class="cp-link" data-a="ver" title="Another cut of this moment with its own look">＋ Version</button></div>' +
       '</div>';
@@ -2237,11 +2237,10 @@ function renderClips(){
     $('.clip-uq', el).addEventListener('click', function(e){
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.a === 'uq'){ c.u = uqMake(); c.made = 0; b.textContent = '✦ New look'; thumb(c, cv); toast('New look: its own crop, colors and title style'); return; }
-      var used = S.clips.map(function(x){ return x.hook; }), j = 0, h;
-      do { h = suggestHook(topic, i + 1 + j); j++; } while (used.indexOf(h) > -1 && j < HOOKS.length);
+      var h = c.hook || '';   // a version keeps this clip's title (none unless you added one)
       var jit = (Math.random() < 0.5 ? -1 : 1) * (0.6 + Math.random() * 1.4);
       var nc = { start:Math.max(0, Math.min(c.end - 5, c.start + jit)), end:Math.min(S.duration, Math.max(c.start + 6, c.end + (Math.random() - 0.5) * 2)), score:c.score, crop:c.crop, hook:h, picked:true, u:uqMake(), version:(c.version || 1) + 1 };
-      S.clips.splice(i + 1, 0, nc); renderClips(); toast('Added a version with its own cut, title and look');
+      S.clips.splice(i + 1, 0, nc); renderClips(); toast('Added a version with its own cut and look');
     });
     $('.clip-actions', el).addEventListener('click', function(e){
       var b = e.target.closest('button'); if (!b) return;
