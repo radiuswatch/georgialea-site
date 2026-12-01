@@ -1922,7 +1922,7 @@ function addVideos(list){
   if (skip) toast(skip + (skip > 1 ? ' files weren’t videos and were skipped' : ' file wasn’t a video and was skipped'));
   else if (!added) toast(vids.length > 1 ? 'Those videos are already in your list' : 'That video is already in your list');
   else if (S.qi >= 0) toast(added + ' video' + (added > 1 ? 's' : '') + ' added to your list');
-  if (S.qi < 0) useVideo(0); else renderQueue();
+  if (S.qi < 0){ useVideo(0); scrollToSettings(); } else renderQueue();
 }
 function useVideo(i){
   if (!S.queue[i]) return;
@@ -1948,7 +1948,7 @@ function removeVideo(i){
   if (i !== S.qi){ S.queue.splice(i, 1); if (i < S.qi) S.qi--; renderQueue(); return; }
   if (S.clips.length && !confirm('Remove “' + S.queue[i].file.name + '”? The moments found in it will be cleared. Clips you already exported stay in step 3.')) return;
   S.queue.splice(i, 1); S.qi = -1;
-  if (S.queue.length){ var n = Math.min(i, S.queue.length - 1); useVideo(n); goStage(1); toast('Video removed. Now on ' + S.queue[n].file.name); }
+  if (S.queue.length){ var n = Math.min(i, S.queue.length - 1); useVideo(n); goStage(1); scrollToSettings(); toast('Video removed. Now on ' + S.queue[n].file.name); }
   else { resetStep1(); goStage(1); toast('Video removed. Pick a video to clip.'); }
 }
 /** Every clip is posted or scheduled: open the next video in the list, or clear step 1 for a new one. Sent clips stay in step 3. */
@@ -1959,7 +1959,16 @@ function allSentBackToStart(){
   if (nx >= 0){ useVideo(nx); toast('All clips are posted or scheduled. Next up: ' + S.queue[nx].file.name); }
   else { resetStep1(); toast('All clips are posted or scheduled. Pick your next video.'); }
   goStage(1);
-  var st = document.getElementById('studio'); if (st) st.scrollIntoView({ behavior:'smooth' });
+  if (nx >= 0) scrollToSettings();
+  else { var st = document.getElementById('studio'); if (st) st.scrollIntoView({ behavior:'smooth' }); }
+}
+/** After a video is picked, scroll to its settings (clip length, how many clips, title), not the top of the Studio. */
+function scrollToSettings(){
+  setTimeout(function(){
+    var el = document.querySelector('#srcGrid .fields') || document.getElementById('srcGrid') || document.getElementById('studio'); if (!el) return;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - 90;
+    window.scrollTo({ top:Math.max(0, y), behavior:'smooth' });
+  }, 150);
 }
 function nextVideo(){
   for (var k = 1; k < S.queue.length; k++){ var j = (S.qi + k) % S.queue.length; if (!S.queue[j].done) return j; }
@@ -1978,8 +1987,8 @@ function renderQueue(){
     $('.nm', li).textContent = q.file.name;
     li.addEventListener('click', function(e){
       var b = e.target.closest('button');
-      if (!b){ if (i !== S.qi){ useVideo(i); goStage(1); } return; }
-      if (b.dataset.q === 'use'){ useVideo(i); goStage(1); }
+      if (!b){ if (i !== S.qi){ useVideo(i); goStage(1); scrollToSettings(); } return; }
+      if (b.dataset.q === 'use'){ useVideo(i); goStage(1); scrollToSettings(); }
       else removeVideo(i);
     });
     ol.appendChild(li);
@@ -1992,8 +2001,7 @@ function renderQueue(){
     $('b', el).textContent = S.queue[nx].file.name;
     $('button', el).addEventListener('click', function(){
       if (!S.clips.some(function(c){ return c.made; }) && !confirm('You haven’t exported any clips from this video yet. Go to the next video anyway?')) return;
-      useVideo(nx); goStage(1);
-      var st = document.getElementById('studio'); if (st) st.scrollIntoView({ behavior:'smooth' });
+      useVideo(nx); goStage(1); scrollToSettings();
     });
   });
 }
