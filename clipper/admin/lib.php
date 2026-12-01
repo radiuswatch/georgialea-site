@@ -49,6 +49,8 @@ function cn_admin_emails(): array {
 }
 
 function cn_config(): array {
+  // Read once per request (load, 2026-12-01): it was parsed from disk on every call, many times per request.
+  if (isset($GLOBALS['cn_config_cache'])) return $GLOBALS['cn_config_cache'];
   $c = cn_read('config.json', []);
   $c += [
     'admin_hash'   => '',
@@ -61,10 +63,10 @@ function cn_config(): array {
     'secret'       => '',
   ];
   if ($c['secret'] === '') { $c['secret'] = bin2hex(random_bytes(32)); cn_write('config.json', $c); }
-  return $c;
+  return $GLOBALS['cn_config_cache'] = $c;
 }
 
-function cn_save_config(array $c): void { cn_write('config.json', $c); }
+function cn_save_config(array $c): void { cn_write('config.json', $c); unset($GLOBALS['cn_config_cache']); }
 
 function cn_log(array $entry): void {
   if (!is_dir(CN_DATA)) mkdir(CN_DATA, 0700, true);
@@ -547,15 +549,24 @@ function cn_start_session(string $email): void {
   setcookie(CN_MEMBER_COOKIE, $token, ['expires' => $exp, 'path' => '/', 'secure' => str_starts_with(CN_SITE, 'https://'), 'httponly' => true, 'samesite' => 'Lax']);
 }
 
-/** The signed-in member (with a 5-minute cached Stripe lookup), or null. */
+/** The signed-in member (with a 20-minute cached Stripe lookup), or null.
+ * Load (2026-12-01): was 5 minutes, which meant 4+ Stripe calls per active member every 5 minutes. A forced
+ * refresh ($fresh, e.g. right after checkout) is allowed at most once a minute, and if Stripe is busy or down
+ * the last good answer is kept instead of signing the member out. */
 function cn_current_member(bool $fresh = false): ?array {
   $token = (string)($_COOKIE[CN_MEMBER_COOKIE] ?? '');
   if (!preg_match('/^[A-Za-z0-9_-]{30,}$/', $token)) return null;
   $f = cn_token_file('sessions', $token);
   $s = cn_json_file($f, null);
   if (!$s || ($s['exp'] ?? 0) < time()) { if (is_file($f)) unlink($f); return null; }
-  if ($fresh || empty($s['member']) || ($s['member_at'] ?? 0) < time() - 300) {
-    $s['member'] = cn_member_lookup($s['email']) ?? ['email' => $s['email'], 'active' => false, 'status' => 'none', 'plan' => '', 'plan_key' => '', 'customer_id' => ''];
+  $age = time() - (int)($s['member_at'] ?? 0);
+  if (empty($s['member']) || $age > 1200 || ($fresh && $age > 60)) {
+    try {
+      $s['member'] = cn_member_lookup($s['email']) ?? ['email' => $s['email'], 'active' => false, 'status' => 'none', 'plan' => '', 'plan_key' => '', 'customer_id' => ''];
+    } catch (Throwable $e) {
+      if (empty($s['member']) || $age > 86400) throw $e;   // nothing usable saved: let the caller report "unavailable"
+      return $s['member'];                                   // Stripe busy: keep the saved answer, try again next request
+    }
     $s['member_at'] = time();
     file_put_contents($f, json_encode($s), LOCK_EX);
   }
@@ -1774,7 +1785,47 @@ function cn_locked(string $file, callable $fn) {
  * Browsers with the cn_preview=1 cookie (set from the admin portal) still see the real site. */
 function cn_site_flag(): string { return dirname(__DIR__) . '/site-live.on'; }
 function cn_site_live(): bool { return is_file(cn_site_flag()); }
-function cn_waitlist(): array { $d = cn_read('waitlist.json', []); arsort($d); return $d; }
+/** Delete files that are no longer needed: rate-limit counters older than 2 days, sign-in links and codes
+ * older than 2 days, sessions untouched for longer than a session lasts. Runs at most once an hour. */
+function cn_cleanup_files(): void {
+  $mark = CN_DATA . '/cleanup.last';
+  if (is_file($mark) && filemtime($mark) > time() - 3600) return;
+  touch($mark);
+  $ttl = ['rate' => 2 * 86400, 'logins' => 2 * 86400, 'aff-logins' => 2 * 86400,
+          'sessions' => (CN_SESSION_DAYS + 1) * 86400, 'aff-sessions' => (CN_SESSION_DAYS + 1) * 86400];
+  foreach ($ttl as $dir => $age) {
+    $d = CN_DATA . '/' . $dir;
+    if (!is_dir($d)) continue;
+    foreach (new DirectoryIterator($d) as $f) {
+      if (!$f->isFile() || $f->getMTime() > time() - $age) continue;
+      @unlink($f->getPathname());   // the .lock files beside them too
+    }
+  }
+}
+
+/** Add the clicks saved in aff-clicks.jsonl to each affiliate's total, then start a fresh file. */
+function cn_aff_fold_clicks(): void {
+  $p = CN_DATA . '/aff-clicks.jsonl';
+  if (!is_file($p) || filesize($p) === 0) return;
+  $w = $p . '.' . bin2hex(random_bytes(4));
+  if (!@rename($p, $w)) return;   // another request is folding right now
+  usleep(200000);                  // let any append that opened the old file finish
+  $n = array_count_values(file($w, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+  cn_locked('affiliates.json', function (&$d) use ($n) {
+    foreach ($n as $code => $k) { $id = $d['codes'][$code] ?? null; if ($id) $d['by_id'][$id]['clicks'] = (int)($d['by_id'][$id]['clicks'] ?? 0) + $k; }
+  });
+  @unlink($w);
+}
+
+function cn_waitlist(): array {
+  $d = cn_read('waitlist.json', []);   // the older list, plus everyone added since (2026-12-01) in waitlist.jsonl
+  $p = CN_DATA . '/waitlist.jsonl';
+  if (is_file($p)) foreach (file($p, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $l) {
+    $j = json_decode($l, true);
+    if (is_array($j) && isset($j['e']) && !isset($d[$j['e']])) $d[(string)$j['e']] = (int)($j['t'] ?? 0);
+  }
+  arsort($d); return $d;
+}
 
 /** The affiliate's own single-use "50% off the first payment on any plan" code (Joseph, 2026-11-27).
  *  Made on their first dashboard visit and kept in affiliates.json; ['code' => '', 'used' => false] if Stripe is unreachable. */
@@ -2143,8 +2194,9 @@ function cn_member_data_id(string $email, string $cid): string {
   $map = cn_read('member-ids.json', []);
   if (!empty($map[$email])) return (string)$map[$email];
   $id = cn_find_old_customer($email) ?: $cid;
-  if ($id !== '') { $map[$email] = $id; cn_write('member-ids.json', $map); }
-  return $id;
+  if ($id === '') return $id;
+  // Load (2026-12-01): saved under a lock so parallel first logins don't drop each other's entries.
+  return (string)cn_locked('member-ids.json', function (&$d) use ($email, $id) { if (empty($d[$email])) $d[$email] = $id; return $d[$email]; });
 }
 /** The first customer id this email used, from the posting logs (which record both, oldest first). */
 function cn_find_old_customer(string $email): string {

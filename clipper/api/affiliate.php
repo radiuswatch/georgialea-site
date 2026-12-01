@@ -22,14 +22,14 @@ try {
     $code = strtolower((string)$_GET['click']);
     $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
     if (preg_match('/^[a-z0-9_-]{3,40}$/', $code) && cn_rate_ok('affclick:' . $code . ':' . $ip, 1)) {
-      cn_locked('affiliates.json', function (&$d) use ($code) {
-        $id = $d['codes'][$code] ?? null;
-        if ($id) { $d['by_id'][$id]['clicks'] = (int)($d['by_id'][$id]['clicks'] ?? 0) + 1; }
-      });
+      // Load (2026-12-01): one appended line per click; cn_aff_fold_clicks() adds them to the totals
+      // (on each dashboard view and every 5 minutes), so visits never wait on the affiliates file lock.
+      file_put_contents(CN_DATA . '/aff-clicks.jsonl', $code . "\n", FILE_APPEND | LOCK_EX);
     }
     cn_json_out(['ok' => true]);
   }
   if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+    try { cn_aff_fold_clicks(); } catch (Throwable $e) {}
     $a = cn_aff_current();
     if (!$a) cn_json_out(['ok' => false, 'signedIn' => false], 401);
     $s = cn_aff_summary($a);

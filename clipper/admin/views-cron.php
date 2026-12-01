@@ -8,6 +8,10 @@
  */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/lib.php';
+// Housekeeping (load, 2026-12-01), before the views work: add up affiliate link clicks, and clear
+// out old rate-limit, sign-in and session files so a big crowd can't fill the hosting file quota.
+try { cn_aff_fold_clicks(); } catch (Throwable $e) {}
+try { cn_cleanup_files(); } catch (Throwable $e) {}
 if ((string)(cn_config()['uploadpost_key'] ?? '') === '') exit(0);
 // Never let two runs overlap (a slow run could otherwise collide with the next one).
 $lock = fopen(CN_DATA . '/views-cron.lock', 'c');

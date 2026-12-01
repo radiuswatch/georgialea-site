@@ -106,7 +106,9 @@ function tr_record(string $dir, string $site, array $in, string $ownHost): bool 
   $d = "$dir/$site"; if (!is_dir($d)) @mkdir($d, 0750, true);
   $f = "$d/$day.json";
   $h = @fopen($f, 'c+'); if (!$h) return false;
-  flock($h, LOCK_EX);
+  // Load (2026-12-01): if another visit is being counted this instant, skip this one rather than queue.
+  // Under a big spike the counts run a little low; Cloudflare Web Analytics still counts every visit.
+  if (!flock($h, LOCK_EX | LOCK_NB)) { fclose($h); return false; }
   $j = json_decode(stream_get_contents($h) ?: '{}', true); if (!is_array($j)) $j = [];
   $j['v'] = ($j['v'] ?? 0) + 1;
   $j['pg'][$path] = ($j['pg'][$path] ?? 0) + 1;
