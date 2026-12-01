@@ -506,6 +506,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
       <a href="?view=site" class="<?= $view === 'site' ? 'on' : '' ?>">Site status</a>
       <a href="?view=log" class="<?= $view === 'log' ? 'on' : '' ?>">Notice log</a>
       <a href="?view=settings" class="<?= $view === 'settings' ? 'on' : '' ?>">Settings</a>
+      <a href="sso.php?go=appplanet" title="Open the App Planet USA admin, already signed in">Switch to App Planet ↗</a>
       <form method="post" class="inline"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><button class="btn" name="do" value="logout">Sign out</button></form>
     </nav>
   </header>
