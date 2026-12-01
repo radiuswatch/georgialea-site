@@ -197,6 +197,24 @@
    "caption": "#ad See how ClipNow works 👇 Turn long videos into short clips and post them everywhere at once. Try it free for 7 days 👉 {link} #ClipNow #Clipping",
    "src": "/campaign-post-explainer.mp4",
    "poster": "/campaign-post-explainer-poster.jpg"
+  },
+  {
+   "group": "Product promos",
+   "file": "clipnow-promo-week",
+   "title": "One Video, A Week of Clips",
+   "caption": "#ad One long video. A week of clips. ClipNow finds the best moments, writes the hooks, posts everywhere in one tap and schedules up to 60 days out. Try it free for 7 days 👉 {link} #ClipNow #Clipping #ContentCreator"
+  },
+  {
+   "group": "Product promos",
+   "file": "clipnow-promo-paid",
+   "title": "Get Paid to Clip",
+   "caption": "#ad Creators post paid campaigns and pay clippers for views. Find what's trending, clip it in your browser and post everywhere with ClipNow. Earnings depend on views and aren't guaranteed. Try it free for 7 days 👉 {link} #ClipNow #Clipping #SideHustle"
+  },
+  {
+   "group": "Product promos",
+   "file": "clipnow-promo-schedule",
+   "title": "Clip Once, Post All Week",
+   "caption": "#ad Clip once. Post all week. ClipNow spaces your clips out and posts them on time, even with your phone off. Try it free for 7 days 👉 {link} #ClipNow #Clipping #ContentCreator"
   }
  ]
 }

@@ -1,0 +1,18 @@
+# ClipNow product promos (Remotion)
+
+Three 60-second vertical promos, built with the open-source video-shotcraft skill (Remotion, real ClipNow screens):
+
+| Composition | File in clipper/promo/ | Angle | Music |
+|---|---|---|---|
+| ClipNowPromo  | clipnow-promo-week.mp4     | One long video, a week of clips | bgm-tech-house (123 BPM) |
+| ClipNowPromo2 | clipnow-promo-paid.mp4     | Get paid to clip (campaigns, with disclaimer) | tonight-hiphop (103 BPM) |
+| ClipNowPromo3 | clipnow-promo-schedule.mp4 | Clip once, post all week | house-vibez (122 BPM) |
+
+Rules applied: #ad on screen from the first frame, no prices, no earnings promises (every "paid" line carries
+"Earnings depend on views and aren't guaranteed."), ends on "The link is in my bio", no real people.
+
+Build: copy the video-shotcraft template deps (`npm ci`), put `public/` back together (footage cut from
+clipper/*explainer.mp4, `tex/home.png` = 3x capture of clipper/index.html with the affiliate banner cropped out,
+music from video-shotcraft assets/audio/bgm, Mixkit free licence), then
+`npx remotion render src/index.ts ClipNowPromo2 out/promo2.mp4` (add `--props=props-nobgm.json` for a no-music copy).
+Music cuts sit on the beat grid (`B()`, `B2()`, `B3()`).
