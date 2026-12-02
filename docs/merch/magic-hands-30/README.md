@@ -1,5 +1,7 @@
 # Magic Hands Shoeshine & Repair: 30th anniversary merch
 
+
+Founded 1996 (confirmed by Joseph, 2026-12-02).
 Customer: Magic Hands Shoeshine & Repair, Memphis. Slogan: "You can't close a deal with a dirty heel".
 
 ## Party full-shirt prints (the main set)
