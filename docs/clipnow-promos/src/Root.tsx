@@ -14,6 +14,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ClipNowPromo" component={Promo} durationInFrames={TOTAL} fps={30} width={1080} height={1920} defaultProps={{ bgm: true }} />
     <Composition id="ClipNowPromo2" component={Promo2} durationInFrames={TOTAL2} fps={30} width={1080} height={1920} defaultProps={{ bgm: true }} />
     <Composition id="ClipNowPromo3" component={Promo3} durationInFrames={TOTAL3} fps={30} width={1080} height={1920} defaultProps={{ bgm: true }} />
+    {Object.keys(NEW_BOOKS).filter((k) => !(k in BOOKS)).map((k) => (
+      <Composition key={'n' + k} id={'New-' + k} component={NewRelease as React.FC<any>} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} defaultProps={{ b: NEW_BOOKS[k], bgm: true }} />
+    ))}
     {Object.keys(BOOKS).map((k) => (
       <React.Fragment key={k}><Composition id={'Book-' + k} component={BookAd as React.FC<any>} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} defaultProps={{ b: BOOKS[k], bgm: true }} />
       <Composition id={'New-' + k} component={NewRelease as React.FC<any>} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} defaultProps={{ b: NEW_BOOKS[k], bgm: true }} /></React.Fragment>

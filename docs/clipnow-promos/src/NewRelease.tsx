@@ -67,4 +67,32 @@ export const NEW_BOOKS: Record<string, Book> = {
     theme: { bg: '#170812', bg2: '#3A1530', accent: '#EC93BC', text: '#F8EEF3', muted: '#C3A7B6', ink: '#2A0B1E' },
     music: 'audio/house-vibez.mp3', startFrom: 3, beat: 14.754,
   },
+  solomon1: {
+    id: 'solomon1', photo: 'book/solomon1-hook.jpg', face: 'book/solomon-face.jpg', name: 'Solomon Reed', tag: 'New book', price: '$9.99', url: 'appplanetusa.com/solomon/store', sub: 'Foods · herbs · a gentle 21-day plan',
+    hook: words('My grandmother kept a crock by the stove. Here is why.', ['crock'], ['stove.']),
+    coverLine: words('Root & Gut: The Old Ways to a Happier Gut.', ['Old', 'Ways'], ['Gut:']),
+    pages: [
+      { src: 'book/solomon1-p4.png', line: words('Safety first. Always.', ['Always.'], ['first.']) },
+      { src: 'book/solomon1-p8.png', line: words('The old-fashioned pantry.', ['old-fashioned'], ['The']) },
+      { src: 'book/solomon1-p11.png', line: words('Herbs with long traditions.', ['long', 'traditions.'], ['with']) },
+      { src: 'book/solomon1-p19.png', line: words('A gentle 21-day plan.', ['21-day'], ['gentle']) },
+    ],
+    note: 'Solomon is an AI-generated digital creator. Not medical advice. Always consult your physician.',
+    theme: { bg: '#0D1A12', bg2: '#1E3A26', accent: '#E0AE52', text: '#F4EFE2', muted: '#B4C0A8', ink: '#0D1A12' },
+    music: 'audio/house-vibez.mp3', startFrom: 3, beat: 14.754,
+  },
+  solomon2: {
+    id: 'solomon2', photo: 'book/solomon2-hook.jpg', face: 'book/solomon-face.jpg', name: 'Solomon Reed', tag: 'New book', price: '$9.99', url: 'appplanetusa.com/solomon/store', sub: '25 remedies · safety on every card',
+    hook: words('Long-forgotten remedies, with the safety notes our grandparents never had.', ['safety', 'notes'], ['remedies,']),
+    coverLine: words('25 Old-Time Remedies: Plant Wisdom for Everyday Comfort.', ['Plant', 'Wisdom'], ['Remedies:']),
+    pages: [
+      { src: 'book/solomon2-p3.png', line: words('Know when to call a doctor.', ['call', 'a', 'doctor.'], ['when']) },
+      { src: 'book/solomon2-p6.png', line: words('Eight simple old-time preparations.', ['old-time'], ['simple']) },
+      { src: 'book/solomon2-p10.png', line: words('One card for every remedy.', ['every', 'remedy.'], ['card']) },
+      { src: 'book/solomon2-p14.png', line: words('Who should avoid it, every time.', ['every', 'time.'], ['it,']) },
+    ],
+    note: 'Solomon is an AI-generated digital creator. Not medical advice. Always consult your physician.',
+    theme: { bg: '#0D1A12', bg2: '#2A2414', accent: '#E0AE52', text: '#F4EFE2', muted: '#B9B39A', ink: '#0D1A12' },
+    music: 'audio/tonight-hiphop.mp3', startFrom: 11, beat: 17.145,
+  },
 };
