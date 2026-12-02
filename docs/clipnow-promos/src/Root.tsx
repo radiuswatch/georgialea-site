@@ -4,6 +4,9 @@ import { Promo, TOTAL } from './Main';
 import { Promo2, TOTAL2 } from './Promo2';
 import { Promo3, TOTAL3 } from './Promo3';
 import { BookAd, BOOKS, BOOK_TOTAL } from './BookAd';
+import { ElenaDates, ElenaQ, ElenaTalk } from './ElenaAds';
+import { DariusFlags, DariusPlan, DariusTen } from './DariusAds';
+import { ZuriFood, ZuriMoves, ZuriTwenty } from './ZuriAds';
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -13,5 +16,14 @@ export const RemotionRoot: React.FC = () => (
     {Object.keys(BOOKS).map((k) => (
       <Composition key={k} id={'Book-' + k} component={BookAd as React.FC<any>} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} defaultProps={{ b: BOOKS[k], bgm: true }} />
     ))}
+    <Composition id="Elena-tonight" component={ElenaQ} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Elena-dates" component={ElenaDates} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Elena-talk" component={ElenaTalk} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Darius-flags" component={DariusFlags} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Darius-ten" component={DariusTen} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Darius-plan" component={DariusPlan} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Zuri-twenty" component={ZuriTwenty} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Zuri-moves" component={ZuriMoves} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Zuri-food" component={ZuriFood} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
   </>
 );

@@ -22,3 +22,12 @@ Music cuts sit on the beat grid (`B()`, `B2()`, `B3()`).
 Zuri $9.99 / Darius $6.66 / Elena $3.33 (Dec 2026 prices). Real cover + pages rendered from each book's PDF
 (`pdftoppm -r 170`), creator photo, price, link-in-bio, `#ad · AI-generated creator`, per-book disclaimer.
 Finished files: `book-ads/`. Re-encode masters to ~2.3 Mbps so posting files stay under ~10 MB.
+
+## Creator book ads, set 2 (Dec 2, 2026) — src/ElenaAds.tsx, src/DariusAds.tsx, src/ZuriAds.tsx
+
+Three 30 s ads per creator, every line taken from that creator's book. Compositions: Elena-tonight / Elena-dates /
+Elena-talk, Darius-flags / Darius-ten / Darius-plan, Zuri-twenty / Zuri-moves / Zuri-food. Finished files live in each
+creator's Library (portal-data/creators, items #33–41) and gallery folder (ai-creators/<creator>/<creator>-book-*.mp4).
+Music adds cat-walk and g-eazy-nba-type (Mixkit, trimmed to start on a beat: startFrom 451 frames).
+Caption gotcha: the portal's rules check refuses any caption containing the word "therapy" (even "Not therapy"), so
+Elena's captions say "For everyday connection between partners." The on-screen disclaimer keeps the book's wording.

@@ -5,13 +5,13 @@ import React from 'react';
 import { AbsoluteFill, Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame } from 'remotion';
 import { EASE, mix, ramp, softShadow } from './Polish';
 
-const SERIF = 'Georgia, "Liberation Serif", serif';
-const SANS = 'Inter, "Liberation Sans", Arial, sans-serif';
-const MONO = '"JetBrains Mono", monospace';
-const clamp = { extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const };
+export const SERIF = 'Georgia, "Liberation Serif", serif';
+export const SANS = 'Inter, "Liberation Sans", Arial, sans-serif';
+export const MONO = '"JetBrains Mono", monospace';
+export const clamp = { extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const };
 
-type W = { t: string; a?: boolean; br?: boolean };
-const words = (s: string, accent: string[] = [], br: string[] = []): W[] => s.split(' ').map((t) => ({ t, a: accent.includes(t), br: br.includes(t) }));
+export type W = { t: string; a?: boolean; br?: boolean };
+export const words = (s: string, accent: string[] = [], br: string[] = []): W[] => s.split(' ').map((t) => ({ t, a: accent.includes(t), br: br.includes(t) }));
 
 export type Book = {
   id: string; photo: string; name: string; tag: string; hook: W[]; coverLine: W[];
@@ -21,7 +21,7 @@ export type Book = {
 };
 export const BOOK_TOTAL = 900;
 
-const Press: React.FC<{ w: W[]; start: number; size: number; color: string; accent: string; align?: 'left' | 'center'; each?: number }> = ({ w, start, size, color, accent, align = 'center', each = 4 }) => {
+export const Press: React.FC<{ w: W[]; start: number; size: number; color: string; accent: string; align?: 'left' | 'center'; each?: number }> = ({ w, start, size, color, accent, align = 'center', each = 4 }) => {
   const f = useCurrentFrame();
   return (
     <div style={{ fontFamily: SERIF, fontSize: size, lineHeight: 1.1, color, letterSpacing: '-0.015em', display: 'flex', flexWrap: 'wrap', justifyContent: align === 'center' ? 'center' : 'flex-start', columnGap: '0.24em' }}>
@@ -38,12 +38,12 @@ const Press: React.FC<{ w: W[]; start: number; size: number; color: string; acce
   );
 };
 
-const Exit: React.FC<{ d: number; children: React.ReactNode }> = ({ d, children }) => {
+export const Exit: React.FC<{ d: number; children: React.ReactNode }> = ({ d, children }) => {
   const f = useCurrentFrame(); const o = ramp(f, d - 7, 7, EASE.exit);
   return <AbsoluteFill style={{ opacity: 1 - o, transform: `translateY(${-o * 40}px) scale(${1 - o * 0.04})` }}>{children}</AbsoluteFill>;
 };
 
-const Stage: React.FC<{ b: Book; children?: React.ReactNode; glowY?: number }> = ({ b, children, glowY = 35 }) => (
+export const Stage: React.FC<{ b: Book; children?: React.ReactNode; glowY?: number }> = ({ b, children, glowY = 35 }) => (
   <AbsoluteFill style={{ background: `linear-gradient(180deg, ${b.theme.bg2} 0%, ${b.theme.bg} 60%)` }}>
     <AbsoluteFill style={{ background: `radial-gradient(1000px 800px at 50% ${glowY}%, ${b.theme.accent}26, transparent 70%)` }} />
     {children}
@@ -51,7 +51,7 @@ const Stage: React.FC<{ b: Book; children?: React.ReactNode; glowY?: number }> =
 );
 
 // ── 1 · Hook: the creator's photo, slow push, hook line ──
-const Hook: React.FC<{ b: Book; d: number }> = ({ b, d }) => {
+export const Hook: React.FC<{ b: Book; d: number }> = ({ b, d }) => {
   const f = useCurrentFrame();
   const z = mix(1.12, 1.0, ramp(f, 0, d, EASE.smooth));
   return (
@@ -139,7 +139,7 @@ const Roll: React.FC<{ ch: string; delay: number; size: number }> = ({ ch, delay
   return (<span style={{ display: 'inline-block', height: size, overflow: 'hidden' }}><span style={{ display: 'block', transform: `translateY(${-off}px)` }}>
     {(DIG + DIG).split('').map((x, j) => <span key={j} style={{ display: 'block', height: size, lineHeight: `${size}px` }}>{x}</span>)}</span></span>);
 };
-const Price: React.FC<{ b: Book; d: number }> = ({ b }) => {
+export const Price: React.FC<{ b: Book; d: number }> = ({ b }) => {
   const f = useCurrentFrame();
   const c = spring({ frame: f, fps: 30, config: { damping: 15, stiffness: 90 } });
   const SZ = 230;
@@ -161,7 +161,7 @@ const Price: React.FC<{ b: Book; d: number }> = ({ b }) => {
 };
 
 // ── 5 · Outro: photo + link in bio ──
-const Outro: React.FC<{ b: Book }> = ({ b }) => {
+export const Outro: React.FC<{ b: Book }> = ({ b }) => {
   const f = useCurrentFrame();
   const p = spring({ frame: f, fps: 30, config: { damping: 13, stiffness: 140 } });
   const bio = ramp(f, 10, 16, EASE.overshoot);
