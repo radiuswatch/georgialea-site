@@ -31,3 +31,11 @@ creator's Library (portal-data/creators, items #33–41) and gallery folder (ai-
 Music adds cat-walk and g-eazy-nba-type (Mixkit, trimmed to start on a beat: startFrom 451 frames).
 Caption gotcha: the portal's rules check refuses any caption containing the word "therapy" (even "Not therapy"), so
 Elena's captions say "For everyday connection between partners." The on-screen disclaimer keeps the book's wording.
+
+## New Release promos (Dec 2, 2026) — src/NewRelease.tsx, compositions New-zuri / New-darius / New-elena
+
+30 s BookAd grammar for the three new books (OMAD reset, Old Money & the New Money System, Becoming a Wife in 2027) with a
+gold "NEW RELEASE" ribbon across the top-right corner from frame 0 (thumbnails show the first frame). Hook = the new
+Higgsfield cover photo (`book/<c>2-hook.jpg`), pages rendered from the PDFs at -r 170 (`book/<c>2-pN.png`), outro circle =
+the creator's usual photo (`face`). The on-screen link is the author's store (appplanetusa.com/<c>/store) because each video
+is posted on ALL three creators' accounts (cross-promotion). Finished files: `new-release/`.

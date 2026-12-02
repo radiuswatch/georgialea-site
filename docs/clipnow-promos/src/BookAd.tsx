@@ -17,6 +17,7 @@ export type Book = {
   id: string; photo: string; name: string; tag: string; hook: W[]; coverLine: W[];
   pages: { src: string; line: W[] }[]; price: string; sub: string; url: string; note: string;
   theme: { bg: string; bg2: string; accent: string; text: string; muted: string; ink: string };
+  face?: string;   // outro circle photo (defaults to photo)
   music: string; startFrom: number; beat: number;   // beat = frames per beat, music trimmed so frame 0 is a beat
 };
 export const BOOK_TOTAL = 900;
@@ -170,7 +171,7 @@ export const Outro: React.FC<{ b: Book }> = ({ b }) => {
     <Stage b={b} glowY={38}>
       <AbsoluteFill style={{ alignItems: 'center' }}>
         <div style={{ marginTop: 330, width: 380, height: 380, borderRadius: '50%', overflow: 'hidden', border: `6px solid ${b.theme.accent}`, transform: `scale(${mix(0.6, 1, p)})`, opacity: Math.min(1, p * 2), boxShadow: softShadow(40, { color: '#000000', strength: 2 }) }}>
-          <Img src={staticFile(b.photo)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 12%' }} />
+          <Img src={staticFile(b.face ?? b.photo)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 12%' }} />
         </div>
         <div style={{ marginTop: 40, fontFamily: SERIF, fontSize: 84, color: b.theme.text, opacity: ramp(f, 2, 8, EASE.out) }}>{b.name}</div>
         <div style={{ marginTop: 50, opacity: Math.min(1, ramp(f, 10, 8, EASE.out)), transform: `translateY(${(1 - bio) * 40 + bob}px) scale(${mix(0.85, 1, bio)})`, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
