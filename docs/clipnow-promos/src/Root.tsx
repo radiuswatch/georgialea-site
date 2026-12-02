@@ -5,6 +5,8 @@ import { Promo2, TOTAL2 } from './Promo2';
 import { Promo3, TOTAL3 } from './Promo3';
 import { BookAd, BOOKS, BOOK_TOTAL } from './BookAd';
 import { NewRelease, NEW_BOOKS } from './NewRelease';
+import { MeetSolomon, MEETS, MEET_TOTAL } from './MeetSolomon';
+import { SOL_ADS } from './SolomonAds';
 import { ElenaDates, ElenaFuture, ElenaNotice, ElenaPause, ElenaQ, ElenaTalk } from './ElenaAds';
 import { DariusFlags, DariusPlan, DariusTen } from './DariusAds';
 import { ZuriFood, ZuriMoves, ZuriTwenty } from './ZuriAds';
@@ -14,6 +16,12 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="ClipNowPromo" component={Promo} durationInFrames={TOTAL} fps={30} width={1080} height={1920} defaultProps={{ bgm: true }} />
     <Composition id="ClipNowPromo2" component={Promo2} durationInFrames={TOTAL2} fps={30} width={1080} height={1920} defaultProps={{ bgm: true }} />
     <Composition id="ClipNowPromo3" component={Promo3} durationInFrames={TOTAL3} fps={30} width={1080} height={1920} defaultProps={{ bgm: true }} />
+    {Object.keys(SOL_ADS).map((k) => (
+      <Composition key={'s' + k} id={'Sol-' + k} component={BookAd as React.FC<any>} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} defaultProps={{ b: SOL_ADS[k], bgm: true }} />
+    ))}
+    {Object.keys(MEETS).map((k) => (
+      <Composition key={'m' + k} id={'Meet-' + k} component={MeetSolomon as React.FC<any>} durationInFrames={MEET_TOTAL} fps={30} width={1080} height={1920} defaultProps={{ m: MEETS[k], bgm: true }} />
+    ))}
     {Object.keys(NEW_BOOKS).filter((k) => !(k in BOOKS)).map((k) => (
       <Composition key={'n' + k} id={'New-' + k} component={NewRelease as React.FC<any>} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} defaultProps={{ b: NEW_BOOKS[k], bgm: true }} />
     ))}

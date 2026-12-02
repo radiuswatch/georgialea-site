@@ -39,3 +39,6 @@ gold "NEW RELEASE" ribbon across the top-right corner from frame 0 (thumbnails s
 Higgsfield cover photo (`book/<c>2-hook.jpg`), pages rendered from the PDFs at -r 170 (`book/<c>2-pN.png`), outro circle =
 the creator's usual photo (`face`). The on-screen link is the author's store (appplanetusa.com/<c>/store) because each video
 is posted on ALL three creators' accounts (cross-promotion). Finished files: `new-release/`.
+
+## Solomon promos (Dec 2, 2026)
+src/MeetSolomon.tsx (Meet-v1..v3, 20 s, forest photos + his 2 books) and src/SolomonAds.tsx (Sol-kitchen/herbs/forgotten/safety, 30 s BookAd, lines from his books). Finished files: solomon/.
