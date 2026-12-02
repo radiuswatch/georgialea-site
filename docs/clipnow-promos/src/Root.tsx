@@ -4,7 +4,7 @@ import { Promo, TOTAL } from './Main';
 import { Promo2, TOTAL2 } from './Promo2';
 import { Promo3, TOTAL3 } from './Promo3';
 import { BookAd, BOOKS, BOOK_TOTAL } from './BookAd';
-import { ElenaDates, ElenaQ, ElenaTalk } from './ElenaAds';
+import { ElenaDates, ElenaFuture, ElenaNotice, ElenaPause, ElenaQ, ElenaTalk } from './ElenaAds';
 import { DariusFlags, DariusPlan, DariusTen } from './DariusAds';
 import { ZuriFood, ZuriMoves, ZuriTwenty } from './ZuriAds';
 
@@ -25,5 +25,8 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="Zuri-twenty" component={ZuriTwenty} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="Zuri-moves" component={ZuriMoves} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
     <Composition id="Zuri-food" component={ZuriFood} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Elena-notice" component={ElenaNotice} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Elena-future" component={ElenaFuture} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
+    <Composition id="Elena-pause" component={ElenaPause} durationInFrames={BOOK_TOTAL} fps={30} width={1080} height={1920} />
   </>
 );

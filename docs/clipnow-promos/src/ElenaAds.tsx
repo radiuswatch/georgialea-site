@@ -203,3 +203,121 @@ const E3: Book = { ...E, hook: words('Most fights are about not feeling heard.',
 export const ElenaQ: React.FC = () => <AdFrame b={E1} body={QBody} />;
 export const ElenaDates: React.FC = () => <AdFrame b={E2} body={DatesBody} />;
 export const ElenaTalk: React.FC = () => <AdFrame b={E3} body={TalkBody} />;
+
+// ═══════ Set 2 (Dec 2): three more angles from the book ═══════
+// Ad 4 · Week 1 "Notice each other": the seven real questions, one per beat, then the week's line
+const WEEK1: [string, string][] = [
+  ['Day 1', "What's one small thing I did recently that you liked?"], ['Day 2', 'When did you first know you liked me?'],
+  ['Day 3', 'What are you proud of yourself for this month?'], ['Day 4', "What's a little thing that makes you feel cared for?"],
+  ['Day 5', "What's your favorite memory of us from this year?"], ['Day 6', "What's one of my habits you secretly like?"], ['Day 7', 'What made you smile this week?'],
+];
+const NoticeBody: React.FC<{ d: number }> = ({ d }) => {
+  const f = useCurrentFrame();
+  const each = Math.round(3 * E4.beat);
+  const listEnd = 12 + WEEK1.length * each;
+  const q = ramp(f, listEnd + 10, 14, EASE.out);
+  return (
+    <Stage b={E4} glowY={45}>
+      <Head eb="Week 1" w={words('Notice each other.', ['each', 'other.'], [])} />
+      <div style={{ opacity: 1 - q * 0.8, filter: `blur(${q * 3}px)` }}>
+        {WEEK1.map(([day, t], k) => {
+          const at = 12 + k * each; if (f < at) return null;
+          const r = ramp(f, at, 12, EASE.overshoot);
+          return (
+            <div key={k} style={{ position: 'absolute', left: 70, right: 70, top: 520 + k * 128, display: 'flex', gap: 24, alignItems: 'baseline', opacity: Math.min(1, ramp(f, at, 6, EASE.out)), transform: `translateX(${(1 - r) * 60}px)` }}>
+              <span style={{ width: 110, flexShrink: 0, fontFamily: MONO, fontWeight: 700, fontSize: 28, color: T.accent }}>{day.toUpperCase()}</span>
+              <span style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 44, lineHeight: 1.15, color: T.text }}>{t}</span>
+            </div>
+          );
+        })}
+      </div>
+      {q > 0 && (
+        <AbsoluteFill style={{ justifyContent: 'center', padding: '0 80px', opacity: q }}>
+          <div style={{ marginTop: 260 }}>
+            <Sequence from={listEnd + 10} layout="none"><Press w={words('Small, specific appreciation is the fastest way to feel close again.', ['feel', 'close', 'again.'], ['appreciation'])} start={0} size={86} color={T.text} accent={T.accent} /></Sequence>
+            <div style={{ textAlign: 'center', fontFamily: MONO, fontSize: 26, letterSpacing: '0.16em', color: T.muted, marginTop: 30 }}>FROM THE WORKBOOK</div>
+          </div>
+        </AbsoluteFill>
+      )}
+    </Stage>
+  );
+};
+
+// Ad 5 · Week 4 "Build your future": question + habit cards (same card-flip grammar as Ad 1)
+const WEEK4 = [
+  { day: 'Day 22', q: 'Where do you see us one year from now?', h: 'Write three shared goals.' },
+  { day: 'Day 23', q: 'What does "being a team" mean to you?', h: 'Tackle one small task together, start to finish.' },
+  { day: 'Day 27', q: "What's a hard time we got through together?", h: 'Thank them for how they showed up.' },
+  { day: 'Day 28', q: 'What do you want our home to feel like?', h: 'Change one small thing at home together.' },
+];
+const FutureBody: React.FC<{ d: number }> = ({ d }) => {
+  const f = useCurrentFrame();
+  const step = Math.floor((d - 10) / WEEK4.length);
+  const i = Math.min(WEEK4.length - 1, Math.floor(f / step));
+  const lf = f - i * step;
+  const flip = spring({ frame: lf, fps: 30, config: { damping: 15, stiffness: 110 } });
+  const out = i < WEEK4.length - 1 ? ramp(lf, step - 10, 10, EASE.exit) : 0;
+  const ry = mix(-90, 0, flip) + out * 90;
+  const x = WEEK4[i];
+  const hab = ramp(lf, 30, 12, EASE.out);
+  return (
+    <Stage b={E5} glowY={50}>
+      <Head eb="Week 4 · Build your future" w={words("You're a team. Plan like one.", ['Plan', 'like', 'one.'], ['team.'])} />
+      <div style={{ position: 'absolute', left: 70, right: 70, top: 640, height: 760, perspective: 2000 }}>
+        <div style={{ position: 'absolute', inset: 0, transform: `rotateY(${ry}deg)`, borderRadius: 34, background: `linear-gradient(165deg, ${T.bg2}, #24091C)`, border: `1px solid ${T.accent}55`,
+          boxShadow: softShadow(50, { color: '#000000', strength: 2.4 }), padding: '60px', boxSizing: 'border-box', opacity: Math.abs(ry) > 88 ? 0 : 1 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: MONO, fontSize: 30, letterSpacing: '0.16em', color: T.accent, textTransform: 'uppercase' }}>
+            <span>{x.day}</span><span style={{ color: T.muted }}>Ask each other</span>
+          </div>
+          <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 74, lineHeight: 1.15, color: T.text, marginTop: 46 }}>“{x.q}”</div>
+          <div style={{ position: 'absolute', left: 60, right: 60, bottom: 60, opacity: hab, transform: `translateY(${(1 - hab) * 20}px)` }}>
+            <div style={{ height: 2, background: `${T.accent}55`, marginBottom: 30 }} />
+            <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: '0.16em', color: T.accent, textTransform: 'uppercase' }}>Small habit today</div>
+            <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 42, lineHeight: 1.25, color: T.text, marginTop: 14 }}>{x.h}</div>
+          </div>
+        </div>
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 1470, textAlign: 'center', fontFamily: MONO, fontSize: 26, letterSpacing: '0.14em', color: T.muted }}>4 WEEKS · NOTICE · TALK · PLAY · BUILD</div>
+    </Stage>
+  );
+};
+
+// Ad 6 · "Take a pause": the pause-word steps, then "Not today"
+const PAUSE = [['Use your pause word', 'Agree on one word together (Day 14).'], ['Take 20 minutes apart', 'Do something calming.'], ['Come back and finish', 'The talk, not the fight.']];
+const PauseBody: React.FC<{ d: number }> = ({ d }) => {
+  const f = useCurrentFrame();
+  const P1 = Math.round(d * 0.55);
+  const lf = f - P1;
+  return (
+    <Stage b={E6} glowY={48}>
+      {f < P1 ? (<>
+        <Head eb="Tools for hard talks" w={words('If voices rise, take a pause.', ['take', 'a', 'pause.'], ['rise,'])} />
+        {PAUSE.map(([a, b], k) => {
+          const at = 14 + k * Math.round(2 * E6.beat); const r = ramp(f, at, 14, EASE.overshoot);
+          return f < at ? null : (
+            <div key={k} style={{ position: 'absolute', left: 70, right: 70, top: 620 + k * 240, display: 'flex', gap: 34, alignItems: 'flex-start', opacity: Math.min(1, ramp(f, at, 8, EASE.out)), transform: `scale(${mix(0.9, 1, r)})`, transformOrigin: '0 50%' }}>
+              <div style={{ width: 96, height: 96, borderRadius: 48, background: T.accent, color: T.ink, fontFamily: SANS, fontWeight: 800, fontSize: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>{k + 1}</div>
+              <div><div style={{ fontFamily: SANS, fontWeight: 700, fontSize: 54, color: T.text }}>{a}</div><div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 40, color: T.muted, marginTop: 8 }}>{b}</div></div>
+            </div>
+          );
+        })}
+      </>) : (<>
+        <Head eb="Not today" w={words('Big topics go better when you are both rested and fed.', ['rested', 'and', 'fed.'], ['better'])} />
+        <div style={{ position: 'absolute', left: 70, right: 70, top: 760, padding: '40px 46px', borderRadius: 30, background: T.bg2, border: `1px solid ${T.accent}66`,
+          opacity: ramp(lf, 30, 12, EASE.out), transform: `translateY(${(1 - ramp(lf, 30, 14, EASE.overshoot)) * 40}px)`, boxShadow: softShadow(30, { color: '#000000', strength: 2 }) }}>
+          <div style={{ fontFamily: SERIF, fontStyle: 'italic', fontSize: 64, lineHeight: 1.2, color: T.text }}>“Can we talk about this tonight at 8?”</div>
+          <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 38, color: T.accent, marginTop: 24 }}>is a good answer.</div>
+        </div>
+      </>)}
+      <Note text="Everyday connection for couples who feel safe together. Not therapy or counseling." at={8} />
+    </Stage>
+  );
+};
+
+const E4: Book = { ...E, hook: words('When did you last notice the little things?', ['little', 'things?'], ['notice']), music: 'audio/bgm-tech-house.mp3', startFrom: 454, beat: 14.63 };
+const E5: Book = { ...E, photo: 'book/elena-cover-photo.jpg', hook: words("You're a team. This week, plan like one.", ['plan', 'like', 'one.'], ['team.']), music: 'audio/tonight-hiphop.mp3', startFrom: 11, beat: 17.145 };
+const E6: Book = { ...E, hook: words('When voices rise, try a pause word.', ['pause', 'word.'], ['rise,']), music: 'audio/cat-walk.mp3', startFrom: 451, beat: 13.847 };
+
+export const ElenaNotice: React.FC = () => <AdFrame b={E4} body={NoticeBody} />;
+export const ElenaFuture: React.FC = () => <AdFrame b={E5} body={FutureBody} />;
+export const ElenaPause: React.FC = () => <AdFrame b={E6} body={PauseBody} />;
