@@ -9,7 +9,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    it hosts the hourly Card Designer task.
 3. After any change: commit it here (ClipNow) or add a PLAYBOOK section (App Planet USA, cards, GALEA), and save MASTER.md /
    PLAYBOOK.md back to Drive.
-4. Server helpers (list/read/save/upload through cPanel) are in `tools/cpanel/` (see its README). Anything kept only in a
+4. **Standing rule (Joseph, 2026-12-02): "Always update main at the end of each session."** Work happens on a `claude/…`
+   branch; when a session's work is committed and pushed, also fast-forward `main` to it (`git push origin HEAD:main`).
+   Fast-forward only: if `main` has commits the branch lacks, merge them in first; never force-push `main`.
+5. Server helpers (list/read/save/upload through cPanel) are in `tools/cpanel/` (see its README). Anything kept only in a
    session's scratchpad is lost when the session ends: put tools and sources in this repo, notes in MASTER.md / PLAYBOOK.md.
 
 ## Golden rules for live sites
