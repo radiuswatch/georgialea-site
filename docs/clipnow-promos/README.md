@@ -16,3 +16,9 @@ clipper/*explainer.mp4, `tex/home.png` = 3x capture of clipper/index.html with t
 music from video-shotcraft assets/audio/bgm, Mixkit free licence), then
 `npx remotion render src/index.ts ClipNowPromo2 out/promo2.mp4` (add `--props=props-nobgm.json` for a no-music copy).
 Music cuts sit on the beat grid (`B()`, `B2()`, `B3()`).
+
+## AI creator book ads (30 s) — composition `Book-<creator>`, src/BookAd.tsx
+
+Zuri $9.99 / Darius $6.66 / Elena $3.33 (Dec 2026 prices). Real cover + pages rendered from each book's PDF
+(`pdftoppm -r 170`), creator photo, price, link-in-bio, `#ad · AI-generated creator`, per-book disclaimer.
+Finished files: `book-ads/`. Re-encode masters to ~2.3 Mbps so posting files stay under ~10 MB.

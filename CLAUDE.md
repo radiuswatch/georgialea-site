@@ -9,6 +9,8 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    it hosts the hourly Card Designer task.
 3. After any change: commit it here (ClipNow) or add a PLAYBOOK section (App Planet USA, cards, GALEA), and save MASTER.md /
    PLAYBOOK.md back to Drive.
+4. Server helpers (list/read/save/upload through cPanel) are in `tools/cpanel/` (see its README). Anything kept only in a
+   session's scratchpad is lost when the session ends: put tools and sources in this repo, notes in MASTER.md / PLAYBOOK.md.
 
 ## Golden rules for live sites
 1. **Sync before you edit.** Download the live file and compare it with this repo. If the server has changes the repo doesn't,
