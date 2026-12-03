@@ -33,6 +33,9 @@ For every ad made with real-looking people (not the Clipper U cartoon cast):
 - If a real-people ad ever needs someone to speak on camera, treat that person as a new character: send the owner a voice audition first.
 - **Word-of-mouth ads (ads 7-8, Nov 25, 2026):** people pass the news by whispering behind a hand or showing their phone; a speech bubble "You know ClipNow is live?" pops up each time and Evie narrates where it is (barbershop, coffee shop, locker room…). Builder: `launch-ads/real-source/rbuild78.py`.
 
+## All videos: always 1080p (owner rule, Dec 3, 2026)
+- Joseph: "Always 1080P make it a rule." Every generated video shot (every brand: ClipNow, Dog Lovers, Cat Lovers, creators) is made at 1080p. Never quote or offer a cheaper 720p/480p option.
+
 ## All ads: text and prices (owner rule, Nov 27, 2026)
 - No prices in ads (not on screen, not in the narration). People see prices on the website.
 - No word ever falls to a third line. Write every headline line by line (two lines at most) and keep each line whole,
