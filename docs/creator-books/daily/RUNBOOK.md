@@ -3,6 +3,10 @@
 Joseph (2026-12-03): "create 2 books and poster every day for the next 30 days dogs and cats making them all very different".
 Approved: **"Go 3390"** for 30-page books. Do not spend beyond it.
 
+**Cut to 1 week (Joseph, 2026-12-03: "Cut the books to 1 week to save credits for now"): only days 1-7 (Dec 3-9) are made.
+Budget for the week: 791 credits (7 x 113). After day 7, tell Joseph the week is finished and delete the daily scheduled task.
+Days 8-30 stay in plan.py in case Joseph restarts the run.**
+
 Each day **N** (day 1 = Dec 3, day 30 = Jan 1) makes:
 - one Dog Lovers book `doglovers{5+N}`;
 - one Cat Lovers book `catlovers{2+N}`;
@@ -21,7 +25,7 @@ Redos come out of the same 3390. Allow at most 4 page redos a day. If a day woul
 ## Steps for day N
 1. **Check the ledger.**
    - Read `ledger.json`. If day N is already done, stop.
-   - If all 30 days are done, tell Joseph and delete the daily scheduled task.
+   - If day 7 is done (or N > 7), tell Joseph the week is finished and delete the daily scheduled task.
    - Check the Higgsfield balance: you need at least 120 credits.
 2. **Write the page subjects.**
    - `python3 make.py N info` shows the two books.
