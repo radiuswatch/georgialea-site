@@ -11,3 +11,7 @@ Joseph: "I don't think we have it were the parents can add photos of the kid and
 ## Sign-in button (2026-12-03)
 Joseph: "there isn't a login button on the store". Store and personalized pages now show a white "🔑 Sign in · My orders" button in the header
 (portal-creator-store-signin.diff). Backup: site-backups/creator-store-2026-12-03-before-signin-button.php.
+
+## Saved-under email note (2026-12-03)
+Joseph bought with one email but signed in to My orders with another. The thank-you page now says "Your order is saved under <email>. Sign in to My orders with this email";
+the empty My orders page tells buyers to sign in with the email from their receipt. Backups: site-backups/*-2026-12-03-before-saved-email-note.php.

@@ -1,0 +1,11 @@
+--- pre.php	2026-12-03 15:34:35.856732519 +0000
++++ mo-new.php	2026-12-03 15:34:21.066910008 +0000
+@@ -53,7 +53,7 @@
+   uasort($sales, fn($a, $b) => strcmp($b['date'], $a['date']));
+   $PO = cs_pers_orders();
+   echo '<div class="acts">' . (!empty($L['pers']) ? '<a class="btn" href="/' . h($cid) . '/personalized/">🎁 Make a new personalized book</a>' : '') . '<a class="btn alt" href="/' . h($cid) . '/store/">Shop the store</a></div>';
+-  if (!$sales) echo '<p class="msg">No orders for ' . h($me) . ' yet. When you buy something with this email, it shows up here.</p>';
++  if (!$sales) echo '<p class="msg">No orders for ' . h($me) . ' yet. When you buy something with this email, it shows up here.<br><small>Already bought something? Sign out and sign in with the email you used at checkout. It\'s on your receipt (Apple Pay and Link can use a different email than you expect).</small></p>';
+   foreach ($sales as $sid => $x) {
+     $po = !empty($x['pers']) ? ($PO[$x['pers']] ?? null) : null; $making = !empty($x['pers']) && empty($x['pfile']);
+     echo '<div class="ord"><div><h3>' . h($x['product']) . ($x['pers'] ?? '' ? ($making ? '<span class="st mk">Being made</span>' : '<span class="st ok">Ready</span>') : '') . '</h3>'

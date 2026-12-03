@@ -1,0 +1,18 @@
+--- pre.php	2026-12-03 15:34:34.328732464 +0000
++++ dl-new.php	2026-12-03 15:34:21.066813761 +0000
+@@ -47,12 +47,14 @@
+ <title><?= $sale ? 'Your download' : 'Download' ?> | App Planet USA</title>
+ <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.55 Inter,system-ui,sans-serif;background:<?= h($L['bg'] ?? '#111') ?>;color:#f6efe9;padding:16px}
+ main{max-width:460px;text-align:center}h1{font-size:26px;margin:0 0 8px}a.btn{display:inline-block;margin:16px 0 8px;padding:15px 26px;border-radius:14px;background:<?= h($L['accent'] ?? '#31C971') ?>;color:#160b08;font-weight:800;text-decoration:none}
+-p{opacity:.9}small{opacity:.7}</style></head><body><main>
++p{opacity:.9}small{opacity:.7}.saved{background:#fff2;border:1px solid #fff4;border-radius:12px;padding:10px 12px;opacity:1}</style></head><body><main>
+ <?php if ($sale && !empty($making)): ?><h1>Thank you! 🎉</h1><p>We're making <b><?= h($sale['product']) ?></b> from your photos now.</p>
++<p class="saved">📧 Your order is saved under <b><?= h($sale['email']) ?></b>.<br>Sign in to <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a> with this email to see it anytime.</p>
+ <p>Within <?= CS_PERS_HOURS ?> hours we'll email <?= h($sale['email']) ?> a one-time link to download the finished PDF.</p>
+ <p><small>Print it at home, or upload it to a print shop (Staples, Office Depot, FedEx Office) for a bound paperback. Questions? Reply to your receipt email.</small></p>
+ <?php if ($c): ?><p><small>Your orders are always in <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a>: sign in anytime with just your email to check on your book or download it again.<br><a href="/<?= h($sale['creator']) ?>/store/" style="color:inherit">Back to the store</a></small></p><?php endif; ?>
+ <?php elseif ($sale): ?><h1>Thank you! 🎉</h1><p>Your copy of <b><?= h($sale['product']) ?></b> is ready.</p>
++<p class="saved">📧 Your order is saved under <b><?= h($sale['email']) ?></b>.<br>Sign in to <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a> with this email to see it anytime.</p>
+ <a class="btn" href="creator-download.php?t=<?= h($sale['token']) ?>&amp;dl=1">Download the PDF</a>
+ <p><small><b>This download works one time.</b> Tap the button on the phone or computer where you want to keep the PDF, and save the file right away.<?= $sale['emailed'] ? ' We also emailed this link to ' . h($sale['email']) . ' (it\'s the same one-time link).' : '' ?></small></p>
+ <?php if ($c): ?><p><small>Your orders are always in <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a>: sign in anytime with just your email to download again.<br><a href="/<?= h($sale['creator']) ?>/" style="color:inherit">Back to <?= h($c['name']) ?></a></small></p><?php endif; ?>
