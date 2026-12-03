@@ -1,0 +1,22 @@
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -486,13 +486,17 @@
+     . '.apu-built:hover,.apu-built:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(59,217,127,.3) inset,0 18px 46px rgba(0,0,0,.5),0 0 44px rgba(49,201,113,.35);outline:none}'
+     . '.apu-built::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10),transparent);animation:apuShine 5s ease-in-out infinite}'
+     . '@keyframes apuShine{0%,60%{left:-40%}100%{left:120%}}@media (prefers-reduced-motion:reduce){.apu-built::after{animation:none;display:none}.apu-built{transition:none}}'
+-    . '.apu-built img{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 0 0 1px rgba(143,240,180,.55),0 4px 14px rgba(0,0,0,.4)}'
++    . '.apu-built .lg{position:relative;width:52px;height:52px;flex:none;border-radius:14px;box-shadow:0 0 0 1px rgba(143,240,180,.55),0 4px 14px rgba(0,0,0,.4)}'
++    . '.apu-built .lg img{display:block;width:52px;height:52px;border-radius:14px}.apu-built .lg svg{position:absolute;inset:0;width:52px;height:52px;overflow:visible}'
+     . '.apu-built .t{flex:1;min-width:0;text-align:left}.apu-built small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8ff0b4;font-weight:700}'
+     . '.apu-built b{display:block;font-size:20px;line-height:1.2;color:#fff;margin:2px 0}.apu-built span.s{display:block;font-size:13.5px;color:#cfe9da}'
+     . '.apu-built .go{flex:none;padding:11px 18px;border-radius:999px;background:linear-gradient(180deg,#5ee39a,#31C971 55%,#22a85a);color:#06230F;font-weight:800;font-size:14.5px;white-space:nowrap}'
+     . '@media(max-width:560px){.apu-built{flex-wrap:wrap;justify-content:center;text-align:center;padding:18px 16px}.apu-built .t{text-align:center;flex-basis:100%}.apu-built .go{width:100%;text-align:center}}</style>'
+     . '<a class="apu-built" href="https://appplanetusa.com/" target="_blank" rel="noopener" aria-label="Built by App Planet USA: custom apps, AI agents and websites. Visit appplanetusa.com">'
+-    . '<img src="https://appplanetusa.com/assets/icon-192.png" alt="" width="52" height="52">'
++    . '<span class="lg"><img src="https://appplanetusa.com/assets/icon-192-nomoon.png" alt="" width="52" height="52">'
++    . '<svg viewBox="0 0 192 192" aria-hidden="true"><defs><radialGradient id="apuMg"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#f4fff8"/><stop offset=".55" stop-color="#d8ffe8" stop-opacity=".35"/><stop offset="1" stop-color="#d8ffe8" stop-opacity="0"/></radialGradient>'
++    . '<mask id="apuMk"><rect x="-40" y="-40" width="272" height="272" fill="#fff"/><circle cx="89" cy="89" r="42" fill="#000"/></mask></defs>'
++    . '<g transform="rotate(-16 89 89)"><g><circle r="13" fill="url(#apuMg)"><animateMotion dur="8s" repeatCount="indefinite" path="M24 90A66 24 0 0 0 156 90A66 24 0 0 0 24 90"/><animate attributeName="opacity" values="1;0" keyTimes="0;.5" dur="8s" calcMode="discrete" repeatCount="indefinite"/></circle></g><g mask="url(#apuMk)"><circle r="13" fill="url(#apuMg)"><animateMotion dur="8s" repeatCount="indefinite" path="M24 90A66 24 0 0 0 156 90A66 24 0 0 0 24 90"/><animate attributeName="opacity" values="0;1" keyTimes="0;.5" dur="8s" calcMode="discrete" repeatCount="indefinite"/></circle></g></g></svg></span>'
+     . '<div class="t"><small>Built by</small><b>App Planet USA</b><span class="s">Custom iPhone apps, AI agents &amp; websites for your business</span></div>'
+     . '<span class="go">Visit appplanetusa.com →</span></a>';
+ }
