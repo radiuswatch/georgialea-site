@@ -66,7 +66,7 @@ def digital(b):
              f'Print as many copies as you like for yourself and your family.</p>'
              f'<p style="margin-top:.3in">Copyright © 2026 Dog Lovers. All rights reserved. For personal use only: please do not share or resell this file.</p>'
              f'<p>The illustrations were created with the help of AI image tools, then selected and prepared for coloring by Dog Lovers.</p>'
-             f'<p style="margin-top:.3in">Prefer a printed book? Find it on Amazon from {e(STORE)}</p></div></div>')
+             f'<p style="margin-top:.3in">A printed paperback is coming soon to Amazon. Watch {e(STORE)} for the link.</p></div></div>')
     for k in range(1, 41):
         o.append(f'<div class="pg"><img class="art" src="file://{H}/pages/{b["n"]*100+k}.png"></div>')
     return ''.join(o) + '</body></html>'
