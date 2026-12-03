@@ -1,4 +1,4 @@
-# Cat Lovers birthday ad (60 s, 9:16, 1080p). Waiting for Joseph's "Go 993".
+# Cat Lovers birthday ad (60 s, 9:16, 1080p). Made 2026-12-03 ("Go 993"); used about 836 credits (no redos needed).
 Joseph, 2026-12-03: "same as dog with a dad and son African American, any cat, show the dad taking photos of the cat and the little boy for his birthday party".
 Dad (30s) and son (about 7) are original AI people, African American, and they don't speak; Evie narrates. The cat is an AI cat: Mango, an orange tabby.
 Caption: "#ad ... AI-generated ad ... The link is in my bio". Small print on the end card: "Downloadable PDF only. Nothing is printed or shipped." No prices.
@@ -19,3 +19,9 @@ Caption: "#ad ... AI-generated ad ... The link is in my bio". Small print on the
 
 ## Cost (1080p, same as the Bailey ad)
 10 shots × 80 = 800; 2 spare shots for redos = 160; about 14 stills = 28; narration = 5. Total at most 993 (833 if no redo).
+
+## Done (2026-12-03)
+- jobs.tsv: Higgsfield job ids (references, stills, shots, narration). build.py: assembly (same as the Bailey ad). posts.py: TikTok schedule.
+- Live: wide copy under the banner on /catlovers/store/ (ST_VIDEO in portal/creator-store.php):
+  /ai-creators/catlovers/ad/cat-birthday-ad-wide.mp4 + .jpg. Vertical copy is media 6aec9ce0fa in creators.json.
+- Cat Lovers TikTok: Dec 3-8 at 12:00 ET, one a day, captions start with #ad, AI label on, "The link is in my bio".
