@@ -50,3 +50,9 @@ The FPDI download stamping was tested on the largest PDF (25 MB, 42 pages): 0.1 
 - `doglovers.space` is registered in Joseph's Bluehost account and uses Bluehost nameservers.
 - It is a cPanel add-on domain, with docroot `public_html/doglovers-space`.
 - Its `.htaccess` (copy in `domain/htaccess.txt`) sends visitors to https://appplanetusa.com/doglovers/store/ with a 302 redirect. The redirect leaves `/.well-known/` reachable so AutoSSL can issue the certificate.
+
+## Bone wallpaper (2026-12-03)
+The Dog Lovers store and link page have a tiled bone background (soft gold bones on the dark purple). Code: `cs_bones_svg()` and
+`cs_wall()` in portal/creator-shop.php, turned on by `'wall' => 'bones'` in the doglovers CS_PAGES entry; `st_head()` in
+creator-store.php takes it as a new last argument. Other creators are unchanged. Diff: `portal-bone-wallpaper.diff`,
+screenshot `bone-wallpaper-store.png`. Backups: site-backups/appplanet-portal-creator-{shop,store}.php-2026-12-03-before-bone-wallpaper.

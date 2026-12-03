@@ -1,0 +1,70 @@
+--- a/portal/creator-shop.php	2026-12-03 09:10:12.620615546 +0000
++++ b/portal/creator-shop.php	2026-12-03 09:10:23.931197850 +0000
+@@ -36,7 +36,7 @@
+   'elena' => ['accent' => '#e27a98', 'bg' => '#1d0f19', 'bio' => 'Small habits, stronger love. One-minute habits couples can try tonight.',
+     'bullets' => ['30 questions + 30 small habits', '12 at-home dates that cost almost nothing', 'Tools for hard talks', '11-page PDF, instant download']],
+   'solomon' => ['accent' => '#d9a441', 'bg' => '#0f1a12', 'bio' => 'Old-time plant wisdom from my off-grid cabin. The old ways, remembered. Not medical advice.',   // 4th creator (Joseph, 2026-12-02)
+-    'bullets' => ['Time-tested foods, herbs and habits', 'Safety notes on every herb', 'Simple recipes and worksheets', 'Instant PDF download']],  'doglovers' => ['brand' => true, 'accent' => '#f2a93b', 'bg' => '#1b1530', 'bio' => 'Dog coloring books & posters. Cozy pups, breed mandalas, funny dogs and kids\' pages. Print at home or order the book.',   // 5th creator (Joseph, 2026-12-03)
++    'bullets' => ['Time-tested foods, herbs and habits', 'Safety notes on every herb', 'Simple recipes and worksheets', 'Instant PDF download']],  'doglovers' => ['brand' => true, 'wall' => 'bones', 'accent' => '#f2a93b', 'bg' => '#1b1530', 'bio' => 'Dog coloring books & posters. Cozy pups, breed mandalas, funny dogs and kids\' pages. Print at home or order the book.',   // 5th creator (Joseph, 2026-12-03)
+     'bullets' => ['40 original dog designs per book', 'One design per page, print at home', 'Printed paperback on Amazon too', 'Instant PDF download']],
+ ];
+ const CS_LINK_DAYS = 7;          // an unused link expires after 7 days
+@@ -45,6 +45,21 @@
+ /** Short name for headings ("Zuri's Store"); a brand creator (CS_PAGES 'brand') keeps its full name ("Dog Lovers Store"). */
+ function cs_first(array $c): string { return !empty(CS_PAGES[$c['id'] ?? '']['brand']) ? (string)$c['name'] : (string)strtok((string)$c['name'], ' '); }
+ function cs_owner(array $c): string { return !empty(CS_PAGES[$c['id'] ?? '']['brand']) ? $c['name'] . ' ' : cs_first($c) . '\'s '; }
++/** Tiled bone wallpaper (Dog Lovers store, Joseph 2026-12-03): an SVG tile as a CSS background layer. */
++function cs_bones_svg(string $color): string {
++  $bone = function (float $x, float $y, float $deg, float $s, float $op) use ($color): string {
++    // a dog bone 64 units long: a rounded bar with two knobs at each end
++    return '<g transform="translate(' . $x . ' ' . $y . ') rotate(' . $deg . ') scale(' . $s . ')" fill="' . $color . '" opacity="' . $op . '">'
++      . '<rect x="-24" y="-5.5" width="48" height="11" rx="5.5"/><circle cx="-25" cy="-7" r="7.5"/><circle cx="-25" cy="7" r="7.5"/>'
++      . '<circle cx="25" cy="-7" r="7.5"/><circle cx="25" cy="7" r="7.5"/></g>';
++  };
++  $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">'
++    . $bone(52, 48, -32, 1, .13) . $bone(178, 64, 28, .7, .09) . $bone(120, 136, 8, .85, .11)
++    . $bone(36, 186, 56, .6, .08) . $bone(196, 196, -48, 1, .12) . $bone(-4, 108, 72, .55, .07) . $bone(236, 108, 72, .55, .07) . '</svg>';
++  return "url('data:image/svg+xml," . rawurlencode($svg) . "')";
++}
++/** Extra CSS background layer for a creator's pages ('' = none): CS_PAGES 'wall' => 'bones'. */
++function cs_wall(string $cid): string { $L = CS_PAGES[$cid] ?? []; return ($L['wall'] ?? '') === 'bones' ? cs_bones_svg($L['accent']) . ' 0 0/240px 240px,' : ''; }
+ function cs_price_cents(array $c): int { $n = (float)preg_replace('/[^0-9.]/', '', (string)($c['product_price'] ?? '')); return $n >= 1 ? (int)round($n * 100) : 0; }
+ function cs_creator(string $cid): ?array { $D = cr_data(); return $D['creators'][$cid] ?? null; }
+ function cs_ready(array $c): bool { $D = cr_data(); return cs_price_cents($c) > 0 && !empty($c['product_file']) && isset($D['media'][$c['product_file']]) && cs_stripe_key() !== ''; }
+@@ -183,7 +198,7 @@
+ <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+ <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,800;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+ <style>
+-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:#f6efe9;background:radial-gradient(120% 60% at 50% 0%,<?= $a ?>33,<?= $bg ?> 60%) <?= $bg ?>;-webkit-font-smoothing:antialiased}
++*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:#f6efe9;background:<?= cs_wall($cid) ?>radial-gradient(120% 60% at 50% 0%,<?= $a ?>33,<?= $bg ?> 60%) <?= $bg ?>;-webkit-font-smoothing:antialiased}
+ main{max-width:480px;margin:0 auto;padding:36px 16px 40px;text-align:center}
+ .av{width:116px;height:116px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:3px solid <?= $a ?>;box-shadow:0 10px 40px <?= $a ?>55}
+ .mono{width:116px;height:116px;border-radius:50%;display:grid;place-items:center;margin:0 auto;background:<?= $a ?>;color:<?= $bg ?>;font:800 46px 'Playfair Display',serif}
+--- a/portal/creator-store.php	2026-12-03 09:10:12.968615559 +0000
++++ b/portal/creator-store.php	2026-12-03 09:10:23.931461526 +0000
+@@ -408,14 +408,14 @@
+ }
+ 
+ // ------------------------------------------------------------------ public pages
+-function st_head(string $title, string $desc, string $url, string $a, string $bg, string $img = ''): void {
++function st_head(string $title, string $desc, string $url, string $a, string $bg, string $img = '', string $wall = ''): void {
+   header('Content-Type: text/html; charset=utf-8');
+   echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . h($title) . '</title>'
+     . '<meta name="description" content="' . h(cut($desc, 158)) . '"><link rel="canonical" href="' . h($url) . '"><meta property="og:type" content="website"><meta property="og:title" content="' . h($title) . '">'
+     . '<meta property="og:description" content="' . h(cut($desc, 200)) . '"><meta property="og:url" content="' . h($url) . '">' . ($img ? '<meta property="og:image" content="' . h($img) . '"><link rel="icon" href="' . h($img) . '">' : '')
+     . '<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="' . h($bg) . '">'
+     . '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,800;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><style>'
+-    . '*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:#f6efe9;background:radial-gradient(120% 50% at 50% 0%,' . $a . '33,' . $bg . ' 60%) ' . $bg . ';-webkit-font-smoothing:antialiased}'
++    . '*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:#f6efe9;background:' . $wall . 'radial-gradient(120% 50% at 50% 0%,' . $a . '33,' . $bg . ' 60%) ' . $bg . ';-webkit-font-smoothing:antialiased}'
+     . 'main{max-width:1040px;margin:0 auto;padding:32px 16px 40px}a{color:inherit}.top{text-align:center}.av{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:3px solid ' . $a . ';box-shadow:0 10px 40px ' . $a . '55}'
+     . 'h1{font:800 34px/1.12 "Playfair Display",serif;margin:12px 0 6px}h2{font:800 25px/1.2 "Playfair Display",serif;margin:38px 0 6px}.lead{font-size:16px;opacity:.88;margin:0 auto 10px;max-width:620px;line-height:1.55}'
+     . '.ai{display:inline-block;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:#ffffff14;opacity:.85}.sec{opacity:.75;font-size:14px;margin:0 0 16px}'
+@@ -466,7 +466,7 @@
+   $mine = st_items($cid); $others = array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings();
+   $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
+   $ogimg = ($k = array_key_first($mine)) && !empty($mine[$k]['cover']) ? CS_SITE . st_img_url('i', $k) : $photo;
+-  st_head(cs_owner(['id' => $cid] + $c) . 'Store · Books & Guides', cs_owner(['id' => $cid] + $c) . 'books and guides: ' . implode(', ', array_column($mine, 'name')) . '. Plus new releases from our other creators.', $url, $L['accent'], $L['bg'], $ogimg);
++  st_head(cs_owner(['id' => $cid] + $c) . 'Store · Books & Guides', cs_owner(['id' => $cid] + $c) . 'books and guides: ' . implode(', ', array_column($mine, 'name')) . '. Plus new releases from our other creators.', $url, $L['accent'], $L['bg'], $ogimg, cs_wall($cid));   // bone wallpaper on Dog Lovers (2026-12-03)
+   $ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => cs_owner(['id' => $cid] + $c) . 'Store', 'url' => $url, 'itemListElement' => []];
+   $n = 0; foreach ($mine as $it) if (st_sellable($it)) $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$n, 'item' => ['@type' => 'Product', 'name' => $it['name'], 'url' => $url . '#' . $it['id'],
+     'brand' => ['@type' => 'Brand', 'name' => 'App Planet USA'], 'offers' => ['@type' => 'Offer', 'price' => number_format(st_cents($it['price']) / 100, 2, '.', ''), 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock']]
