@@ -1,0 +1,31 @@
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -477,8 +477,27 @@
+     . '.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:8px}.books label{margin:0;font-weight:600;font-size:12.5px;text-align:center;cursor:pointer}.books input{position:absolute;opacity:0;width:1px}.books img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:3px solid transparent;margin-bottom:4px}.books input:checked+img{border-color:' . $a . '}.books input:focus-visible+img{outline:2px solid #fff}'
+     . '</style></head><body><main>';
+ }
++/** "Built by App Planet USA" banner at the bottom of every creator store page, linking to appplanetusa.com
++ *  (Joseph, 2026-12-03: "a nice built by appplanet banner at the bottom of each store … sleek and noticeable"). */
++function st_built_by(): string {
++  return '<style>.apu-built{display:flex;align-items:center;gap:16px;max-width:760px;margin:44px auto 8px;padding:18px 22px;border-radius:22px;text-decoration:none;color:#eafff2;'
++    . 'background:radial-gradient(120% 160% at 0% 0%,#14532d 0%,#0a2e18 45%,#06230F 100%);border:1px solid rgba(59,217,127,.45);'
++    . 'box-shadow:0 0 0 1px rgba(59,217,127,.12) inset,0 14px 40px rgba(0,0,0,.45),0 0 32px rgba(49,201,113,.18);position:relative;overflow:hidden;transition:transform .2s ease,box-shadow .2s ease}'
++    . '.apu-built:hover,.apu-built:focus-visible{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(59,217,127,.3) inset,0 18px 46px rgba(0,0,0,.5),0 0 44px rgba(49,201,113,.35);outline:none}'
++    . '.apu-built::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.10),transparent);animation:apuShine 5s ease-in-out infinite}'
++    . '@keyframes apuShine{0%,60%{left:-40%}100%{left:120%}}@media (prefers-reduced-motion:reduce){.apu-built::after{animation:none;display:none}.apu-built{transition:none}}'
++    . '.apu-built img{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 0 0 1px rgba(143,240,180,.55),0 4px 14px rgba(0,0,0,.4)}'
++    . '.apu-built .t{flex:1;min-width:0;text-align:left}.apu-built small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8ff0b4;font-weight:700}'
++    . '.apu-built b{display:block;font-size:20px;line-height:1.2;color:#fff;margin:2px 0}.apu-built span.s{display:block;font-size:13.5px;color:#cfe9da}'
++    . '.apu-built .go{flex:none;padding:11px 18px;border-radius:999px;background:linear-gradient(180deg,#5ee39a,#31C971 55%,#22a85a);color:#06230F;font-weight:800;font-size:14.5px;white-space:nowrap}'
++    . '@media(max-width:560px){.apu-built{flex-wrap:wrap;justify-content:center;text-align:center;padding:18px 16px}.apu-built .t{text-align:center;flex-basis:100%}.apu-built .go{width:100%;text-align:center}}</style>'
++    . '<a class="apu-built" href="https://appplanetusa.com/" target="_blank" rel="noopener" aria-label="Built by App Planet USA: custom apps, AI agents and websites. Visit appplanetusa.com">'
++    . '<img src="https://appplanetusa.com/assets/icon-192.png" alt="" width="52" height="52">'
++    . '<div class="t"><small>Built by</small><b>App Planet USA</b><span class="s">Custom iPhone apps, AI agents &amp; websites for your business</span></div>'
++    . '<span class="go">Visit appplanetusa.com →</span></a>';
++}
+ function st_foot(): void {
+-  echo '<footer>' . h(st_names(true)) . ' are AI-generated characters. Nothing here is medical, financial or professional advice. Payments are handled by Stripe; we never see your card. Digital downloads are final sale (no refunds).<br>'
++  echo st_built_by() . '<footer>' . h(st_names(true)) . ' are AI-generated characters. Nothing here is medical, financial or professional advice. Payments are handled by Stripe; we never see your card. Digital downloads are final sale (no refunds).<br>'
+     . 'Sponsored listings are sold by their own sellers, not by App Planet USA.<br>© ' . date('Y') . ' <a href="https://appplanetusa.com/">App Planet USA</a> · <a href="https://appplanetusa.com/terms.html">Terms</a> · <a href="https://appplanetusa.com/privacy.html">Privacy Policy</a> · <a href="/sell/">Sell here</a></footer></main></body></html>';
+ }
+ /** One of our products as a card. $home = its own store (Buy button) or another creator's store (link to it). */
