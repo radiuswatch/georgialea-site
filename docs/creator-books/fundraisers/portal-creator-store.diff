@@ -1,0 +1,60 @@
+--- fresh-creator-store.php	2026-12-03 13:24:51.789260310 +0000
++++ new/creator-store.php	2026-12-03 13:24:51.813601071 +0000
+@@ -346,6 +346,7 @@
+       return [cs_pers_send($oid), 'store', ''];
+     }
+   }
++  if ($a === 'cr_st_fr') { require_once __DIR__ . '/fundraiser-lib.php'; return fr_admin_post(); }   // fundraisers (2026-12-03)
+   return ['Unknown action.', 'store', ''];
+ }
+ 
+@@ -356,6 +357,7 @@
+   echo '<style>.st-l{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid #ffffff1a}.st-l img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#222}'
+     . '.st-tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#ffffff1a;margin-left:6px}.st-tag.pending{background:#F5C451;color:#1a1300}.st-tag.live{background:#31C971;color:#05210f}</style>';
+   echo st_tracker_html();   // store visitors + sales (2026-12-02)
++  require_once __DIR__ . '/fundraiser-lib.php'; echo fr_admin_html($f, $hid);   // school/team fundraisers (2026-12-03)
+   // Personalized coloring books (2026-12-03): paid orders wait on us (promised within CS_PERS_HOURS hours).
+   $PO = cs_pers_orders(); uasort($PO, fn($a, $b) => strcmp($b['created'], $a['created']));
+   $todo = array_filter($PO, fn($x) => $x['status'] === 'paid'); $unpaid = count(array_filter($PO, fn($x) => $x['status'] === 'new'));
+@@ -504,6 +506,8 @@
+ 
+ /** Stores that show only their own books (Joseph, 2026-12-03: "remove the other creators books from the cat and dog store"). */
+ const ST_SOLO = ['doglovers', 'catlovers'];
++/** Wide ad video under the personalized banner (Joseph, 2026-12-03: "place the dog ad on the store page under the banner", "Made the player wide"). */
++const ST_VIDEO = ['doglovers' => ['/ai-creators/doglovers/ad/bailey-ad-wide.mp4', '/ai-creators/doglovers/ad/bailey-ad-wide.jpg', 'Bailey\'s personalized coloring book (AI-generated ad)']];
+ 
+ /** appplanetusa.com/<creator>/store/ */
+ function st_store_page(string $cid): void {
+@@ -511,6 +515,7 @@
+   if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
+   $first = cs_first($c); $url = CS_SITE . "/$cid/store/";
+   // Dog Lovers and Cat Lovers show only their own books, no other creators' books (Joseph, 2026-12-03).
++  require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid);   // ?f=CODE: purchases count toward a school/team fundraiser (2026-12-03)
+   $mine = st_items($cid); $others = in_array($cid, ST_SOLO, true) ? [] : array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings();
+   $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
+   $ogimg = ($k = array_key_first($mine)) && !empty($mine[$k]['cover']) ? CS_SITE . st_img_url('i', $k) : $photo;
+@@ -524,6 +529,8 @@
+     . '<h1>' . h(cs_owner(['id' => $cid] + $c)) . 'Store</h1><p class="lead">' . h($L['bio']) . '</p><span class="ai">AI-generated digital creator</span> &nbsp;<a class="ai" href="/' . h($cid) . '/" style="text-decoration:none">← All my links</a> &nbsp;<a class="ai" href="/portal/my-orders.php?c=' . h($cid) . '" style="text-decoration:none">👤 My orders</a></header>';
+   // Glowing banner for the personalized book (Joseph, 2026-12-03), only on stores that offer one (CS_PAGES 'pers').
+   if (!empty($L['pers']) && isset($mine[$L['pers']])) echo '<a class="persban" href="/' . h($cid) . '/personalized/"><span class="pi" aria-hidden="true">🎁</span><span class="pt"><b>NEW: Your own personalized coloring book</b><small>Send us your photos. We turn them into coloring pages and put your photo and name on the cover. Birthdays, holidays, school. Downloadable PDF only, ' . h(money(st_cents($mine[$L['pers']]['price']) / 100)) . '.</small></span><span class="pg">Make yours →</span></a>';
++  if ($V = ST_VIDEO[$cid] ?? null) echo '<div style="max-width:1040px;margin:16px auto 6px"><video controls playsinline preload="metadata" poster="' . h($V[1]) . '" style="display:block;width:100%;aspect-ratio:16/9;border-radius:18px;background:#000;box-shadow:0 14px 40px #0007" aria-label="' . h($V[2]) . '"><source src="' . h($V[0]) . '" type="video/mp4"></video><p class="small" style="text-align:center">AI-generated ad. Downloadable PDF only, nothing printed or shipped.</p></div>';
++  echo fr_banner($cid);   // fundraiser: "50% supports …" or the free sign-up invitation (Dog Lovers + Cat Lovers)
+   // Customer sign-in (Joseph, 2026-12-03: "make sure to mention the portal, they can always have access to their orders").
+   echo '<p class="acct">👤 Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>. Sign in anytime with just your email to see them or download again.</p>';
+   // Shop by category: every card carries its categories; the buttons filter all sections at once (?cat=… works too).
+@@ -564,6 +571,7 @@
+     . 'var q=new URLSearchParams(location.search).get("cat");if(q&&document.querySelector(".chips [data-cat=\'"+q.replace(/[^a-z]/g,"")+"\']"))pick(q);})();</script>';
+   echo '<section class="cta"><h2>Sell your digital product here</h2><p class="lead">List an ebook, course, template or other digital product in the Creators Store for <b>$9.99 a month per item</b>, month to month with <b>no contract</b>: stop anytime. '
+     . 'Every listing is reviewed and approved by hand. Family-friendly only.</p><a class="btn" href="/sell/" style="max-width:320px;margin:14px auto 0">Apply to list a digital product</a></section>';
++  if (in_array($cid, FR_STORES, true)) echo st_contact_html($cid);   // questions form (Joseph, 2026-12-03: "Add a contact form on both store for questions")
+   st_foot();
+ }
+ 
+@@ -600,6 +608,7 @@
+ function st_pers_page(string $cid): void {
+   $D = cr_data(); $c = $D['creators'][$cid] ?? null; $L = CS_PAGES[$cid] ?? null; $it = $L && !empty($L['pers']) ? (st_items($cid)[$L['pers']] ?? null) : null;
+   if (!$c || !$it || !st_sellable($it)) { http_response_code(404); echo 'Not found'; return; }
++  require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid);   // fundraiser visitors (2026-12-03)
+   $err = ''; $ajax = ($_SERVER['HTTP_X_PERS'] ?? '') === '1';
+   if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+     require_once __DIR__ . '/ratelimit.php'; form_rate_guard('pers-order', 8);

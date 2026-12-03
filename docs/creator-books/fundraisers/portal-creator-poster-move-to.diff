@@ -1,0 +1,32 @@
+--- /tmp/claude-0/-home-user-georgialea-site/449620df-09ad-5551-9222-45e9645e29f9/scratchpad/ig/poster.php	2026-12-03 13:02:11.981211680 +0000
++++ /tmp/claude-0/-home-user-georgialea-site/449620df-09ad-5551-9222-45e9645e29f9/scratchpad/mv/poster.php	2026-12-03 13:19:25.982403197 +0000
+@@ -115,10 +115,11 @@
+ }
+ 
+ /** Cancel a post that Upload-Post is holding (when it is edited, sent back to Draft or deleted). */
+-function up_cancel(array $p): void {
+-  $cfg = up_cfg(); if (empty($p['up_job']) || $cfg['key'] === '' || ($p['status'] ?? '') !== 'scheduled') return;
++function up_cancel(array $p): bool {
++  $cfg = up_cfg(); if (empty($p['up_job']) || $cfg['key'] === '' || ($p['status'] ?? '') !== 'scheduled') return false;
+   [$st] = up_http('DELETE', '/uploadposts/schedule/' . rawurlencode($p['up_job']), $cfg['key']);
+   up_log(($st >= 200 && $st < 300 ? 'Cancelled' : 'Could not cancel (' . $st . ')') . ' the scheduled post ' . $p['id'] . ' (' . ($p['creator'] ?? '') . ')');
++  return $st >= 200 && $st < 300;
+ }
+ 
+ function up_set(string $pid, array $chg, string $expect): void {
+@@ -138,6 +139,15 @@
+   $posts = $D['posts']; uasort($posts, fn($a, $b) => $due($a) <=> $due($b));
+   foreach ($posts as $p) {
+     $t = $due($p);
++    // Move a scheduled post to a new time (2026-12-03): 'move_to' => 'YYYY-MM-DD HH:MM' (ET). Cancel the old time at Upload-Post first,
++    // then approve it again for the new time (the next run sends it). If the cancel fails it keeps the old time, so it never posts twice.
++    if ($p['status'] === 'scheduled' && !empty($p['move_to'])) {
++      $mv = (string)$p['move_to'];
++      if (preg_match('/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})$/', $mv, $mm) && up_cancel($p))
++        up_set($p['id'], ['status' => 'approved', 'date' => $mm[1], 'time' => $mm[2], 'move_to' => '', 'up_job' => '', 'up_req' => '', 'up_at' => '', 'up_idem' => '', 'up_sig' => '', 'agent_msg' => 'Moved to ' . $mv], 'scheduled');
++      else up_set($p['id'], ['move_to' => '', 'agent_msg' => 'Could not move it to ' . $mv . ': Upload-Post did not cancel the old time, so it still posts then.'], 'scheduled');
++      continue;
++    }
+     if ($p['status'] === 'approved' && $sent < $max) {
+       if ($bad = cr_check($p)) { up_set($p['id'], ['status' => 'problem', 'agent_msg' => 'Fails the rules check: ' . implode(' ', $bad)], 'approved'); $probs++; continue; }
+       if ($t < $now - 6 * 3600) { up_set($p['id'], ['status' => 'problem', 'agent_msg' => 'Its time passed more than 6 hours ago. Change the date/time, then approve again.'], 'approved'); $probs++; continue; }

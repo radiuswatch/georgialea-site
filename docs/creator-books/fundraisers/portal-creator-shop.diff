@@ -1,0 +1,40 @@
+--- fresh-creator-shop.php	2026-12-03 13:24:51.533260301 +0000
++++ new/creator-shop.php	2026-12-03 13:24:59.954525538 +0000
+@@ -117,7 +117,7 @@
+   if ($po) $pname = 'Personalized ' . ucfirst(cs_pet($cid)) . ' Coloring Book for ' . $po['name'];
+   $ref = 'CRP-' . $cid . '-' . strtoupper(new_id(4));
+   $s = cs_stripe('POST', '/v1/checkout/sessions', [
+-    'mode' => 'payment', 'client_reference_id' => $ref, 'metadata' => ['creator' => $cid, 'kind' => 'creator_product'] + ($it ? ['item' => $it['id']] : []) + ($po ? ['pers' => $oid] : []),
++    'mode' => 'payment', 'client_reference_id' => $ref, 'metadata' => ['creator' => $cid, 'kind' => 'creator_product'] + ($it ? ['item' => $it['id']] : []) + ($po ? ['pers' => $oid] : []) + cs_fr_meta($cid),
+     'line_items' => [['quantity' => 1, 'price_data' => ['currency' => 'usd', 'unit_amount' => $cents,
+       'product_data' => ['name' => $pname . ' (PDF)', 'description' => $po ? 'Made from your photos by ' . $c['name'] . ' and emailed to you as a PDF within ' . CS_PERS_HOURS . ' hours.' : 'Digital download by ' . $c['name'] . ', an AI-generated creator. Instant access after payment.',
+         'tax_code' => 'txcd_10302000']]]],   // Digital Books - downloaded - permanent rights (needed: the account uses Stripe Managed Payments)
+@@ -128,6 +128,9 @@
+   return (string)($s['url'] ?? '');
+ }
+ 
++/** Fundraiser code for checkout (2026-12-03): set when the buyer came through a running school/team fundraiser link. */
++function cs_fr_meta(string $cid): array { if (!in_array($cid, ['doglovers', 'catlovers'], true)) return []; require_once __DIR__ . '/fundraiser-lib.php'; $f = fr_current($cid); return $f ? ['fr' => $f['code']] : []; }
++
+ function cs_sales(): array { return store_read('creator-sales') + ['sales' => []]; }
+ 
+ /** Record + deliver a paid Checkout Session (idempotent). Returns the sale or null if it isn't a paid creator purchase. */
+@@ -146,7 +149,9 @@
+     $d['sales'] = $d['sales'] ?? [];
+     if (!isset($d['sales'][$sid])) $d['sales'][$sid] = ['id' => $sid, 'ref' => $ref, 'creator' => $m[1], 'product' => $c['product_name'], 'file' => $c['product_file'],
+       'amount' => round(((int)($s['amount_total'] ?? 0)) / 100, 2), 'email' => $buyer, 'date' => date('c', (int)($s['created'] ?? time())),
+-      'item' => (string)($s['metadata']['item'] ?? ''), 'token' => bin2hex(random_bytes(16)), 'expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false] + ($oid !== '' ? ['pers' => $oid, 'pfile' => ''] : []);
++      'item' => (string)($s['metadata']['item'] ?? ''), 'token' => bin2hex(random_bytes(16)),
++      ] + (preg_match('/^[A-Z0-9]{4,16}$/', (string)($s['metadata']['fr'] ?? '')) ? ['fr' => $s['metadata']['fr'], 'fr_amt' => round(((int)($s['amount_total'] ?? 0)) / 200, 2)] : []) + [   // fundraiser: 50% to the group (2026-12-03)
++      'expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false] + ($oid !== '' ? ['pers' => $oid, 'pfile' => ''] : []);
+     return $d['sales'][$sid];
+   });
+   if ($po && $po['status'] === 'new') {
+@@ -311,6 +316,7 @@
+ function cs_page(string $cid): void {
+   $c = cs_creator($cid); $L = CS_PAGES[$cid] ?? null;
+   if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
++  if (in_array($cid, ['doglovers', 'catlovers'], true)) { require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid); }   // fundraiser links (2026-12-03)
+   $first = cs_first($c); $url = CS_SITE . '/' . $cid . '/';
+   $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
+   $price = cs_price_cents($c); $sell = cs_ready($c);
