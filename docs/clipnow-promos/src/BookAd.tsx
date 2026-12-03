@@ -152,7 +152,8 @@ export const Price: React.FC<{ b: Book; d: number }> = ({ b }) => {
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 960, textAlign: 'center' }}>
         <div style={{ fontFamily: SANS, fontWeight: 800, fontSize: SZ, letterSpacing: '-0.04em', color: b.theme.accent, display: 'flex', justifyContent: 'center', fontVariantNumeric: 'tabular-nums' }}>
-          {b.price.split('').map((ch, i) => <Roll key={i} ch={ch} delay={10 + i * 3} size={SZ} />)}
+          {b.price ? b.price.split('').map((ch, i) => <Roll key={i} ch={ch} delay={10 + i * 3} size={SZ} />)
+            : <span style={{ fontSize: 150, transform: `scale(${0.8 + 0.2 * c})` }}>{b.tag}</span> /* no prices in ads (owner rule, 2026-11-27): the tag instead */}
         </div>
         <div style={{ fontFamily: SANS, fontWeight: 600, fontSize: 44, color: b.theme.text, marginTop: 26, opacity: ramp(f, 30, 10, EASE.out) }}>Instant PDF download</div>
         <div style={{ fontFamily: MONO, fontSize: 28, letterSpacing: '0.14em', color: b.theme.muted, textTransform: 'uppercase', marginTop: 18, opacity: ramp(f, 38, 10, EASE.out) }}>{b.sub}</div>
