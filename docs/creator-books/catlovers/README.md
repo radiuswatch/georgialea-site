@@ -42,3 +42,8 @@ Diff: `portal-catlovers-paws.diff`.
 - **Email:** the pages and receipts use `catlovers@appplanetusa.com`. Add it in cPanel → Forwarders, going to the same inbox as doglovers@. The automatic attempt was blocked by a permission check.
 - Make Instagram/TikTok accounts, if wanted.
 - Publish the 2 books on KDP.
+
+## Domain (2026-12-03)
+- Joseph bought `happycats.website` for the cat store.
+- Docroot `public_html/happycats-website` holds a `.htaccess` (copy in `domain/htaccess.txt`). It sends visitors to https://appplanetusa.com/catlovers/store/ with a 302 redirect, and leaves `/.well-known/` reachable so AutoSSL can issue the certificate.
+- The cPanel add-on domain (AddonDomain::addaddondomain, subdomain `happycats`) waits for the new domain's nameservers to show up publicly. Retried automatically.
