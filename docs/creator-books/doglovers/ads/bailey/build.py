@@ -64,7 +64,7 @@ LINES = [  # shot, [(start, end) in vo-main.wav, caption]
  (5, [(17.24, 18.43, "She printed it at home.")]),
  (6, [(19.33, 20.61, "Then came the best part.")]),
  (7, [(21.52, 22.64, "Her name on the cover."), (23.58, 24.97, "Bailey on every page.")]),
- (9, [(25.71, 27.10, "Now they color her together.")]),
+ (9, [(36.39, 38.11, "Now she colors them both.")]),   # redo (Joseph 2026-12-03, "Go 85"): vo-main.wav = first take + vo-9b.wav appended at 33.20 s
  (10, [(28.10, 29.92, "Turn your dog\\Ninto a coloring book."), (30.86, 33.20, "Your orders are always\\Nin My orders.")]),
 ]
 GAP = 0.32; pieces, caps = [], []

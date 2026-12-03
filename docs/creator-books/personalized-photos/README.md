@@ -7,3 +7,7 @@ Joseph: "I don't think we have it were the parents can add photos of the kid and
   `kid_n`, `pet_n`, `pet_name`. Admin shows a Child/Pet label under each photo; the new-order email gives the counts and pet name.
 - Old pages posting photos[] still work (saved as untagged).
 - Live backups: site-backups/creator-store-2026-12-03-before-kid-pet-photos.php, creator-shop-2026-12-03-before-kid-pet-photos.php.
+
+## Sign-in button (2026-12-03)
+Joseph: "there isn't a login button on the store". Store and personalized pages now show a white "🔑 Sign in · My orders" button in the header
+(portal-creator-store-signin.diff). Backup: site-backups/creator-store-2026-12-03-before-signin-button.php.
