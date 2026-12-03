@@ -20,7 +20,9 @@ PH = [(0.49, 1.91, "Bailey isn't just a dog."), (2.79, 3.60, "She's family."), (
 slots = [0.6, 2.3, max(4.0, dur * 0.45), max(6.0, dur - 2.6)]
 
 # 1. picture: dance (scaled to 1080x1920) + end card still with a gentle zoom
-run('-i', DANCE, '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,fps=30,format=yuv420p',
+# the clip comes back 4:3 landscape: full picture in the middle, blurred copy filling the 9:16 frame
+run('-i', DANCE, '-filter_complex', '[0]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=28:3,eq=brightness=-0.08[bg];'
+    '[0]scale=1080:-2[fg];[bg][fg]overlay=0:(H-h)/2,fps=30,format=yuv420p[v]', '-map', '[v]',
     '-an', '-c:v', 'libx264', '-crf', '18', f'{OUT}/a.mp4')
 run('-loop', '1', '-t', str(END), '-i', f'{W}/build/end.png', '-vf',
     "scale=1080:1920,zoompan=z='1.0+0.0008*on':d=150:s=1080x1920:fps=30,format=yuv420p", '-c:v', 'libx264', '-crf', '18', f'{OUT}/b.mp4')
