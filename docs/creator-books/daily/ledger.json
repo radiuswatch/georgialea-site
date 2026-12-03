@@ -1,1 +1,15 @@
-{"budget": 3390, "days": []}
+{
+ "budget": 3390,
+ "days": [
+  {
+   "day": 1,
+   "date": "2026-12-03",
+   "books": {
+    "doglovers6": "Kawaii Puppies",
+    "catlovers3": "Stained Glass Cats"
+   },
+   "poster": "dlposter5",
+   "credits": 113
+  }
+ ]
+}
