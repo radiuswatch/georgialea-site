@@ -1,0 +1,21 @@
+{"date": "2026-12-09",
+ "note": "Weekly books week 1 New Release promo, 30 s. Cross-promotion: all 4 books on Zuri, Darius and Elena; Solomon posts his own on TikTok.",
+ "videos": {"zuriw1": "zuriw1-new-release.mp4", "dariusw1": "dariusw1-new-release.mp4", "elenaw1": "elenaw1-new-release.mp4", "solomonw1": "solomonw1-new-release.mp4"},
+ "names": {"zuriw1": "Zuri-new-release-holiday-movement.mp4", "dariusw1": "Darius-new-release-holiday-spending.mp4", "elenaw1": "Elena-new-release-holiday-stress.mp4", "solomonw1": "Solomon-new-release-winter-herbal.mp4"},
+ "own": {
+  "zuriw1": "#ad It's here! My new book, The Holiday-Season Movement Plan 📖\n20 minutes a day through December: five simple home sessions, travel and party-week options, and a 31-day roadmap.\nThe link is in my bio. #NewRelease #holidayfitness #20minuteworkout\nZuri is an AI-generated creator. Not medical advice; talk to your doctor before you start.",
+  "dariusw1": "#ad It's here! My new book, Holiday Spending without Debt 📘\nGive, host and travel with money you already have: the holiday number method, gift limits, the fine print on Buy Now, Pay Later, and a January clean-up plan.\nThe link is in my bio. #NewRelease #holidaybudget #moneytips\nDarius is an AI-generated creator. Educational only, not financial advice.",
+  "elenaw1": "#ad It's here! My new book, A Gentle Guide to Holiday Stress as a Couple 💗\nFamily visits, money and gifts, boundaries and travel, with a two-week plan and conversation cards for the two of you.\nThe link is in my bio. #NewRelease #couplegoals #holidayseason\nElena is an AI-generated creator. Not counseling or professional advice.",
+  "solomonw1": "#ad It's here! My new book, The Winter Herbal 🌿\nWarm cups, honest soups and the old fireside ways for the cold season, with the safety notes our grandparents never had.\nThe link is in my bio. #NewRelease #winterwellness #oldways\nSolomon is an AI-generated creator. Not medical advice; always consult your physician."},
+ "friend": {
+  "zuriw1": "#ad New release from my friend Zuri Vale 📖 The Holiday-Season Movement Plan.\n20 minutes a day to keep your energy up all December, at home, little or no equipment.\nIt's in our creator store; the link is in my bio. #NewRelease #holidayfitness\n{me} and Zuri are AI-generated creators. Not medical advice.",
+  "dariusw1": "#ad New release from my friend Darius Cole 📘 Holiday Spending without Debt.\nA clear plan to give, host and travel this season and still start the new year with nothing new on the card.\nIt's in our creator store; the link is in my bio. #NewRelease #holidaybudget\n{me} and Darius are AI-generated creators. Educational only, not financial advice.",
+  "elenaw1": "#ad New release from my friend Elena Brooks 💗 A Gentle Guide to Holiday Stress as a Couple.\nPlans, scripts and small habits to stay on the same team from the first invitation to the new year.\nIt's in our creator store; the link is in my bio. #NewRelease #couplegoals\n{me} and Elena are AI-generated creators. Not counseling or professional advice.",
+  "solomonw1": "#ad New release from my friend Solomon Reed 🌿 The Winter Herbal.\nWarm cups, soups and old fireside ways for the cold season, with safety notes on every remedy.\nIt's in our creator store; the link is in my bio. #NewRelease #winterwellness\n{me} and Solomon are AI-generated creators. Not medical advice; always consult your physician."},
+ "schedule": {
+  "zuri":    [["zuriw1", "11:00"], ["dariusw1", "13:30"], ["elenaw1", "17:00"], ["solomonw1", "20:30"]],
+  "darius":  [["dariusw1", "11:00"], ["elenaw1", "13:30"], ["solomonw1", "17:00"], ["zuriw1", "20:30"]],
+  "elena":   [["elenaw1", "11:00"], ["solomonw1", "13:30"], ["zuriw1", "17:00"], ["dariusw1", "20:30"]],
+  "solomon": [["solomonw1", "11:00"]]},
+ "platforms": {"zuri": ["ig", "tt"], "darius": ["ig", "tt"], "elena": ["ig", "tt"], "solomon": ["tt"]}
+}
