@@ -1,0 +1,11 @@
+--- /tmp/claude-0/-home-user-georgialea-site/449620df-09ad-5551-9222-45e9645e29f9/scratchpad/fr/kp/live-shop.php	2026-12-03 14:44:30.736625047 +0000
++++ /tmp/claude-0/-home-user-georgialea-site/449620df-09ad-5551-9222-45e9645e29f9/scratchpad/fr/kp/new/creator-shop.php	2026-12-03 14:41:12.151219296 +0000
+@@ -156,7 +156,7 @@
+   });
+   if ($po && $po['status'] === 'new') {
+     store_update('pers-orders', function (&$d) use ($oid, $sid, $buyer) { $x = &$d['orders'][$oid]; $x['status'] = 'paid'; $x['sale'] = $sid; $x['email'] = $buyer; $x['paid'] = date('c'); });
+-    @send_mail_text(PORTAL_NOTIFY, 'New personalized coloring book order: ' . $po['name'], "A personalized " . $c['name'] . " coloring book was paid for (\$" . $sale['amount'] . ").\n\nFor: " . $po['name'] . "\nOccasion: " . $po['occasion'] . ($po['banner'] ? "\nCover banner: " . $po['banner'] : '') . ($po['from'] ? "\nFrom: " . $po['from'] : '') . "\nDesigns from: " . $po['book'] . "\nPhotos: " . count($po['photos']) . ($po['notes'] ? "\nNotes: " . $po['notes'] : '') . "\nBuyer: " . $buyer . "\n\nPromised within " . CS_PERS_HOURS . " hours. Photos and the upload form for the finished PDF:\nhttps://appplanetusa.com/portal/admin.php?tab=creators&v=store#pers\n");
++    @send_mail_text(PORTAL_NOTIFY, 'New personalized coloring book order: ' . $po['name'], "A personalized " . $c['name'] . " coloring book was paid for (\$" . $sale['amount'] . ").\n\nFor: " . $po['name'] . "\nOccasion: " . $po['occasion'] . ($po['banner'] ? "\nCover banner: " . $po['banner'] : '') . ($po['from'] ? "\nFrom: " . $po['from'] : '') . "\nDesigns from: " . $po['book'] . "\nPhotos: " . (function_exists('st_pers_count') ? st_pers_count($po) : count($po['photos'])) . (($po['pet_name'] ?? '') !== '' ? "\nPet's name: " . $po['pet_name'] : '') . ($po['notes'] ? "\nNotes: " . $po['notes'] : '') . "\nBuyer: " . $buyer . "\n\nPromised within " . CS_PERS_HOURS . " hours. Photos and the upload form for the finished PDF:\nhttps://appplanetusa.com/portal/admin.php?tab=creators&v=store#pers\n");
+   }
+   if ($email && !$sale['emailed'] && $buyer) {
+     $ok = $po ? cs_pers_thanks($sale, $po, $c) : cs_email_link($sale, $c);
