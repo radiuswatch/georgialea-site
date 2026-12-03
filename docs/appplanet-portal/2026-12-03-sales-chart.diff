@@ -1,0 +1,102 @@
+--- a/portal/admin.php
++++ b/portal/admin.php
+@@ -327,13 +327,20 @@
+ // Inline SVG drawn on the server (no outside libraries). Each product keeps one color everywhere; hover a month for its breakdown;
+ // "Show as a table" gives the same numbers as text. Colors pass the colorblind and contrast checks in both dark and light mode.
+ const SALES_CHART_CATS = ['Websites' => 1, 'Marketing' => 2, 'Cards' => 3, 'Banners' => 4, 'Team cards' => 5];
+-function sales_chart(array $rows, string $field = 'value'): string {
++// Money received from Stripe (portal-data/sales.json), App Planet only: ClipNow keeps its own chart in the ClipNow admin
++// (Joseph 2026-12-03: "I need a sales chart in my appplanet dash board keep them both separate").
++const PAY_CHART_CATS = ['Creator products' => 1, 'Store listings' => 2, 'Websites' => 3, 'Cards' => 4, 'Partner memberships' => 5];
++function pay_chart(): string {
++  $pay = store_read('sales')['payments'] ?? [];
++  return sales_chart($pay, 'amount', PAY_CHART_CATS, 'money received through Stripe, last 12 months', 'Money received', 'No payments in the last 12 months yet. Bars appear here as payments come in.');
++}
++function sales_chart(array $rows, string $field = 'value', array $catMap = SALES_CHART_CATS, string $sub = 'order value, last 12 months', string $what = 'Order value', string $none = 'No orders in the last 12 months yet. Bars appear here as orders come in.'): string {
+   $months = []; $start = strtotime(date('Y-m-01') . ' -11 months');
+   for ($i = 0; $i < 12; $i++) $months[date('Y-m', strtotime("+$i months", $start))] = [];
+-  $cats = array_keys(SALES_CHART_CATS);
++  $cats = array_keys($catMap);
+   foreach ($rows as $r) {
+     $m = substr((string)($r['date'] ?? ''), 0, 7); if (!isset($months[$m])) continue;
+-    $c = isset(SALES_CHART_CATS[$r['cat'] ?? '']) ? $r['cat'] : 'Other';
++    $c = isset($catMap[$r['cat'] ?? '']) ? $r['cat'] : 'Other';
+     if ($c === 'Other' && !in_array('Other', $cats, true)) $cats[] = 'Other';
+     $months[$m][$c] = ($months[$m][$c] ?? 0) + (float)($r[$field] ?? 0);
+   }
+@@ -357,7 +364,7 @@
+     foreach ($present as $c) {
+       $v = $vals[$c]; $y1 = $y($acc + $v); $y0 = $y($acc); $acc += $v;
+       $gap = $c === $last ? 0 : 2; $y1 += $gap; $hgt = max(1, $y0 - $y1);   // 2px gap above each lower piece; bars sit on the baseline
+-      $cls = 'sc-s' . (SALES_CHART_CATS[$c] ?? 0);
++      $cls = 'sc-s' . ($catMap[$c] ?? 0);
+       if ($c === $last && $hgt > 4) { $r = 4; $svg .= '<path class="' . $cls . '" d="M' . $x . ' ' . round($y1 + $hgt, 1) . 'V' . round($y1 + $r, 1) . 'q0 -' . $r . ' ' . $r . ' -' . $r . 'h' . round($bw - 2 * $r, 1) . 'q' . $r . ' 0 ' . $r . ' ' . $r . 'V' . round($y1 + $hgt, 1) . 'Z"/>'; }
+       else $svg .= '<rect class="' . $cls . '" x="' . $x . '" y="' . round($y1, 1) . '" width="' . round($bw, 1) . '" height="' . round($hgt, 1) . '"/>';
+     }
+@@ -369,14 +376,14 @@
+     $svg .= '<rect class="sc-hit" x="' . round($L + $slot * $i, 1) . '" y="' . $T . '" width="' . round($slot, 1) . '" height="' . $ph . '" data-tip="' . h($tip) . '" tabindex="0"><title>' . h(date('F Y', strtotime("$m-01")) . ': ' . money($tot[$m])) . '</title></rect>';
+     $i++;
+   }
+-  $used = array_values(array_filter($cats, fn($c) => array_sum(array_column($months, $c)) > 0)) ?: array_keys(SALES_CHART_CATS);
+-  $legend = '<div class="sc-legend">' . implode('', array_map(fn($c) => '<span><i class="sc-s' . (SALES_CHART_CATS[$c] ?? 0) . '"></i>' . h($c) . '</span>', $used)) . '</div>';
++  $used = array_values(array_filter($cats, fn($c) => array_sum(array_column($months, $c)) > 0)) ?: array_keys($catMap);
++  $legend = '<div class="sc-legend">' . implode('', array_map(fn($c) => '<span><i class="sc-s' . ($catMap[$c] ?? 0) . '"></i>' . h($c) . '</span>', $used)) . '</div>';
+   $tbl = '<details class="sc-table"><summary>Show as a table</summary><table class="split salestbl"><thead><tr><th>Month</th>' . implode('', array_map(fn($c) => '<th>' . h($c) . '</th>', $used)) . '<th>Total</th></tr></thead><tbody>';
+   foreach (array_reverse($months, true) as $m => $vals) $tbl .= '<tr><td>' . h(date('M Y', strtotime("$m-01"))) . '</td>' . implode('', array_map(fn($c) => '<td>' . h(money($vals[$c] ?? 0)) . '</td>', $used)) . '<td>' . h(money($tot[$m])) . '</td></tr>';
+   $tbl .= '</tbody></table></details>';
+-  $empty = $max > 0 ? '' : '<p class="sc-empty">No orders in the last 12 months yet. Bars appear here as orders come in.</p>';
+-  return '<section class="q sc"><h3>Sales by month <span class="opt">— order value, last 12 months</span></h3>' . $legend
+-    . '<div class="sc-wrap">' . $empty . '<svg class="sc-svg" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-label="Order value per month for the last 12 months, by product. The same numbers are in the table below.">' . $svg . '</svg><div class="sc-tip" hidden></div></div>' . $tbl
++  $empty = $max > 0 ? '' : '<p class="sc-empty">' . h($none) . '</p>';
++  return '<section class="q sc"><h3>Sales by month <span class="opt">— ' . h($sub) . '</span></h3>' . $legend
++    . '<div class="sc-wrap">' . $empty . '<svg class="sc-svg" viewBox="0 0 ' . $W . ' ' . $H . '" role="img" aria-label="' . h($what) . ' per month for the last 12 months, by product. The same numbers are in the table below.">' . $svg . '</svg><div class="sc-tip" hidden></div></div>' . $tbl
+     . '<style>
+ .sc{--sc1:#338ced;--sc2:#e76624;--sc3:#00a888;--sc4:#d28e05;--sc5:#e24d8b;--sc0:#8a8f8a;--scGrid:#2a302a;--scInk:#e9ede9;--scMuted:#9aa39a}
+ html[data-mode="light"] .sc{--sc1:#257de0;--sc2:#f47230;--sc3:#00b894;--sc4:#f2a600;--sc5:#ee7fac;--sc0:#8a8f8a;--scGrid:#e3e9e4;--scInk:#16201a;--scMuted:#5f6b62}
+@@ -395,7 +402,7 @@
+ .sc-table{margin-top:8px}.sc-table summary{cursor:pointer;font-size:13.5px;color:var(--scMuted)}.sc-table table{margin-top:8px;font-size:13px}
+ @media (max-width:560px){.sc-ax,.sc-tot{font-size:21px}.sc-tot{font-size:20px}.sc-empty{inset:0 0 14% 12%;font-size:13px}}
+ @media (forced-colors:active){.sc-svg rect,.sc-svg path{stroke:CanvasText}}
+-</style><script>(function(){var w=document.currentScript.parentNode.querySelector(".sc-wrap"),tip=w.querySelector(".sc-tip"),C={"Websites":1,"Marketing":2,"Cards":3,"Banners":4,"Team cards":5};
++</style><script>(function(){var w=document.currentScript.parentNode.querySelector(".sc-wrap"),tip=w.querySelector(".sc-tip"),C=' . json_encode($catMap) . ';
+ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+ function show(el){var p=el.getAttribute("data-tip").split("|"),h="<b>"+esc(p[0])+"</b>";for(var i=1;i<p.length;i++){var k=p[i].split(":"),n=k[0],v="$"+k.slice(1).join(":");h+=(n==="Total"?"<div class=\"t\">":"<div>")+"<span>"+(n==="Total"?"":"<i class=\"sc-s"+(C[n]||0)+"\"></i>")+esc(n)+"</span><span>"+esc(v)+"</span></div>"}
+ tip.innerHTML=h;tip.hidden=false;var r=el.getBoundingClientRect(),o=w.getBoundingClientRect(),x=r.right-o.left+6;if(x+tip.offsetWidth>o.width)x=r.left-o.left-tip.offsetWidth-6;tip.style.left=Math.max(0,x)+"px";tip.style.top="0px"}
+@@ -416,6 +423,7 @@
+     foreach ($t as $c => $v) $h .= '<tr><td>' . h($c) . '</td><td>' . $v['n'] . '</td><td>' . h(money($v['month'])) . '</td><td>' . h(money($v['all'])) . '</td></tr>';
+     return $h . '</tbody></table>'; };
+   echo '<div class="dash-head"><h1>Sales</h1></div>';
++  echo pay_chart();             // money received per month (Stripe), by product
+   echo sales_chart($orders);   // order value per month, by product
+   // 1. Money received (Stripe)
+   echo '<section class="q"><h3>Payments received <span class="opt">— from Stripe</span></h3>';
+--- a/portal/today.php
++++ b/portal/today.php
+@@ -58,6 +58,8 @@
+     . '<p class="hint" style="margin-bottom:0">Today so far: ' . number_format($apu['days'][gmdate('Y-m-d')]['u'] ?? 0) . ' visitors on appplanetusa.com, '
+     . number_format($cnt['days'][gmdate('Y-m-d')]['u'] ?? 0) . ' on clipnow.vip. <a href="admin.php?tab=traffic">Traffic</a> · <a href="admin.php?tab=sales">Sales</a></p></section>';
+ 
++  echo pay_chart();   // App Planet money received per month (ClipNow has its own chart in the ClipNow admin)
++
+   // ---- Posts (Content Bot calendar)
+   $cal = today_json(pd_dir() . '/content-calendar.json');
+   echo '<section class="q"><h3>Posts</h3>';
+--- a/portal/stripe-events.php
++++ b/portal/stripe-events.php
+@@ -52,7 +52,15 @@
+   if ($seen) return 'already handled';
+ 
+   // ---- Sales ledger: every Stripe payment (checkout or subscription renewal) → portal-data/sales.json
+-  if ($type === 'checkout.session.completed' && ($o['payment_status'] ?? '') === 'paid') {
++  // ClipNow shares this Stripe account but is not App Planet revenue (Joseph 2026-12-03: "keep them both separate"): its checkouts carry
++  // no reference or an aff_ one, and its plans are named ClipNow / carry metadata plan (starter, pro, agency, corporate).
++  $cnRef = (string)($o['client_reference_id'] ?? ''); $cnDesc = '';
++  foreach (($o['lines']['data'] ?? []) as $l) $cnDesc .= ' ' . ($l['description'] ?? '');
++  $isClipNow = ($type === 'checkout.session.completed' && ($cnRef === '' || str_starts_with($cnRef, 'aff_')) && ($o['mode'] ?? '') === 'subscription' && empty($o['metadata']['kind']))
++    || ($type === 'invoice.paid' && (stripos($cnDesc, 'ClipNow') !== false || in_array($o['subscription_details']['metadata']['plan'] ?? '', ['starter', 'pro', 'agency', 'corporate'], true)));
++  if ($isClipNow) {
++    // not recorded in App Planet's sales ledger
++  } elseif ($type === 'checkout.session.completed' && ($o['payment_status'] ?? '') === 'paid') {
+     sale_record($ev['id'], (float)($o['amount_total'] ?? 0) / 100, (string)($o['client_reference_id'] ?? ''), (string)($o['customer_details']['email'] ?? ''), 'checkout', (int)($o['created'] ?? time()));
+   } elseif ($type === 'invoice.paid' && ($o['billing_reason'] ?? '') === 'subscription_cycle' && ($o['amount_paid'] ?? 0) > 0) {
+     $desc = ''; foreach (($o['lines']['data'] ?? []) as $l) { $desc = (string)($l['description'] ?? ''); if ($desc !== '') break; }
