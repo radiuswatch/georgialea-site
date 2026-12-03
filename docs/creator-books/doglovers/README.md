@@ -33,3 +33,10 @@ Result URLs follow `https://d8j0ntlcm91z4.cloudfront.net/user_.../hf_<date>_<tim
 5. Server: upload the PDFs to `portal-data/creators/<media id>.pdf` (IDs in `media-ids.json`) and the pictures to `portal-data/store/`. Then run `python3 merge.py creators.json creator-store.json` on fresh server copies and save the `.new` files back. It refuses to run twice.
 
 The FPDI download stamping was tested on the largest PDF (25 MB, 42 pages): 0.1 s, 57 MB of memory.
+
+## Ads (2026-12-02)
+`ads/`: TikTok photo slideshows (no credits; uses the book art), one intro post and one per book.
+- `slides.py` → `render-slides.cjs` renders `out-ads/<post>/tt-NN.jpg` (1080x1920) and `ig-NN.jpg` (1080x1350).
+- `posts.py` adds the posts as approved TikTok posts to creators.json. The media IDs are in `ads-media.json`.
+- Schedule: intro Dec 2 22:15 ET, then books 1-5 on Dec 3-7 at 18:00 ET.
+- Joseph posts the Instagram copies by hand, using `instagram-captions.txt`.
