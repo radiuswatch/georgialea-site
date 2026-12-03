@@ -45,3 +45,8 @@ The FPDI download stamping was tested on the largest PDF (25 MB, 42 pages): 0.1 
 - Joseph's 4 puppy photos were upscaled to 4096² with Higgsfield (jobs 372c55db, 262ee9a8, 82868956, 97267f27; 8 credits).
 - Store items `dlposter1-4` at $3.69. Each is a 2-page PDF: the full poster, plus a letter-size page. Media IDs are in `ads/poster-media-ids.json`.
 - Ad: `ads/slides-posters.py` → `render-posters.cjs`, a TikTok slideshow scheduled for Dec 3 at 12:30 ET.
+
+## Domain (2026-12-03)
+- `doglovers.space` is registered in Joseph's Bluehost account and uses Bluehost nameservers.
+- It is a cPanel add-on domain, with docroot `public_html/doglovers-space`.
+- Its `.htaccess` (copy in `domain/htaccess.txt`) sends visitors to https://appplanetusa.com/doglovers/store/ with a 302 redirect. The redirect leaves `/.well-known/` reachable so AutoSSL can issue the certificate.

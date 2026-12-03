@@ -1,0 +1,6 @@
+# doglovers.space -> the Dog Lovers store on App Planet USA (Joseph, 2026-12-03).
+# 302 (temporary) on purpose: if Dog Lovers gets its own full site later, browsers have not cached the redirect.
+# The ACME path stays reachable so AutoSSL can issue the HTTPS certificate for doglovers.space.
+RewriteEngine On
+RewriteRule ^\.well-known/ - [L]
+RewriteRule ^ https://appplanetusa.com/doglovers/store/ [R=302,L]
