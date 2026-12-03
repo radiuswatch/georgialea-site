@@ -110,14 +110,21 @@ function cn_stripe(string $method, string $path, array $params = [], string $ver
   return $j;
 }
 
-/** Every subscription in the Stripe account, newest first, with customer and latest invoice. */
+/**
+ * The Stripe account is shared with App Planet USA (creator store: book sales, $9.99/month store listings). Those charges carry
+ * metadata 'kind' (creator_product, store_listing, ...); ClipNow's never do. Joseph 2026-12-03: "why is it showing the test book
+ * and post I bought as Silver and other" (a store listing is $9.99/month, the same price as Silver).
+ */
+function cn_is_clipnow(array $meta): bool { return empty($meta['kind']); }
+
+/** Every ClipNow subscription in the Stripe account, newest first, with customer and latest invoice. */
 function cn_subscriptions(): array {
   $all = []; $after = null;
   do {
     $p = ['status' => 'all', 'limit' => 100, 'expand' => ['data.customer', 'data.latest_invoice']];
     if ($after) $p['starting_after'] = $after;
     $page = cn_stripe('GET', '/v1/subscriptions', $p);
-    foreach ($page['data'] as $s) $all[] = cn_shape($s);
+    foreach ($page['data'] as $s) if (cn_is_clipnow($s['metadata'] ?? [])) $all[] = cn_shape($s);
     $after = $page['data'] ? end($page['data'])['id'] : null;
   } while (!empty($page['has_more']) && count($all) < 5000);
   return $all;
@@ -194,7 +201,7 @@ const CN_SALES_PLANS = ['Silver' => 1, 'Gold' => 2, 'Platinum' => 3, 'Corporate'
 function cn_sales_rows(bool $fresh = false): array {
   $mode = str_contains((string)(cn_config()['stripe_key'] ?? ''), '_test_') ? 'test' : 'live';
   $c = cn_read('sales-chart.json', []);
-  if (!$fresh && ($c['mode'] ?? '') === $mode && ($c['at'] ?? 0) > time() - 600) return $c['rows'] ?? [];
+  if (!$fresh && ($c['mode'] ?? '') === $mode && ($c['v'] ?? 1) === 2 && ($c['at'] ?? 0) > time() - 600) return $c['rows'] ?? [];
   $since = strtotime(date('Y-m-01') . ' -11 months'); $rows = []; $after = null; $n = 0;
   do {
     $p = ['status' => 'paid', 'limit' => 100, 'created' => ['gte' => $since]];
@@ -202,6 +209,8 @@ function cn_sales_rows(bool $fresh = false): array {
     $page = cn_stripe('GET', '/v1/invoices', $p);
     foreach ($page['data'] as $i) {
       $paid = (int)($i['amount_paid'] ?? 0); if ($paid <= 0) continue;
+      // ClipNow only sells subscriptions: one-time App Planet purchases (no subscription) and App Planet listings are not ClipNow sales
+      if (empty($i['subscription']) || !cn_is_clipnow($i['subscription_details']['metadata'] ?? [])) continue;
       $line = $i['lines']['data'][0]['price'] ?? [];
       $plan = cn_plan_name('', (int)($line['unit_amount'] ?? 0), (string)($line['nickname'] ?? ''));
       $when = (int)($i['status_transitions']['paid_at'] ?? 0) ?: (int)($i['created'] ?? 0);
@@ -209,7 +218,7 @@ function cn_sales_rows(bool $fresh = false): array {
     }
     $after = $page['data'] ? end($page['data'])['id'] : null;
   } while (!empty($page['has_more']) && ++$n < 50);
-  cn_write('sales-chart.json', ['at' => time(), 'mode' => $mode, 'rows' => $rows]);
+  cn_write('sales-chart.json', ['at' => time(), 'mode' => $mode, 'v' => 2, 'rows' => $rows]);   // v2: ClipNow only
   return $rows;
 }
 
@@ -429,6 +438,7 @@ function cn_member_lookup(string $email): ?array {
   $best = null;
   foreach ($customers as $cid => $c) {
     foreach (cn_stripe('GET', '/v1/subscriptions', ['customer' => $cid, 'status' => 'all', 'limit' => 20])['data'] as $s) {
+      if (!cn_is_clipnow($s['metadata'] ?? [])) continue;   // an App Planet store listing is not a ClipNow plan
       $s['customer'] = $c; $sh = cn_shape($s);
       if (!$best || ($rank[$sh['status']] ?? 9) < ($rank[$best['status']] ?? 9)) $best = $sh;
     }
