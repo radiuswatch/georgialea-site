@@ -1,0 +1,24 @@
+--- creator-store.php	2026-12-03 12:49:22.452731466 +0000
++++ new-creator-store.php	2026-12-03 12:49:33.085799394 +0000
+@@ -502,15 +502,19 @@
+     . '<a class="btn alt" data-l="' . h($x['id']) . '" href="' . h($x['url']) . '" target="_blank" rel="sponsored noopener nofollow">Learn more</a><p class="small">Sold by the seller, not App Planet USA.</p></div></article>';
+ }
+ 
++/** Stores that show only their own books (Joseph, 2026-12-03: "remove the other creators books from the cat and dog store"). */
++const ST_SOLO = ['doglovers', 'catlovers'];
++
+ /** appplanetusa.com/<creator>/store/ */
+ function st_store_page(string $cid): void {
+   $D = cr_data(); $c = $D['creators'][$cid] ?? null; $L = CS_PAGES[$cid] ?? null;
+   if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
+   $first = cs_first($c); $url = CS_SITE . "/$cid/store/";
+-  $mine = st_items($cid); $others = array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings();
++  // Dog Lovers and Cat Lovers show only their own books, no other creators' books (Joseph, 2026-12-03).
++  $mine = st_items($cid); $others = in_array($cid, ST_SOLO, true) ? [] : array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings();
+   $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
+   $ogimg = ($k = array_key_first($mine)) && !empty($mine[$k]['cover']) ? CS_SITE . st_img_url('i', $k) : $photo;
+-  st_head(cs_owner(['id' => $cid] + $c) . 'Store · Books & Guides', cs_owner(['id' => $cid] + $c) . 'books and guides: ' . implode(', ', array_column($mine, 'name')) . '. Plus new releases from our other creators.', $url, $L['accent'], $L['bg'], $ogimg, cs_wall($cid));   // bone wallpaper on Dog Lovers (2026-12-03)
++  st_head(cs_owner(['id' => $cid] + $c) . 'Store · Books & Guides', cs_owner(['id' => $cid] + $c) . 'books and guides: ' . implode(', ', array_column($mine, 'name')) . ($others ? '. Plus new releases from our other creators.' : '.'), $url, $L['accent'], $L['bg'], $ogimg, cs_wall($cid));   // bone wallpaper on Dog Lovers (2026-12-03)
+   $ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => cs_owner(['id' => $cid] + $c) . 'Store', 'url' => $url, 'itemListElement' => []];
+   $n = 0; foreach ($mine as $it) if (st_sellable($it)) $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$n, 'item' => ['@type' => 'Product', 'name' => $it['name'], 'url' => $url . '#' . $it['id'],
+     'brand' => ['@type' => 'Brand', 'name' => 'App Planet USA'], 'offers' => ['@type' => 'Offer', 'price' => number_format(st_cents($it['price']) / 100, 2, '.', ''), 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock']]
