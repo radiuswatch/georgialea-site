@@ -46,4 +46,4 @@ Diff: `portal-catlovers-paws.diff`.
 ## Domain (2026-12-03)
 - Joseph bought `happycats.website` for the cat store.
 - Docroot `public_html/happycats-website` holds a `.htaccess` (copy in `domain/htaccess.txt`). It sends visitors to https://appplanetusa.com/catlovers/store/ with a 302 redirect, and leaves `/.well-known/` reachable so AutoSSL can issue the certificate.
-- The cPanel add-on domain (AddonDomain::addaddondomain, subdomain `happycats`) waits for the new domain's nameservers to show up publicly. Retried automatically.
+- Added as a cPanel add-on domain on 2026-12-03 (AddonDomain::addaddondomain, subdomain `happycats`), then AutoSSL was started.
