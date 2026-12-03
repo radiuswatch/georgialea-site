@@ -24,7 +24,7 @@ STYLES = {
  'japan':    dict(aud='adults', age='', font='Playfair Display', fw=900, pre="Japanese-inspired coloring page for adults: ukiyo-e style line art with waves, cherry blossoms, lanterns and clouds."),
 }
 RULES = " Pure black line art on white, no shading, no gray, no color, no text, no letters, no signature. Scene: "
-COVER = ("Front cover illustration for a {aud} coloring book called '{title}' ({theme}): {cover}. Bright, appealing full color, "
+COVER = ("Front cover illustration for a {aud} coloring book about {theme}: {cover}. Bright, appealing full color, "
          "in the same art style as the pages ({style}). The top third is a plain {bgname} area left empty for a title. No text, no letters.")
 
 # day, dog book (title, subtitle, style, theme for the 30 page subjects, cover scene), cat book (same), poster (subject, art style)
