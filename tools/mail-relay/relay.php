@@ -12,7 +12,7 @@ try {
   $local = strtolower((string)(getenv('LOCAL_PART') ?: '')); $domain = strtolower((string)(getenv('DOMAIN') ?: 'appplanetusa.com'));
   if (!preg_match('/^[a-z0-9._-]{1,40}$/', $local)) $local = 'catlovers';
   $me = "$local@$domain";
-  $names = ['catlovers' => 'Cat Lovers', 'doglovers' => 'Dog Lovers'];
+  $names = ['catlovers' => 'Cat Lovers', 'catlovershq' => 'Cat Lovers', 'doglovers' => 'Dog Lovers'];
   $brand = $names[$local] ?? ucfirst($local);
   $p = preg_split('/\r?\n\r?\n/', $raw, 2); $head = $p[0]; $body = $p[1] ?? '';
   $lines = preg_split('/\r?\n(?![ \t])/', $head);   // unfold: one entry per header
