@@ -1,0 +1,426 @@
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -8,7 +8,9 @@
+ // Data: portal-data/creator-store.json {items, listings}; pictures in portal-data/store/ (served by store-img.php; listing
+ // pictures only while the listing is live). Our products sell through creator-buy.php (Stripe, one-time, same delivery as before).
+ // Listings: seller applies → Joseph approves in Admin → Creators → Store (RULE: no adult material or nudity, ever) → seller gets a
+-// pay link → Stripe subscription $19.99/month per item → live on all creator stores. Stops showing when the subscription ends.
++// pay link → Stripe subscription $19.99/month per item PER STORE → live on the stores the seller chose. Stops showing when the subscription ends.
++// Per store (Joseph, 2026-12-03: "This is per store not a listing on all stores for $19.99 they can choose which store they want to sell on or
++// multiple stores"): the seller ticks stores on the sell form and can change them on the pay page; Stripe bills quantity = stores.
+ // Multi-month (Joseph, 2026-12-03: "Allow them to pay for multiple months if they like at check out"): the seller picks 1, 3, 6 or 12
+ // months on the pay page; Stripe bills $19.99 × months up front and renews on that same cycle (same price per month, no discount).
+ // Renewals (Joseph, 2026-12-03): the hourly sweep emails the seller 10 and 5 days before each renewal or end date (cancelled ones get
+@@ -22,7 +24,18 @@
+ function st_months(array $x): int { $m = (int)($x['months'] ?? 1); return in_array($m, ST_PLANS, true) ? $m : 1; }
+ function st_money(int $cents): string { return '$' . number_format($cents / 100, 2); }
+ /** "$19.99 a month" or "$59.97 every 3 months". */
+-function st_plan_text(int $m): string { return $m === 1 ? st_money(ST_LISTING_CENTS) . ' a month' : st_money(ST_LISTING_CENTS * $m) . " every $m months"; }
++function st_plan_text(int $m, int $n = 1): string { $n = max(1, $n); return ($m === 1 ? st_money(ST_LISTING_CENTS * $n) . ' a month' : st_money(ST_LISTING_CENTS * $m * $n) . " every $m months") . ($n > 1 ? " ($n stores)" : ''); }
++/** The stores a listing shows on (chosen by the seller; older listings without a choice: every store). */
++function st_listing_stores(array $x): array { $all = st_store_ids(); $s = array_values(array_intersect($all, (array)($x['stores'] ?? []))); return $s ?: $all; }
++function st_store_label(string $c): string { $D = cr_data(); $x = $D['creators'][$c] ?? null; if (!$x) return $c; $f = cs_first($x); return $f . (str_ends_with($f, 's') && str_contains($f, ' ') ? '\'' : '\'s') . ' store (' . strtolower((string)$x['niche']) . ')'; }
++function st_store_list(array $ids): string { $p = array_map('st_store_label', $ids); return count($p) > 1 ? implode(', ', array_slice($p, 0, -1)) . ' and ' . end($p) : implode('', $p); }
++function st_plan_of(array $x): string { return st_plan_text(st_months($x), count(st_listing_stores($x))); }
++/** Store checkboxes (sell form and pay page) with a live total. */
++function st_store_picker(array $checked, string $totalId = 'st-total'): string {
++  $o = '<style>.stp{border:1px solid #3BD97F55;border-radius:14px;padding:12px 14px;margin:14px auto;max-width:640px;text-align:left}.stp legend{font-weight:800;padding:0 6px}.stp .ck{display:block;margin:8px 0}</style><fieldset class="stp"><legend>Which stores? $' . number_format(ST_LISTING_CENTS / 100, 2) . ' a month for each store you pick</legend>';
++  foreach (st_store_ids() as $c) $o .= '<label class="ck"><input type="checkbox" name="stores[]" value="' . h($c) . '"' . (in_array($c, $checked, true) ? ' checked' : '') . '> ' . h(st_store_label($c)) . ' · <a href="/' . h($c) . '/store/" target="_blank">see it</a></label>';
++  return $o . '</fieldset>';
++}
+ function st_period_end(array $sub): int { return (int)($sub['current_period_end'] ?? $sub['items']['data'][0]['current_period_end'] ?? 0); }
+ const ST_RULE = 'No adult material or nudity is allowed at all.';   // standing rule (Joseph, 2026-12-02)
+ // Words that block a listing outright (the owner still reviews every listing and its picture by eye).
+@@ -69,8 +82,8 @@
+   if (($it['type'] ?? 'pdf') !== 'pdf') return false;
+   $D = cr_data(); return st_cents($it['price'] ?? '') > 0 && !empty($it['file']) && isset($D['media'][$it['file']]) && cs_stripe_key() !== '';
+ }
+-function st_live_listings(): array {
+-  $l = array_filter(st_data()['listings'], fn($x) => ($x['status'] ?? '') === 'live');
++function st_live_listings(string $cid = ''): array {
++  $l = array_filter(st_data()['listings'], fn($x) => ($x['status'] ?? '') === 'live' && ($cid === '' || in_array($cid, st_listing_stores($x), true)));
+   uasort($l, fn($a, $b) => strcmp($a['live_since'] ?? '', $b['live_since'] ?? ''));
+   return $l;
+ }
+@@ -187,7 +200,8 @@
+   $x = ['seller' => clean($p['seller'] ?? '', 80), 'business' => clean($p['business'] ?? '', 80), 'email' => norm_email($p['email'] ?? ''),
+     'title' => clean($p['title'] ?? '', 80), 'blurb' => cut(trim(preg_replace('/\s+/', ' ', strip_tags((string)($p['blurb'] ?? '')))), 280),
+     'price_text' => clean($p['price_text'] ?? '', 20), 'category' => clean($p['category'] ?? '', 40), 'url' => trim((string)($p['url'] ?? '')),
+-    'cats' => [isset(ST_CATS[$p['topic'] ?? '']) ? $p['topic'] : 'other']];
++    'cats' => [isset(ST_CATS[$p['topic'] ?? '']) ? $p['topic'] : 'other'], 'stores' => array_values(array_intersect(st_store_ids(), (array)($p['stores'] ?? [])))];
++  if (!$x['stores']) return [false, 'Please pick at least one store for your listing.'];
+   if ($x['seller'] === '' || $x['email'] === '' || $x['title'] === '' || $x['blurb'] === '') return [false, 'Please fill in your name, email, product name and description.'];
+   if (!preg_match('~^https://[^\s"<>]{4,300}$~', $x['url'])) return [false, 'The product link must be a full web address starting with https://'];
+   if (empty($p['rules']) || empty($p['owner']) || empty($p['digital'])) return [false, 'Please tick all three boxes to confirm the listing rules.'];
+@@ -198,11 +212,12 @@
+   $x += ['id' => $id, 'img' => $img, 'status' => 'pending', 'created' => date('c'), 'token' => bin2hex(random_bytes(16)), 'log' => [['at' => date('c'), 'what' => 'applied']]];
+   store_update('creator-store', function (&$d) use ($id, $x) { $d['listings'] = $d['listings'] ?? []; $d['listings'][$id] = $x; });
+   send_mail_text($x['email'], 'We received your listing: ' . $x['title'], "Hi " . $x['seller'] . ",\n\nThanks for applying to list \"" . $x['title'] . "\" in the App Planet USA Creators Store.\n\n"
+-    . "Every listing is reviewed by hand. If it's approved, we'll email you a secure link to start your listing at $19.99 a month (you can pay for 1, 3, 6 or 12 months at a time). No contract: you can stop anytime. Nothing is charged until then.\n\n"
++    . "Every listing is reviewed by hand. If it's approved, we'll email you a secure link to start your listing at $19.99 a month per store (you can change your stores and pay for 1, 3, 6 or 12 months at a time on that page). No contract: you can stop anytime. Nothing is charged until then.\n\n"
++    . "Stores you picked: " . st_store_list($x['stores']) . " (" . st_plan_text(1, count($x['stores'])) . ").\n\n"
+     . "Listing rules: instant digital products only (the buyer gets it right after paying); you must own the rights; " . ST_RULE . " No hate, violence, illegal items or guaranteed-results claims.\nFull listing rules: https://appplanetusa.com/terms.html#listings\n\nApp Planet USA\nhttps://appplanetusa.com\n");
+-  @send_mail_text(PORTAL_NOTIFY, 'New store listing to review: ' . $x['title'], "A seller applied to list a digital product (\$19.99/month).\n\n" . $x['title'] . "\nBy: " . $x['seller'] . ($x['business'] ? ' (' . $x['business'] . ')' : '') . ' <' . $x['email'] . ">\nLink: " . $x['url'] . "\n\n" . $x['blurb']
++  @send_mail_text(PORTAL_NOTIFY, 'New store listing to review: ' . $x['title'], "A seller applied to list a digital product (" . st_plan_text(1, count($x['stores'])) . ").\nStores: " . st_store_list($x['stores']) . "\n\n" . $x['title'] . "\nBy: " . $x['seller'] . ($x['business'] ? ' (' . $x['business'] . ')' : '') . ' <' . $x['email'] . ">\nLink: " . $x['url'] . "\n\n" . $x['blurb']
+     . "\n\nApprove or reject it in Admin → Creators → Store:\nhttps://appplanetusa.com/portal/admin.php?tab=creators&v=store\n\nRule: " . ST_RULE . "\n");
+-  return [true, 'Thank you! We received your listing and will review it. If it\'s approved, we\'ll email you a link to start it at $19.99 a month. Nothing is charged until then.'];
++  return [true, 'Thank you! We received your listing and will review it. If it\'s approved, we\'ll email you a link to start it at ' . st_plan_text(1, count($x['stores'])) . '. Nothing is charged until then.'];
+ }
+ function st_pay_link(array $x): string { return CS_SITE . '/portal/listing-pay.php?t=' . $x['token']; }
+ function st_manage_link(array $x): string { return CS_SITE . '/portal/listing-manage.php?t=' . $x['token']; }
+@@ -219,14 +234,15 @@
+   });
+ }
+ /** Stripe Checkout for the monthly listing (only after approval). */
+-function st_listing_checkout(array $x, int $months = 1): string {
++function st_listing_checkout(array $x, int $months = 1, array $stores = []): string {
+   $months = in_array($months, ST_PLANS, true) ? $months : 1;
++  $stores = array_values(array_intersect(st_store_ids(), $stores)) ?: st_listing_stores($x); $sk = implode(',', $stores);
+   $s = cs_stripe('POST', '/v1/checkout/sessions', [
+     'mode' => 'subscription', 'client_reference_id' => 'LST-' . $x['id'], 'customer_email' => $x['email'],
+-    'metadata' => ['kind' => 'store_listing', 'listing' => $x['id'], 'months' => $months],
+-    'subscription_data' => ['metadata' => ['kind' => 'store_listing', 'listing' => $x['id'], 'months' => $months], 'description' => 'Store listing: ' . $x['title']],
+-    'line_items' => [['quantity' => 1, 'price_data' => ['currency' => 'usd', 'unit_amount' => ST_LISTING_CENTS * $months, 'recurring' => ['interval' => 'month', 'interval_count' => $months],
+-      'product_data' => ['name' => 'Creators Store listing (1 item, ' . ($months === 1 ? 'monthly' : "$months months") . ')', 'description' => 'Your digital product "' . cut($x['title'], 60) . '" shown in the App Planet USA Creators Store.',
++    'metadata' => ['kind' => 'store_listing', 'listing' => $x['id'], 'months' => $months, 'stores' => $sk],
++    'subscription_data' => ['metadata' => ['kind' => 'store_listing', 'listing' => $x['id'], 'months' => $months, 'stores' => $sk], 'description' => 'Store listing: ' . $x['title']],
++    'line_items' => [['quantity' => count($stores), 'price_data' => ['currency' => 'usd', 'unit_amount' => ST_LISTING_CENTS * $months, 'recurring' => ['interval' => 'month', 'interval_count' => $months],
++      'product_data' => ['name' => 'Creators Store listing, per store (' . ($months === 1 ? 'monthly' : "$months months") . ')', 'description' => '"' . cut($x['title'], 60) . '" on ' . cut(st_store_list($stores), 200) . '.',
+         'tax_code' => 'txcd_10000000']]]],   // electronically supplied services
+     'success_url' => CS_SITE . '/portal/listing-done.php?s={CHECKOUT_SESSION_ID}',
+     'cancel_url' => st_pay_link($x) . '&canceled=1',
+@@ -242,13 +258,14 @@
+   $old = (string)($x['sub'] ?? ''); $new = (string)($s['subscription'] ?? '');
+   if ($old !== '' && $old !== $new) { try { cs_stripe('DELETE', '/v1/subscriptions/' . rawurlencode($old)); } catch (Throwable $e) {} }   // restarted: never bill the old one too
+   $m = (int)($s['metadata']['months'] ?? 1); $m = in_array($m, ST_PLANS, true) ? $m : 1;
+-  $x = st_log($x['id'], 'paid (' . st_plan_text($m) . '), now live', ['status' => 'live', 'live_since' => date('c'), 'sub' => $new, 'cus' => (string)($s['customer'] ?? ''), 'months' => $m, 'ends' => '', 'period_end' => '', 'lapsed_at' => '',
+-    'payments' => array_merge((array)($x['payments'] ?? []), [['at' => date('c'), 'amount' => round((float)($s['amount_total'] ?? ST_LISTING_CENTS * $m) / 100, 2), 'what' => 'first payment']])]);
++  $stores = array_values(array_intersect(st_store_ids(), explode(',', (string)($s['metadata']['stores'] ?? '')))) ?: st_listing_stores($x);
++  $x = st_log($x['id'], 'paid (' . st_plan_text($m, count($stores)) . '), now live on ' . implode(', ', $stores), ['status' => 'live', 'stores' => $stores, 'live_since' => date('c'), 'sub' => $new, 'cus' => (string)($s['customer'] ?? ''), 'months' => $m, 'ends' => '', 'period_end' => '', 'lapsed_at' => '',
++    'payments' => array_merge((array)($x['payments'] ?? []), [['at' => date('c'), 'amount' => round((float)($s['amount_total'] ?? ST_LISTING_CENTS * $m * count($stores)) / 100, 2), 'what' => 'first payment']])]);
+   try { if ($new !== '') st_listing_sub(cs_stripe('GET', '/v1/subscriptions/' . rawurlencode($new))); $x = st_data()['listings'][$x['id']]; } catch (Throwable $e) {}   // renewal date
+   cs_mail($x['email'], 'Your listing is live: ' . $x['title'], "Hi " . $x['seller'] . ",\n\n\"" . $x['title'] . "\" is now live in the App Planet USA Creators Store:\n"
+-    . implode('', array_map(fn($c) => CS_SITE . "/$c/store/\n", st_store_ids())) . "\nYou paid for " . ($m === 1 ? '1 month' : "$m months") . (!empty($x['period_end']) ? ', through ' . fmt_date($x['period_end']) : '') . '. It renews at ' . st_plan_text($m) . ", with no contract; we'll email you 10 and 5 days before each renewal.\n\nTo see its clicks or stop anytime (it stays up until the end of the time you paid for):\n"
++    . implode('', array_map(fn($c) => CS_SITE . "/$c/store/\n", st_listing_stores($x))) . "\nYou paid for " . ($m === 1 ? '1 month' : "$m months") . (!empty($x['period_end']) ? ', through ' . fmt_date($x['period_end']) : '') . '. It renews at ' . st_plan_of($x) . ", with no contract; we'll email you 10 and 5 days before each renewal.\n\nTo see its clicks or stop anytime (it stays up until the end of the time you paid for):\n"
+     . st_manage_link($x) . "\n\nApp Planet USA\n", '', 'App Planet USA', 'apu');
+-  @send_mail_text(PORTAL_NOTIFY, 'Store listing paid and live: ' . $x['title'], $x['title'] . ' by ' . $x['seller'] . ' <' . $x['email'] . "> is live (" . st_plan_text($m) . ").\n");
++  @send_mail_text(PORTAL_NOTIFY, 'Store listing paid and live: ' . $x['title'], $x['title'] . ' by ' . $x['seller'] . ' <' . $x['email'] . "> is live (" . st_plan_of($x) . ") on " . st_store_list(st_listing_stores($x)) . ".\n");
+   return $x;
+ }
+ /** Subscription changed (webhook or sweep): live while active, hidden otherwise. */
+@@ -270,7 +287,7 @@
+ function st_lapsed_mail(array $x, string $why): void {
+   $reason = in_array($why, ['past_due', 'unpaid', 'incomplete_expired'], true) ? 'the renewal payment didn\'t go through' : 'it wasn\'t renewed';
+   cs_mail($x['email'], 'Your listing has ended: ' . $x['title'], "Hi " . $x['seller'] . ",\n\n\"" . $x['title'] . "\" is no longer showing in the App Planet USA Creators Store because $reason.\n\n"
+-    . "To bring it back, restart it here. You can pay for 1, 3, 6 or 12 months at a time (" . st_money(ST_LISTING_CENTS) . " a month), no contract:\n" . st_pay_link($x) . "\n\nApp Planet USA\n", '', 'App Planet USA', 'apu');
++    . "To bring it back, restart it here. You can pick your stores again and pay for 1, 3, 6 or 12 months at a time (" . st_money(ST_LISTING_CENTS) . " a month per store), no contract:\n" . st_pay_link($x) . "\n\nApp Planet USA\n", '', 'App Planet USA', 'apu');
+   @send_mail_text(PORTAL_NOTIFY, 'Store listing NOT renewed: ' . $x['title'], $x['title'] . ' by ' . $x['seller'] . ' <' . $x['email'] . "> is hidden: $reason (Stripe: $why).\nThe seller was emailed a restart link.\n\nAdmin → Creators → Store:\nhttps://appplanetusa.com/portal/admin.php?tab=creators&v=store\n");
+ }
+ /** Seller undoes a cancel from the manage page (Keep my listing). */
+@@ -280,7 +297,7 @@
+   catch (Throwable $e) { return 'We couldn\'t reach the payment system. Please try again in a minute.'; }
+   st_listing_sub($sub); st_log($x['id'], 'seller kept the listing (cancel undone)');
+   @send_mail_text(PORTAL_NOTIFY, 'Store listing kept: ' . $x['title'], $x['title'] . ' (' . $x['email'] . ") undid the cancel; it renews as normal.\n");
+-  return 'Done! Your listing stays up and renews at ' . st_plan_text(st_months($x)) . '.';
++  return 'Done! Your listing stays up and renews at ' . st_plan_of($x) . '.';
+ }
+ /** Reminder emails 10 and 5 days before a live listing renews or ends (each sent once per period). */
+ function st_remind(): int {
+@@ -294,13 +311,13 @@
+     $kind = !empty($x['ends']) ? 'ends' : 'renews'; $key = $kind . ' ' . $due . '@' . substr($x['period_end'], 0, 10);   // a cancel after the renews email still gets the ends emails
+     if (in_array($key, (array)($x['reminded'] ?? []), true)) continue;
+     if ($due === 10 && in_array("$kind 5@" . substr($x['period_end'], 0, 10), (array)($x['reminded'] ?? []), true)) continue;
+-    $when = fmt_date($x['period_end']); $inD = $days === 1 ? 'in 1 day' : "in $days days"; $m = st_months($x);
++    $when = fmt_date($x['period_end']); $inD = $days === 1 ? 'in 1 day' : "in $days days"; $m = st_months($x); $plan = st_plan_of($x);
+     if (!empty($x['ends'])) {
+       $ok = cs_mail($x['email'], "Your listing ends $inD: " . $x['title'], "Hi " . $x['seller'] . ",\n\nYour listing \"" . $x['title'] . "\" in the App Planet USA Creators Store was cancelled, so it stops showing on $when ($inD).\n\n"
+-        . "Want to keep it? Tap Keep my listing and it simply renews at " . st_plan_text($m) . ", no contract:\n" . st_manage_link($x) . "&keep=1\n\nIf you meant to stop it, there's nothing to do.\n\nApp Planet USA\n", '', 'App Planet USA', 'apu');
++        . "Want to keep it? Tap Keep my listing and it simply renews at $plan, no contract:\n" . st_manage_link($x) . "&keep=1\n\nIf you meant to stop it, there's nothing to do.\n\nApp Planet USA\n", '', 'App Planet USA', 'apu');
+       @send_mail_text(PORTAL_NOTIFY, "Store listing ends $inD: " . $x['title'], $x['title'] . ' (' . $x['email'] . ") was cancelled and ends $when. The seller was reminded ($due-day reminder).\n");
+     } else {
+-      $ok = cs_mail($x['email'], "Your listing renews $inD: " . $x['title'], "Hi " . $x['seller'] . ",\n\nA reminder: your listing \"" . $x['title'] . "\" in the App Planet USA Creators Store renews on $when ($inD) for " . st_plan_text($m) . ". There's nothing you need to do.\n\n"
++      $ok = cs_mail($x['email'], "Your listing renews $inD: " . $x['title'], "Hi " . $x['seller'] . ",\n\nA reminder: your listing \"" . $x['title'] . "\" in the App Planet USA Creators Store renews on $when ($inD) for $plan (" . st_store_list(st_listing_stores($x)) . "). There's nothing you need to do.\n\n"
+         . "Clicks to your page in the last 30 days: " . st_listing_clicks($x['id']) . "\n\nTo see your listing or stop it (it stays up until the end of the time you paid for):\n" . st_manage_link($x) . "\n\nApp Planet USA\n", '', 'App Planet USA', 'apu');
+     }
+     if ($ok) { st_log($x['id'], "$due-day reminder sent (" . (!empty($x['ends']) ? 'ends' : 'renews') . " $when)", ['reminded' => array_slice(array_merge((array)($x['reminded'] ?? []), [$key]), -12)]); $n++; }
+@@ -316,7 +333,7 @@
+ }
+ /** Admin → Paid Ads (Joseph, 2026-12-03: "Put a button for Paid Ads in my admin dashboard so I can track them"):
+  *  every paid ad in one place: seller listings in the Creators Store ($19.99/month) and Small Business Ad Spots ($99.99 / 30 days). */
+-function st_paid_ads_view(array $ads): void {
++function st_paid_ads_view(array $ads, bool $spotTable = true): void {
+   $L = st_data()['listings']; uasort($L, fn($a, $b) => strcmp($b['created'], $a['created'])); $now = time();
+   $live = array_filter($L, fn($x) => $x['status'] === 'live');
+   $soon = array_filter($live, fn($x) => !empty($x['period_end']) && strtotime($x['period_end']) - $now < 10 * 86400);
+@@ -328,7 +345,7 @@
+   $sum = fn(array $p) => array_sum(array_map(fn($y) => (float)($y['amount'] ?? 0), $p));
+   $lstPaid = array_sum(array_map(fn($x) => $sum((array)($x['payments'] ?? [])), $L));
+   $spotPaid = array_sum(array_map(fn($a) => $sum((array)($a['paid'] ?? [])), $spots));
+-  $monthly = array_sum(array_map(fn($x) => ST_LISTING_CENTS / 100, $live));
++  $monthly = array_sum(array_map(fn($x) => ST_LISTING_CENTS / 100 * count(st_listing_stores($x)), $live));
+   echo '<style>.pa-t{width:100%;border-collapse:collapse;font-size:14px}.pa-t th,.pa-t td{text-align:left;padding:9px 8px;border-top:1px solid #ffffff1a;vertical-align:top}.pa-t th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}'
+     . '.pa-wrap{overflow-x:auto}.pa-s{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:99px;background:#ffffff1a;white-space:nowrap}.pa-s.live{background:#3BD97F;color:#06230F}.pa-s.pending,.pa-s.paid,.pa-s.ending{background:#F5C451;color:#1a1300}'
+     . '.pa-s.lapsed,.pa-s.expired{background:#ff5a5a;color:#fff}.pa-g{color:#3BD97F;font-weight:700}html[data-mode="light"] .pa-t th,html[data-mode="light"] .pa-t td{border-top-color:#0000001a}html[data-mode="light"] .pa-g{color:#16743d}</style>';
+@@ -340,11 +357,11 @@
+     . '<div class="stat"><b>' . (count($soon) + count(array_filter($spotLive, fn($a) => ad_days_left($a) <= 10))) . '</b><span>Renewing or ending in 10 days</span></div>'
+     . '<div class="stat' . (count($gone) ? ' warn' : '') . '"><b>' . count($gone) . '</b><span>Not renewed</span></div></div>';
+   // Seller listings
+-  echo '<section class="q"><h3>Seller listings in the Creators Store <small>· $19.99/month per item, 1, 3, 6 or 12 months at a time · reminders go out 10 and 5 days before each renewal or end</small></h3>'
++  echo '<section class="q"><h3>Seller listings in the Creators Store <small>· $19.99/month per store, 1, 3, 6 or 12 months at a time · reminders go out 10 and 5 days before each renewal or end</small></h3>'
+     . '<p class="hint">Approve, reject or remove listings in <a href="admin.php?tab=creators&amp;v=store">Creators → Store</a>. Public sign-up page: <a href="/sell/" target="_blank">appplanetusa.com/sell/</a></p>';
+   if (!$L) echo '<p class="hint">No seller listings yet.</p>';
+   else {
+-    echo '<div class="pa-wrap"><table class="pa-t"><thead><tr><th>Listing</th><th>Status</th><th>Plan</th><th>Renews / ends</th><th>Clicks (30 days)</th><th>Paid so far</th><th>Reminders</th></tr></thead><tbody>';
++    echo '<div class="pa-wrap"><table class="pa-t"><thead><tr><th>Listing</th><th>Status</th><th>Stores</th><th>Plan</th><th>Renews / ends</th><th>Clicks (30 days)</th><th>Paid so far</th><th>Reminders</th></tr></thead><tbody>';
+     foreach ($L as $lid => $x) {
+       $st = $x['status']; $cls = $st; $lab = ['pending' => 'Needs approval', 'approved' => 'Approved, not paid yet', 'live' => 'Live', 'lapsed' => 'Not renewed', 'rejected' => 'Rejected', 'removed' => 'Removed'][$st] ?? ucfirst($st);
+       if ($st === 'live' && !empty($x['ends'])) { $cls = 'ending'; $lab = 'Cancelled, ending'; }
+@@ -354,7 +371,8 @@
+       $pays = (array)($x['payments'] ?? []);
+       echo '<tr><td><b>' . h($x['title']) . '</b><br><small>' . h($x['seller']) . ($x['business'] ? ' · ' . h($x['business']) : '') . '<br>' . h($x['email']) . '</small></td>'
+         . '<td><span class="pa-s ' . h($cls) . '">' . h($lab) . '</span></td>'
+-        . '<td>' . (in_array($st, ['live', 'lapsed'], true) ? h(st_plan_text(st_months($x))) : '—') . '</td>'
++        . '<td><small>' . implode('<br>', array_map(fn($c) => h(cs_first(cr_data()['creators'][$c] ?? ['name' => $c])), st_listing_stores($x))) . '</small></td>'
++        . '<td>' . (in_array($st, ['live', 'lapsed'], true) ? h(st_plan_of($x)) : '—') . '</td>'
+         . '<td>' . h($when) . '</td>'
+         . '<td>' . (in_array($st, ['live', 'lapsed'], true) ? (int)st_listing_clicks($lid) : '—') . '</td>'
+         . '<td>' . ($pays ? '<span class="pa-g">' . h(money($sum($pays))) . '</span><br><small>' . count($pays) . ' payment' . (count($pays) === 1 ? '' : 's') . ', last ' . h(fmt_date((string)end($pays)['at'])) . '</small>' : '—') . '</td>'
+@@ -363,8 +381,9 @@
+     echo '</tbody></table></div>';
+   }
+   echo '</section>';
++  if (!$spotTable) { echo '<p class="hint">App Planet ad spots (Small Business Ads) are <a href="#spots">below</a>.</p>'; return; }
+   // Small Business Ad Spots
+-  echo '<section class="q"><h3>Small Business Ad Spots <small>· $99.99 for 30 days on appplanetusa.com</small></h3><p class="hint">Approve, pause, renew or edit them in <a href="admin.php?tab=ads">Ads</a>.</p>';
++  echo '<section class="q"><h3>Small Business Ad Spots <small>· $99.99 for 30 days on appplanetusa.com</small></h3>';
+   if (!$spots) echo '<p class="hint">No ad spot orders yet.</p>';
+   else {
+     echo '<div class="pa-wrap"><table class="pa-t"><thead><tr><th>Business</th><th>Status</th><th>Ends</th><th>Paid so far</th></tr></thead><tbody>';
+@@ -451,8 +470,8 @@
+       if ($do === 'approve' && in_array($x['status'], ['pending', 'rejected'], true)) {
+         $x = st_log($lid, 'approved by admin', ['status' => 'approved']);
+         $ok = send_mail_text($x['email'], 'Approved: start your listing for ' . $x['title'], "Hi " . $x['seller'] . ",\n\nGood news: \"" . $x['title'] . "\" is approved for the App Planet USA Creators Store.\n\n"
+-          . "Start your listing here (" . st_money(ST_LISTING_CENTS) . " a month; pay for 1, 3, 6 or 12 months at a time; no contract, stop anytime):\n" . st_pay_link($x) . "\n\nIt goes live in the Creators Store as soon as the first payment goes through.\n\nApp Planet USA\n");
+-        return ['Approved. ' . ($ok ? 'The seller was emailed a link to pay $19.99/month; it goes live when they pay.' : 'The email could not be sent; send them this link: ' . st_pay_link($x)), 'store', ''];
++          . "Start your listing here (" . st_money(ST_LISTING_CENTS) . " a month per store; you can change your stores and pay for 1, 3, 6 or 12 months at a time; no contract, stop anytime):\n" . st_pay_link($x) . "\n\nIt goes live in the Creators Store as soon as the first payment goes through.\n\nApp Planet USA\n");
++        return ['Approved. ' . ($ok ? 'The seller was emailed a link to pay $19.99/month per store (' . st_store_list(st_listing_stores($x)) . '); it goes live when they pay.' : 'The email could not be sent; send them this link: ' . st_pay_link($x)), 'store', ''];
+       }
+       if ($do === 'reject' && in_array($x['status'], ['pending', 'approved'], true)) {
+         $why = clean($_POST['why'] ?? '', 200);
+@@ -513,21 +532,22 @@
+   $wait = array_filter($L, fn($x) => $x['status'] === 'pending');
+   $soon = array_filter($L, fn($x) => $x['status'] === 'live' && !empty($x['ends']) && strtotime($x['ends']) - time() < 10 * 86400);
+   $gone = array_filter($L, fn($x) => $x['status'] === 'lapsed');
+-  echo '<section class="q"><h3>Seller listings <small>· $19.99/month per item (1, 3, 6 or 12 months) · ' . count($wait) . ' waiting for you · '
++  echo '<section class="q"><h3>Seller listings <small>· $19.99/month per store (1, 3, 6 or 12 months) · ' . count($wait) . ' waiting for you · '
+     . count(array_filter($L, fn($x) => $x['status'] === 'live')) . ' live · ' . count($soon) . ' cancelled, ending within 10 days · ' . count($gone) . ' not renewed</small></h3>'
+     . '<p class="hint"><b>Rule: ' . h(ST_RULE) . '</b> Instant digital products only (the buyer gets it right after paying: no physical items, shipping, pre-orders, services or appointments), the seller must own the rights, family-friendly, no hate, violence, illegal items or guaranteed-results claims. '
+-    . 'Approve only after looking at the picture and the seller\'s link. Approved sellers get a pay link; the listing goes live on every creator store when they pay. Public form: <a href="/sell/" target="_blank">appplanetusa.com/sell/</a></p>';
++    . 'Approve only after looking at the picture and the seller\'s link. Approved sellers get a pay link; the listing goes live on the stores they pay for. Public form: <a href="/sell/" target="_blank">appplanetusa.com/sell/</a></p>';
+   if (!$L) echo '<p class="hint">No listings yet.</p>';
+   foreach ($L as $lid => $x) {
+     echo '<div class="st-l"><img src="store-img.php?a=' . h($lid) . '" alt="" loading="lazy"><div><b>' . h($x['title']) . '</b><span class="st-tag ' . h($x['status']) . '">' . h(ucfirst($x['status'])) . '</span>'
+       . '<br><small>' . h($x['seller']) . ($x['business'] ? ' · ' . h($x['business']) : '') . ' · ' . h($x['email']) . ($x['price_text'] ? ' · ' . h($x['price_text']) : '') . ' · ' . h(fmt_date($x['created'])) . '</small>'
+       . '<p style="margin:6px 0">' . h($x['blurb']) . '</p><small><a href="' . h($x['url']) . '" target="_blank" rel="noopener nofollow">' . h(cut($x['url'], 70)) . '</a></small>'
+-      . (in_array($x['status'], ['live', 'lapsed'], true) ? '<br><small>Plan: ' . h(st_plan_text(st_months($x))) . '</small>' : '')
++      . '<br><small>Stores: ' . h(st_store_list(st_listing_stores($x))) . '</small>'
++      . (in_array($x['status'], ['live', 'lapsed'], true) ? '<br><small>Plan: ' . h(st_plan_of($x)) . '</small>' : '')
+       . (!empty($x['ends']) && $x['status'] === 'live' ? '<br><small style="color:#F5C451">Cancelled; ends ' . h(fmt_date($x['ends'])) . '</small>' : ($x['status'] === 'live' && !empty($x['period_end']) ? '<br><small>Renews ' . h(fmt_date($x['period_end'])) . '</small>' : ''))
+       . ($x['status'] === 'lapsed' ? '<br><small style="color:#ff6b6b">Not renewed' . (!empty($x['lapsed_at']) ? ' since ' . h(fmt_date($x['lapsed_at'])) : '') . (!empty($x['lapse_why']) ? ' (' . h(str_replace('_', ' ', $x['lapse_why'])) . ')' : '') . '; seller was sent a restart link</small>' : '')
+       . (!empty($x['reminded']) ? '<br><small>Reminders sent: ' . h(implode(', ', array_map(fn($k) => str_replace('@', '-day email, ', $k), array_slice((array)$x['reminded'], -4)))) . '</small>' : '') . '<div style="margin-top:8px">'
+       . $f('cr_st_listing') . $hid('listing', $lid) . $hid('do', 'cat') . '<select name="cat" onchange="this.form.submit()" style="width:auto">' . implode('', array_map(fn($k) => '<option value="' . $k . '"' . (st_cats_of($x)[0] === $k ? ' selected' : '') . '>' . h(ST_CATS[$k]) . '</option>', array_keys(ST_CATS))) . '</select></form> ';
+-    if (in_array($x['status'], ['pending', 'rejected'], true)) echo $f('cr_st_listing', ' onsubmit="return confirm(\'Approve this listing? The seller gets a link to pay $19.99/month (1, 3, 6 or 12 months at a time).\')"') . $hid('listing', $lid) . $hid('do', 'approve') . '<button class="pill" type="submit">Approve</button></form> ';
++    if (in_array($x['status'], ['pending', 'rejected'], true)) echo $f('cr_st_listing', ' onsubmit="return confirm(\'Approve this listing? The seller gets a link to pay $19.99/month per store.\')"') . $hid('listing', $lid) . $hid('do', 'approve') . '<button class="pill" type="submit">Approve</button></form> ';
+     if (in_array($x['status'], ['pending', 'approved'], true)) echo $f('cr_st_listing') . $hid('listing', $lid) . $hid('do', 'reject') . '<input name="why" placeholder="Reason (sent to the seller)" style="max-width:220px"> <button class="ghostbtn" type="submit">Reject</button></form>';
+     if ($x['status'] === 'approved') echo '<br><small>Waiting for payment. Pay link: ' . h(st_pay_link($x)) . '</small>';
+     if (in_array($x['status'], ['live', 'lapsed'], true)) echo $f('cr_st_listing', ' onsubmit="return confirm(\'Remove this listing from the stores and stop its billing?\')"') . $hid('listing', $lid) . $hid('do', 'remove') . '<button class="ghostbtn" type="submit">Remove</button></form>';
+@@ -681,7 +701,7 @@
+   $first = cs_first($c); $url = CS_SITE . "/$cid/store/";
+   // Dog Lovers and Cat Lovers show only their own books, no other creators' books (Joseph, 2026-12-03).
+   require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid);   // ?f=CODE: purchases count toward a school/team fundraiser (2026-12-03)
+-  $mine = st_items($cid); $others = in_array($cid, ST_SOLO, true) ? [] : array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings();
++  $mine = st_items($cid); $others = in_array($cid, ST_SOLO, true) ? [] : array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings($cid);   // only listings that paid for this store
+   $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
+   $ogimg = ($k = array_key_first($mine)) && !empty($mine[$k]['cover']) ? CS_SITE . st_img_url('i', $k) : $photo;
+   st_head(cs_owner(['id' => $cid] + $c) . 'Store · Books & Guides', cs_owner(['id' => $cid] + $c) . 'books and guides: ' . implode(', ', array_column($mine, 'name')) . ($others ? '. Plus new releases from our other creators.' : '.'), $url, $L['accent'], $L['bg'], $ogimg, cs_wall($cid));   // bone wallpaper on Dog Lovers (2026-12-03)
+@@ -709,7 +729,7 @@
+   echo '</div>';
+   if (($_GET['buy'] ?? '') === 'unavailable') echo '<p class="msg">Checkout is busy right now. Please try again in a minute.</p>';
+   // Banner above the other creators' items: invite visitors to sell their own digital products (Joseph, 2026-12-02).
+-  echo '<a class="sellban" href="/sell/"><span class="sb-i" aria-hidden="true">📣</span><span class="sb-t"><b>Have a digital product? Sell it here.</b><small>List your ebook, course, template or printable in the Creators Store for $19.99 a month. Month to month, no contract.</small></span><span class="sb-b">List yours →</span></a>';
++  echo '<a class="sellban" href="/sell/"><span class="sb-i" aria-hidden="true">📣</span><span class="sb-t"><b>Have a digital product? Sell it here.</b><small>List your ebook, course, template or printable on this store for $19.99 a month. Pick one store or several. No contract.</small></span><span class="sb-b">List yours →</span></a>';
+   if ($others) {
+     echo '<h2>More from our creators</h2><p class="sec">New releases from ' . h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => cs_first($D['creators'][$it['creator']]), $others))))) . '.</p><div class="grid sm">';
+     foreach ($others as $it) echo st_card($it, false);
+@@ -734,7 +754,7 @@
+     . 'document.querySelectorAll(".grid.sm .card a.btn").forEach(function(a){a.addEventListener("click",function(){T("see",a.closest(".card").id);});});'
+     . 'document.querySelectorAll(".card.feat a.btn").forEach(function(a){a.addEventListener("click",function(){T("ad",a.dataset.l);});});'
+     . 'var q=new URLSearchParams(location.search).get("cat");if(q&&document.querySelector(".chips [data-cat=\'"+q.replace(/[^a-z]/g,"")+"\']"))pick(q);})();</script>';
+-  echo '<section class="cta"><h2>Sell your digital product here</h2><p class="lead">List an ebook, course, template or other digital product in the Creators Store for <b>$19.99 a month per item</b>, month to month with <b>no contract</b>: stop anytime. '
++  echo '<section class="cta"><h2>Sell your digital product here</h2><p class="lead">List an ebook, course, template or other digital product in the Creators Store for <b>$19.99 a month per store</b>: pick this store, others, or several, with <b>no contract</b>: stop anytime. '
+     . 'Every listing is reviewed and approved by hand. Family-friendly only.</p><a class="btn" href="/sell/" style="max-width:320px;margin:14px auto 0">Apply to list a digital product</a></section>';
+   if (in_array($cid, FR_STORES, true)) echo st_contact_html($cid);   // questions form (Joseph, 2026-12-03: "Add a contact form on both store for questions")
+   st_foot();
+@@ -856,10 +876,10 @@
+     try { [$ok, $msg] = st_apply($_POST, $_FILES); } catch (Throwable $e) { error_log('sell: ' . $e->getMessage()); $msg = 'Something went wrong on our side. Please try again in a few minutes.'; }
+   }
+   $a = '#31C971'; $bg = '#0b120d';
+-  st_head('Sell Your Digital Product in Our Creators Store | App Planet USA', 'List your ebook, course, template or other digital product in the Creators Store (' . st_names(true) . ') for $19.99 a month per item, no contract, stop anytime. Reviewed by hand; family-friendly only.', CS_SITE . '/sell/', $a, $bg);
++  st_head('Sell Your Digital Product in Our Creators Store | App Planet USA', 'List your ebook, course, template or other digital product in the Creators Store (' . st_names(true) . ') for $19.99 a month per store, no contract, stop anytime. Reviewed by hand; family-friendly only.', CS_SITE . '/sell/', $a, $bg);
+   echo '<header class="top"><h1>Sell your digital product<br>in our Creators Store</h1><p class="lead">Put your ebook, course, template or printable in front of the people who visit our AI creators\' stores: '
+-    . st_names(false, true) . '. One listing shows on every creator\'s store.</p></header>';
+-  echo '<div class="grid" style="max-width:820px;margin:24px auto 0"><div class="card"><div class="bd"><h3>$19.99 a month</h3><p>Per item. Pay for 1, 3, 6 or 12 months at a time. <b>No contract</b>: stop anytime. It stays up until the end of the time you paid for, and we email you 10 and 5 days before each renewal.</p></div></div>'
++    . st_names(false, true) . '. Pick the stores that fit your product: one, several or all of them.</p></header>';
++  echo '<div class="grid" style="max-width:820px;margin:24px auto 0"><div class="card"><div class="bd"><h3>$19.99 a month per store</h3><p>Per item, for each store you pick. Pay for 1, 3, 6 or 12 months at a time. <b>No contract</b>: stop anytime. It stays up until the end of the time you paid for, and we email you 10 and 5 days before each renewal.</p></div></div>'
+     . '<div class="card"><div class="bd"><h3>Approved by hand</h3><p>We review every listing and picture first. You pay only after approval.</p></div></div>'
+     . '<div class="card"><div class="bd"><h3>You keep the sale</h3><p>Buyers click through to your own page and buy from you directly. No commission.</p></div></div></div>';
+   if ($msg) echo '<p class="msg' . ($ok ? '' : ' bad') . '" role="status">' . h($msg) . '</p>';
+@@ -878,11 +898,12 @@
+       . '<label>Type<select name="category">' . implode('', array_map(fn($t) => '<option' . (($_POST['category'] ?? '') === $t ? ' selected' : '') . '>' . $t . '</option>', ['Ebook', 'Online course', 'Template', 'Printable / planner', 'Presets / design assets', 'Music / audio', 'Software / app', 'Other digital product'])) . '</select></label>'
+       . '<label>Price buyers pay you (shown on the card, optional)<input name="price_text" maxlength="20" placeholder="$19" value="' . $v('price_text') . '"></label>'
+       . '<label>Link to your product page (where people buy it)<input name="url" type="url" maxlength="300" required placeholder="https://" value="' . $v('url') . '"></label>'
++      . st_store_picker(array_values(array_intersect(st_store_ids(), (array)($_POST['stores'] ?? []))))
+       . '<label>Product picture (JPG, PNG or WEBP, square works best, up to 3 MB)<input type="file" name="picture" accept="image/jpeg,image/png,image/webp" required></label>'
+       . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+       . '<label class="ck"><input type="checkbox" name="rules" value="1" required> I agree to the listing rules and the <a href="/terms.html#listings" target="_blank">Terms</a>. My listing has no adult material or nudity.</label>'
+       . '<label class="ck"><input type="checkbox" name="owner" value="1" required> I own the rights to this product and its picture.</label>'
+-      . '<label class="ck"><input type="checkbox" name="digital" value="1" required> It is a digital product the buyer gets instantly after paying, and I understand the listing is $19.99 a month after approval, month to month with no contract, billed by Stripe until I stop it (no refunds for part months).</label>'
++      . '<label class="ck"><input type="checkbox" name="digital" value="1" required> It is a digital product the buyer gets instantly after paying, and I understand the listing is $19.99 a month for each store I pick, after approval, with no contract, billed by Stripe until I stop it (no refunds for part months).</label>'
+       . '<button class="btn" type="submit" style="margin-top:18px">Send for review</button><p class="small">Nothing is charged now. If approved, we email you a secure link to start the listing. '
+       . 'We use your email only for this listing (see our <a href="/privacy.html">Privacy Policy</a> and <a href="/terms.html">Terms</a>).</p></form>';
+   }
+--- a/portal/listing-pay.php
++++ b/portal/listing-pay.php
+@@ -8,18 +8,23 @@
+ if ($x['status'] === 'live') { st_note_page('Your listing is live', '<p class="lead">"' . h($x['title']) . '" is already live in the Creators Store.</p><a class="btn" href="' . h(st_manage_link($x)) . '" style="max-width:300px;margin:16px auto">See or cancel it</a>'); exit; }
+ if (!in_array($x['status'], ['approved', 'lapsed'], true)) { st_note_page('Not available', '<p class="lead">This listing isn\'t waiting for payment. Please reply to our email if you think that\'s wrong.</p>'); exit; }
+ if (!empty($_GET['go'])) {
+-  try { $u = st_listing_checkout($x, (int)($_GET['m'] ?? 1)); } catch (Throwable $e) { $u = ''; error_log('listing-pay: ' . $e->getMessage()); }
++  $pick = array_values(array_intersect(st_store_ids(), (array)($_GET['stores'] ?? [])));
++  if (!$pick) { header('Location: listing-pay.php?t=' . $x['token'] . '&nostore=1', true, 303); exit; }
++  try { $u = st_listing_checkout($x, (int)($_GET['m'] ?? 1), $pick); } catch (Throwable $e) { $u = ''; error_log('listing-pay: ' . $e->getMessage()); }
+   if ($u !== '' && str_starts_with($u, 'https://')) { header('Location: ' . $u, true, 303); exit; }
+   st_note_page('Please try again', '<p class="lead">The payment page is busy right now. Please try again in a minute.</p>'); exit;
+ }
+ $opts = '';
+ foreach (ST_PLANS as $m) $opts .= '<label class="plan"><input type="radio" name="m" value="' . $m . '"' . ($m === 1 ? ' checked' : '') . '><span><b>' . ($m === 1 ? '1 month' : "$m months") . '</b> · '
+-  . st_money(ST_LISTING_CENTS * $m) . '<small>' . ($m === 1 ? 'Renews monthly' : "Renews every $m months") . '</small></span></label>';
++  . '<i data-m="' . $m . '">' . st_money(ST_LISTING_CENTS * $m) . '</i><small>' . ($m === 1 ? 'Renews monthly' : "Renews every $m months") . '</small></span></label>';
+ st_note_page($x['status'] === 'lapsed' ? 'Restart your listing' : 'Start your listing', '<style>.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:640px;margin:18px auto}'
+   . '.plan{display:block;cursor:pointer}.plan input{position:absolute;opacity:0}.plan span{display:block;padding:14px;border-radius:14px;border:2px solid #ffffff2e;text-align:center;font-size:16px}'
+-  . '.plan small{display:block;opacity:.75;font-size:12.5px;margin-top:4px}.plan input:checked+span{border-color:#3BD97F;background:#3BD97F22}.plan input:focus-visible+span{outline:2px solid #3BD97F}</style>'
+-  . '<p class="lead">"' . h($x['title']) . '" is approved for the Creators Store (' . h(st_names(true)) . ').</p>'
+-  . (!empty($_GET['canceled']) ? '<p class="msg">No payment was made.</p>' : '')
+-  . '<p class="lead"><b>' . st_money(ST_LISTING_CENTS) . ' a month, no contract.</b> Pay for 1 month or several at once (same price per month). It renews on the same cycle until you stop it, and we email you 10 and 5 days before each renewal. It goes live as soon as the payment goes through. Cancel anytime from the link we email you; it stays up until the end of the time you paid for. No refunds for unused time.</p>'
++  . '.plan small{display:block;opacity:.75;font-size:12.5px;margin-top:4px}.plan input:checked+span{border-color:#3BD97F;background:#3BD97F22}.plan input:focus-visible+span{outline:2px solid #3BD97F}.plan i{font-style:normal}.msg.bad{color:#ff6b6b}</style>'
++  . '<p class="lead">"' . h($x['title']) . '" is approved for the Creators Store.</p>'
++  . (!empty($_GET['canceled']) ? '<p class="msg">No payment was made.</p>' : '') . (!empty($_GET['nostore']) ? '<p class="msg bad">Please pick at least one store.</p>' : '')
++  . '<p class="lead"><b>' . st_money(ST_LISTING_CENTS) . ' a month for each store, no contract.</b> Pick your stores, then pay for 1 month or several at once (same price per month). It renews on the same cycle until you stop it, and we email you 10 and 5 days before each renewal. It goes live as soon as the payment goes through. Cancel anytime from the link we email you; it stays up until the end of the time you paid for. No refunds for unused time.</p>'
+   . '<p class="lead"><b>' . h(ST_RULE) . '</b></p><form method="get" action="listing-pay.php"><input type="hidden" name="t" value="' . h($x['token']) . '"><input type="hidden" name="go" value="1">'
+-  . '<div class="plans" role="radiogroup" aria-label="How many months">' . $opts . '</div><button class="btn" type="submit" style="max-width:320px;margin:16px auto;display:block">Continue to secure payment</button></form>');
++  . st_store_picker(st_listing_stores($x)) . '<div class="plans" role="radiogroup" aria-label="How many months">' . $opts . '</div><button class="btn" type="submit" style="max-width:320px;margin:16px auto;display:block">Continue to secure payment</button></form>'
++  . '<script>(function(){var f=document.currentScript.previousElementSibling;function up(){var n=f.querySelectorAll("input[name=\'stores[]\']:checked").length||1;'
++  . 'f.querySelectorAll("i[data-m]").forEach(function(i){i.textContent="$"+(' . ST_LISTING_CENTS . '*i.getAttribute("data-m")*n/100).toFixed(2)+(n>1?" ("+n+" stores)":"");});}'
++  . 'f.addEventListener("change",up);up();})();</script>');
+--- a/portal/listing-manage.php
++++ b/portal/listing-manage.php
+@@ -10,8 +10,8 @@
+ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['do'] ?? '') === 'keep' && $x['status'] === 'live' && !empty($x['ends'])) { $msg = st_keep($x); $x = st_data()['listings'][$x['id']]; }
+ $st = ['pending' => 'Waiting for review', 'approved' => 'Approved, waiting for your first payment', 'live' => 'Live in the Creators Store', 'lapsed' => 'Not showing (not renewed)', 'rejected' => 'Not approved', 'removed' => 'Removed'][$x['status']] ?? $x['status'];
+ st_note_page('Your listing', ($msg ? '<p class="msg">' . h($msg) . '</p>' : '') . '<p class="lead"><b>' . h($x['title']) . '</b><br>Status: ' . h($st)
+-  . (in_array($x['status'], ['live', 'lapsed'], true) ? '<br>Plan: ' . h(st_plan_text(st_months($x))) : '')
++  . (in_array($x['status'], ['live', 'lapsed'], true) ? '<br>Stores: ' . h(st_store_list(st_listing_stores($x))) . '<br>Plan: ' . h(st_plan_of($x)) : '')
+   . (!empty($x['ends']) && $x['status'] === 'live' ? '<br>Cancelled: shows until ' . h(fmt_date($x['ends'])) : ($x['status'] === 'live' && !empty($x['period_end']) ? '<br>Renews on ' . h(fmt_date($x['period_end'])) : '')) . (in_array($x['status'], ['live', 'lapsed'], true) ? '<br>Clicks to your page in the last 30 days: <b>' . st_listing_clicks($x['id']) . '</b>' : '') . '</p>'
+-  . (in_array($x['status'], ['approved', 'lapsed'], true) ? '<a class="btn" href="' . h(st_pay_link($x)) . '" style="max-width:300px;margin:16px auto">' . ($x['status'] === 'lapsed' ? 'Restart my listing' : 'Start the listing') . ' (' . st_money(ST_LISTING_CENTS) . '/month)</a>' : '')
++  . (in_array($x['status'], ['approved', 'lapsed'], true) ? '<a class="btn" href="' . h(st_pay_link($x)) . '" style="max-width:300px;margin:16px auto">' . ($x['status'] === 'lapsed' ? 'Restart my listing' : 'Start the listing') . ' (' . st_money(ST_LISTING_CENTS) . '/month per store)</a>' : '')
+   . ($x['status'] === 'live' && !empty($x['ends']) ? '<form method="post"><input type="hidden" name="t" value="' . h($x['token']) . '"><input type="hidden" name="do" value="keep"><button class="btn" type="submit" style="max-width:300px;margin:16px auto' . (!empty($_GET['keep']) ? ';box-shadow:0 0 0 3px #3BD97F' : '') . '">Keep my listing</button></form>' : '')
+   . ($x['status'] === 'live' && empty($x['ends']) ? '<form method="post" onsubmit="return confirm(\'Cancel this listing? It stays up until the end of the month you paid for.\')"><input type="hidden" name="t" value="' . h($x['token']) . '"><input type="hidden" name="do" value="cancel"><button class="btn alt" type="submit" style="max-width:300px;margin:16px auto">Cancel my listing</button></form>' : ''));
+--- a/portal/listing-done.php
++++ b/portal/listing-done.php
+@@ -6,5 +6,5 @@
+ $sid = (string)($_GET['s'] ?? ''); $x = null;
+ if (preg_match('/^cs_(test|live)_[A-Za-z0-9]{10,200}$/', $sid)) { try { $x = st_listing_paid(cs_stripe('GET', '/v1/checkout/sessions/' . rawurlencode($sid))); } catch (Throwable $e) { error_log('listing-done: ' . $e->getMessage()); } }
+ if ($x && $x['status'] === 'live') st_note_page('You\'re live! 🎉', '<p class="lead">"' . h($x['title']) . '" now shows in the Creators Store. We emailed you a link to see or cancel your listing.</p>'
+-  . '<p><a class="btn alt" href="/zuri/store/" style="max-width:260px;margin:8px auto">See it on Zuri\'s store</a></p>');
++  . '<p><a class="btn alt" href="/' . h(st_listing_stores($x)[0]) . '/store/" style="max-width:260px;margin:8px auto">See it on the store</a></p>');
+ else st_note_page('Thank you!', '<p class="lead">We\'re confirming your payment. Your listing goes live within the hour, and we\'ll email you when it does.</p>');
+--- a/portal/admin.php
++++ b/portal/admin.php
+@@ -270,20 +270,18 @@
+   echo admin_tabs('promos', $openPW); ap_promo_view();
+   page_end(); exit;
+ }
+-if (($_GET['tab'] ?? '') === 'paidads') {   // Paid Ads: every paid ad in one place (Joseph, 2026-12-03)
+-  require_once __DIR__ . '/creator-store.php'; require_once __DIR__ . '/ads.php';
+-  echo admin_tabs('paidads', $openPW); st_paid_ads_view(ads_all());
+-  page_end(); exit;
+-}
+-if (($_GET['tab'] ?? '') === 'ads') {
+-  require_once __DIR__ . '/ads.php';
+-  echo admin_tabs('ads', $openPW);
++// Paid Ads: ONE button for every paid ad (Joseph, 2026-12-03: "combine the appplanet ads to the same button so we will only have one button that
++// tracks both"): seller listings first (creator-store.php), then the App Planet Small Business Ad Spots with all their controls. ?tab=ads still works.
++if (in_array($_GET['tab'] ?? '', ['ads', 'paidads'], true)) {
++  require_once __DIR__ . '/ads.php'; require_once __DIR__ . '/creator-store.php';
++  echo admin_tabs('paidads', $openPW);
++  if (!empty($_GET['m'])) echo '<div class="sent ok" role="status">' . h($_GET['m']) . '</div>';
++  st_paid_ads_view(ads_all(), false);
+   $PD = store_read('data');
+   $ads = ads_all(); uasort($ads, fn($x, $y) => strcmp($y['created'], $x['created']));
+   $live = array_filter($ads, 'ad_is_live'); $now = time();
+   $paidLive = array_filter($live, fn($x) => empty($x['house']));   // house ads (your own 4) are not paid revenue
+-  echo '<div class="dash-head"><h1>Small Business <span>Ads</span></h1></div>';
+-  if (!empty($_GET['m'])) echo '<div class="sent ok" role="status">' . h($_GET['m']) . '</div>';
++  echo '<div class="dash-head" id="spots" style="margin-top:34px"><h2>App Planet <span>Ad Spots</span> <small style="font-size:14px;opacity:.75">· Small Business Ads, $99.99 for 30 days</small></h2></div>';
+   echo '<div class="stats pstats"><div class="stat"><b>' . count($live) . '</b><span>Live now</span></div><div class="stat' . (count(array_filter($ads, fn($x) => $x['status'] === 'paid')) ? ' warn' : '') . '"><b>' . count(array_filter($ads, fn($x) => $x['status'] === 'paid')) . '</b><span>Need approval</span></div>'
+     . '<div class="stat"><b>' . h(money(count($paidLive) * AD_PRICE)) . '</b><span>Paid ads × $99.99</span></div><div class="stat"><b>' . count(array_filter($paidLive, fn($x) => ad_days_left($x) <= 10)) . '</b><span>Ending in 10 days</span></div></div>';
+   echo '<p class="hint">Ads show in the rotating Sponsored space at the top of appplanetusa.com, the Digital Cards page and your App Planet card (not on partner websites). Order page: <a href="https://appplanetusa.com/advertise.html" target="_blank" rel="noopener">appplanetusa.com/advertise.html</a>. '
+--- a/portal/lib.php
++++ b/portal/lib.php
+@@ -336,8 +336,8 @@
+     . $t('admin.php?tab=marketing', 'Client Marketing', $active === 'marketing')
+     . $t('admin.php?tab=sales', 'Sales', $active === 'sales')
+     . $t('admin.php?tab=traffic', 'Traffic', $active === 'traffic')
+-    . $t('admin.php?tab=paidads', 'Paid Ads' . (($paN = count(array_filter(store_read('creator-store')['listings'] ?? [], fn($x) => in_array($x['status'] ?? '', ['pending', 'lapsed'], true)))) ? ' <span class="tab-n">' . $paN . '</span>' : ''), $active === 'paidads')   // 2026-12-03
+-    . $t('admin.php?tab=ads', 'Ads', $active === 'ads')
++    . $t('admin.php?tab=paidads', 'Paid Ads' . (($paN = count(array_filter(store_read('creator-store')['listings'] ?? [], fn($x) => in_array($x['status'] ?? '', ['pending', 'lapsed'], true)))
++        + count(array_filter(store_read('ads')['ads'] ?? [], fn($a) => ($a['status'] ?? '') === 'paid'))) ? ' <span class="tab-n">' . $paN . '</span>' : ''), in_array($active, ['paidads', 'ads'], true))   // seller listings + App Planet ad spots (2026-12-03)
+     . $t('admin.php?tab=promos', 'Promo Codes', $active === 'promos')
+     . $t('admin.php?tab=partners', 'Partners' . ($openPartner ? ' <span class="tab-n">' . $openPartner . '</span>' : ''), $active === 'partners') . '</nav>';
+ }
+--- a/terms.html
++++ b/terms.html
+@@ -27,7 +27,7 @@
+ </head>
+ <body>
+ <main>
+-<div class="top"><a href="https://appplanetusa.com/">← App Planet USA</a><span class="muted">Effective November 30, 2026 · Updated December 2, 2026</span></div>
++<div class="top"><a href="https://appplanetusa.com/">← App Planet USA</a><span class="muted">Effective November 30, 2026 · Updated December 3, 2026</span></div>
+ <h1>Terms of Service</h1>
+ <p class="muted">App Planet USA is a Georgia Lea company · Austell, Georgia · <a href="mailto:info@georgialea.com">info@georgialea.com</a></p>
+ 
+@@ -135,7 +135,7 @@
+ links. The partner program is governed by the <a href="https://appplanetusa.com/partner-program.html#partner-terms">Partner Terms</a> as well as these terms.</p>
+ 
+ <h2 id="listings">13. Creators Store listings</h2>
+-<p>Sellers can list a digital product in our Creators Store (appplanetusa.com/zuri/store/, /darius/store/ and /elena/store/) by applying at
++<p>Sellers can list a digital product on one or more of our Creators Store stores (for example appplanetusa.com/zuri/store/) by applying at
+ <a href="https://appplanetusa.com/sell/">appplanetusa.com/sell/</a>. These rules apply to every listing, in addition to the rest of these terms:</p>
+ <ul>
+ <li><b>No adult material or nudity is allowed at all.</b> This covers the product, its picture, its description and the page it links to. Listings that
+@@ -148,10 +148,11 @@
+ <li><b>Honest claims:</b> no guaranteed income, weight-loss, cure or "get rich" claims, no fake reviews or testimonials, and nothing that pretends to be
+ made or endorsed by our AI creators or by App Planet USA.</li>
+ <li><b>Approval:</b> every listing is reviewed by hand, and approval is at our sole discretion. Nothing is charged until a listing is approved.</li>
+-<li><b>Price and billing:</b> $9.99 a month per item, billed by Stripe, starting when you pay for an approved listing and renewing monthly until you
+-cancel. Your listing shows in the Creators Store while it is paid. If a payment fails, the listing stops showing.</li>
+-<li><b>No contract:</b> listings are month to month. Stop anytime from the link in your emails. Your listing stays up until the end of the month you paid for. No refunds for part
+-months or for listings removed for breaking these rules.</li>
++<li><b>Price and billing:</b> $19.99 a month per item for each store you choose, billed by Stripe. You can pay for 1, 3, 6 or 12 months at a time (the same
++price per month); billing starts when you pay for an approved listing and renews on the same cycle until you cancel. Your listing shows only on the stores you
++paid for, while it is paid. We email you 10 and 5 days before each renewal or end date. If a payment fails, the listing stops showing.</li>
++<li><b>No contract:</b> stop anytime from the link in your emails. Your listing stays up until the end of the time you paid for. No refunds for unused
++time or for listings removed for breaking these rules.</li>
+ <li><b>Your sale, your responsibility:</b> buyers click through to your own page and buy from you. We don't take a commission and we aren't part of the
+ sale, so you're responsible for your product, its delivery, support, refunds, taxes and the accuracy of your listing. Listings are labeled
+ "Featured" and "Sponsored", and placement, order and appearance on the stores may change.</li>
