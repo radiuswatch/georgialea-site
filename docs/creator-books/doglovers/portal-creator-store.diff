@@ -1,5 +1,5 @@
 --- live2/creator-store.php	2026-12-03 00:41:18.724564216 +0000
-+++ new/creator-store.php	2026-12-03 00:43:51.863201600 +0000
++++ new/creator-store.php	2026-12-03 03:15:32.875718263 +0000
 @@ -21,8 +21,10 @@
  
  // Shop by category (Joseph, 2026-12-02: "make categories that each item can go into"). Our products can be in several; a seller listing picks one.
@@ -48,7 +48,15 @@
    $I = $S['items']; uasort($I, fn($a, $b) => [$a['creator'], $b['released'] ?? ''] <=> [$b['creator'], $a['released'] ?? '']);
    foreach ($I as $it) echo $form($it);
    echo $form([]);
-@@ -443,7 +445,8 @@
+@@ -423,6 +425,7 @@
+     . '.card li{font-size:13px;padding:3px 0 3px 20px;position:relative;opacity:.9}.card li::before{content:"✓";position:absolute;left:0;color:' . $a . ';font-weight:800}.card p{font-size:13.5px;line-height:1.5;margin:0;opacity:.9}'
+     . '.btn{display:block;width:100%;text-align:center;text-decoration:none;font:800 15px Inter;padding:13px;border-radius:12px;border:0;cursor:pointer;background:' . $a . ';color:#160b08;margin-top:auto}'
+     . '.btn.alt{background:transparent;color:#f6efe9;border:1.5px solid #ffffff40}.small{font-size:12px;opacity:.7;line-height:1.5;margin:6px 0 0}.spon{font-size:11px;opacity:.65;text-transform:uppercase;letter-spacing:.08em}'
++    . '.sellban{display:flex;align-items:center;gap:14px;margin:34px 0 4px;padding:16px 18px;border-radius:18px;text-decoration:none;color:inherit;background:linear-gradient(135deg,#ffffff1f,#ffffff0a);border:1.5px solid #ffffff40}.sellban:hover{border-color:#fff}.sb-i{font-size:30px}.sb-t{flex:1;line-height:1.35}.sb-t b{display:block;font-size:17px}.sb-t small{display:block;font-size:13.5px;opacity:.85;margin-top:3px}.sb-b{white-space:nowrap;font-weight:800;padding:10px 16px;border-radius:99px;background:#fff;color:#111}@media(max-width:520px){.sellban{flex-wrap:wrap}.sb-b{width:100%;text-align:center}}'
+     . '.cta{margin-top:40px;border-radius:20px;padding:22px;background:#ffffff0d;border:1px dashed #ffffff40;text-align:center}.cta h2{margin-top:0}form.f{max-width:620px;margin:0 auto;text-align:left}'
+     . 'label{display:block;font-size:14px;font-weight:600;margin:14px 0 0}input,textarea,select{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff10;color:#f6efe9;font:15px Inter}'
+     . 'label.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400}label.ck input{width:auto;margin-top:3px}.rules{background:#ffffff0d;border-radius:14px;padding:14px 18px;font-size:14px;line-height:1.6}.rules b{color:' . $a . '}'
+@@ -443,7 +446,8 @@
    if ($home && !empty($it['bullets'])) { $o .= '<ul>'; foreach ($it['bullets'] as $b) $o .= '<li>' . h($b) . '</li>'; $o .= '</ul>'; }
    if (!$home) $o .= '<a class="btn alt" href="/' . h($cid) . '/store/#' . h($it['id']) . '">See it' . (st_sellable($it) ? ' · ' . h(money(st_cents($it['price']) / 100)) : '') . '</a>';
    elseif (($it['type'] ?? 'pdf') === 'link') $o .= '<a class="btn" href="' . h($it['url']) . '" rel="noopener">' . h($it['btn'] ?: 'Shop now') . '</a>';
@@ -58,7 +66,7 @@
    else $o .= '<p class="small"><b>Coming soon.</b></p>';
    return $o . '</div></article>';
  }
-@@ -458,18 +461,18 @@
+@@ -458,18 +462,18 @@
  function st_store_page(string $cid): void {
    $D = cr_data(); $c = $D['creators'][$cid] ?? null; $L = CS_PAGES[$cid] ?? null;
    if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
@@ -81,9 +89,12 @@
    // Shop by category: every card carries its categories; the buttons filter all sections at once (?cat=… works too).
    $count = []; foreach (array_merge(array_values($mine), array_values($others)) as $it) foreach (st_cats_of($it) as $k) $count[$k] = ($count[$k] ?? 0) + 1;
    foreach ($ads as $x) { $k = st_cats_of($x)[0]; $count[$k] = ($count[$k] ?? 0) + 1; }
-@@ -481,7 +484,7 @@
+@@ -480,8 +484,10 @@
+   foreach ($mine as $it) echo st_card($it, true);
    echo '</div>';
    if (($_GET['buy'] ?? '') === 'unavailable') echo '<p class="msg">Checkout is busy right now. Please try again in a minute.</p>';
++  // Banner above the other creators' items: invite visitors to sell their own digital products (Joseph, 2026-12-02).
++  echo '<a class="sellban" href="/sell/"><span class="sb-i" aria-hidden="true">📣</span><span class="sb-t"><b>Have a digital product? Sell it here.</b><small>List your ebook, course, template or printable in the Creators Store for $9.99 a month. Month to month, no contract.</small></span><span class="sb-b">List yours →</span></a>';
    if ($others) {
 -    echo '<h2>More from our creators</h2><p class="sec">New releases from ' . h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => strtok($D['creators'][$it['creator']]['name'], ' '), $others))))) . '.</p><div class="grid sm">';
 +    echo '<h2>More from our creators</h2><p class="sec">New releases from ' . h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => cs_first($D['creators'][$it['creator']]), $others))))) . '.</p><div class="grid sm">';
