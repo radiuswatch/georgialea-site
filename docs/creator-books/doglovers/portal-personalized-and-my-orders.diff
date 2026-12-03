@@ -1,0 +1,427 @@
+--- a/portal/creator-shop.php	2026-12-03 09:13:09.704621879 +0000
++++ b/portal/creator-shop.php	2026-12-03 09:27:09.842002903 +0000
+@@ -36,7 +36,7 @@
+   'elena' => ['accent' => '#e27a98', 'bg' => '#1d0f19', 'bio' => 'Small habits, stronger love. One-minute habits couples can try tonight.',
+     'bullets' => ['30 questions + 30 small habits', '12 at-home dates that cost almost nothing', 'Tools for hard talks', '11-page PDF, instant download']],
+   'solomon' => ['accent' => '#d9a441', 'bg' => '#0f1a12', 'bio' => 'Old-time plant wisdom from my off-grid cabin. The old ways, remembered. Not medical advice.',   // 4th creator (Joseph, 2026-12-02)
+-    'bullets' => ['Time-tested foods, herbs and habits', 'Safety notes on every herb', 'Simple recipes and worksheets', 'Instant PDF download']],  'doglovers' => ['brand' => true, 'wall' => 'bones', 'accent' => '#f2a93b', 'bg' => '#1b1530', 'bio' => 'Dog coloring books & posters. Cozy pups, breed mandalas, funny dogs and kids\' pages. Print at home or order the book.',   // 5th creator (Joseph, 2026-12-03)
++    'bullets' => ['Time-tested foods, herbs and habits', 'Safety notes on every herb', 'Simple recipes and worksheets', 'Instant PDF download']],  'doglovers' => ['brand' => true, 'wall' => 'bones', 'cats' => ['coloring', 'posters'], 'pers' => 'dlcustom', 'accent' => '#f2a93b', 'bg' => '#1b1530', 'bio' => 'Dog coloring books & posters. Cozy pups, breed mandalas, funny dogs and kids\' pages. Print at home or order the book.',   // 5th creator (Joseph, 2026-12-03)
+     'bullets' => ['40 original dog designs per book', 'One design per page, print at home', 'Printed paperback on Amazon too', 'Instant PDF download']],
+ ];
+ const CS_LINK_DAYS = 7;          // an unused link expires after 7 days
+@@ -65,21 +65,25 @@
+ function cs_ready(array $c): bool { $D = cr_data(); return cs_price_cents($c) > 0 && !empty($c['product_file']) && isset($D['media'][$c['product_file']]) && cs_stripe_key() !== ''; }
+ 
+ /** A Stripe Checkout page for the creator's product. Returns its URL. */
+-function cs_checkout_url(string $cid, string $iid = ''): string {
++function cs_checkout_url(string $cid, string $iid = '', string $oid = ''): string {
+   $c = cs_creator($cid); if (!$c) throw new RuntimeException('not for sale');
+   // A product from the creator store (2026-12-02, creator-store.php) or, without $iid, the original single product.
+   $it = $iid !== '' ? (function () use ($iid) { require_once __DIR__ . '/creator-store.php'; return st_items()[$iid] ?? null; })() : null;
+   if ($iid !== '' && (!$it || $it['creator'] !== $cid || !st_sellable($it))) throw new RuntimeException('not for sale');
+   if (!$it && !cs_ready($c)) throw new RuntimeException('not for sale');
++  // Personalized book (2026-12-03): only through its order form, with the customer's photos already saved (order $oid).
++  $po = !empty($it['pers']) ? (cs_pers_orders()[$oid] ?? null) : null;
++  if (!empty($it['pers']) && (!$po || $po['creator'] !== $cid || $po['status'] !== 'new')) throw new RuntimeException('personalized order missing');
+   $pname = $it ? $it['name'] : $c['product_name']; $cents = $it ? st_cents($it['price']) : cs_price_cents($c);
++  if ($po) $pname = 'Personalized Dog Coloring Book for ' . $po['name'];
+   $ref = 'CRP-' . $cid . '-' . strtoupper(new_id(4));
+   $s = cs_stripe('POST', '/v1/checkout/sessions', [
+-    'mode' => 'payment', 'client_reference_id' => $ref, 'metadata' => ['creator' => $cid, 'kind' => 'creator_product'] + ($it ? ['item' => $it['id']] : []),
++    'mode' => 'payment', 'client_reference_id' => $ref, 'metadata' => ['creator' => $cid, 'kind' => 'creator_product'] + ($it ? ['item' => $it['id']] : []) + ($po ? ['pers' => $oid] : []),
+     'line_items' => [['quantity' => 1, 'price_data' => ['currency' => 'usd', 'unit_amount' => $cents,
+-      'product_data' => ['name' => $pname . ' (PDF)', 'description' => 'Digital download by ' . $c['name'] . ', an AI-generated creator. Instant access after payment.',
++      'product_data' => ['name' => $pname . ' (PDF)', 'description' => $po ? 'Made from your photos by ' . $c['name'] . ' and emailed to you as a PDF within ' . CS_PERS_HOURS . ' hours.' : 'Digital download by ' . $c['name'] . ', an AI-generated creator. Instant access after payment.',
+         'tax_code' => 'txcd_10302000']]]],   // Digital Books - downloaded - permanent rights (needed: the account uses Stripe Managed Payments)
+     'success_url' => CS_SITE . '/portal/creator-download.php?s={CHECKOUT_SESSION_ID}',
+-    'cancel_url' => CS_SITE . '/' . $cid . ($it ? '/store/' : '/'),
++    'cancel_url' => CS_SITE . '/' . $cid . ($po ? '/personalized/?o=' . $oid : ($it ? '/store/' : '/')),
+     'payment_intent_data' => ['description' => $pname . ' (' . $c['name'] . ')'],
+   ]);
+   return (string)($s['url'] ?? '');
+@@ -95,29 +99,112 @@
+   $iid = (string)($s['metadata']['item'] ?? '');   // store product (2026-12-02): name, file and price come from the store item
+   if ($iid !== '') { require_once __DIR__ . '/creator-store.php'; $it = st_data()['items'][$iid] ?? null; if (!$it || $it['creator'] !== $m[1]) return null;
+     $c = array_merge($c, ['product_name' => $it['name'], 'product_file' => $it['file'], 'product_price' => $it['price']]); }
++  $oid = (string)($s['metadata']['pers'] ?? ''); $po = null;   // personalized book (2026-12-03): made by hand from the buyer's photos, emailed later
++  if ($oid !== '') { $po = cs_pers_orders()[$oid] ?? null; if (!$po || $po['creator'] !== $m[1]) return null; $c['product_name'] = 'Personalized Dog Coloring Book for ' . $po['name']; $c['product_file'] = ''; }
+   if ((int)($s['amount_total'] ?? 0) + 1 < cs_price_cents($c)) { @mail(PORTAL_NOTIFY, 'Check a creator product payment: ' . $ref, 'A creator product was paid for less than its price, so it was not delivered. Session: ' . ($s['id'] ?? '')); return null; }   // never deliver an underpaid order
+   $sid = (string)$s['id']; $buyer = norm_email((string)($s['customer_details']['email'] ?? ''));
+-  $sale = store_update('creator-sales', function (&$d) use ($sid, $ref, $m, $c, $s, $buyer) {
++  $sale = store_update('creator-sales', function (&$d) use ($sid, $ref, $m, $c, $s, $buyer, $oid) {
+     $d['sales'] = $d['sales'] ?? [];
+     if (!isset($d['sales'][$sid])) $d['sales'][$sid] = ['id' => $sid, 'ref' => $ref, 'creator' => $m[1], 'product' => $c['product_name'], 'file' => $c['product_file'],
+       'amount' => round(((int)($s['amount_total'] ?? 0)) / 100, 2), 'email' => $buyer, 'date' => date('c', (int)($s['created'] ?? time())),
+-      'item' => (string)($s['metadata']['item'] ?? ''), 'token' => bin2hex(random_bytes(16)), 'expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false];
++      'item' => (string)($s['metadata']['item'] ?? ''), 'token' => bin2hex(random_bytes(16)), 'expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false] + ($oid !== '' ? ['pers' => $oid, 'pfile' => ''] : []);
+     return $d['sales'][$sid];
+   });
++  if ($po && $po['status'] === 'new') {
++    store_update('pers-orders', function (&$d) use ($oid, $sid, $buyer) { $x = &$d['orders'][$oid]; $x['status'] = 'paid'; $x['sale'] = $sid; $x['email'] = $buyer; $x['paid'] = date('c'); });
++    @send_mail_text(PORTAL_NOTIFY, 'New personalized coloring book order: ' . $po['name'], "A personalized Dog Lovers coloring book was paid for (\$" . $sale['amount'] . ").\n\nFor: " . $po['name'] . "\nOccasion: " . $po['occasion'] . ($po['banner'] ? "\nCover banner: " . $po['banner'] : '') . ($po['from'] ? "\nFrom: " . $po['from'] : '') . "\nDog designs from: " . $po['book'] . "\nPhotos: " . count($po['photos']) . ($po['notes'] ? "\nNotes: " . $po['notes'] : '') . "\nBuyer: " . $buyer . "\n\nPromised within " . CS_PERS_HOURS . " hours. Photos and the upload form for the finished PDF:\nhttps://appplanetusa.com/portal/admin.php?tab=creators&v=store#pers\n");
++  }
+   if ($email && !$sale['emailed'] && $buyer) {
+-    $ok = cs_email_link($sale, $c);
++    $ok = $po ? cs_pers_thanks($sale, $po, $c) : cs_email_link($sale, $c);
+     if ($ok) store_update('creator-sales', function (&$d) use ($sid) { $d['sales'][$sid]['emailed'] = true; });
+     $sale['emailed'] = $ok;
+   }
+   return $sale;
+ }
+ 
++// ------------------------------------------------------------------ personalized coloring books (Joseph, 2026-12-03)
++// The buyer sends photos (their dog, kids, family) with a name and occasion; we turn the photos into coloring pages, add our dog
++// designs, put their photo and name on the cover, and email the PDF. Orders: portal-data/pers-orders.json {orders:{id:{...}}};
++// photos and finished books: portal-data/pers/ (private). Admin → Creators → Store → Personalized orders.
++const CS_PERS_HOURS = 48;
++const CS_PERS_OCC = ['birthday' => 'Birthday', 'holiday' => 'Holiday', 'school' => 'School', 'other' => 'Just because'];
++function cs_pers_dir(): string { $d = pd_dir() . '/pers'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
++function cs_pers_orders(): array { return (store_read('pers-orders') + ['orders' => []])['orders']; }
++function cs_pers_thanks(array $sale, array $po, array $c): bool {
++  return send_mail_text($sale['email'], 'We\'re making your personalized coloring book', "Hi,\n\nThank you for your order! We received your photos and we're making " . $po['name'] . "'s Dog Coloring Book now.\n\n"
++    . "Within " . CS_PERS_HOURS . " hours we'll email you a download link for the finished PDF: your photos turned into coloring pages, our dog designs, and your photo and name on the cover.\n\n"
++    . "Print it at home on letter paper, or upload the PDF to a print shop (Staples, Office Depot, FedEx Office) for a bound paperback.\n\nOrder: " . $sale['ref'] . "\nSee your orders anytime (sign in with just your email): " . cs_orders_url($sale['creator']) . "\nQuestions? Just reply to this email.\n\n"
++    . $c['name'] . " is an AI-generated digital creator from App Planet USA.\n\nApp Planet USA\n", $sale['creator'] . '@appplanetusa.com', $c['name'] . ' (App Planet USA)');
++}
++/** Admin: the finished personalized book is in portal-data/pers/<order>-book.pdf; give the buyer a fresh one-time link. */
++function cs_pers_send(string $oid): string {
++  $po = cs_pers_orders()[$oid] ?? null; if (!$po || empty($po['sale'])) return 'Order not found or not paid.';
++  $sid = $po['sale']; $sale = cs_sales()['sales'][$sid] ?? null; $c = $sale ? cs_creator($sale['creator']) : null; if (!$sale || !$c) return 'Sale not found.';
++  $f = "$oid-book.pdf"; if (!is_file(cs_pers_dir() . "/$f")) return 'Upload the finished PDF first.';
++  $sale = store_update('creator-sales', function (&$d) use ($sid, $f) { $x = &$d['sales'][$sid];
++    $x['pfile'] = $f; $x['token'] = bin2hex(random_bytes(16)); $x['expires'] = time() + CS_LINK_DAYS * 86400; $x['downloads'] = 0; $x['first_dl'] = 0; $x['dl_who'] = ''; return $x; });
++  $link = CS_SITE . '/portal/creator-download.php?t=' . $sale['token'];
++  $ok = send_mail_text($sale['email'], 'Ready: ' . $po['name'] . '\'s Dog Coloring Book', "Hi,\n\nYour personalized coloring book is ready! Download it here:\n\n$link\n\n"
++    . "Important: this link works ONE time. Open it on the phone or computer where you want to keep the PDF, tap Download, and save the file right away. If it isn't used, it expires in " . CS_LINK_DAYS . " days.\n\n"
++    . "Printing: print at home on letter paper (8.5 x 11), or upload the PDF to a print shop such as Staples, Office Depot or FedEx Office and ask for a bound book with a cardstock cover.\n\n"
++    . "Your orders, anytime (sign in with just your email): " . cs_orders_url($sale['creator']) . "\n\nIf anything doesn't look right, just reply to this email.\n\nApp Planet USA\n", $sale['creator'] . '@appplanetusa.com', $c['name'] . ' (App Planet USA)');
++  store_update('pers-orders', function (&$d) use ($oid, $ok) { $x = &$d['orders'][$oid]; $x['status'] = 'done'; $x['done'] = date('c'); $x['log'][] = ['at' => date('c'), 'what' => 'book sent' . ($ok ? '' : ' (email failed)')]; });
++  return $ok ? 'Sent: ' . $sale['email'] . ' got a one-time download link.' : 'Saved, but the email could not be sent. Link: ' . $link;
++}
++
++// ------------------------------------------------------------------ customer sign-in: "My orders" (Joseph, 2026-12-03)
++// Buyers sign in with only their email (a 6-digit code, like the other portal logins) at /portal/my-orders.php to see every
++// order and start a new one. Separate codes (portal-data/buyer-codes.json) and session key ($_SESSION['buyer']), so a buyer
++// sign-in never opens the client portal.
++function cs_orders_url(string $cid = ''): string { return CS_SITE . '/portal/my-orders.php' . ($cid !== '' ? '?c=' . $cid : ''); }
++function cs_buyer_send_code(string $email, string $cid): string {
++  $code = (string)random_int(100000, 999999);
++  $msg = store_update('buyer-codes', function (&$c) use ($email, $code) {
++    $k = hash('sha256', $email); $now = time();
++    foreach ($c as $kk => $v) if (($v['exp'] ?? 0) < $now - 3600) unset($c[$kk]);
++    $sent = array_values(array_filter($c[$k]['sent'] ?? [], fn($t) => $t > $now - 3600));
++    if (count($sent) >= 5) return 'Too many codes requested. Please wait an hour and try again.';
++    $ik = 'ip:' . hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? '')); $isent = array_values(array_filter($c[$ik]['sent'] ?? [], fn($t) => $t > $now - 3600));
++    if (count($isent) >= 15) return 'Too many codes requested. Please wait an hour and try again.';
++    $isent[] = $now; $c[$ik] = ['exp' => $now + 3600, 'sent' => $isent];
++    if ($sent && end($sent) > $now - 30) return 'A code was just sent. Please wait 30 seconds before asking again.';
++    $sent[] = $now; $c[$k] = ['h' => password_hash($code, PASSWORD_DEFAULT), 'exp' => $now + 900, 'tries' => 0, 'sent' => $sent];
++    return '';
++  });
++  if ($msg !== '') return $msg;
++  $c = cs_creator($cid); $bn = $c ? cs_owner(['id' => $cid] + $c) . 'Store' : 'App Planet USA';
++  $ok = send_mail_text($email, "Your $bn sign-in code: $code", "Your sign-in code for My orders is:\n\n    $code\n\nIt works for 15 minutes. If you didn't ask for it, you can ignore this email.\n\n$bn · " . cs_orders_url($cid) . "\n",
++    ($c ? $cid : 'info') . '@appplanetusa.com', $c ? $c['name'] . ' (App Planet USA)' : 'App Planet USA');
++  return $ok ? '' : 'We could not send the email right now. Please try again in a few minutes.';
++}
++function cs_buyer_check_code(string $email, string $code): bool {
++  $code = preg_replace('/\D/', '', $code);
++  return store_update('buyer-codes', function (&$c) use ($email, $code) {
++    $k = hash('sha256', $email);
++    if (empty($c[$k]['h']) || ($c[$k]['exp'] ?? 0) < time() || ($c[$k]['tries'] ?? 0) >= 5) return false;
++    $c[$k]['tries'] = ($c[$k]['tries'] ?? 0) + 1;
++    if (!password_verify($code, $c[$k]['h'])) return false;
++    $c[$k]['h'] = ''; return true;
++  });
++}
++/** A signed-in buyer asks for a fresh one-time link to one of their own downloads (at most 10 times per order). */
++function cs_buyer_resend(string $sid, string $email): string {
++  $sale = cs_sales()['sales'][$sid] ?? null;
++  if (!$sale || !hash_equals((string)$sale['email'], $email)) return 'Order not found.';
++  if (!empty($sale['pers']) && empty($sale['pfile'])) return 'Your personalized book is still being made. We\'ll email it within ' . CS_PERS_HOURS . ' hours of your order.';
++  if (($sale['self_resent'] ?? 0) >= 10) return 'Please reply to your receipt email and we\'ll help.';
++  $c = cs_creator($sale['creator']); if (!$c) return 'Order not found.';
++  $sale = store_update('creator-sales', function (&$d) use ($sid) { $x = &$d['sales'][$sid];
++    $x['token'] = bin2hex(random_bytes(16)); $x['expires'] = time() + CS_LINK_DAYS * 86400; $x['downloads'] = 0; $x['first_dl'] = 0; $x['dl_who'] = ''; $x['self_resent'] = ($x['self_resent'] ?? 0) + 1; return $x; });
++  return cs_email_link($sale, $c) ? 'We emailed a new one-time download link to ' . $email . '.' : 'The email could not be sent right now. Please try again later.';
++}
++
+ /** Email the buyer their one-time download link. */
+ function cs_email_link(array $sale, array $c): bool {
+   $link = CS_SITE . '/portal/creator-download.php?t=' . $sale['token'];
+   return send_mail_text($sale['email'], 'Your download: ' . $sale['product'], "Hi,\n\nThank you for your order! Here's your download:\n\n" . $sale['product'] . "\n$link\n\n"
+     . "Important: this link works ONE time. Open it on the phone or computer where you want to keep the PDF, tap Download, and save the file right away. "
+-    . "If it isn't used, it expires in " . CS_LINK_DAYS . " days.\n\nDigital downloads are final sale (no refunds). If the download doesn't work, just reply to this email.\n\n"
++    . "If it isn't used, it expires in " . CS_LINK_DAYS . " days.\n\nDigital downloads are final sale (no refunds). If the download doesn't work, just reply to this email.\n\nSee all your orders anytime (sign in with just your email):\n" . cs_orders_url($sale['creator']) . "\n\n"
+     . $c['name'] . " is an AI-generated digital creator from App Planet USA.\n\nApp Planet USA\n", $sale['creator'] . '@appplanetusa.com', $c['name'] . ' (App Planet USA)');
+ }
+ 
+--- a/portal/creator-store.php	2026-12-03 09:13:09.972621889 +0000
++++ b/portal/creator-store.php	2026-12-03 09:27:44.625688152 +0000
+@@ -21,7 +21,7 @@
+ 
+ // Shop by category (Joseph, 2026-12-02: "make categories that each item can go into"). Our products can be in several; a seller listing picks one.
+ const ST_CATS = ['health' => 'Health & Fitness', 'food' => 'Food & Nutrition', 'money' => 'Money & Wealth', 'business' => 'Business & Side Hustles',
+-  'natural' => 'Natural Living & Herbs', 'love' => 'Love & Relationships', 'mindset' => 'Mindset & Growth', 'family' => 'Faith & Family', 'coloring' => 'Coloring Books & Art', 'creative' => 'Creative & Design', 'other' => 'Other'];
++  'natural' => 'Natural Living & Herbs', 'love' => 'Love & Relationships', 'mindset' => 'Mindset & Growth', 'family' => 'Faith & Family', 'coloring' => 'Coloring Books & Art', 'posters' => 'Posters & Wall Art', 'creative' => 'Creative & Design', 'other' => 'Other'];
+ const ST_PREVIEW_MAX = 6;   // sample pages per book ("give the reader a preview of the book", 2026-12-02)
+ /** Optional Amazon page for the printed edition of a book (Dog Lovers coloring books on KDP, 2026-12-03). */
+ function st_amazon_url(string $u): string { $u = trim($u); return preg_match('~^https://(www\.)?(amazon\.com|amzn\.to)/[^\s"<>]{1,280}$~', $u) ? $u : ''; }
+@@ -69,13 +69,13 @@
+ function st_is_new(array $it): bool { return ($it['released'] ?? '') >= date('Y-m-d', strtotime('-' . ST_NEW_DAYS . ' days')); }
+ 
+ /** Save an uploaded picture as a clean JPEG (re-encoded, so nothing but pixels is kept). Returns the stored file name or ''. */
+-function st_save_picture(array $f, string $name, int $maxBytes = 3 * 1024 * 1024): string {
++function st_save_picture(array $f, string $name, int $maxBytes = 3 * 1024 * 1024, string $dir = '', int $maxPx = 1200): string {
+   if (($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || ($f['size'] ?? 0) > $maxBytes || !is_uploaded_file($f['tmp_name'])) return '';
+   $raw = (string)@file_get_contents($f['tmp_name']); $info = @getimagesizefromstring($raw);
+   if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || $info[0] < 200 || $info[1] < 200 || $info[0] > 8000 || $info[1] > 8000) return '';
+-  $out = st_dir() . "/$name.jpg";
++  $out = ($dir !== '' ? $dir : st_dir()) . "/$name.jpg";
+   if (function_exists('imagecreatefromstring') && ($im = @imagecreatefromstring($raw))) {
+-    $w = imagesx($im); $h = imagesy($im); $s = min(1, 1200 / max($w, $h));
++    $w = imagesx($im); $h = imagesy($im); $s = min(1, $maxPx / max($w, $h));
+     $dst = imagecreatetruecolor(max(1, (int)round($w * $s)), max(1, (int)round($h * $s)));
+     imagefill($dst, 0, 0, imagecolorallocate($dst, 255, 255, 255));
+     imagecopyresampled($dst, $im, 0, 0, 0, 0, imagesx($dst), imagesy($dst), $w, $h);
+@@ -334,6 +334,17 @@
+       }
+       return ['Nothing changed.', 'store', ''];
+     }
++    case 'cr_st_pers': {   // personalized book: upload the finished PDF (or use one already put in portal-data/pers/ by cPanel) and email the buyer
++      $oid = $id('order', 10); $po = cs_pers_orders()[$oid] ?? null;
++      if (!$po || !in_array($po['status'], ['paid', 'done'], true)) return ['Order not found or not paid yet.', 'store', ''];
++      $F = $_FILES['pdf'] ?? null;
++      if ($F && ($F['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
++        if ($F['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($F['tmp_name'])) return ['The upload did not arrive (it may be too big for the web form). Put it in portal-data/pers/' . $oid . '-book.pdf with cPanel, then press Send without a file.', 'store', ''];
++        if ((string)@file_get_contents($F['tmp_name'], false, null, 0, 5) !== '%PDF-') return ['That file is not a PDF.', 'store', ''];
++        if (!move_uploaded_file($F['tmp_name'], cs_pers_dir() . "/$oid-book.pdf")) return ['The PDF could not be saved.', 'store', ''];
++      }
++      return [cs_pers_send($oid), 'store', ''];
++    }
+   }
+   return ['Unknown action.', 'store', ''];
+ }
+@@ -345,6 +356,22 @@
+   echo '<style>.st-l{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid #ffffff1a}.st-l img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#222}'
+     . '.st-tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#ffffff1a;margin-left:6px}.st-tag.pending{background:#F5C451;color:#1a1300}.st-tag.live{background:#31C971;color:#05210f}</style>';
+   echo st_tracker_html();   // store visitors + sales (2026-12-02)
++  // Personalized coloring books (2026-12-03): paid orders wait on us (promised within CS_PERS_HOURS hours).
++  $PO = cs_pers_orders(); uasort($PO, fn($a, $b) => strcmp($b['created'], $a['created']));
++  $todo = array_filter($PO, fn($x) => $x['status'] === 'paid'); $unpaid = count(array_filter($PO, fn($x) => $x['status'] === 'new'));
++  echo '<section class="q" id="pers"><h3>Personalized coloring books <small>· ' . count($todo) . ' to make</small></h3><p class="hint">Downloadable PDF only (nothing printed or shipped). Turn the photos into coloring pages, add designs from the chosen book (about 40 pages), put the first photo, name, banner and from line on the cover, then upload the PDF here: the buyer gets a one-time download link. '
++    . 'Too big for the form? Put it in portal-data/pers/&lt;order&gt;-book.pdf with cPanel and press Send without a file.' . ($unpaid ? ' ' . $unpaid . ' started but not paid (ignore those).' : '') . '</p>';
++  $shown = 0;
++  foreach ($PO as $oid => $x) {
++    if ($x['status'] === 'new' || ++$shown > 30) continue;
++    echo '<div class="st-l" style="grid-template-columns:1fr"><div><b>' . h($x['name']) . '</b> · ' . h($x['occasion']) . '<span class="st-tag ' . ($x['status'] === 'paid' ? 'pending' : 'live') . '">' . ($x['status'] === 'paid' ? 'To make' : 'Sent') . '</span>'
++      . '<br><small>Order ' . h($oid) . ' · paid ' . h(fmt_date($x['paid'] ?? $x['created'])) . ' · ' . h($x['email'] ?? '') . ' · designs: ' . h($x['book']) . '</small>'
++      . '<p style="margin:6px 0">' . ($x['banner'] ? 'Banner: <b>' . h($x['banner']) . '</b> · ' : '') . ($x['from'] ? 'From: <b>' . h($x['from']) . '</b> · ' : '') . count($x['photos']) . ' photos' . ($x['notes'] ? '<br>Notes: ' . h($x['notes']) : '') . '</p><div style="display:flex;flex-wrap:wrap;gap:6px">';
++    foreach ($x['photos'] as $n => $_) echo '<a href="store-img.php?po=' . h($oid) . '&amp;n=' . ($n + 1) . '" target="_blank"><img src="store-img.php?po=' . h($oid) . '&amp;n=' . ($n + 1) . '" alt="Photo ' . ($n + 1) . '" loading="lazy" style="width:72px;height:72px"></a>';
++    echo '</div>' . $f('cr_st_pers', ' enctype="multipart/form-data"') . $hid('order', $oid) . '<input type="file" name="pdf" accept="application/pdf" style="max-width:260px"> <button class="pill" type="submit">' . ($x['status'] === 'paid' ? 'Upload and send' : 'Send again') . '</button></form></div></div>';
++  }
++  if (!$todo && !$shown) echo '<p class="hint">No paid orders yet. Order page: <a href="/doglovers/personalized/" target="_blank">appplanetusa.com/doglovers/personalized/</a></p>';
++  echo '</section>';
+   // Listings first: they wait on Joseph.
+   $L = $S['listings']; uasort($L, fn($a, $b) => strcmp($b['created'], $a['created']));
+   $wait = array_filter($L, fn($x) => $x['status'] === 'pending');
+@@ -430,7 +457,22 @@
+     . 'label{display:block;font-size:14px;font-weight:600;margin:14px 0 0}input,textarea,select{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid #ffffff33;background:#ffffff10;color:#f6efe9;font:15px Inter}'
+     . 'label.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400}label.ck input{width:auto;margin-top:3px}.rules{background:#ffffff0d;border-radius:14px;padding:14px 18px;font-size:14px;line-height:1.6}.rules b{color:' . $a . '}'
+     . '.msg{padding:14px;border-radius:12px;background:#ffffff14;margin:16px auto;max-width:620px}.msg.bad{background:#7a1d1d}footer{margin-top:36px;font-size:11.5px;opacity:.6;line-height:1.6;text-align:center}'
+-    . '.hp{position:absolute;left:-9999px}.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 4px}.chips button{font:600 13.5px Inter;padding:8px 14px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff0d;color:#f6efe9;cursor:pointer}.chips button[aria-pressed=true]{background:' . $a . ';color:#160b08;border-color:' . $a . '}.chips small{opacity:.7;margin-left:4px}.btn.pvb{background:#ffffff14;color:#f6efe9;font-size:13.5px;padding:10px;margin-top:0;border:1px solid #ffffff2a}dialog.pv{border:0;padding:0;background:#0b0b0b;color:#fff;width:min(720px,100vw);max-height:100vh;border-radius:14px}dialog.pv::backdrop{background:#000c}.pv .hd{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:#0b0b0bee;font-weight:700;z-index:2}.pv .hd button{font:800 15px Inter;background:#fff;color:#111;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}.pv .pg{padding:0 12px 16px}.pv .pg img{display:block;width:100%;height:auto;border-radius:6px;margin:0 0 12px;background:#fff}.pv .ft{padding:0 14px 16px;font-size:13px;opacity:.75;text-align:center}.empty{display:none}.card.feat{border:1.5px solid #e8c25a;box-shadow:0 10px 34px -14px #e8c25a88}.ribbon{position:absolute;top:14px;left:-34px;transform:rotate(-38deg);background:linear-gradient(180deg,#f6d77a,#d9a93a);color:#2a1d00;font:800 12px Inter;letter-spacing:.12em;text-transform:uppercase;padding:6px 44px;box-shadow:0 4px 12px #0007}.card .pic{overflow:hidden}.card.feat .spon{color:#e8c25a;opacity:1;font-weight:800}.ribbon.nr{left:auto;right:-46px;top:22px;transform:rotate(38deg);padding:6px 50px;font-size:11.5px}</style></head><body><main>';
++    . '.hp{position:absolute;left:-9999px}.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 4px}.chips button{font:600 13.5px Inter;padding:8px 14px;border-radius:99px;border:1px solid #ffffff33;background:#ffffff0d;color:#f6efe9;cursor:pointer}.chips button[aria-pressed=true]{background:' . $a . ';color:#160b08;border-color:' . $a . '}.chips small{opacity:.7;margin-left:4px}.btn.pvb{background:#ffffff14;color:#f6efe9;font-size:13.5px;padding:10px;margin-top:0;border:1px solid #ffffff2a}dialog.pv{border:0;padding:0;background:#0b0b0b;color:#fff;width:min(720px,100vw);max-height:100vh;border-radius:14px}dialog.pv::backdrop{background:#000c}.pv .hd{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:#0b0b0bee;font-weight:700;z-index:2}.pv .hd button{font:800 15px Inter;background:#fff;color:#111;border:0;border-radius:99px;padding:8px 16px;cursor:pointer}.pv .pg{padding:0 12px 16px}.pv .pg img{display:block;width:100%;height:auto;border-radius:6px;margin:0 0 12px;background:#fff}.pv .ft{padding:0 14px 16px;font-size:13px;opacity:.75;text-align:center}.empty{display:none}.card.feat{border:1.5px solid #e8c25a;box-shadow:0 10px 34px -14px #e8c25a88}.ribbon{position:absolute;top:14px;left:-34px;transform:rotate(-38deg);background:linear-gradient(180deg,#f6d77a,#d9a93a);color:#2a1d00;font:800 12px Inter;letter-spacing:.12em;text-transform:uppercase;padding:6px 44px;box-shadow:0 4px 12px #0007}.card .pic{overflow:hidden}.card.feat .spon{color:#e8c25a;opacity:1;font-weight:800}.ribbon.nr{left:auto;right:-46px;top:22px;transform:rotate(38deg);padding:6px 50px;font-size:11.5px}'
++    . '.persban{display:flex;align-items:center;gap:14px;margin:22px auto 6px;max-width:760px;padding:16px 18px;border-radius:20px;text-decoration:none;color:#1b1206;background:linear-gradient(135deg,#ffe08a,' . $a . ' 55%,#ff9f6b);border:2px solid #fff6;animation:glow 2.2s ease-in-out infinite}'
++    . '.persban .pi{font-size:34px}.persban .pt{flex:1;line-height:1.3}.persban b{display:block;font-size:18px}.persban small{display:block;font-size:13.5px;margin-top:3px;font-weight:600}.persban .pg{white-space:nowrap;font-weight:800;padding:10px 16px;border-radius:99px;background:#1b1206;color:#fff}'
++    . '@keyframes glow{0%,100%{box-shadow:0 0 16px 2px ' . $a . '88,0 0 0 0 ' . $a . '00}50%{box-shadow:0 0 34px 10px ' . $a . 'cc,0 0 70px 18px ' . $a . '44}}@media(prefers-reduced-motion:reduce){.persban{animation:none;box-shadow:0 0 26px 6px ' . $a . 'aa}}@media(max-width:560px){.persban{flex-wrap:wrap}.persban .pg{width:100%;text-align:center}}'
++    . '.pfwrap{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:start;margin-top:22px}.pvw{position:sticky;top:12px}@media(max-width:760px){.pfwrap{grid-template-columns:1fr}.pvw{position:static}}'
++    . '.mock{position:relative;width:300px;height:388px;margin:0 auto;border-radius:10px;overflow:hidden;background:#bfe6ff;box-shadow:0 18px 50px #0008;--t:#ff6b4a;--r:#1f8bd1;--s:#1f5f8b}'
++    . '.mock .rb{position:absolute;left:0;right:0;top:12px;text-align:center}.mock .rb span{display:inline-block;max-width:270px;padding:4px 12px;border-radius:99px;background:var(--r);color:#fff;font:800 12px Inter;box-shadow:0 0 0 2px #fff,0 0 12px 3px #ffd34ab0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}'
++    . '.mock .nm{position:absolute;left:8px;right:8px;top:40px;text-align:center;font:900 46px/1.05 Inter;color:var(--t);-webkit-text-stroke:3px #fff;paint-order:stroke fill;white-space:nowrap}.mock .sb{position:absolute;left:0;right:0;top:94px;text-align:center;font:800 15px Inter;color:var(--s)}'
++    . '.mock .cd{position:absolute;border:4px solid #fff;border-radius:8px;background:#fff center/cover;box-shadow:0 6px 12px #0004}.mock .ph{left:13px;top:122px;width:137px;height:137px;transform:rotate(-4deg);display:grid;place-items:center;font:700 11px Inter;color:#555;text-align:center;background-color:#ffffffd0}.mock .ar{left:155px;top:130px;width:134px;height:118px;transform:rotate(3deg)}'
++    . '.mock .pp{position:absolute;top:273px;width:62px;height:81px;background:#fff center/contain no-repeat;border:3px solid #fff;border-radius:4px;box-shadow:0 4px 8px #0004}'
++    . '.mock .fr{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);padding:3px 10px;border-radius:99px;background:#fffffff0;color:var(--s);font:800 10px Inter;white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis}.mock .fr:empty{display:none}'
++    . '.only{margin:14px 0;padding:12px 14px;border-radius:14px;background:#fff;color:#1b1206;font-size:14.5px;line-height:1.45}.only b{color:#b4231a}'
++    . '.steps{counter-reset:s;list-style:none;padding:0;margin:14px 0 0}.steps li{counter-increment:s;position:relative;padding:0 0 10px 34px;line-height:1.45;font-size:14.5px}.steps li:before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:' . $a . ';color:#160b08;font:800 13px/24px Inter;text-align:center}'
++    . '.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.thumbs img:first-child{outline:3px solid ' . $a . '}'
++    . '.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:8px}.books label{margin:0;font-weight:600;font-size:12.5px;text-align:center;cursor:pointer}.books input{position:absolute;opacity:0;width:1px}.books img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:3px solid transparent;margin-bottom:4px}.books input:checked+img{border-color:' . $a . '}.books input:focus-visible+img{outline:2px solid #fff}'
++    . '</style></head><body><main>';
+ }
+ function st_foot(): void {
+   echo '<footer>' . h(st_names(true)) . ' are AI-generated characters. Nothing here is medical, financial or professional advice. Payments are handled by Stripe; we never see your card. Digital downloads are final sale (no refunds).<br>'
+@@ -446,6 +488,7 @@
+   if ($home && !empty($it['bullets'])) { $o .= '<ul>'; foreach ($it['bullets'] as $b) $o .= '<li>' . h($b) . '</li>'; $o .= '</ul>'; }
+   if (!$home) $o .= '<a class="btn alt" href="/' . h($cid) . '/store/#' . h($it['id']) . '">See it' . (st_sellable($it) ? ' · ' . h(money(st_cents($it['price']) / 100)) : '') . '</a>';
+   elseif (($it['type'] ?? 'pdf') === 'link') $o .= '<a class="btn" href="' . h($it['url']) . '" rel="noopener">' . h($it['btn'] ?: 'Shop now') . '</a>';
++  elseif (!empty($it['pers']) && st_sellable($it)) $o .= '<a class="btn" href="/' . h($cid) . '/personalized/">Personalize it · ' . h(money(st_cents($it['price']) / 100)) . '</a><p class="small"><b>Downloadable PDF only</b> (nothing is printed or shipped). Emailed within ' . CS_PERS_HOURS . ' hours. All sales are final.</p>';
+   elseif (st_sellable($it)) $o .= '<form method="post" action="/portal/creator-buy.php" style="margin-top:auto"><input type="hidden" name="c" value="' . h($cid) . '"><input type="hidden" name="i" value="' . h($it['id']) . '"><button class="btn" type="submit">Get it for ' . h(money(st_cents($it['price']) / 100)) . '</button></form><p class="small">PDF, instant download. All sales are final.</p>'
+       . (!empty($it['amazon']) ? '<a class="btn alt" href="' . h($it['amazon']) . '" target="_blank" rel="noopener" style="margin-top:10px">📦 Order the printed book on Amazon</a><p class="small">Printed and shipped by Amazon.</p>' : '');
+   else $o .= '<p class="small"><b>Coming soon.</b></p>';
+@@ -473,12 +516,14 @@
+     + (!empty($it['cover']) ? ['image' => CS_SITE . st_img_url('i', $it['id'])] : [])];
+   echo '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
+   echo '<header class="top">' . ($photo ? '<img class="av" src="/portal/creator-photo.php?c=' . h($cid) . '" alt="' . h($c['name']) . '" width="104" height="104">' : '')
+-    . '<h1>' . h(cs_owner(['id' => $cid] + $c)) . 'Store</h1><p class="lead">' . h($L['bio']) . '</p><span class="ai">AI-generated digital creator</span> &nbsp;<a class="ai" href="/' . h($cid) . '/" style="text-decoration:none">← All my links</a></header>';
++    . '<h1>' . h(cs_owner(['id' => $cid] + $c)) . 'Store</h1><p class="lead">' . h($L['bio']) . '</p><span class="ai">AI-generated digital creator</span> &nbsp;<a class="ai" href="/' . h($cid) . '/" style="text-decoration:none">← All my links</a> &nbsp;<a class="ai" href="/portal/my-orders.php?c=' . h($cid) . '" style="text-decoration:none">👤 My orders</a></header>';
++  // Glowing banner for the personalized book (Joseph, 2026-12-03), only on stores that offer one (CS_PAGES 'pers').
++  if (!empty($L['pers']) && isset($mine[$L['pers']])) echo '<a class="persban" href="/' . h($cid) . '/personalized/"><span class="pi" aria-hidden="true">🎁</span><span class="pt"><b>NEW: Your own personalized coloring book</b><small>Send us your photos. We turn them into coloring pages and put your photo and name on the cover. Birthdays, holidays, school. Downloadable PDF only, ' . h(money(st_cents($mine[$L['pers']]['price']) / 100)) . '.</small></span><span class="pg">Make yours →</span></a>';
+   // Shop by category: every card carries its categories; the buttons filter all sections at once (?cat=… works too).
+   $count = []; foreach (array_merge(array_values($mine), array_values($others)) as $it) foreach (st_cats_of($it) as $k) $count[$k] = ($count[$k] ?? 0) + 1;
+   foreach ($ads as $x) { $k = st_cats_of($x)[0]; $count[$k] = ($count[$k] ?? 0) + 1; }
+   if (count($count) > 1) { echo '<nav class="chips" aria-label="Shop by category"><button type="button" data-cat="" aria-pressed="true">All</button>';
+-    foreach (ST_CATS as $k => $t) if (!empty($count[$k])) echo '<button type="button" data-cat="' . $k . '" aria-pressed="false">' . h($t) . '<small>' . $count[$k] . '</small></button>';
++    foreach (ST_CATS as $k => $t) if (!empty($count[$k]) && (empty($L['cats']) || in_array($k, $L['cats'], true))) echo '<button type="button" data-cat="' . $k . '" aria-pressed="false">' . h($t) . '<small>' . $count[$k] . '</small></button>';
+     echo '</nav>'; }
+   echo '<h2>My books &amp; guides</h2><p class="sec">Instant PDF downloads, made to be used, not just read.</p><div class="grid">';
+   foreach ($mine as $it) echo st_card($it, true);
+@@ -493,7 +538,7 @@
+   }
+   if ($ads) { echo '<h2>★ Featured products</h2><p class="sec">From independent creators and small businesses. Sold by each seller; every listing is reviewed by hand.</p><div class="grid">'; foreach ($ads as $x) echo st_listing_card($x); echo '</div>'; }
+   echo '<p class="msg empty" id="noCat">Nothing in this category yet. <button type="button" class="ai" data-cat="" style="border:0;cursor:pointer;color:inherit">Show everything</button></p>';
+-  echo '<dialog class="pv" id="pv" aria-label="Book preview"><div class="hd"><span id="pvT"></span><button type="button" id="pvX">Close</button></div><div class="pg" id="pvP"></div><p class="ft">Sample pages only. The full book is an instant PDF download.</p></dialog>';
++  echo '<dialog class="pv" id="pv" aria-label="Book preview"><div class="hd"><span id="pvT"></span><button type="button" id="pvX">Close</button></div><div class="pg" id="pvP"></div><p class="ft">Sample pages only. Every book is a downloadable PDF.</p></dialog>';
+   echo '<script>(function(){var d=document.getElementById("pv"),P=document.getElementById("pvP");'
+     . 'document.querySelectorAll(".pvb").forEach(function(b){b.onclick=function(){P.innerHTML="";JSON.parse(b.dataset.pv).forEach(function(u,i){var im=new Image();im.src=u;im.alt="Page preview "+(i+1);im.loading="lazy";P.appendChild(im);});'
+     . 'document.getElementById("pvT").textContent=b.dataset.t;if(d.showModal)d.showModal();else d.setAttribute("open","");d.scrollTop=0;};});'
+@@ -515,6 +560,92 @@
+   st_foot();
+ }
+ 
++// ------------------------------------------------------------------ personalized coloring book (Joseph, 2026-12-03)
++// appplanetusa.com/<creator>/personalized/ : the buyer uploads photos and types a name + occasion, then pays at Stripe.
++// We make the book by hand (photos → coloring pages + our dog designs, their photo and name on the cover) and email the PDF.
++// RULE (Joseph, 2026-12-03): personalized orders are a downloadable PDF only; nothing is printed or shipped. Say so everywhere.
++const ST_PERS_MAX = 10;   // photos per order
++
++/** Save a new order (photos re-encoded as clean JPEGs in portal-data/pers/). Returns [ok, order id or error]. */
++function st_pers_order(string $cid, array $p, array $files): array {
++  if (trim((string)($p['website'] ?? '')) !== '') return [false, 'Please try again.'];   // honeypot
++  $L = CS_PAGES[$cid] ?? []; $books = array_filter(st_items($cid), fn($it) => empty($it['pers']) && in_array('coloring', (array)($it['cats'] ?? []), true) && !str_starts_with($it['id'], 'dlposter'));
++  $x = ['name' => clean($p['name'] ?? '', 24), 'occasion' => CS_PERS_OCC[$p['occasion'] ?? ''] ?? 'Just because', 'banner' => clean($p['banner'] ?? '', 40),
++    'from' => clean($p['from'] ?? '', 40), 'notes' => cut(trim(preg_replace('/\s+/', ' ', strip_tags((string)($p['notes'] ?? '')))), 300)];
++  $bk = (string)($p['book'] ?? ''); $x['book'] = isset($books[$bk]) ? $books[$bk]['name'] : (reset($books)['name'] ?? '');
++  if ($x['name'] === '') return [false, 'Please type the name for the cover.'];
++  if (empty($p['ok_photos']) || empty($p['ok_pdf'])) return [false, 'Please tick both boxes (your photos, and that this is a downloadable PDF only).'];
++  foreach (['name', 'banner', 'from', 'notes'] as $k) if (preg_match(ST_BLOCK, $x[$k])) return [false, 'Please keep it family-friendly.'];
++  // photos[] (one or many)
++  $list = []; $F = $files['photos'] ?? null;
++  if ($F && is_array($F['name'] ?? null)) { foreach ($F['name'] as $i => $_) $list[] = ['name' => $F['name'][$i], 'tmp_name' => $F['tmp_name'][$i], 'error' => $F['error'][$i], 'size' => $F['size'][$i]]; }
++  elseif ($F) $list[] = $F;
++  $list = array_values(array_filter($list, fn($f) => ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE));
++  if (!$list) return [false, 'Please add at least one photo.'];
++  if (count($list) > ST_PERS_MAX) return [false, 'Please send ' . ST_PERS_MAX . ' photos or fewer.'];
++  $oid = new_id(5); $saved = [];
++  foreach ($list as $n => $f) { $s = st_save_picture($f, "$oid-" . ($n + 1), 15 * 1024 * 1024, cs_pers_dir(), 2400); if ($s === '') return [false, 'Photo ' . ($n + 1) . ' could not be used. Please send JPG, PNG or WEBP photos (at least 200×200).']; $saved[] = $s; }
++  $x += ['id' => $oid, 'creator' => $cid, 'photos' => $saved, 'status' => 'new', 'created' => date('c'), 'log' => [['at' => date('c'), 'what' => 'photos received']]];
++  store_update('pers-orders', function (&$d) use ($oid, $x) { $d['orders'] = $d['orders'] ?? []; $d['orders'][$oid] = $x; });
++  return [true, $oid];
++}
++
++function st_pers_page(string $cid): void {
++  $D = cr_data(); $c = $D['creators'][$cid] ?? null; $L = CS_PAGES[$cid] ?? null; $it = $L && !empty($L['pers']) ? (st_items($cid)[$L['pers']] ?? null) : null;
++  if (!$c || !$it || !st_sellable($it)) { http_response_code(404); echo 'Not found'; return; }
++  $err = ''; $ajax = ($_SERVER['HTTP_X_PERS'] ?? '') === '1';
++  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
++    require_once __DIR__ . '/ratelimit.php'; form_rate_guard('pers-order', 8);
++    [$ok, $r] = st_pers_order($cid, $_POST, $_FILES);
++    $u = ''; if ($ok) { try { $u = cs_checkout_url($cid, $it['id'], $r); } catch (Throwable $e) { error_log('pers checkout: ' . $e->getMessage()); } if (!str_starts_with($u, 'https://')) { $ok = false; $r = 'Checkout is busy right now. Please try again in a minute.'; } }
++    if ($ajax) { header('Content-Type: application/json'); echo json_encode($ok ? ['url' => $u] : ['err' => $r]); return; }
++    if ($ok) { header('Location: ' . $u, true, 303); return; }
++    $err = $r;
++  }
++  $price = money(st_cents($it['price']) / 100); $url = CS_SITE . "/$cid/personalized/";
++  $books = array_filter(st_items($cid), fn($b) => empty($b['pers']) && !str_starts_with($b['id'], 'dlposter') && in_array('coloring', (array)($b['cats'] ?? []), true));
++  st_head('Personalized Dog Coloring Book from Your Photos | ' . $c['name'], 'Send your photos; we turn them into coloring pages, add our dog designs and put your photo and name on the cover. For birthdays, holidays and school. Downloadable PDF, ' . $price . '.', $url, $L['accent'], $L['bg'], CS_SITE . st_img_url('i', $it['id']), cs_wall($cid));
++  echo '<header class="top"><h1>Your own dog coloring book</h1><p class="lead">Send us your photos: your dog, your kids, your family. We turn them into coloring pages, add our dog designs, and put your photo and name on the cover. Perfect for birthdays, holidays and school.</p>'
++    . '<a class="ai" href="/' . h($cid) . '/store/" style="text-decoration:none">← Back to the store</a> &nbsp;<a class="ai" href="/portal/my-orders.php?c=' . h($cid) . '" style="text-decoration:none">👤 My orders</a></header>';
++  echo '<div class="pfwrap"><div class="pvw"><div class="mock" id="mk"><div class="rb"><span id="mkB">Happy Birthday!</span></div><div class="nm" id="mkN">Emma\'s</div><div class="sb">Dog Coloring Book</div><div class="cd ph" id="mkP">Your photo<br>goes here</div><div class="cd ar" id="mkA"></div><div class="pp" style="left:26px;transform:rotate(-4deg)"></div><div class="pp" style="left:119px;transform:rotate(2deg)"></div><div class="pp" style="left:212px;transform:rotate(-3deg)"></div><div class="fr" id="mkF"></div></div>'
++    . '<p class="small" style="text-align:center">A quick preview. We design the real cover by hand.</p>'
++    . '<div class="only"><b>Downloadable PDF only.</b> We email you a PDF file. Nothing is printed or shipped. You can print it at home, or upload it to a print shop (Staples, Office Depot, FedEx Office) for a bound paperback.</div>'
++    . '<ol class="steps"><li>Add 1 to ' . ST_PERS_MAX . ' photos. The first one goes on the cover.</li><li>Type the name and the occasion.</li><li>Pay ' . h($price) . ' securely with Stripe.</li><li>Within ' . CS_PERS_HOURS . ' hours we email your PDF: your photos as coloring pages, plus our dog designs (about 40 pages).</li></ol></div>';
++  echo '<form class="f" id="pf" method="post" enctype="multipart/form-data" style="max-width:none">' . ($err ? '<p class="msg bad">' . h($err) . '</p>' : '') . '<p class="msg bad" id="pfE" style="display:none"></p>'
++    . '<label>Your photos (1 to ' . ST_PERS_MAX . ')<input type="file" name="photos[]" id="pfPh" accept="image/*" multiple required></label><div class="thumbs" id="pfT"></div>'
++    . '<p class="small">Clear, bright photos work best. Only send photos you took or have permission to use.</p>'
++    . '<label>Name on the cover<input name="name" id="pfN" maxlength="24" required placeholder="Emma"></label>'
++    . '<label>Occasion<select name="occasion" id="pfO">' . implode('', array_map(fn($k, $v) => '<option value="' . $k . '">' . h($v) . '</option>', array_keys(CS_PERS_OCC), CS_PERS_OCC)) . '</select></label>'
++    . '<label>Banner on the cover (optional)<input name="banner" id="pfB" maxlength="40" placeholder="Happy 7th Birthday!"></label>'
++    . '<label>From (optional)<input name="from" id="pfF" maxlength="40" placeholder="With love from Mom"></label>'
++    . '<p style="font-size:14px;font-weight:600;margin:14px 0 0">Dog designs to mix in</p><div class="books">';
++  $first = true; foreach ($books as $bid => $b) { echo '<label><input type="radio" name="book" value="' . h($bid) . '"' . ($first ? ' checked' : '') . '><img src="' . h(st_img_url('i', $bid)) . '" alt="" loading="lazy">' . h($b['name']) . '</label>'; $first = false; }
++  echo '</div><label>Anything we should know? (optional)<textarea name="notes" maxlength="300" rows="3" placeholder="Our dog\'s name is Max. Please use the beach photo on the cover."></textarea></label>'
++    . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
++    . '<label class="ck"><input type="checkbox" name="ok_photos" value="1" required><span>These are my photos (or I have permission to use them) and they\'re family-friendly.</span></label>'
++    . '<label class="ck"><input type="checkbox" name="ok_pdf" value="1" required><span>I understand this is a <b>downloadable PDF only</b>. Nothing is printed or shipped.</span></label>'
++    . '<button class="btn" type="submit" id="pfGo" style="margin-top:16px">Continue to payment · ' . h($price) . '</button>'
++    . '<p class="small">Downloadable PDF only, emailed within ' . CS_PERS_HOURS . ' hours. Payments by Stripe. All sales are final. Your photos are only used to make your book.</p></form></div>';
++  echo '<script>(function(){var f=document.getElementById("pf"),ph=document.getElementById("pfPh"),T=document.getElementById("pfT"),E=document.getElementById("pfE"),go=document.getElementById("pfGo"),files=[];'
++    . 'var occ={birthday:"Happy Birthday!",holiday:"Happy Holidays!",school:"Our Class Coloring Book",other:"Made Just for You"};'
++    . 'function $(i){return document.getElementById(i);}function upd(){var n=$("pfN").value.trim()||"Emma";$("mkN").textContent=/[\x27’]s\b|[\x27’]$/.test(n)?n:n+(/s$/i.test(n)?"’":"’s");$("mkB").textContent=$("pfB").value.trim()||occ[$("pfO").value];$("mkF").textContent=$("pfF").value.trim();'
++    . 'var nm=$("mkN"),s=48;nm.style.fontSize=s+"px";while(nm.scrollWidth>nm.clientWidth&&s>18){s-=2;nm.style.fontSize=s+"px";}}'
++    . '["pfN","pfB","pfF","pfO"].forEach(function(i){$(i).addEventListener("input",upd);});'
++    . 'var PAL={doglovers1:["#f6ead6","#c8613a","#7c9a6b","#5a3522"],doglovers2:["#0b0f2e","#f3d27a","#8a2c6d","#f6efe9"],doglovers3:["#f7ecd6","#5b3a12","#5f7d4a","#5b3a12"],doglovers4:["#bfe6ff","#ff6b4a","#1f8bd1","#1f5f8b"],doglovers5:["#ffd60a","#e63946","#118ab2","#1b1b1b"]};'
++    . 'function book(v){var m=$("mk"),c=PAL[v]||PAL.doglovers4,P="/ai-creators/' . h($cid) . '/personalized/";m.style.background=c[0];m.style.setProperty("--t",c[1]);m.style.setProperty("--r",c[2]);m.style.setProperty("--s",c[3]);'
++    . '$("mkA").style.backgroundImage="url("+P+"art-"+v+".jpg)";m.querySelectorAll(".pp").forEach(function(d,i){d.style.backgroundImage="url("+P+"pg-"+v+"-"+(i+1)+".jpg)";});}'
++    . 'document.querySelectorAll(".books input").forEach(function(r){r.addEventListener("change",function(){book(r.value);});});var ck=document.querySelector(".books input:checked");if(ck)book(ck.value);'
++    . 'ph.addEventListener("change",function(){files=Array.prototype.slice.call(ph.files,0,' . ST_PERS_MAX . ');T.innerHTML="";files.forEach(function(x){var im=new Image();im.src=URL.createObjectURL(x);im.alt="";T.appendChild(im);});'
++    . 'if(files[0]){$("mkP").style.backgroundImage="url("+URL.createObjectURL(files[0])+")";$("mkP").textContent="";}if(ph.files.length>' . ST_PERS_MAX . ')alert("Only the first ' . ST_PERS_MAX . ' photos will be used.");});'
++    . 'function shrink(x){return new Promise(function(ok){var im=new Image();im.onload=function(){var s=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);'
++    . 'c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(function(b){ok(b||x);},"image/jpeg",.88);};im.onerror=function(){ok(x);};im.src=URL.createObjectURL(x);});}'
++    . 'f.addEventListener("submit",function(e){if(!window.fetch||!window.FormData||!files.length)return;e.preventDefault();E.style.display="none";go.disabled=true;go.textContent="Uploading your photos…";'
++    . 'Promise.all(files.map(shrink)).then(function(bs){var d=new FormData(f);d.delete("photos[]");bs.forEach(function(b,i){d.append("photos[]",b,"photo-"+(i+1)+".jpg");});'
++    . 'return fetch(location.pathname,{method:"POST",body:d,headers:{"X-Pers":"1"}}).then(function(r){return r.json();});}).then(function(j){if(j.url){location.href=j.url;return;}throw new Error(j.err||"Something went wrong.");})'
++    . '.catch(function(x){E.textContent=x.message||"Something went wrong. Please try again.";E.style.display="block";go.disabled=false;go.textContent="Continue to payment · ' . h($price) . '";E.scrollIntoView({block:"center"});});});upd();})();</script>';
++  st_foot();
++}
++
+ /** appplanetusa.com/sell/ : apply for a $9.99/month listing. */
+ function st_sell_page(): void {
+   $msg = ''; $ok = false;
+--- a/portal/creator-download.php	2026-12-03 09:13:08.952621853 +0000
++++ b/portal/creator-download.php	2026-12-03 09:27:44.626156740 +0000
+@@ -21,12 +21,14 @@
+     if (!(hash_equals((string)($sale['dl_who'] ?? ''), $who) && time() - (int)($sale['first_dl'] ?? 0) < CS_RETRY_MINUTES * 60)) { $err = 'This download link has already been used. Download links work one time only. If you didn\'t get the file, reply to your receipt email and we\'ll help.'; $sale = null; }
+   }
+   elseif ($sale['expires'] < time()) { $err = 'This download link has expired. Reply to your receipt email and we\'ll send a new one.'; $sale = null; }
+-  if ($sale && !empty($_GET['dl'])) {
++  $making = $sale && !empty($sale['pers']) && empty($sale['pfile']);   // personalized book still being made (2026-12-03)
++  if ($sale && !$making && !empty($_GET['dl'])) {
+     $who = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $sale['token']);
+     $retry = $sale['downloads'] > 0 && hash_equals((string)($sale['dl_who'] ?? ''), $who) && time() - (int)($sale['first_dl'] ?? 0) < CS_RETRY_MINUTES * 60;
+     if ($sale['downloads'] > 0 && !$retry) { $err = 'This download link has already been used. Download links work one time only. If you didn\'t get the file, reply to your receipt email and we\'ll help.'; $sale = null; }
+     else {
+-      $m = cr_data()['media'][$sale['file']] ?? null; $path = $m ? cr_dir() . '/' . basename($m['stored']) : '';
++      if (!empty($sale['pers'])) { $m = ['name' => 'Personalized-Dog-Coloring-Book.pdf']; $path = cs_pers_dir() . '/' . basename($sale['pfile']); }
++      else { $m = cr_data()['media'][$sale['file']] ?? null; $path = $m ? cr_dir() . '/' . basename($m['stored']) : ''; }
+       if (!$path || !is_file($path)) $err = 'The file is being updated. Please try again in a few minutes.';
+       else {
+         $stamped = cs_stamped($path, $sale);   // the buyer's own copy: "Licensed to <email> · Order <ref>" on every page
+@@ -46,9 +48,13 @@
+ <style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.55 Inter,system-ui,sans-serif;background:<?= h($L['bg'] ?? '#111') ?>;color:#f6efe9;padding:16px}
+ main{max-width:460px;text-align:center}h1{font-size:26px;margin:0 0 8px}a.btn{display:inline-block;margin:16px 0 8px;padding:15px 26px;border-radius:14px;background:<?= h($L['accent'] ?? '#31C971') ?>;color:#160b08;font-weight:800;text-decoration:none}
+ p{opacity:.9}small{opacity:.7}</style></head><body><main>
+-<?php if ($sale): ?><h1>Thank you! 🎉</h1><p>Your copy of <b><?= h($sale['product']) ?></b> is ready.</p>
++<?php if ($sale && !empty($making)): ?><h1>Thank you! 🎉</h1><p>We're making <b><?= h($sale['product']) ?></b> from your photos now.</p>
++<p>Within <?= CS_PERS_HOURS ?> hours we'll email <?= h($sale['email']) ?> a one-time link to download the finished PDF.</p>
++<p><small>Print it at home, or upload it to a print shop (Staples, Office Depot, FedEx Office) for a bound paperback. Questions? Reply to your receipt email.</small></p>
++<?php if ($c): ?><p><small><a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit">See all your orders (sign in with your email)</a> · <a href="/<?= h($sale['creator']) ?>/store/" style="color:inherit">Back to the store</a></small></p><?php endif; ?>
++<?php elseif ($sale): ?><h1>Thank you! 🎉</h1><p>Your copy of <b><?= h($sale['product']) ?></b> is ready.</p>
+ <a class="btn" href="creator-download.php?t=<?= h($sale['token']) ?>&amp;dl=1">Download the PDF</a>
+ <p><small><b>This download works one time.</b> Tap the button on the phone or computer where you want to keep the PDF, and save the file right away.<?= $sale['emailed'] ? ' We also emailed this link to ' . h($sale['email']) . ' (it\'s the same one-time link).' : '' ?></small></p>
+-<?php if ($c): ?><p><small><a href="/<?= h($sale['creator']) ?>/" style="color:inherit">← Back to <?= h($c['name']) ?></a></small></p><?php endif; ?>
++<?php if ($c): ?><p><small><a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit">See all your orders</a> · <a href="/<?= h($sale['creator']) ?>/" style="color:inherit">Back to <?= h($c['name']) ?></a></small></p><?php endif; ?>
+ <?php else: ?><h1>Hmm.</h1><p><?= h($err) ?></p><p><small>If you paid, your receipt email has your order details; reply to it or email info@georgialea.com and we'll help right away.</small></p><?php endif; ?>
+ </main></body></html>
+--- a/portal/store-img.php	2026-12-03 09:20:20.292637279 +0000
++++ b/portal/store-img.php	2026-12-03 09:20:20.315356960 +0000
+@@ -10,7 +10,10 @@
+ elseif (isset($_GET['a']) && preg_match('/^[a-f0-9]{10}$/', (string)$_GET['a'])) {
+   start_session(); if (me() && is_admin_email(me())) { $x = $S['listings'][$_GET['a']] ?? null; if ($x) $file = (string)$x['img']; } session_write_close(); $priv = true;
+ }
+-$path = $file !== '' ? st_dir() . '/' . basename($file) : '';
++elseif (isset($_GET['po'], $_GET['n']) && preg_match('/^[a-f0-9]{10}$/', (string)$_GET['po']) && ctype_digit((string)$_GET['n'])) {   // a personalized-book photo (2026-12-03), admins only
++  start_session(); if (me() && is_admin_email(me())) { $o = cs_pers_orders()[$_GET['po']] ?? null; if ($o) { $file = (string)($o['photos'][(int)$_GET['n'] - 1] ?? ''); $dir = cs_pers_dir(); } } session_write_close(); $priv = true;
++}
++$path = $file !== '' ? ($dir ?? st_dir()) . '/' . basename($file) : '';
+ if ($path === '' || !is_file($path)) { http_response_code(404); exit('Not found'); }
+ header('Content-Type: image/jpeg'); header('X-Content-Type-Options: nosniff'); header('Content-Length: ' . filesize($path));
+ header('Cache-Control: ' . (!empty($priv) ? 'private, max-age=300' : 'public, max-age=3600'));

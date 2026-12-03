@@ -56,3 +56,33 @@ The Dog Lovers store and link page have a tiled bone background (soft gold bones
 `cs_wall()` in portal/creator-shop.php, turned on by `'wall' => 'bones'` in the doglovers CS_PAGES entry; `st_head()` in
 creator-store.php takes it as a new last argument. Other creators are unchanged. Diff: `portal-bone-wallpaper.diff`,
 screenshot `bone-wallpaper-store.png`. Backups: site-backups/appplanet-portal-creator-{shop,store}.php-2026-12-03-before-bone-wallpaper.
+
+## Personalized coloring book + My orders (2026-12-03)
+**What buyers get:** they upload 1-10 photos (their dog, kids, family), type a name, occasion (Birthday / Holiday / School /
+Just because), an optional cover banner and "from" line, and pick which book's dog designs to mix in. $9.99 through Stripe.
+**Downloadable PDF only, nothing printed or shipped** (Joseph's rule: say it on the card, banner, page, checkout and emails).
+We email the finished PDF within 48 hours (CS_PERS_HOURS).
+
+- Order page: https://appplanetusa.com/doglovers/personalized/ (st_pers_page in creator-store.php). Glowing banner at the top
+  of the Dog Lovers store; store item `dlcustom` (pers: true). Dog Lovers store tabs: Coloring Books + Posters only
+  (CS_PAGES 'cats'); posters moved to the new 'posters' category.
+- Data: portal-data/pers-orders.json (orders), portal-data/pers/<order>-<n>.jpg (photos, private), portal-data/pers/<order>-book.pdf
+  (finished book). Paid orders show in Admin → Creators → Store → Personalized coloring books (photos open there, admins only).
+- **My orders:** https://appplanetusa.com/portal/my-orders.php?c=doglovers. Buyers sign in with only their email (6-digit code,
+  own codes in portal-data/buyer-codes.json, session key `buyer`, never the client portal), see every order, get a fresh
+  download link (max 10 per order), and start a new personalized book. Linked from the stores, order page, download page and emails.
+- Diff of the portal changes: `portal-personalized-and-my-orders.diff`; new files in `personalized/`.
+
+### Making a book (each paid order)
+1. Admin → Creators → Store → Personalized coloring books: read the order, open the photos (or fetch portal-data/pers/<order>-N.jpg with tools/cpanel).
+2. Turn each photo into a coloring page (Higgsfield image edit with the photo as reference: "clean black-and-white coloring-book
+   line art, bold outlines, no shading, white background"). This costs credits: get Joseph's "Go N credits" first.
+3. Cover (photo and dog art side by side, nothing covers the dogs):
+   `python3 personalized/cover.py --book 4 --name Emma --banner "Happy 7th Birthday!" --from "With love from Mom" --photo photo-1.jpg --raw <coloring page pngs> --font personalized/LilitaOne-Regular.ttf --out cover.html`
+   then `node personalized/render-cover.cjs cover.html cover.jpg cover.pdf`. School names like "Ms. Lopez's Class" stay as typed.
+4. Book: cover, then the photo pages, then designs from the chosen book to about 40 pages (same page setup as build.py), as one PDF.
+5. Upload it as portal-data/pers/<order>-book.pdf (UPDIR=/home1/thrypjmy/portal-data/pers node tools/cpanel/upload.mjs …) and press
+   **Upload and send** with no file chosen; the buyer gets a one-time link and the order shows Ready in My orders.
+
+Backups: site-backups/appplanetusa-portal-{creator-shop,creator-store,creator-download,store-img}.php-2026-12-03-before-personalized,
+…-before-my-orders, creator-store.json-2026-12-03-before-personalized and -before-new-cover.
