@@ -71,6 +71,9 @@ We email the finished PDF within 48 hours (CS_PERS_HOURS).
 - **My orders:** https://appplanetusa.com/portal/my-orders.php?c=doglovers. Buyers sign in with only their email (6-digit code,
   own codes in portal-data/buyer-codes.json, session key `buyer`, never the client portal), see every order, get a fresh
   download link (max 10 per order), and start a new personalized book. Linked from the stores, order page, download page and emails.
+  Joseph (2026-12-03): always tell buyers "Your orders are always in My orders" (store line under the header, book cards, order page,
+  download page, every email).
+- **Credits per order:** Joseph's standing OK (2026-12-03, "go 8 credits"): up to 8 credits per paid personalized order (about 0.75 per photo page).
 - Diff of the portal changes: `portal-personalized-and-my-orders.diff`; new files in `personalized/`.
 
 ### Making a book (each paid order)

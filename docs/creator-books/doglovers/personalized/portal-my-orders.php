@@ -38,7 +38,7 @@ st_head('My orders · ' . cs_owner(['id' => $cid] + $c) . 'Store', 'Sign in with
 echo '<style>.ord{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;padding:16px;border-radius:16px;background:#ffffff10;border:1px solid #ffffff22;margin:12px 0}.ord h3{margin:0 0 4px;font-size:17px}'
   . '.ord .st{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;margin-left:6px;vertical-align:2px}.st.mk{background:#F5C451;color:#1a1300}.st.ok{background:#31C971;color:#05210f}'
   . '.ord form{margin:0}.ord .btn{width:auto;padding:11px 16px;font-size:14px}@media(max-width:560px){.ord{grid-template-columns:1fr}}.box{max-width:460px;margin:20px auto}.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0}.acts .btn{width:auto;padding:13px 20px}</style>';
-echo '<header class="top"><h1>My orders</h1><p class="lead">' . ($me ? 'Signed in as <b>' . h($me) . '</b>' : 'Sign in with just your email. We\'ll send you a 6-digit code. No password needed.') . '</p>'
+echo '<header class="top"><h1>My orders</h1><p class="lead">' . ($me ? 'Signed in as <b>' . h($me) . '</b>' : 'Your orders are always here. Sign in with just your email: we\'ll send you a 6-digit code. No password needed.') . '</p>'
   . '<a class="ai" href="/' . h($cid) . '/store/" style="text-decoration:none">← ' . h(cs_owner(['id' => $cid] + $c)) . 'Store</a></header>';
 if ($msg) echo '<p class="msg' . ($bad ? ' bad' : '') . '">' . h($msg) . '</p>';
 if (!$me) {
