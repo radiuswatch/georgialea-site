@@ -1,0 +1,34 @@
+{
+ "id": "clcustom",
+ "creator": "catlovers",
+ "type": "pdf",
+ "pers": true,
+ "name": "Personalized Coloring Book",
+ "sub": "Made from your photos, with your name on the cover",
+ "price": "$9.99",
+ "file": "e1563e4aa9",
+ "url": "",
+ "btn": "",
+ "amazon": "",
+ "bullets": [
+  "Send up to 10 photos: your cat, your kids, your family",
+  "We turn them into coloring pages and add our cat designs",
+  "Your photo and name on the cover: birthdays, holidays, school",
+  "Downloadable PDF only, emailed within 48 hours",
+  "Print at home or upload it to a print shop"
+ ],
+ "released": "2026-12-03",
+ "on": true,
+ "order": -1,
+ "cover": "item-clcustom.jpg",
+ "cats": [
+  "coloring"
+ ],
+ "preview": [
+  "prev-clcustom.jpg",
+  "prev-catlovers1-2.jpg",
+  "prev-catlovers3-2.jpg",
+  "prev-catlovers2-2.jpg",
+  "prev-catlovers1-3.jpg"
+ ]
+}

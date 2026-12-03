@@ -1,0 +1,65 @@
+--- /tmp/claude-0/-home-user-georgialea-site/449620df-09ad-5551-9222-45e9645e29f9/scratchpad/fund/fresh/creator-store.php	2026-12-03 11:01:06.496853508 +0000
++++ /tmp/claude-0/-home-user-georgialea-site/449620df-09ad-5551-9222-45e9645e29f9/scratchpad/fund/new/creator-store.php	2026-12-03 11:04:02.332457754 +0000
+@@ -370,7 +370,7 @@
+     foreach ($x['photos'] as $n => $_) echo '<a href="store-img.php?po=' . h($oid) . '&amp;n=' . ($n + 1) . '" target="_blank"><img src="store-img.php?po=' . h($oid) . '&amp;n=' . ($n + 1) . '" alt="Photo ' . ($n + 1) . '" loading="lazy" style="width:72px;height:72px"></a>';
+     echo '</div>' . $f('cr_st_pers', ' enctype="multipart/form-data"') . $hid('order', $oid) . '<input type="file" name="pdf" accept="application/pdf" style="max-width:260px"> <button class="pill" type="submit">' . ($x['status'] === 'paid' ? 'Upload and send' : 'Send again') . '</button></form></div></div>';
+   }
+-  if (!$todo && !$shown) echo '<p class="hint">No paid orders yet. Order page: <a href="/doglovers/personalized/" target="_blank">appplanetusa.com/doglovers/personalized/</a></p>';
++  if (!$todo && !$shown) echo '<p class="hint">No paid orders yet. Order pages: <a href="/doglovers/personalized/" target="_blank">appplanetusa.com/doglovers/personalized/</a> · <a href="/catlovers/personalized/" target="_blank">appplanetusa.com/catlovers/personalized/</a></p>';
+   echo '</section>';
+   // Listings first: they wait on Joseph.
+   $L = $S['listings']; uasort($L, fn($a, $b) => strcmp($b['created'], $a['created']));
+@@ -572,7 +572,7 @@
+ /** Save a new order (photos re-encoded as clean JPEGs in portal-data/pers/). Returns [ok, order id or error]. */
+ function st_pers_order(string $cid, array $p, array $files): array {
+   if (trim((string)($p['website'] ?? '')) !== '') return [false, 'Please try again.'];   // honeypot
+-  $L = CS_PAGES[$cid] ?? []; $books = array_filter(st_items($cid), fn($it) => empty($it['pers']) && in_array('coloring', (array)($it['cats'] ?? []), true) && !str_starts_with($it['id'], 'dlposter'));
++  $L = CS_PAGES[$cid] ?? []; $books = array_filter(st_items($cid), fn($it) => empty($it['pers']) && in_array('coloring', (array)($it['cats'] ?? []), true) && !in_array('posters', (array)($it['cats'] ?? []), true));
+   $x = ['name' => clean($p['name'] ?? '', 24), 'occasion' => CS_PERS_OCC[$p['occasion'] ?? ''] ?? 'Just because', 'banner' => clean($p['banner'] ?? '', 40),
+     'from' => clean($p['from'] ?? '', 40), 'notes' => cut(trim(preg_replace('/\s+/', ' ', strip_tags((string)($p['notes'] ?? '')))), 300)];
+   $bk = (string)($p['book'] ?? ''); $x['book'] = isset($books[$bk]) ? $books[$bk]['name'] : (reset($books)['name'] ?? '');
+@@ -605,15 +605,15 @@
+     if ($ok) { header('Location: ' . $u, true, 303); return; }
+     $err = $r;
+   }
+-  $price = money(st_cents($it['price']) / 100); $url = CS_SITE . "/$cid/personalized/";
+-  $books = array_filter(st_items($cid), fn($b) => empty($b['pers']) && !str_starts_with($b['id'], 'dlposter') && in_array('coloring', (array)($b['cats'] ?? []), true));
+-  st_head('Personalized Dog Coloring Book from Your Photos | ' . $c['name'], 'Send your photos; we turn them into coloring pages, add our dog designs and put your photo and name on the cover. For birthdays, holidays and school. Downloadable PDF, ' . $price . '.', $url, $L['accent'], $L['bg'], CS_SITE . st_img_url('i', $it['id']), cs_wall($cid));
+-  echo '<header class="top"><h1>Your own dog coloring book</h1><p class="lead">Send us your photos: your dog, your kids, your family. We turn them into coloring pages, add our dog designs, and put your photo and name on the cover. Perfect for birthdays, holidays and school.</p>'
++  $price = money(st_cents($it['price']) / 100); $url = CS_SITE . "/$cid/personalized/"; $pet = cs_pet($cid); $Pet = ucfirst($pet);   // dog or cat (2026-12-03)
++  $books = array_filter(st_items($cid), fn($b) => empty($b['pers']) && !in_array('posters', (array)($b['cats'] ?? []), true) && in_array('coloring', (array)($b['cats'] ?? []), true));
++  st_head('Personalized ' . $Pet . ' Coloring Book from Your Photos | ' . $c['name'], 'Send your photos; we turn them into coloring pages, add our ' . $pet . ' designs and put your photo and name on the cover. For birthdays, holidays and school. Downloadable PDF, ' . $price . '.', $url, $L['accent'], $L['bg'], CS_SITE . st_img_url('i', $it['id']), cs_wall($cid));
++  echo '<header class="top"><h1>Your own ' . $pet . ' coloring book</h1><p class="lead">Send us your photos: your ' . $pet . ', your kids, your family. We turn them into coloring pages, add our ' . $pet . ' designs, and put your photo and name on the cover. Perfect for birthdays, holidays and school.</p>'
+     . '<a class="ai" href="/' . h($cid) . '/store/" style="text-decoration:none">← Back to the store</a> &nbsp;<a class="ai" href="/portal/my-orders.php?c=' . h($cid) . '" style="text-decoration:none">👤 My orders</a></header>';
+-  echo '<div class="pfwrap"><div class="pvw"><div class="mock" id="mk"><div class="rb"><span id="mkB">Happy Birthday!</span></div><div class="nm" id="mkN">Emma\'s</div><div class="sb">Dog Coloring Book</div><div class="cd ph" id="mkP">Your photo<br>goes here</div><div class="cd ar" id="mkA"></div><div class="pp" style="left:26px;transform:rotate(-4deg)"></div><div class="pp" style="left:119px;transform:rotate(2deg)"></div><div class="pp" style="left:212px;transform:rotate(-3deg)"></div><div class="fr" id="mkF"></div></div>'
++  echo '<div class="pfwrap"><div class="pvw"><div class="mock" id="mk"><div class="rb"><span id="mkB">Happy Birthday!</span></div><div class="nm" id="mkN">Emma\'s</div><div class="sb">' . $Pet . ' Coloring Book</div><div class="cd ph" id="mkP">Your photo<br>goes here</div><div class="cd ar" id="mkA"></div><div class="pp" style="left:26px;transform:rotate(-4deg)"></div><div class="pp" style="left:119px;transform:rotate(2deg)"></div><div class="pp" style="left:212px;transform:rotate(-3deg)"></div><div class="fr" id="mkF"></div></div>'
+     . '<p class="small" style="text-align:center">A quick preview. We design the real cover by hand.</p>'
+     . '<div class="only"><b>Downloadable PDF only.</b> We email you a PDF file. Nothing is printed or shipped. You can print it at home, or upload it to a print shop (Staples, Office Depot, FedEx Office) for a bound paperback.</div>'
+-    . '<ol class="steps"><li>Add 1 to ' . ST_PERS_MAX . ' photos. The first one goes on the cover.</li><li>Type the name and the occasion.</li><li>Pay ' . h($price) . ' securely with Stripe.</li><li>Within ' . CS_PERS_HOURS . ' hours we email your PDF: your photos as coloring pages, plus our dog designs (about 40 pages).</li><li>Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>. Sign in anytime with just your email to check on your book or download it again.</li></ol></div>';
++    . '<ol class="steps"><li>Add 1 to ' . ST_PERS_MAX . ' photos. The first one goes on the cover.</li><li>Type the name and the occasion.</li><li>Pay ' . h($price) . ' securely with Stripe.</li><li>Within ' . CS_PERS_HOURS . ' hours we email your PDF: your photos as coloring pages, plus our ' . $pet . ' designs (about 40 pages).</li><li>Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>. Sign in anytime with just your email to check on your book or download it again.</li></ol></div>';
+   echo '<form class="f" id="pf" method="post" enctype="multipart/form-data" style="max-width:none">' . ($err ? '<p class="msg bad">' . h($err) . '</p>' : '') . '<p class="msg bad" id="pfE" style="display:none"></p>'
+     . '<label>Your photos (1 to ' . ST_PERS_MAX . ')<input type="file" name="photos[]" id="pfPh" accept="image/*" multiple required></label><div class="thumbs" id="pfT"></div>'
+     . '<p class="small">Clear, bright photos work best. Only send photos you took or have permission to use.</p>'
+@@ -621,9 +621,9 @@
+     . '<label>Occasion<select name="occasion" id="pfO">' . implode('', array_map(fn($k, $v) => '<option value="' . $k . '">' . h($v) . '</option>', array_keys(CS_PERS_OCC), CS_PERS_OCC)) . '</select></label>'
+     . '<label>Banner on the cover (optional)<input name="banner" id="pfB" maxlength="40" placeholder="Happy 7th Birthday!"></label>'
+     . '<label>From (optional)<input name="from" id="pfF" maxlength="40" placeholder="With love from Mom"></label>'
+-    . '<p style="font-size:14px;font-weight:600;margin:14px 0 0">Dog designs to mix in</p><div class="books">';
++    . '<p style="font-size:14px;font-weight:600;margin:14px 0 0">' . $Pet . ' designs to mix in</p><div class="books">';
+   $first = true; foreach ($books as $bid => $b) { echo '<label><input type="radio" name="book" value="' . h($bid) . '"' . ($first ? ' checked' : '') . '><img src="' . h(st_img_url('i', $bid)) . '" alt="" loading="lazy">' . h($b['name']) . '</label>'; $first = false; }
+-  echo '</div><label>Anything we should know? (optional)<textarea name="notes" maxlength="300" rows="3" placeholder="Our dog\'s name is Max. Please use the beach photo on the cover."></textarea></label>'
++  echo '</div><label>Anything we should know? (optional)<textarea name="notes" maxlength="300" rows="3" placeholder="Our ' . $pet . '\'s name is ' . ($pet === 'cat' ? 'Luna' : 'Max') . '. Please use the beach photo on the cover."></textarea></label>'
+     . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+     . '<label class="ck"><input type="checkbox" name="ok_photos" value="1" required><span>These are my photos (or I have permission to use them) and they\'re family-friendly.</span></label>'
+     . '<label class="ck"><input type="checkbox" name="ok_pdf" value="1" required><span>I understand this is a <b>downloadable PDF only</b>. Nothing is printed or shipped.</span></label>'
+@@ -634,8 +634,8 @@
+     . 'function $(i){return document.getElementById(i);}function upd(){var n=$("pfN").value.trim()||"Emma";$("mkN").textContent=/[\x27’]s\b|[\x27’]$/.test(n)?n:n+(/s$/i.test(n)?"’":"’s");$("mkB").textContent=$("pfB").value.trim()||occ[$("pfO").value];$("mkF").textContent=$("pfF").value.trim();'
+     . 'var nm=$("mkN"),s=48;nm.style.fontSize=s+"px";while(nm.scrollWidth>nm.clientWidth&&s>18){s-=2;nm.style.fontSize=s+"px";}}'
+     . '["pfN","pfB","pfF","pfO"].forEach(function(i){$(i).addEventListener("input",upd);});'
+-    . 'var PAL={doglovers1:["#f6ead6","#c8613a","#7c9a6b","#5a3522"],doglovers2:["#0b0f2e","#f3d27a","#8a2c6d","#f6efe9"],doglovers3:["#f7ecd6","#5b3a12","#5f7d4a","#5b3a12"],doglovers4:["#bfe6ff","#ff6b4a","#1f8bd1","#1f5f8b"],doglovers5:["#ffd60a","#e63946","#118ab2","#1b1b1b"]};'
+-    . 'function book(v){var m=$("mk"),c=PAL[v]||PAL.doglovers4,P="/ai-creators/' . h($cid) . '/personalized/";m.style.background=c[0];m.style.setProperty("--t",c[1]);m.style.setProperty("--r",c[2]);m.style.setProperty("--s",c[3]);'
++    . 'var PAL={doglovers1:["#f6ead6","#c8613a","#7c9a6b","#5a3522"],doglovers2:["#0b0f2e","#f3d27a","#8a2c6d","#f6efe9"],doglovers3:["#f7ecd6","#5b3a12","#5f7d4a","#5b3a12"],doglovers4:["#bfe6ff","#ff6b4a","#1f8bd1","#1f5f8b"],doglovers5:["#ffd60a","#e63946","#118ab2","#1b1b1b"],catlovers1:["#ffd9ec","#ff4f9a","#7b5cff","#5a2a6e"],catlovers2:["#2a0d2e","#f3c96b","#b03a7a","#f6efe9"],catlovers3:["#141a3a","#f3d27a","#2f8f83","#f6efe9"]};'
++    . 'function book(v){var m=$("mk"),c=PAL[v]||(' . json_encode($pet === 'cat' ? ['#ffd9ec', '#ff4f9a', '#7b5cff', '#5a2a6e'] : ['#bfe6ff', '#ff6b4a', '#1f8bd1', '#1f5f8b']) . '),P="/ai-creators/' . h($cid) . '/personalized/";m.style.background=c[0];m.style.setProperty("--t",c[1]);m.style.setProperty("--r",c[2]);m.style.setProperty("--s",c[3]);'
+     . '$("mkA").style.backgroundImage="url("+P+"art-"+v+".jpg)";m.querySelectorAll(".pp").forEach(function(d,i){d.style.backgroundImage="url("+P+"pg-"+v+"-"+(i+1)+".jpg)";});}'
+     . 'document.querySelectorAll(".books input").forEach(function(r){r.addEventListener("change",function(){book(r.value);});});var ck=document.querySelector(".books input:checked");if(ck)book(ck.value);'
+     . 'ph.addEventListener("change",function(){files=Array.prototype.slice.call(ph.files,0,' . ST_PERS_MAX . ');T.innerHTML="";files.forEach(function(x){var im=new Image();im.src=URL.createObjectURL(x);im.alt="";T.appendChild(im);});'
