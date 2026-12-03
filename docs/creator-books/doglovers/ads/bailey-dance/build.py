@@ -24,8 +24,8 @@ slots = [0.6, 2.3, max(4.0, dur * 0.45), max(6.0, dur - 2.6)]
 run('-i', DANCE, '-filter_complex', '[0]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=28:3,eq=brightness=-0.08[bg];'
     '[0]scale=1080:-2[fg];[bg][fg]overlay=0:(H-h)/2,fps=30,format=yuv420p[v]', '-map', '[v]',
     '-an', '-c:v', 'libx264', '-crf', '18', f'{OUT}/a.mp4')
-run('-loop', '1', '-t', str(END), '-i', f'{W}/build/end.png', '-vf',
-    "scale=1080:1920,zoompan=z='1.0+0.0008*on':d=150:s=1080x1920:fps=30,format=yuv420p", '-c:v', 'libx264', '-crf', '18', f'{OUT}/b.mp4')
+run('-i', f'{W}/build/end.png', '-vf',
+    "scale=1080:1920,zoompan=z='1.0+0.0008*on':d=150:s=1080x1920:fps=30,format=yuv420p", '-frames:v', str(int(END * 30)), '-c:v', 'libx264', '-crf', '18', f'{OUT}/b.mp4')
 
 # 2. captions (ASS): hook at the top, Evie's lines, AI label the whole time
 def ts(t): return f'{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}'
@@ -42,7 +42,7 @@ for (a, b, txt), at in zip(PH, slots):
 open(f'{OUT}/subs.ass', 'w').write('\n'.join(ass) + '\n')
 run('-i', f'{OUT}/a.mp4', '-i', f'{OUT}/b.mp4', '-filter_complex',
     f"[0][1]xfade=transition=fade:duration=0.4:offset={dur - 0.4},subtitles={OUT}/subs.ass:fontsdir=/home/user/georgialea-site/docs/creator-books/doglovers/personalized[v]",
-    '-map', '[v]', '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', f'{OUT}/pic.mp4')
+    '-map', '[v]', '-t', str(dur - 0.4 + END), '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', f'{OUT}/pic.mp4')
 TOTAL = dur - 0.4 + END
 
 # 3. sound: music bed + Evie phrases + end line, -16 LUFS
