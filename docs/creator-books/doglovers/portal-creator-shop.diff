@@ -1,0 +1,37 @@
+--- live2/creator-shop.php	2026-12-03 00:41:19.060564236 +0000
++++ new/creator-shop.php	2026-12-03 00:43:40.695652920 +0000
+@@ -36,11 +36,15 @@
+   'elena' => ['accent' => '#e27a98', 'bg' => '#1d0f19', 'bio' => 'Small habits, stronger love. One-minute habits couples can try tonight.',
+     'bullets' => ['30 questions + 30 small habits', '12 at-home dates that cost almost nothing', 'Tools for hard talks', '11-page PDF, instant download']],
+   'solomon' => ['accent' => '#d9a441', 'bg' => '#0f1a12', 'bio' => 'Old-time plant wisdom from my off-grid cabin. The old ways, remembered. Not medical advice.',   // 4th creator (Joseph, 2026-12-02)
+-    'bullets' => ['Time-tested foods, herbs and habits', 'Safety notes on every herb', 'Simple recipes and worksheets', 'Instant PDF download']],
++    'bullets' => ['Time-tested foods, herbs and habits', 'Safety notes on every herb', 'Simple recipes and worksheets', 'Instant PDF download']],  'doglovers' => ['brand' => true, 'accent' => '#f2a93b', 'bg' => '#1b1530', 'bio' => 'Dog coloring books & posters. Cozy pups, breed mandalas, funny dogs and kids\' pages. Print at home or order the book.',   // 5th creator (Joseph, 2026-12-03)
++    'bullets' => ['40 original dog designs per book', 'One design per page, print at home', 'Printed paperback on Amazon too', 'Instant PDF download']],
+ ];
+ const CS_LINK_DAYS = 7;          // an unused link expires after 7 days
+ const CS_RETRY_MINUTES = 15;    // same connection may retry a broken download for 15 minutes
+ 
++/** Short name for headings ("Zuri's Store"); a brand creator (CS_PAGES 'brand') keeps its full name ("Dog Lovers Store"). */
++function cs_first(array $c): string { return !empty(CS_PAGES[$c['id'] ?? '']['brand']) ? (string)$c['name'] : (string)strtok((string)$c['name'], ' '); }
++function cs_owner(array $c): string { return !empty(CS_PAGES[$c['id'] ?? '']['brand']) ? $c['name'] . ' ' : cs_first($c) . '\'s '; }
+ function cs_price_cents(array $c): int { $n = (float)preg_replace('/[^0-9.]/', '', (string)($c['product_price'] ?? '')); return $n >= 1 ? (int)round($n * 100) : 0; }
+ function cs_creator(string $cid): ?array { $D = cr_data(); return $D['creators'][$cid] ?? null; }
+ function cs_ready(array $c): bool { $D = cr_data(); return cs_price_cents($c) > 0 && !empty($c['product_file']) && isset($D['media'][$c['product_file']]) && cs_stripe_key() !== ''; }
+@@ -156,7 +160,7 @@
+ function cs_page(string $cid): void {
+   $c = cs_creator($cid); $L = CS_PAGES[$cid] ?? null;
+   if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
+-  $first = strtok($c['name'], ' '); $url = CS_SITE . '/' . $cid . '/';
++  $first = cs_first($c); $url = CS_SITE . '/' . $cid . '/';
+   $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
+   $price = cs_price_cents($c); $sell = cs_ready($c);
+   $title = $c['name'] . ' · ' . $c['usp'] . ' | Links';
+@@ -199,7 +203,7 @@
+ if ($mine): ?><section class="card"><h2>My store</h2><?php foreach (array_slice($mine, 0, 4, true) as $it): ?>
+ <a href="/<?= h($cid) ?>/store/#<?= h($it['id']) ?>" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid #ffffff14"><?php if (!empty($it['cover'])): ?><img src="<?= h(st_img_url('i', $it['id'])) ?>" alt="" width="52" height="69" style="width:52px;height:69px;object-fit:cover;border-radius:6px" loading="lazy"><?php endif; ?>
+ <span style="flex:1;font-size:14.5px;font-weight:600;line-height:1.3"><?= st_is_new($it) ? '<span style="color:' . $a . ';font-size:11px;font-weight:800">NEW · </span>' : '' ?><?= h($it['name']) ?><br><small style="opacity:.7;font-weight:400"><?= st_sellable($it) ? h(money(st_cents($it['price']) / 100)) . ' · PDF' : h($it['btn'] ?: 'Shop') ?></small></span><span aria-hidden="true">›</span></a><?php endforeach; ?>
+-<?php if ($more): ?><p class="small">New from <?= h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => strtok(cs_creator($it['creator'])['name'], ' '), $more))))) ?> in the store too.</p><?php endif; ?></section>
++<?php if ($more): ?><p class="small">New from <?= h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => cs_first(cs_creator($it['creator'])), $more))))) ?> in the store too.</p><?php endif; ?></section>
+ <?php elseif (!empty($c['product_name'])): ?>
+ <section class="card"><h2><?= h($c['product_name']) ?></h2><ul><?php foreach ($L['bullets'] as $b) echo '<li>' . h($b) . '</li>'; ?></ul>
+ <?php if ($sell): ?><form method="post" action="/portal/creator-buy.php"><input type="hidden" name="c" value="<?= h($cid) ?>"><button class="btn" type="submit">Get it for <span class="price"><?= h(money($price / 100)) ?></span></button></form>

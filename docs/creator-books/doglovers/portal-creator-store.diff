@@ -1,0 +1,92 @@
+--- live2/creator-store.php	2026-12-03 00:41:18.724564216 +0000
++++ new/creator-store.php	2026-12-03 00:43:51.863201600 +0000
+@@ -21,8 +21,10 @@
+ 
+ // Shop by category (Joseph, 2026-12-02: "make categories that each item can go into"). Our products can be in several; a seller listing picks one.
+ const ST_CATS = ['health' => 'Health & Fitness', 'food' => 'Food & Nutrition', 'money' => 'Money & Wealth', 'business' => 'Business & Side Hustles',
+-  'natural' => 'Natural Living & Herbs', 'love' => 'Love & Relationships', 'mindset' => 'Mindset & Growth', 'family' => 'Faith & Family', 'creative' => 'Creative & Design', 'other' => 'Other'];
++  'natural' => 'Natural Living & Herbs', 'love' => 'Love & Relationships', 'mindset' => 'Mindset & Growth', 'family' => 'Faith & Family', 'coloring' => 'Coloring Books & Art', 'creative' => 'Creative & Design', 'other' => 'Other'];
+ const ST_PREVIEW_MAX = 6;   // sample pages per book ("give the reader a preview of the book", 2026-12-02)
++/** Optional Amazon page for the printed edition of a book (Dog Lovers coloring books on KDP, 2026-12-03). */
++function st_amazon_url(string $u): string { $u = trim($u); return preg_match('~^https://(www\.)?(amazon\.com|amzn\.to)/[^\s"<>]{1,280}$~', $u) ? $u : ''; }
+ function st_has_preview(array $it): bool { return ($it['type'] ?? 'pdf') !== 'pdf' || !empty($it['preview']); }
+ function st_cats_of(array $x): array { return array_values(array_filter((array)($x['cats'] ?? []), fn($c) => isset(ST_CATS[$c]))) ?: ['other']; }
+ 
+@@ -31,7 +33,7 @@
+ /** "Zuri Vale, Darius Cole, Elena Brooks and Solomon Reed" ($full) or linked first names with niches ($links, HTML). */
+ function st_names(bool $full = true, bool $links = false): string {
+   $D = cr_data(); $p = [];
+-  foreach (st_store_ids() as $c) { $x = $D['creators'][$c]; $p[] = $links ? '<a href="/' . h($c) . '/store/">' . h(strtok($x['name'], ' ')) . '</a> (' . h(strtolower($x['niche'])) . ')' : ($full ? $x['name'] : strtok($x['name'], ' ')); }
++  foreach (st_store_ids() as $c) { $x = $D['creators'][$c]; $p[] = $links ? '<a href="/' . h($c) . '/store/">' . h(cs_first($x)) . '</a> (' . h(strtolower($x['niche'])) . ')' : ($full ? $x['name'] : cs_first($x)); }
+   return count($p) > 1 ? implode(', ', array_slice($p, 0, -1)) . ' and ' . end($p) : implode('', $p);
+ }
+ function st_dir(): string { $d = pd_dir() . '/store'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
+@@ -286,7 +288,7 @@
+       $rel = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_POST['released'] ?? '')) ? $_POST['released'] : st_today();
+       $f = ['id' => $iid, 'creator' => $cid, 'type' => $type, 'name' => clean($_POST['name'] ?? '', 90), 'sub' => clean($_POST['subtitle'] ?? '', 140),
+         'price' => clean($_POST['price'] ?? '', 12), 'file' => $type === 'pdf' ? $file : '', 'url' => $type === 'link' ? substr($url, 0, 300) : '',
+-        'btn' => clean($_POST['btn'] ?? '', 30), 'bullets' => array_values(array_filter(array_map(fn($l) => clean($l, 90), preg_split('/\R/', (string)($_POST['bullets'] ?? ''))))),
++        'btn' => clean($_POST['btn'] ?? '', 30), 'amazon' => $type === 'pdf' ? st_amazon_url((string)($_POST['amazon'] ?? '')) : '', 'bullets' => array_values(array_filter(array_map(fn($l) => clean($l, 90), preg_split('/\R/', (string)($_POST['bullets'] ?? ''))))),
+         'released' => $rel, 'on' => !empty($_POST['on']), 'order' => (int)($_POST['order'] ?? 0),
+         'cats' => array_values(array_intersect(array_keys(ST_CATS), (array)($_POST['cats'] ?? [])))];
+       if ($f['name'] === '') return ['Give the product a name.', 'store', ''];
+@@ -379,7 +381,7 @@
+       . '<label>PDF (from the Library)<select name="file"><option value="">—</option>';
+     foreach ($pdfs as $mid => $m) if ($m['creator'] === ($it['creator'] ?? $m['creator'])) $o .= '<option value="' . h($mid) . '"' . (($it['file'] ?? '') === $mid ? ' selected' : '') . '>' . h($D['creators'][$m['creator']]['name'] ?? '') . ': ' . h($m['name']) . '</option>';
+     $o .= '</select></label><label>Outside link (outside products)<input name="url" type="url" value="' . h($it['url'] ?? '') . '" placeholder="https://…"></label>'
+-      . '<label>Button text (outside products)<input name="btn" value="' . h($it['btn'] ?? '') . '" placeholder="Shop now"></label><label>Cover picture<input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label>'
++      . '<label>Button text (outside products)<input name="btn" value="' . h($it['btn'] ?? '') . '" placeholder="Shop now"></label><label>Printed book on Amazon (optional)<input name="amazon" type="url" value="' . h($it['amazon'] ?? '') . '" placeholder="https://www.amazon.com/dp/…"></label><label>Cover picture<input type="file" name="cover" accept="image/jpeg,image/png,image/webp"></label>'
+       . '<label>Order (lower first)<input name="order" type="number" value="' . h($it['order'] ?? 0) . '"></label><label style="align-self:end"><input type="checkbox" name="on" value="1"' . (!empty($it['on']) || $new ? ' checked' : '') . '> Show on the stores</label></div>'
+       . '<fieldset style="border:0;padding:0;margin:10px 0"><legend style="font-weight:700">Categories (pick all that fit)</legend>' . implode(' ', array_map(fn($k) => '<label style="display:inline-flex;gap:6px;margin:4px 12px 4px 0;font-weight:400"><input type="checkbox" name="cats[]" value="' . $k . '"' . (in_array($k, $it['cats'] ?? [], true) ? ' checked' : '') . ' style="width:auto"> ' . h(ST_CATS[$k]) . '</label>', array_keys(ST_CATS))) . '</fieldset>'
+       . '<label>Bullet points (one per line, up to 5)<textarea name="bullets" rows="4">' . h(implode("\n", $it['bullets'] ?? [])) . '</textarea></label>'
+@@ -389,7 +391,7 @@
+     return $o;
+   };
+   echo '<h2 style="margin-top:28px">Our products</h2><p class="hint"><b>Rule: every book has a reader preview.</b> A book shows on the stores only after you press <b>Make preview</b> under it (cover + sample pages, marked PREVIEW). Every product that is switched on and released shows on its creator\'s store <b>and</b> on the other creators\' stores ("More from our creators"). '
+-    . 'Stores: <a href="/zuri/store/" target="_blank">Zuri</a> · <a href="/darius/store/" target="_blank">Darius</a> · <a href="/elena/store/" target="_blank">Elena</a>. Buyers get the same one-time, stamped download as before.</p>';
++    . 'Stores: ' . implode(' · ', array_map(fn($c) => '<a href="/' . h($c) . '/store/" target="_blank">' . h(cs_first($D['creators'][$c])) . '</a>', st_store_ids())) . '. Buyers get the same one-time, stamped download as before.</p>';
+   $I = $S['items']; uasort($I, fn($a, $b) => [$a['creator'], $b['released'] ?? ''] <=> [$b['creator'], $a['released'] ?? '']);
+   foreach ($I as $it) echo $form($it);
+   echo $form([]);
+@@ -443,7 +445,8 @@
+   if ($home && !empty($it['bullets'])) { $o .= '<ul>'; foreach ($it['bullets'] as $b) $o .= '<li>' . h($b) . '</li>'; $o .= '</ul>'; }
+   if (!$home) $o .= '<a class="btn alt" href="/' . h($cid) . '/store/#' . h($it['id']) . '">See it' . (st_sellable($it) ? ' · ' . h(money(st_cents($it['price']) / 100)) : '') . '</a>';
+   elseif (($it['type'] ?? 'pdf') === 'link') $o .= '<a class="btn" href="' . h($it['url']) . '" rel="noopener">' . h($it['btn'] ?: 'Shop now') . '</a>';
+-  elseif (st_sellable($it)) $o .= '<form method="post" action="/portal/creator-buy.php" style="margin-top:auto"><input type="hidden" name="c" value="' . h($cid) . '"><input type="hidden" name="i" value="' . h($it['id']) . '"><button class="btn" type="submit">Get it for ' . h(money(st_cents($it['price']) / 100)) . '</button></form><p class="small">PDF, instant download. All sales are final.</p>';
++  elseif (st_sellable($it)) $o .= '<form method="post" action="/portal/creator-buy.php" style="margin-top:auto"><input type="hidden" name="c" value="' . h($cid) . '"><input type="hidden" name="i" value="' . h($it['id']) . '"><button class="btn" type="submit">Get it for ' . h(money(st_cents($it['price']) / 100)) . '</button></form><p class="small">PDF, instant download. All sales are final.</p>'
++      . (!empty($it['amazon']) ? '<a class="btn alt" href="' . h($it['amazon']) . '" target="_blank" rel="noopener" style="margin-top:10px">📦 Order the printed book on Amazon</a><p class="small">Printed and shipped by Amazon.</p>' : '');
+   else $o .= '<p class="small"><b>Coming soon.</b></p>';
+   return $o . '</div></article>';
+ }
+@@ -458,18 +461,18 @@
+ function st_store_page(string $cid): void {
+   $D = cr_data(); $c = $D['creators'][$cid] ?? null; $L = CS_PAGES[$cid] ?? null;
+   if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
+-  $first = strtok($c['name'], ' '); $url = CS_SITE . "/$cid/store/";
++  $first = cs_first($c); $url = CS_SITE . "/$cid/store/";
+   $mine = st_items($cid); $others = array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings();
+   $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
+   $ogimg = ($k = array_key_first($mine)) && !empty($mine[$k]['cover']) ? CS_SITE . st_img_url('i', $k) : $photo;
+-  st_head($c['name'] . '\'s Store · Books & Guides', $first . '\'s books and guides: ' . implode(', ', array_column($mine, 'name')) . '. Plus new releases from our other creators.', $url, $L['accent'], $L['bg'], $ogimg);
+-  $ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $c['name'] . '\'s Store', 'url' => $url, 'itemListElement' => []];
++  st_head(cs_owner(['id' => $cid] + $c) . 'Store · Books & Guides', cs_owner(['id' => $cid] + $c) . 'books and guides: ' . implode(', ', array_column($mine, 'name')) . '. Plus new releases from our other creators.', $url, $L['accent'], $L['bg'], $ogimg);
++  $ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => cs_owner(['id' => $cid] + $c) . 'Store', 'url' => $url, 'itemListElement' => []];
+   $n = 0; foreach ($mine as $it) if (st_sellable($it)) $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$n, 'item' => ['@type' => 'Product', 'name' => $it['name'], 'url' => $url . '#' . $it['id'],
+     'brand' => ['@type' => 'Brand', 'name' => 'App Planet USA'], 'offers' => ['@type' => 'Offer', 'price' => number_format(st_cents($it['price']) / 100, 2, '.', ''), 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock']]
+     + (!empty($it['cover']) ? ['image' => CS_SITE . st_img_url('i', $it['id'])] : [])];
+   echo '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
+   echo '<header class="top">' . ($photo ? '<img class="av" src="/portal/creator-photo.php?c=' . h($cid) . '" alt="' . h($c['name']) . '" width="104" height="104">' : '')
+-    . '<h1>' . h($first) . '\'s Store</h1><p class="lead">' . h($L['bio']) . '</p><span class="ai">AI-generated digital creator</span> &nbsp;<a class="ai" href="/' . h($cid) . '/" style="text-decoration:none">← All my links</a></header>';
++    . '<h1>' . h(cs_owner(['id' => $cid] + $c)) . 'Store</h1><p class="lead">' . h($L['bio']) . '</p><span class="ai">AI-generated digital creator</span> &nbsp;<a class="ai" href="/' . h($cid) . '/" style="text-decoration:none">← All my links</a></header>';
+   // Shop by category: every card carries its categories; the buttons filter all sections at once (?cat=… works too).
+   $count = []; foreach (array_merge(array_values($mine), array_values($others)) as $it) foreach (st_cats_of($it) as $k) $count[$k] = ($count[$k] ?? 0) + 1;
+   foreach ($ads as $x) { $k = st_cats_of($x)[0]; $count[$k] = ($count[$k] ?? 0) + 1; }
+@@ -481,7 +484,7 @@
+   echo '</div>';
+   if (($_GET['buy'] ?? '') === 'unavailable') echo '<p class="msg">Checkout is busy right now. Please try again in a minute.</p>';
+   if ($others) {
+-    echo '<h2>More from our creators</h2><p class="sec">New releases from ' . h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => strtok($D['creators'][$it['creator']]['name'], ' '), $others))))) . '.</p><div class="grid sm">';
++    echo '<h2>More from our creators</h2><p class="sec">New releases from ' . h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => cs_first($D['creators'][$it['creator']]), $others))))) . '.</p><div class="grid sm">';
+     foreach ($others as $it) echo st_card($it, false);
+     echo '</div>';
+   }

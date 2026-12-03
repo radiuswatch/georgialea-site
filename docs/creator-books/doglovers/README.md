@@ -1,0 +1,35 @@
+# Dog Lovers coloring books (5 books, 2026-12-03)
+
+Creator **Dog Lovers** (TikTok @dog.lovers476, Instagram @mydoglovers220). Store: https://appplanetusa.com/doglovers/store/
+
+Five original books, each 40 AI-drawn designs, $9.99. They're original books in the five top-selling dog coloring styles, not copies of any existing book:
+
+| # | Book | Style |
+|---|------|-------|
+| 1 | Cozy Paws | bold & easy, adults/teens |
+| 2 | Dog Breed Mandalas | detailed mandala portraits of 40 breeds |
+| 3 | Golden Hearts | realistic Golden Retriever scenes |
+| 4 | Puppy Playtime | big & simple, kids 4-8 |
+| 5 | Dogs Doing Human Things | funny scenes |
+
+Each book is sold two ways:
+- **Store PDF** (42 pages: cover, info page, 40 designs). Sold on the Dog Lovers store with the usual stamped one-time download.
+- **Amazon KDP paperback**: 8.5x11 in, no bleed, white paper, black and white. The interior PDF has 86 pages with one design per page and blank backs. Use a full-wrap cover PDF (spine 0.1937 in, no spine text) and list it at $9.99.
+
+KDP has no public upload API, so Joseph publishes on kdp.amazon.com using `listings/<book>.txt`. When a book is live, paste its Amazon link into Admin → Creators → Store → the book → "Printed book on Amazon". That shows the button "📦 Order the printed book on Amazon" (portal change, see `portal-creator-store.diff`).
+
+## Rebuild
+Art: Higgsfield `gpt_image_2_6`, 3:4, medium quality, 2k, 1.75 credits each (covers: high). Job IDs are in `ids.tsv` (index → job), where:
+- 101-140 are book 1 pages, 201-240 book 2, and so on through 501-540;
+- 601-605 are the covers;
+- 901 is the avatar and 902 the banner.
+
+Result URLs follow `https://d8j0ntlcm91z4.cloudfront.net/user_.../hf_<date>_<time>_<job>.png`; `find.py` locates them, and `get.sh`/`fetch.sh` download them to `raw/`.
+
+1. `python3 prep.py`: converts `raw/` to `pages/<index>.png` (2235x2994, 1-bit, 300 DPI).
+2. `python3 build.py`: writes the HTML and `listing.txt` to `out/<n>-<slug>/`.
+3. `node render.cjs`: produces `interior.pdf` (KDP), `cover.pdf` (KDP full wrap 17.4437x11.25 in), `digital.pdf` (store) and `front-hi.png`. Fonts come from Google Fonts.
+4. `python3 store.py`: writes the store cover and 5 previews (marked PREVIEW) to `store/`.
+5. Server: upload the PDFs to `portal-data/creators/<media id>.pdf` (IDs in `media-ids.json`) and the pictures to `portal-data/store/`. Then run `python3 merge.py creators.json creator-store.json` on fresh server copies and save the `.new` files back. It refuses to run twice.
+
+The FPDI download stamping was tested on the largest PDF (25 MB, 42 pages): 0.1 s, 57 MB of memory.
