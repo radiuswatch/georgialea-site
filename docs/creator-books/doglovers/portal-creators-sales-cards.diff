@@ -1,0 +1,64 @@
+--- live2/creators-now.php	2026-12-03 04:10:47.091189282 +0000
++++ new/creators.php	2026-12-03 04:11:49.132169906 +0000
+@@ -24,6 +24,8 @@
+   $todo = array_filter($d['media'] ?? [], fn($m) => empty($m['no']));   // in Library order (the order they were added)
+   foreach ($todo as $mid => $m) { $c = $m['creator']; $max[$c] = ($max[$c] ?? 0) + 1; $d['media'][$mid]['no'] = $max[$c]; }
+ }
++/** Short name for the admin ("Zuri"); a brand creator keeps its full name ("Dog Lovers"). $own adds the possessive. */
++function cr_short(array $c, bool $own = false): string { require_once __DIR__ . '/creator-shop.php'; return $own ? cs_owner($c) : cs_first($c); }
+ function cr_data(): array { $d = store_read('creators'); return $d + ['creators' => [], 'posts' => [], 'media' => []]; }
+ 
+ /** The rules every post must pass before it can be approved. Returns a list of problems (empty = OK). */
+@@ -290,9 +292,9 @@
+     $st = 'display:block;width:' . $w . ';height:' . $hh . ';object-fit:cover;border-radius:8px;background:#000;pointer-events:none';
+     if (isset($D['media'][$mid]) && is_file(cr_poster_path($D['media'][$mid]))) return '<img src="creator-file.php?id=' . h($mid) . '&amp;poster=1" alt="" loading="lazy" style="' . $st . '">';
+     $o = '<video class="cr-vid" data-mid="' . h($mid) . '" data-src="creator-file.php?id=' . h($mid) . '&amp;view=1#t=0.001" preload="none" muted playsinline style="' . $st . '"></video>'; if (!$lazyOut) { $lazyOut = true; $o .= $lazyjs; } return $o; };
+-  $chip = fn($cid) => '<span class="cr-chip cr-' . h($cid) . '">' . h(strtok($D['creators'][$cid]['name'] ?? $cid, ' ')) . '</span>';
++  $chip = fn($cid) => '<span class="cr-chip cr-' . h($cid) . '">' . h(isset($D['creators'][$cid]) ? cr_short($D['creators'][$cid]) : $cid) . '</span>';
+   $pend = count(array_filter($D['posts'], fn($p) => in_array($p['status'], ['draft', 'problem'], true)));
+-  echo '<div class="dash-head"><h1>Creators <span>· ' . h(implode(', ', array_map(fn($c) => strtok($c['name'], ' '), $D['creators']))) . '</span></h1></div>';
++  echo '<div class="dash-head"><h1>Creators <span>· ' . h(implode(', ', array_map(fn($c) => cr_short($c), $D['creators']))) . '</span></h1></div>';
+   echo '<nav class="subtabs">';
+   foreach (['home' => 'Overview', 'cal' => 'Calendar' . ($pend ? " ($pend)" : ''), 'lib' => 'Library', 'links' => 'Products & Links', 'store' => 'Store' . (($stw = (function () { require_once __DIR__ . '/creator-store.php'; return count(array_filter(st_data()['listings'], fn($x) => $x['status'] === 'pending')); })()) ? " ($stw)" : ''), 'agent' => 'Posting Agent' . (cr_agent_on() ? ' ●' : ''), 'replies' => 'Replies' . (($rbw = (function () { require_once __DIR__ . '/creator-replies.php'; return rb_waiting(); })()) ? " ($rbw)" : '')] as $k => $t)
+     echo '<a href="admin.php?tab=creators&v=' . $k . '"' . ($v === $k ? ' class="on"' : '') . '>' . h($t) . '</a>';
+@@ -314,10 +316,16 @@
+         . '<div><h3>' . h($c['name']) . ' <small>· ' . h($c['niche']) . '</small></h3><p class="hint" style="margin:2px 0">' . h($c['usp']) . '</p>'
+         . '<p class="hint" style="margin:0">Instagram ' . $h('ig', 'https://instagram.com/') . ' · TikTok ' . $h('tt', 'https://www.tiktok.com/@') . '</p></div>'
+         . '<span class="cr-light ' . $lc . '">' . h($lt) . '</span></div>'
+-        . '<a href="https://appplanetusa.com/' . h($cid) . '/store/" target="_blank" rel="noopener" style="display:block;max-width:300px;margin:12px auto 4px;padding:13px 18px;border-radius:999px;background:linear-gradient(180deg,#5ee39a,#31C971 55%,#22a85a);color:#06230F;font-weight:800;font-size:16px;text-align:center;text-decoration:none">🛍️ Visit ' . h(strtok($c['name'], ' ')) . '\'s Store</a>'   // green store button (Joseph, 2026-12-02)
++        . '<a href="https://appplanetusa.com/' . h($cid) . '/store/" target="_blank" rel="noopener" style="display:block;max-width:300px;margin:12px auto 4px;padding:13px 18px;border-radius:999px;background:linear-gradient(180deg,#5ee39a,#31C971 55%,#22a85a);color:#06230F;font-weight:800;font-size:16px;text-align:center;text-decoration:none">🛍️ Visit ' . h(cr_short($c, true)) . 'Store</a>'   // green store button (Joseph, 2026-12-02)
+         . '<div class="stats pstats cr-stats"><div class="stat"><span>IG followers</span>' . $num('ig_f') . '</div><div class="stat"><span>TikTok followers</span>' . $num('tt_f') . '</div>'
+         . '<div class="stat"><span>Total views</span>' . (isset($now['ig_v']) ? '<b>' . number_format($now['ig_v'] + $now['tt_v']) . '</b>' : '<b>—</b>') . '</div>'
+-        . '<div class="stat"><span>Posted this week</span><b>' . $postedWk . '</b></div></div>'
++        . '<div class="stat"><span>Posted this week</span><b>' . $postedWk . '</b></div>'
++        . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid);   // sales on every creator card (Joseph, 2026-12-02)
++            return '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
++              . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
++        . '</div>'
++        . (function () use ($cid) { $s = cs_stats($cid); if (!$s['by']) return '<p class="hint" style="margin-top:6px">Sales by product: <span class="muted">no sales yet.</span></p>';
++            return '<p class="hint" style="margin-top:6px">Sales by product: ' . implode(' · ', array_map(fn($k, $v) => h($k) . ' <b>×' . $v['n'] . '</b> (' . h(money($v['amt'])) . ')', array_keys($s['by']), $s['by'])) . '</p>'; })()
+         . '<p class="hint">Next 7 days: <b>' . $ready . '</b> approved/scheduled · <b>' . $drafts . '</b> draft(s). '
+         . 'Product: ' . (!empty($c['product_name']) ? h($c['product_name']) . ' ' . h($c['product_price'] ?? '') . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid); return ' · <b>' . $s['count'] . '</b> sold (' . h(money($s['total'])) . ', ' . $s['week'] . ' this week)'; })() : '<span class="muted">none</span>') . '. '
+         . 'Link page: <a href="https://appplanetusa.com/' . h($cid) . '/" target="_blank" rel="noopener">appplanetusa.com/' . h($cid) . '</a>. '
+@@ -411,7 +419,7 @@
+       . '<p class="hint">JPG, PNG, WEBP, MP4, MOV, PDF · 25 MB each. Larger videos: send them to Claude.</p><button type="submit">Upload</button></form>';
+     $used = []; foreach ($D['posts'] as $p) foreach ($p['media'] ?? [] as $m) $used[$m] = ($used[$m] ?? 0) + 1;
+     echo '<p style="margin:0 0 10px"><label style="display:inline-flex;gap:8px;align-items:center;font-weight:700">Show <select id="crLibShow" style="width:auto"><option value="">All creators</option>'
+-      . implode('', array_map(fn($cid) => '<option value="' . h($cid) . '">' . h(strtok($D['creators'][$cid]['name'], ' ')) . ' only</option>', array_keys($D['creators']))) . '</select></label></p>'
++      . implode('', array_map(fn($cid) => '<option value="' . h($cid) . '">' . h(cr_short($D['creators'][$cid])) . ' only</option>', array_keys($D['creators']))) . '</select></label></p>'
+       . '<script>document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("crLibShow");if(!s)return;try{s.value=localStorage.getItem("crLibShow")||"";}catch(e){}'
+       . 'function f(){document.querySelectorAll("section[data-c]").forEach(function(x){x.style.display=!s.value||x.getAttribute("data-c")===s.value?"":"none";});try{localStorage.setItem("crLibShow",s.value);}catch(e){}}s.addEventListener("change",f);f();});</script>';
+     foreach ($D['creators'] as $cid => $c) {
+@@ -477,10 +485,10 @@
+         . '<label>ClipNow link<input name="clipnow_link" type="url" value="' . h($c['clipnow_link'] ?? '') . '" placeholder="https://clipnow.vip/?ref=…"></label></div>'
+         . '<label>Affiliate programs &amp; notes<textarea name="affiliates" rows="2">' . h($c['affiliates'] ?? '') . '</textarea></label>'
+         . (!empty($c['product_file']) && isset($D['media'][$c['product_file']]) ? '<p class="hint"><a href="creator-file.php?id=' . h($c['product_file']) . '">Download the product file</a></p>' : '')
+-        . '<button type="submit">Save ' . h(strtok($c['name'], ' ')) . '</button></form>';
++        . '<button type="submit">Save ' . h(cr_short($c)) . '</button></form>';
+       require_once __DIR__ . '/creator-shop.php';
+       $sl = array_filter(cs_sales()['sales'], fn($x) => $x['creator'] === $cid); uasort($sl, fn($a, $b) => strcmp($b['date'], $a['date']));
+-      if ($sl) { echo '<section class="q"><h3>' . h(strtok($c['name'], ' ')) . '\'s sales</h3><ul class="dl">';
++      if ($sl) { echo '<section class="q"><h3>' . h(cr_short($c, true)) . 'sales</h3><ul class="dl">';
+         foreach (array_slice($sl, 0, 15, true) as $sid => $x) echo '<li><span>' . h(date('M j, g:i a', strtotime($x['date']))) . ' · ' . h(money($x['amount'])) . ' · ' . h($x['email'])
+           . '<br><small>' . ($x['downloads'] ? 'Downloaded' . (isset($x['stamped']) ? ($x['stamped'] ? ' (stamped copy)' : ' (NOT stamped: check php-lib)') : '') : (time() > $x['expires'] ? 'Link expired, not downloaded' : 'Not downloaded yet')) . ($x['emailed'] ? ' · emailed' : ' · email NOT sent') . (!empty($x['resent']) ? ' · new link sent ' . (int)$x['resent'] . 'x' : '') . '</small></span>'
+           . $f('cr_resend', ' onsubmit="return confirm(\'Email this buyer a new one-time link? The old link stops working.\')"') . $hid('sale', $sid) . '<button class="pill" type="submit">Send New Link</button></form></li>';

@@ -1,5 +1,5 @@
 --- live2/creator-shop.php	2026-12-03 00:41:19.060564236 +0000
-+++ new/creator-shop.php	2026-12-03 00:43:40.695652920 +0000
++++ new/creator-shop-v3.php	2026-12-03 04:11:09.154166190 +0000
 @@ -36,11 +36,15 @@
    'elena' => ['accent' => '#e27a98', 'bg' => '#1d0f19', 'bio' => 'Small habits, stronger love. One-minute habits couples can try tonight.',
      'bullets' => ['30 questions + 30 small habits', '12 at-home dates that cost almost nothing', 'Tools for hard talks', '11-page PDF, instant download']],
@@ -17,7 +17,18 @@
  function cs_price_cents(array $c): int { $n = (float)preg_replace('/[^0-9.]/', '', (string)($c['product_price'] ?? '')); return $n >= 1 ? (int)round($n * 100) : 0; }
  function cs_creator(string $cid): ?array { $D = cr_data(); return $D['creators'][$cid] ?? null; }
  function cs_ready(array $c): bool { $D = cr_data(); return cs_price_cents($c) > 0 && !empty($c['product_file']) && isset($D['media'][$c['product_file']]) && cs_stripe_key() !== ''; }
-@@ -156,7 +160,7 @@
+@@ -149,14 +153,17 @@
+ /** Sales numbers for the Creators dashboard. */
+ function cs_stats(string $cid): array {
+   $all = array_filter(cs_sales()['sales'], fn($x) => $x['creator'] === $cid); $wk = time() - 7 * 86400;
+-  return ['count' => count($all), 'total' => array_sum(array_column($all, 'amount')), 'week' => count(array_filter($all, fn($x) => strtotime($x['date']) >= $wk))];
++  $by = []; foreach ($all as $x) { $k = (string)($x['product'] ?? '?'); $by[$k] = ['n' => ($by[$k]['n'] ?? 0) + 1, 'amt' => ($by[$k]['amt'] ?? 0) + (float)($x['amount'] ?? 0)]; }
++  uasort($by, fn($a, $b) => $b['n'] <=> $a['n']);
++  return ['count' => count($all), 'total' => array_sum(array_column($all, 'amount')), 'week' => count(array_filter($all, fn($x) => strtotime($x['date']) >= $wk)),
++    'week_total' => array_sum(array_column(array_filter($all, fn($x) => strtotime($x['date']) >= $wk), 'amount')), 'by' => $by];   // per product (Admin cards, 2026-12-02)
+ }
+ 
+ /** The public link-in-bio page. */
  function cs_page(string $cid): void {
    $c = cs_creator($cid); $L = CS_PAGES[$cid] ?? null;
    if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
@@ -26,7 +37,7 @@
    $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
    $price = cs_price_cents($c); $sell = cs_ready($c);
    $title = $c['name'] . ' · ' . $c['usp'] . ' | Links';
-@@ -199,7 +203,7 @@
+@@ -199,7 +206,7 @@
  if ($mine): ?><section class="card"><h2>My store</h2><?php foreach (array_slice($mine, 0, 4, true) as $it): ?>
  <a href="/<?= h($cid) ?>/store/#<?= h($it['id']) ?>" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid #ffffff14"><?php if (!empty($it['cover'])): ?><img src="<?= h(st_img_url('i', $it['id'])) ?>" alt="" width="52" height="69" style="width:52px;height:69px;object-fit:cover;border-radius:6px" loading="lazy"><?php endif; ?>
  <span style="flex:1;font-size:14.5px;font-weight:600;line-height:1.3"><?= st_is_new($it) ? '<span style="color:' . $a . ';font-size:11px;font-weight:800">NEW · </span>' : '' ?><?= h($it['name']) ?><br><small style="opacity:.7;font-weight:400"><?= st_sellable($it) ? h(money(st_cents($it['price']) / 100)) . ' · PDF' : h($it['btn'] ?: 'Shop') ?></small></span><span aria-hidden="true">›</span></a><?php endforeach; ?>
