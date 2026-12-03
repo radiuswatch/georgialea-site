@@ -1,0 +1,11 @@
+--- a/portal/admin.php
++++ b/portal/admin.php
+@@ -526,6 +526,8 @@
+     foreach (array_keys(store_read('card-stats')['cards'] ?? []) as $sl) $slugs[$sl] = $slugs[$sl] ?? $sl . '.pages.dev · not linked to a client (contacts go to you)';
+     foreach ((store_read('card-leads')['leads'] ?? []) as $l) $slugs[$l['card']] = $slugs[$l['card']] ?? $l['card'] . '.pages.dev · not linked to a client (contacts go to you)';
+     if ($slugs) {
++      // totals (views · contacts) and the folder lines in our green (Joseph, 2026-12-03)
++      echo '<style>.cardstat summary small,.cfold>summary small{color:#3BD97F;opacity:1;font-weight:700}html[data-mode="light"] .cardstat summary small,html[data-mode="light"] .cfold>summary small{color:#16743d}</style>';
+       echo '<h2 class="sec">Card stats &amp; contacts</h2><div class="q">';
+       $st = @file_get_contents(pd_dir() . '/card-pull-status.txt');
+       echo '<p class="hint">Views, taps and Exchange Contacts from every card' . ($st ? ' · last check ' . h(fmt_date(strtok($st, "\t"))) . ' ' . h(date('g:i a', strtotime(strtok($st, "\t")))) : '') . '. Add <b>?s=qr</b> to links in QR codes and <b>?s=nfc</b> on tap cards so you can see where people came from.</p>';
