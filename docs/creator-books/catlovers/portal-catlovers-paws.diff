@@ -1,0 +1,27 @@
+40a41,42
+>   'catlovers' => ['brand' => true, 'wall' => 'paws', 'cats' => ['coloring', 'posters'], 'accent' => '#ff7eb6', 'bg' => '#1c1030', 'bio' => 'Cat coloring books & posters. Cute kittens for kids, breed mandalas for grown-ups. Print at home or order the book.',   // 6th creator (Joseph, 2026-12-03)
+>     'bullets' => ['40 original cat designs per book', 'One design per page, print at home', 'Printed paperback on Amazon too', 'Instant PDF download']],
+61,62c63,82
+< /** Extra CSS background layer for a creator's pages ('' = none): CS_PAGES 'wall' => 'bones'. */
+< function cs_wall(string $cid): string { $L = CS_PAGES[$cid] ?? []; return ($L['wall'] ?? '') === 'bones' ? cs_bones_svg($L['accent']) . ' 0 0/240px 240px,' : ''; }
+---
+> /** Tiled paw prints for the Cat Lovers pages (same idea as cs_bones_svg): a CSS url() value. */
+> function cs_paws_svg(string $color): string {
+>   $paw = function (float $x, float $y, float $deg, float $s, float $op) use ($color): string {
+>     // a cat paw print: a rounded main pad and four toe beans
+>     return '<g transform="translate(' . $x . ' ' . $y . ') rotate(' . $deg . ') scale(' . $s . ')" fill="' . $color . '" opacity="' . $op . '">'
+>       . '<ellipse cx="0" cy="9" rx="15" ry="12"/><ellipse cx="-17" cy="-9" rx="6" ry="7.5"/><ellipse cx="-6" cy="-18" rx="6" ry="7.5"/>'
+>       . '<ellipse cx="6" cy="-18" rx="6" ry="7.5"/><ellipse cx="17" cy="-9" rx="6" ry="7.5"/></g>';
+>   };
+>   $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">'
+>     . $paw(50, 50, -20, 1, .13) . $paw(176, 70, 24, .75, .09) . $paw(118, 140, 6, .9, .11)
+>     . $paw(38, 190, 40, .65, .08) . $paw(196, 196, -36, 1, .12) . $paw(-2, 110, 60, .55, .07) . $paw(238, 110, 60, .55, .07) . '</svg>';
+>   return "url('data:image/svg+xml," . rawurlencode($svg) . "')";
+> }
+> /** Extra CSS background layer for a creator's pages ('' = none): CS_PAGES 'wall' => 'bones' (dogs) or 'paws' (cats). */
+> function cs_wall(string $cid): string {
+>   $L = CS_PAGES[$cid] ?? []; $w = $L['wall'] ?? '';
+>   if ($w === 'bones') return cs_bones_svg($L['accent']) . ' 0 0/240px 240px,';
+>   if ($w === 'paws') return cs_paws_svg($L['accent']) . ' 0 0/240px 240px,';
+>   return '';
+> }
