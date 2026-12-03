@@ -243,7 +243,7 @@ function cn_sales_chart(array $rows): string {
   $W = 720; $H = 250; $L = 58; $R = 8; $T = 22; $B = 26; $pw = $W - $L - $R; $ph = $H - $T - $B;
   $slot = $pw / 12; $bw = min(34, $slot * 0.56);
   $y = fn($v) => $T + $ph - $v / $top * $ph;
-  $short = fn($v) => $v >= 1000 ? '$' . rtrim(rtrim(number_format($v / 1000, 1), '0'), '.') . 'k' : '$' . number_format($v);
+  $short = fn($v) => $v >= 1000 ? '$' . rtrim(rtrim(number_format($v / 1000, 1), '0'), '.') . 'k' : '$' . number_format($v, fmod($v, 1) ? 2 : 0);   // cents when there are any ($9.99, not $10)
   $svg = '';
   for ($g = 0; $g <= 4; $g++) { $gy = round($y($g * $step), 1);
     $svg .= '<line class="sc-grid' . ($g ? '' : ' sc-base') . '" x1="' . $L . '" x2="' . ($W - $R) . '" y1="' . $gy . '" y2="' . $gy . '"/>'
