@@ -134,3 +134,14 @@ table{width:100%;border-collapse:collapse}
 .gq span{font:600 10.5px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 12px}
 .box{background:var(--parch);border:1px solid var(--line);border-radius:10px;padding:12px 15px}.box b{display:block;font:800 30px 'Playfair Display',serif;color:var(--amber);font-variant-numeric:lining-nums}.box span{font-size:11.2px;color:var(--muted);line-height:1.4;display:block}
+/* winter herbal additions */
+.mc{border-left:3px solid var(--amber2);background:#fbf3e3;border-radius:0 6px 6px 0;padding:6px 9px;margin-bottom:6px}
+.mc h5{color:#7a4516}
+.mc p{margin:0}
+.srcs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+.srcg{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 13px}
+.srcg h3{margin:0 0 5px;font-size:12px}
+.srcg ul{margin:0;padding-left:14px}.srcg li{font-size:10.4px;line-height:1.42;margin-bottom:3px;color:var(--ink)}
+.rxb p{font-size:10.6px;line-height:1.44;margin:0 0 5px}
+.rxb li{font-size:10.6px;line-height:1.4}
+.rx>.in{padding:10px 14px 9px}

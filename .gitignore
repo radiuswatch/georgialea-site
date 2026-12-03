@@ -4,3 +4,8 @@ clipper/site-live.on
 
 # ClipNow deploy: remembers which files were already uploaded
 .clipnow-deploy-cache.json
+# weekly creator books: generated files (rebuild with build.py; PDFs go to the server, not the repo)
+docs/creator-books/*-w[0-9][0-9]-*/*.pdf
+docs/creator-books/*-w[0-9][0-9]-*/plan.html
+docs/creator-books/*-w[0-9][0-9]-*/pv*.png
+docs/creator-books/*-w[0-9][0-9]-*/previews/

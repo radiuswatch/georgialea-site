@@ -115,7 +115,7 @@ table{width:100%;border-collapse:collapse}
 .letter.r{background:var(--sand2);color:var(--ink)}
 .cal{table-layout:fixed;margin-top:6px}
 .cal th{font:700 10px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 4px;border-bottom:2px solid var(--ink);text-align:left}
-.cal td{border:1px solid var(--line);height:1.08in;vertical-align:top;padding:5px 6px;font:800 15px 'Playfair Display',serif;color:var(--teal);font-variant-numeric:lining-nums;position:relative}
+.cal td{border:1px solid var(--line);height:1.32in;vertical-align:top;padding:5px 6px;font:800 15px 'Playfair Display',serif;color:var(--teal);font-variant-numeric:lining-nums;position:relative}
 .cal td.x{background:#fbf8f2}
 .cal td small{display:block;font:600 8.5px Inter;color:var(--muted);letter-spacing:.02em;margin-top:2px}
 .cal td .bx{position:absolute;right:6px;bottom:6px;width:15px;height:15px;border:1.6px solid var(--ink);border-radius:4px}

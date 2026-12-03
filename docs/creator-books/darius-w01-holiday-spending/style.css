@@ -146,3 +146,6 @@ ul.flags li::before{content:'';position:absolute;left:2px;top:9px;width:8px;heig
 
 .trk{table-layout:fixed}
 .quote{margin-top:34px}
+#ws1 .ruled.tight td{height:.3in}
+.quote{text-wrap:balance}
+.dek{text-wrap:pretty}
