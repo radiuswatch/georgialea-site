@@ -36,12 +36,12 @@ cp_upload() { local i r; for i in 1 2 3; do
 cp_mkdir() { curl -sS -b humans_21909=1 -m 30 -H "$(_cp_auth)" \
   "$CP_HOST/json-api/cpanel?cpanel_jsonapi_apiversion=2&cpanel_jsonapi_module=Fileman&cpanel_jsonapi_func=mkdir&path=$1&name=$2" |
   grep -q '"result":1' && echo "made $1/$2" || echo "mkdir failed (may already exist): $1/$2"; }
-# cp_forwarder NAME : add NAME@appplanetusa.com -> the same inbox doglovers@ forwards to (Joseph, 2026-12-03: "do it now and always"
-# for every new creator). The target is read from the server, never stored here. Prints whether NAME@ now forwards there.
-cp_forwarder() { local t; t=$(curl -sS -b humans_21909=1 -m 30 -H "$(_cp_auth)" "$CP_HOST/execute/Email/list_forwarders?domain=appplanetusa.com" |
-  python3 -c "import json,sys;d=json.load(sys.stdin)['data'];print([r['forward'] for r in d if r['dest']=='doglovers@appplanetusa.com'][0])") || return 1
-  curl -sS -b humans_21909=1 -m 30 -H "$(_cp_auth)" --data-urlencode "domain=appplanetusa.com" --data-urlencode "email=$1" --data-urlencode "fwdopt=fwd" \
-    --data-urlencode "fwdemail=$t" "$CP_HOST/execute/Email/add_forwarder" >/dev/null
+# cp_forwarder NAME : NAME@appplanetusa.com -> the mail relay (Joseph, 2026-12-03: "do it now and always" for every new creator).
+# The relay (tools/mail-relay/relay.php, on the server at ~/mail-relay/) re-sends each email to the owner inbox FROM the creator
+# address with the sender as Reply-To; plain forwarders lost mail from strict-DMARC senders. Prints the result.
+cp_forwarder() {
+  curl -sS -b humans_21909=1 -m 30 -H "$(_cp_auth)" --data-urlencode "domain=appplanetusa.com" --data-urlencode "email=$1" --data-urlencode "fwdopt=pipe" \
+    --data-urlencode "pipefwd=mail-relay/relay.php" "$CP_HOST/execute/Email/add_forwarder" >/dev/null
   curl -sS -b humans_21909=1 -m 30 -H "$(_cp_auth)" "$CP_HOST/execute/Email/list_forwarders?domain=appplanetusa.com" | python3 -c "
-import json,sys;d=json.load(sys.stdin)['data'];f={r['dest']:r['forward'] for r in d};n='$1@appplanetusa.com'
-print(n, 'forwards to the owner inbox' if f.get(n) and f.get(n)==f.get('doglovers@appplanetusa.com') else 'NOT set up')"; }
+import json,sys;d=json.load(sys.stdin)['data'];n='$1@appplanetusa.com'
+print(n, 'goes through the mail relay' if any(r['dest']==n and 'relay.php' in r['forward'] for r in d) else 'NOT set up')"; }

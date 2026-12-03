@@ -4,7 +4,7 @@ Both read `CPANEL_USER` and `CPANEL_TOKEN` from the cloud environment. No secret
 
 - `cpanel.sh` — `source tools/cpanel/cpanel.sh`, then `cp_list DIR`, `cp_get DIR FILE`, `cp_save DIR FILE LOCALFILE` (text files),
   `cp_mkdir PARENT NAME`. Use `cp_get` only for text (JSON, HTML, PHP): binary files come back damaged.
-- `cp_forwarder NAME` — adds NAME@appplanetusa.com → the owner inbox (same as doglovers@). Standing rule (Joseph, 2026-12-03): every new creator gets one, without asking.
+- `cp_forwarder NAME` — sends NAME@appplanetusa.com through the mail relay (`tools/mail-relay/`) to the owner inbox. Standing rule (Joseph, 2026-12-03): every new creator gets one, without asking.
 - `upload.mjs` — binary uploads (videos, images, PDFs). See the header for the command.
 
 Key paths: ClipNow docroot `/home1/thrypjmy/public_html/website_05f463c5`, ClipNow data `/home1/thrypjmy/clipnow-data`,
