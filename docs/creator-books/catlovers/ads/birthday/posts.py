@@ -9,7 +9,7 @@ TAGS = ['#catsoftiktok #birthdaygift #coloringbook', '#catlover #personalizedgif
 OPEN = ["Jayden has a best friend. Her name is Mango 🐱🧡",
         "Dad took a few photos of Jayden and Mango… 📸",
         "His name on the cover. Mango on every page 🎂",
-        "The whole party colored Mango 🖍️",
+        "The whole party colored them both 🖍️",
         "Turn your cat into a coloring book 🐾",
         "The birthday gift he gasped at 🥹"]
 bad = re.compile(r'therapy|financial advice|detox|cure|weight.loss|guarantee|\$\d', re.I)

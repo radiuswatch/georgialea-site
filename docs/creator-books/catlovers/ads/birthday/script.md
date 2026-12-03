@@ -13,7 +13,7 @@ Caption: "#ad ... AI-generated ad ... The link is in my bio". Small print on the
 | 6 | Birthday party: balloons, a cake with a 7 candle, friends. Dad hands the boy a bundle of pages tied with a bow. | Then came the party. |
 | 7 | The boy sees the cover with his face and Mango's, and gasps with joy. | His name on the cover. Mango on every page. |
 | 8 | The boy hugs Dad tight; Mango sits on the party table beside them. | |
-| 9 | The boy and his friends color pages of Mango at the party table, with crayons everywhere. | Now the whole party colors Mango. |
+| 9 | The boy and his friends color pages of the boy hugging Mango (both of them) at the party table, with crayons everywhere. | Now the whole party colors them both. |
 | 10 | The boy holds up his finished page next to Mango, who sniffs it. Dad laughs. | Turn your cat into a coloring book. Your orders are always in My orders. |
 | End (10 s, built locally like the Bailey ad) | "Your cat. Your coloring book." pops up → Cat Lovers logo end card → yellow "Tap the link in bio" banner, small print. | Link in bio. Happy cats dot website. |
 
@@ -25,3 +25,6 @@ Caption: "#ad ... AI-generated ad ... The link is in my bio". Small print on the
 - Live: wide copy under the banner on /catlovers/store/ (ST_VIDEO in portal/creator-store.php):
   /ai-creators/catlovers/ad/cat-birthday-ad-wide.mp4 + .jpg. Vertical copy is media 6aec9ce0fa in creators.json.
 - Cat Lovers TikTok: Dec 3-8 at 12:00 ET, one a day, captions start with #ad, AI label on, "The link is in my bio".
+- Redo (Joseph, 2026-12-03: "It should say and show the whole party color them both"): new still s9b a0ee9fa8-0874-4c9a-8ec7-66c8700d83da,
+  new shot v9 ff4bad22-3db7-43f9-9fbf-ad2e2a960a8a, new line vo-9b 8ae2777b-b4ae-483f-8735-4861b293789a (appended to vo-main.wav at 31.10 s).
+  About 82 more credits (inside the Go 993). The posts were held as drafts while the video was replaced, then approved again.
