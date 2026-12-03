@@ -1,0 +1,39 @@
+--- a/portal/admin.php
++++ b/portal/admin.php
+@@ -537,6 +537,36 @@
+     }
+   }
+   if (!$shown) echo '<div class="q"><p class="hint">' . ($f === 'cards' ? 'No client cards yet.' : 'No client websites yet. Add one from a client\'s page (Websites box).') . '</p></div>';
++  // Client Cards: one folder per company (Joseph, 2026-12-03). The folder appears with a company's first card; every card after it
++  // goes in the same folder, numbered in the order they were made. Same business name = same folder, even across client records.
++  if ($f === 'cards' && $shown) {
++    $fold = [];
++    foreach ($shown as $i) { $k = strtolower(preg_replace('/\s+/', ' ', trim($i['who']))) ?: $i['cid']; $fold[$k][] = $i; }
++    uasort($fold, fn($a, $b) => strcmp($b[0]['added'], $a[0]['added']));   // company with the newest card first
++    echo '<style>.cfold{border:1px solid #ffffff26;border-radius:14px;margin:12px 0;background:#ffffff08}.cfold>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;font-size:17px}'
++      . '.cfold>summary::-webkit-details-marker{display:none}.cfold>summary b{flex:1}.cfold>summary small{opacity:.75;font-size:13px}.cfold[open]>summary{border-bottom:1px solid #ffffff1f}.cfold .prodlist{padding:12px}'
++      . '.cfold .cnum{display:inline-block;font-weight:800;font-size:12px;padding:2px 8px;border-radius:99px;background:#ffffff1f;margin-right:6px}</style>';
++    echo '<h2 class="sec">Company folders</h2>';
++    foreach ($fold as $cards) {
++      $asc = $cards; usort($asc, fn($a, $b) => strcmp($a['added'], $b['added'])); $no = [];
++      foreach ($asc as $n => $i) $no[$i['link'] . '|' . $i['added'] . '|' . $i['title']] = $n + 1;
++      $n = count($cards);
++      echo '<details class="cfold"' . (count($fold) <= 3 ? ' open' : '') . '><summary><span aria-hidden="true">📁</span><b>' . h($cards[0]['who']) . '</b><small>' . $n . ' card' . ($n === 1 ? '' : 's')
++        . ' · first ' . h(fmt_date($asc[0]['added'])) . ($n > 1 ? ' · newest ' . h(fmt_date($cards[0]['added'])) : '') . '</small></summary><div class="prodlist">';
++      foreach ($cards as $i) {
++        echo '<article class="prod card"><div class="prod-top"><span class="ptype"><span class="cnum">Card ' . $no[$i['link'] . '|' . $i['added'] . '|' . $i['title']] . ' of ' . $n . '</span></span>'
++          . '<span class="chip ok">' . h($i['status']) . '</span><small>' . h(fmt_date($i['added'])) . '</small></div>'
++          . '<b class="ptitle">' . h($i['title']) . '</b><a class="pclient" href="admin.php?c=' . h($i['cid']) . '">' . h($i['who']) . ' →</a>'
++          . ($i['extra'] ? '<small class="pextra">' . h($i['extra']) . '</small>' : '')
++          . ($i['link'] ? '<div class="copybox"><input readonly value="' . h($i['link']) . '" aria-label="Link"><button type="button" class="copy" data-copy="' . h($i['link']) . '">Copy</button></div>'
++            . '<div class="btns"><a class="ghostbtn" href="' . h($i['link']) . '" target="_blank" rel="noopener">Open</a><a class="ghostbtn" href="admin.php?c=' . h($i['cid']) . '">Manage</a></div>'
++            : '<div class="btns"><a class="ghostbtn" href="admin.php?c=' . h($i['cid']) . '">Manage</a></div>')
++          . '</article>';
++      }
++      echo '</div></details>';
++    }
++    page_end(); exit;
++  }
+   echo '<div class="prodlist">';
+   foreach ($shown as $i) {
+     echo '<article class="prod ' . $i['type'] . '"><div class="prod-top"><span class="ptype">' . ($i['type'] === 'card' ? 'Card' : 'Website') . '</span>'
