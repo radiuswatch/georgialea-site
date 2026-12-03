@@ -58,11 +58,22 @@ function fr_current(string $cid = ''): ?array {
 /** Banner for the store pages: "50% supports …" for fundraiser visitors, otherwise the free sign-up invitation. */
 function fr_banner(string $cid): string {
   if (!in_array($cid, FR_STORES, true)) return '';
-  $st = '<style>.frban{display:flex;align-items:center;gap:14px;margin:16px auto 6px;max-width:760px;padding:14px 18px;border-radius:18px;text-decoration:none;color:inherit;background:#ffffff14;border:1.5px solid #ffffff38}'
-    . '.frban .fi{font-size:30px}.frban .ft{flex:1;line-height:1.35}.frban b{display:block;font-size:16.5px}.frban small{display:block;font-size:13px;opacity:.85;margin-top:2px}.frban .fg{font-weight:800;font-size:14px;white-space:nowrap}'
-    . '.frban.on{background:#fff;color:#1b1206;border:0}</style>';
-  if ($f = fr_current($cid)) return $st . '<a class="frban on" href="/fundraiser/?f=' . h($f['code']) . '"><span class="fi" aria-hidden="true">💛</span><span class="ft"><b>50% of your purchase supports ' . h($f['org']) . '</b><small>Thank you! Every purchase until ' . h(fr_end_text($f)) . ' counts toward their goal.</small></span><span class="fg">See progress →</span></a>';
-  return $st . '<a class="frban" href="/fundraiser/start/"><span class="fi" aria-hidden="true">🎒</span><span class="ft"><b>Raising money for a school, team or club?</b><small>Run a coloring book fundraiser: your group gets 50% of every sale. Free to sign up, you pick how long it runs.</small></span><span class="fg">Start one →</span></a>';
+  // Fun, playful and eye-catching (Joseph, 2026-12-03): moving rainbow, confetti, rounded font, wiggling emoji, bouncing button.
+  $st = '<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet"><style>'
+    . '.frban{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 18px;margin:20px auto 8px;max-width:760px;padding:20px 20px 18px;border-radius:26px;text-decoration:none;color:#fff;text-align:center;'
+    . 'background:linear-gradient(115deg,#ff2f86,#ff6a1f,#e8368f,#7b2cff,#1f8fff,#00a884,#ff2f86);background-size:400% 400%;animation:frRain 10s ease infinite;box-shadow:0 10px 30px #ff4f9a55,0 0 0 4px #ffffff40 inset}'
+    . '.frban:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(circle,#fff 2.5px,transparent 3px),radial-gradient(circle,#fff36b 2px,transparent 2.5px),radial-gradient(circle,#ffffffcc 1.8px,transparent 2.2px);'
+    . 'background-size:46px 46px,62px 62px,34px 34px;background-position:0 0,20px 28px,12px 8px;animation:frConf 14s linear infinite}'
+    . '.frban>*{position:relative}.frban .fi{font-size:46px;line-height:1;display:inline-block;animation:frWig 2.4s ease-in-out infinite;filter:drop-shadow(0 4px 6px #0003)}'
+    . '.frban .ft{flex:1 1 300px;line-height:1.3}.frban b{display:block;font:700 23px/1.15 Fredoka,Inter,sans-serif;text-shadow:0 2px 0 #00000055,0 3px 14px #0006}'
+    . '.frban small{display:block;font:600 14.5px/1.4 Inter,sans-serif;margin-top:6px;text-shadow:0 1px 2px #0006,0 1px 8px #0005}.frban small i{font-style:normal;background:#fff;color:#ff3d8b;border-radius:99px;padding:1px 8px;font-weight:800;text-shadow:none}'
+    . '.frban .fg{display:inline-block;font:700 17px Fredoka,Inter,sans-serif;white-space:nowrap;background:#fff;color:#7b2cff;padding:11px 22px;border-radius:99px;box-shadow:0 5px 0 #0002;animation:frBob 1.8s ease-in-out infinite}'
+    . '.frban:hover .fg{transform:scale(1.06)}'
+    . '@keyframes frRain{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes frConf{to{background-position:0 460px,20px 648px,12px 348px}}'
+    . '@keyframes frWig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg) scale(1.08)}}@keyframes frBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}'
+    . '@media(max-width:560px){.frban b{font-size:20px}.frban .fg{width:100%}}@media(prefers-reduced-motion:reduce){.frban,.frban:before,.frban .fi,.frban .fg{animation:none}}</style>';
+  if ($f = fr_current($cid)) return $st . '<a class="frban" href="/fundraiser/?f=' . h($f['code']) . '"><span class="fi" aria-hidden="true">💛</span><span class="ft"><b>Yay! 50% of your purchase supports ' . h($f['org']) . ' 🎉</b><small>Thank you! Every purchase until ' . h(fr_end_text($f)) . ' counts toward their goal.</small></span><span class="fg">See their progress →</span></a>';
+  return $st . '<a class="frban" href="/fundraiser/start/"><span class="fi" aria-hidden="true">🎒</span><span class="ft"><b>Raise money for your school, team or club! 🎉</b><small>Your group keeps <i>50%</i> of every sale. <i>Free</i> to sign up, and you pick how long it runs.</small></span><span class="fg">Start a fundraiser →</span></a>';
 }
 
 /** A new sign-up from the public form. Returns [ok, message]. */
