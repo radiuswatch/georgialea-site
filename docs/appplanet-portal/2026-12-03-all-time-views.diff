@@ -1,0 +1,95 @@
+--- a/portal/creator-replies.php
++++ b/portal/creator-replies.php
+@@ -284,12 +284,52 @@
+   if ($R['log']) { echo '<section class="q"><h3>Log</h3><ul class="hint">'; foreach (array_reverse(array_slice($R['log'], -12)) as $l) echo '<li>' . h(date('M j, g:i a', strtotime($l['at']))) . ': ' . h($l['what']) . '</li>'; echo '</ul></section>'; }
+ }
+ 
++/** Every view counted (Joseph, 2026-12-03: "I want to always see every view counted", "keep all views showing for the duration").
++ *  Upload-Post's profile "views" is a moving window, so the Overview number fell back every day. Instead each posted post's own
++ *  views are read (GET /uploadposts/post-analytics/<request_id>; a post's views only go up), kept per post as the highest number
++ *  seen (pv), and the Overview shows their sum. Each post is re-read at most every 3 hours, newest first, 40 per run (well inside the shared 80-per-5-minutes analytics budget
++ *  that ClipNow's views cron uses). */
++function cr_pv_parse($j): array {
++  // Same reading as ClipNow's My stats (clipper/admin/lib.php cn_stats_refresh + cn_stats_views): the request_id answer has
++  // platforms[<platform>][post_metrics], and views = crossposted_views (Reels shared to Facebook count both) or views.
++  $out = ['instagram' => null, 'tiktok' => null];
++  foreach (array_keys($out) as $pl) { $pm = $j['platforms'][$pl]['post_metrics'] ?? null;
++    if (is_array($pm) && isset($pm['views'])) $out[$pl] = (int)($pm['crossposted_views'] ?? $pm['views']); }
++  return $out;
++}
++function cr_pv_refresh(array $cfg): string {
++  $D = cr_data(); $todo = [];
++  foreach ($D['posts'] as $pid => $p) if (($p['status'] ?? '') === 'posted' && !empty($p['up_req']) && strtotime((string)($p['pv_at'] ?? '2000-01-01')) < time() - 3 * 3600) $todo[$pid] = $p['up_at'] ?? $p['date'];
++  arsort($todo); $todo = array_slice($todo, 0, 40, true); $got = []; $dbg = null;
++  foreach (array_keys($todo) as $pid) {
++    [$st, $j, $raw] = up_http('GET', '/uploadposts/post-analytics/' . rawurlencode($D['posts'][$pid]['up_req']), $cfg['key']);
++    if ($dbg === null) $dbg = ['at' => date('c'), 'status' => $st, 'body' => substr((string)$raw, 0, 4000)];   // shape check, no keys in it
++    if ($st !== 200 || !is_array($j)) continue;
++    $got[$pid] = cr_pv_parse($j);
++  }
++  if ($dbg) @file_put_contents(pd_dir() . '/creator-pv-debug.json', json_encode($dbg, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
++  if ($got) store_update('creators', function (&$d) use ($got) {
++    foreach ($got as $pid => $v) { if (!isset($d['posts'][$pid])) continue; $x = &$d['posts'][$pid]; $pv = $x['pv'] ?? ['ig' => 0, 'tt' => 0];
++      if ($v['instagram'] !== null) $pv['ig'] = max((int)($pv['ig'] ?? 0), $v['instagram']);   // never lower a post's count
++      if ($v['tiktok'] !== null) $pv['tt'] = max((int)($pv['tt'] ?? 0), $v['tiktok']);
++      $x['pv'] = $pv; $x['pv_at'] = date('c'); unset($x); }
++  });
++  return 'post views read for ' . count($got) . ' of ' . count($todo) . ' post(s).';
++}
++/** All-time views per creator from the posts: ['ig' => n, 'tt' => n]. */
++function cr_pv_totals(array $D, string $cid): array {
++  $t = ['ig' => 0, 'tt' => 0];
++  foreach ($D['posts'] as $p) if ($p['creator'] === $cid && !empty($p['pv'])) { $t['ig'] += (int)($p['pv']['ig'] ?? 0); $t['tt'] += (int)($p['pv']['tt'] ?? 0); }
++  return $t;
++}
++
+ /** Followers and views for the Creators overview, straight from Instagram and TikTok through Upload-Post's analytics
+  *  (Joseph, 2026-12-01: the numbers there were typed in by hand, so follows never showed up). At most once an hour. */
+ function cr_sync_stats(bool $force = false): string {
+   $cfg = up_cfg(); if ($cfg['key'] === '') return 'No Upload-Post key.';
+   $mark = pd_dir() . '/creator-stats.last'; if (!$force && is_file($mark) && filemtime($mark) > time() - 3300) return 'Stats are fresh.';
+-  touch($mark); $D = cr_data(); $rows = [];
++  touch($mark); try { $pvm = cr_pv_refresh($cfg); } catch (Throwable $e) { $pvm = 'post views failed: ' . $e->getMessage(); }
++  $D = cr_data(); $rows = [];
+   foreach ($D['creators'] as $cid => $c) {
+     [$st, $j] = up_http('GET', '/analytics/' . rawurlencode(up_profile($cfg, $cid)) . '?platforms=instagram,tiktok', $cfg['key']);
+     if ($st !== 200 || !is_array($j)) continue;
+@@ -297,13 +337,16 @@
+     $v = fn($a) => isset($a[$a['views_field'] ?? 'views']) ? (int)$a[$a['views_field'] ?? 'views'] : (int)($a['impressions'] ?? $a['views'] ?? 0);
+     $rows[$cid] = ['week' => cr_monday(), 'ig_f' => (int)($ig['followers'] ?? 0), 'tt_f' => (int)($tt['followers'] ?? 0), 'ig_v' => $v($ig), 'tt_v' => $v($tt),
+       'tt_likes' => (int)($tt['likes'] ?? 0), 'ig_ok' => isset($ig['followers']), 'tt_ok' => isset($tt['followers']), 'at' => date('c'), 'auto' => true];
++    $pt = cr_pv_totals($D, $cid); $prevAll = 0; foreach (($c['stats'] ?? []) as $old) $prevAll = max($prevAll, (int)($old['all_v'] ?? 0));
++    $rows[$cid]['ig_all'] = $pt['ig']; $rows[$cid]['tt_all'] = $pt['tt'];
++    $rows[$cid]['all_v'] = max($prevAll, $pt['ig'] + $pt['tt'], $rows[$cid]['ig_v'] + $rows[$cid]['tt_v']);   // all-time: never goes down
+   }
+   if ($rows) store_update('creators', function (&$d) use ($rows) {
+     foreach ($rows as $cid => $row) { if (!isset($d['creators'][$cid])) continue;
+       $s = array_values(array_filter($d['creators'][$cid]['stats'] ?? [], fn($x) => $x['week'] !== $row['week'])); $s[] = $row;
+       $d['creators'][$cid]['stats'] = array_slice($s, -60); }
+   });
+-  return 'Stats updated for ' . count($rows) . ' creator(s).';
++  return 'Stats updated for ' . count($rows) . ' creator(s); ' . $pvm;
+ }
+ 
+ if (PHP_SAPI === 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'creator-replies.php') {
+--- a/portal/creators.php
++++ b/portal/creators.php
+@@ -318,7 +318,8 @@
+         . '<span class="cr-light ' . $lc . '">' . h($lt) . '</span></div>'
+         . '<a href="https://appplanetusa.com/' . h($cid) . '/store/" target="_blank" rel="noopener" style="display:block;max-width:300px;margin:12px auto 4px;padding:13px 18px;border-radius:999px;background:linear-gradient(180deg,#5ee39a,#31C971 55%,#22a85a);color:#06230F;font-weight:800;font-size:16px;text-align:center;text-decoration:none">🛍️ Visit ' . h(cr_short($c, true)) . 'Store</a>'   // green store button (Joseph, 2026-12-02)
+         . '<div class="stats pstats cr-stats"><div class="stat"><span>IG followers</span>' . $num('ig_f') . '</div><div class="stat"><span>TikTok followers</span>' . $num('tt_f') . '</div>'
+-        . '<div class="stat"><span>Total views</span>' . (isset($now['ig_v']) ? '<b>' . number_format($now['ig_v'] + $now['tt_v']) . '</b>' : '<b>—</b>') . '</div>'
++        . '<div class="stat"><span>Total views (all time)</span>' . (isset($now['all_v']) ? '<b>' . number_format($now['all_v']) . '</b><small style="display:block;opacity:.75;font-size:12px">IG ' . number_format($now['ig_all'] ?? 0) . ' · TikTok ' . number_format($now['tt_all'] ?? 0) . '</small>'
++            : (isset($now['ig_v']) ? '<b>' . number_format($now['ig_v'] + $now['tt_v']) . '</b>' : '<b>—</b>')) . '</div>'   // every view counted, never goes down (Joseph, 2026-12-03)
+         . '<div class="stat"><span>Posted this week</span><b>' . $postedWk . '</b></div>'
+         . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid);   // sales on every creator card (Joseph, 2026-12-02)
+             return '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
+@@ -332,7 +333,7 @@
+         . 'Store: <a href="https://appplanetusa.com/' . h($cid) . '/store/" target="_blank" rel="noopener"><b>appplanetusa.com/' . h($cid) . '/store</b></a>'   // creator store (2026-12-02)
+         . (function () use ($cid) { require_once __DIR__ . '/creator-store.php'; $n = count(st_items($cid)); return ' (' . $n . ' product' . ($n === 1 ? '' : 's') . ' showing, <a href="admin.php?tab=creators&v=store">manage</a>). '; })()
+         . 'ClipNow: ' . ($cn === null ? '<span class="muted">no affiliate code yet</span>' : (!$cn['found'] ? '<span class="muted">code ' . h($c['clipnow_code']) . ' not found in ClipNow affiliates</span>' : '<b>' . $cn['clicks'] . '</b> clicks · <b>' . $cn['signups'] . '</b> sign-ups · <b>' . $cn['paying'] . '</b> paying')) . '</p>'
+-        . (!empty($now['auto']) ? '<p class="hint">Followers and views update automatically every hour from Instagram and TikTok (last ' . h(date('M j, g:i a', strtotime($now['at']))) . '; IG views ' . number_format($now['ig_v']) . ', TikTok views ' . number_format($now['tt_v']) . '). Arrows compare with last week.</p>' : '')
++        . (!empty($now['auto']) ? '<p class="hint">Followers and views update automatically every hour from Instagram and TikTok (last ' . h(date('M j, g:i a', strtotime($now['at']))) . '). Total views adds up every post\'s own views since the first post (same reading as ClipNow), so it only goes up' . (isset($now['ig_v']) ? ' (Upload-Post\'s recent-window count: IG ' . number_format($now['ig_v']) . ', TikTok ' . number_format($now['tt_v']) . ')' : '') . '. Arrows compare with last week.</p>' : '')
+         . '<details><summary>Enter numbers by hand (only if the automatic update fails)</summary>' . $f('cr_stats', ' style="display:block"') . $hid('creator', $cid)
+         . '<div class="cr-grid"><label>IG followers<input name="ig_f" inputmode="numeric" value="' . h($now['ig_f'] ?? '') . '"></label><label>TikTok followers<input name="tt_f" inputmode="numeric" value="' . h($now['tt_f'] ?? '') . '"></label>'
+         . '<label>IG views, last 7 days<input name="ig_v" inputmode="numeric"></label><label>TikTok views, last 7 days<input name="tt_v" inputmode="numeric"></label></div>'
