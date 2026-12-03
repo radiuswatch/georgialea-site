@@ -1,0 +1,168 @@
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -8,11 +8,11 @@
+ // Data: portal-data/creator-store.json {items, listings}; pictures in portal-data/store/ (served by store-img.php; listing
+ // pictures only while the listing is live). Our products sell through creator-buy.php (Stripe, one-time, same delivery as before).
+ // Listings: seller applies → Joseph approves in Admin → Creators → Store (RULE: no adult material or nudity, ever) → seller gets a
+-// pay link → Stripe subscription $9.99/month per item → live on all creator stores. Stops showing when the subscription ends.
++// pay link → Stripe subscription $19.99/month per item → live on all creator stores. Stops showing when the subscription ends.
+ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'creator-store.php') { http_response_code(404); exit; }
+ require_once __DIR__ . '/creator-shop.php';
+ 
+-const ST_LISTING_CENTS = 999;   // $9.99 per item per month
++const ST_LISTING_CENTS = 1999;   // $19.99 per item per month (was $9.99 until Joseph raised it, 2026-12-03)
+ const ST_RULE = 'No adult material or nudity is allowed at all.';   // standing rule (Joseph, 2026-12-02)
+ // Words that block a listing outright (the owner still reviews every listing and its picture by eye).
+ const ST_BLOCK = '/\b(nud(e|es|ity)|naked|porn\w*|xxx|nsfw|erotic\w*|onlyfans|fansly|sex(y|ual|ting)?|fetish\w*|explicit|adult\s*(content|only|material|video|site)|18\s*\+|escort\w*|hookup|camgirl|lingerie|strip(per|tease)|boudoir|sugar\s*(daddy|baby))\b/i';
+@@ -187,11 +187,11 @@
+   $x += ['id' => $id, 'img' => $img, 'status' => 'pending', 'created' => date('c'), 'token' => bin2hex(random_bytes(16)), 'log' => [['at' => date('c'), 'what' => 'applied']]];
+   store_update('creator-store', function (&$d) use ($id, $x) { $d['listings'] = $d['listings'] ?? []; $d['listings'][$id] = $x; });
+   send_mail_text($x['email'], 'We received your listing: ' . $x['title'], "Hi " . $x['seller'] . ",\n\nThanks for applying to list \"" . $x['title'] . "\" in the App Planet USA Creators Store.\n\n"
+-    . "Every listing is reviewed by hand. If it's approved, we'll email you a secure link to start your listing at $9.99 a month. No contract: it's month to month and you can stop anytime. Nothing is charged until then.\n\n"
++    . "Every listing is reviewed by hand. If it's approved, we'll email you a secure link to start your listing at $19.99 a month. No contract: it's month to month and you can stop anytime. Nothing is charged until then.\n\n"
+     . "Listing rules: instant digital products only (the buyer gets it right after paying); you must own the rights; " . ST_RULE . " No hate, violence, illegal items or guaranteed-results claims.\nFull listing rules: https://appplanetusa.com/terms.html#listings\n\nApp Planet USA\nhttps://appplanetusa.com\n");
+-  @send_mail_text(PORTAL_NOTIFY, 'New store listing to review: ' . $x['title'], "A seller applied to list a digital product (\$9.99/month).\n\n" . $x['title'] . "\nBy: " . $x['seller'] . ($x['business'] ? ' (' . $x['business'] . ')' : '') . ' <' . $x['email'] . ">\nLink: " . $x['url'] . "\n\n" . $x['blurb']
++  @send_mail_text(PORTAL_NOTIFY, 'New store listing to review: ' . $x['title'], "A seller applied to list a digital product (\$19.99/month).\n\n" . $x['title'] . "\nBy: " . $x['seller'] . ($x['business'] ? ' (' . $x['business'] . ')' : '') . ' <' . $x['email'] . ">\nLink: " . $x['url'] . "\n\n" . $x['blurb']
+     . "\n\nApprove or reject it in Admin → Creators → Store:\nhttps://appplanetusa.com/portal/admin.php?tab=creators&v=store\n\nRule: " . ST_RULE . "\n");
+-  return [true, 'Thank you! We received your listing and will review it. If it\'s approved, we\'ll email you a link to start it at $9.99 a month. Nothing is charged until then.'];
++  return [true, 'Thank you! We received your listing and will review it. If it\'s approved, we\'ll email you a link to start it at $19.99 a month. Nothing is charged until then.'];
+ }
+ function st_pay_link(array $x): string { return CS_SITE . '/portal/listing-pay.php?t=' . $x['token']; }
+ function st_manage_link(array $x): string { return CS_SITE . '/portal/listing-manage.php?t=' . $x['token']; }
+@@ -229,9 +229,9 @@
+   if (!in_array($x['status'], ['approved', 'lapsed'], true)) return $x;   // removed/rejected: never goes live by itself
+   $x = st_log($x['id'], 'paid, now live', ['status' => 'live', 'live_since' => date('c'), 'sub' => (string)($s['subscription'] ?? ''), 'cus' => (string)($s['customer'] ?? '')]);
+   send_mail_text($x['email'], 'Your listing is live: ' . $x['title'], "Hi " . $x['seller'] . ",\n\n\"" . $x['title'] . "\" is now live in the App Planet USA Creators Store:\n"
+-    . implode('', array_map(fn($c) => CS_SITE . "/$c/store/\n", st_store_ids())) . "\nIt renews at $9.99 a month, month to month with no contract. To see its status or stop anytime (it stays up until the end of the month you paid for):\n"
++    . implode('', array_map(fn($c) => CS_SITE . "/$c/store/\n", st_store_ids())) . "\nIt renews at $19.99 a month, month to month with no contract. To see its status or stop anytime (it stays up until the end of the month you paid for):\n"
+     . st_manage_link($x) . "\n\nApp Planet USA\n");
+-  @send_mail_text(PORTAL_NOTIFY, 'Store listing paid and live: ' . $x['title'], $x['title'] . ' by ' . $x['seller'] . ' <' . $x['email'] . "> is live (\$9.99/month).\n");
++  @send_mail_text(PORTAL_NOTIFY, 'Store listing paid and live: ' . $x['title'], $x['title'] . ' by ' . $x['seller'] . ' <' . $x['email'] . "> is live (\$19.99/month).\n");
+   return $x;
+ }
+ /** Subscription changed (webhook or sweep): live while active, hidden otherwise. */
+@@ -317,8 +317,8 @@
+       if ($do === 'approve' && in_array($x['status'], ['pending', 'rejected'], true)) {
+         $x = st_log($lid, 'approved by admin', ['status' => 'approved']);
+         $ok = send_mail_text($x['email'], 'Approved: start your listing for ' . $x['title'], "Hi " . $x['seller'] . ",\n\nGood news: \"" . $x['title'] . "\" is approved for the App Planet USA Creators Store.\n\n"
+-          . "Start your listing here ($9.99 a month, no contract, month to month, stop anytime):\n" . st_pay_link($x) . "\n\nIt goes live in the Creators Store as soon as the first payment goes through.\n\nApp Planet USA\n");
+-        return ['Approved. ' . ($ok ? 'The seller was emailed a link to pay $9.99/month; it goes live when they pay.' : 'The email could not be sent; send them this link: ' . st_pay_link($x)), 'store', ''];
++          . "Start your listing here ($19.99 a month, no contract, month to month, stop anytime):\n" . st_pay_link($x) . "\n\nIt goes live in the Creators Store as soon as the first payment goes through.\n\nApp Planet USA\n");
++        return ['Approved. ' . ($ok ? 'The seller was emailed a link to pay $19.99/month; it goes live when they pay.' : 'The email could not be sent; send them this link: ' . st_pay_link($x)), 'store', ''];
+       }
+       if ($do === 'reject' && in_array($x['status'], ['pending', 'approved'], true)) {
+         $why = clean($_POST['why'] ?? '', 200);
+@@ -377,7 +377,7 @@
+   // Listings first: they wait on Joseph.
+   $L = $S['listings']; uasort($L, fn($a, $b) => strcmp($b['created'], $a['created']));
+   $wait = array_filter($L, fn($x) => $x['status'] === 'pending');
+-  echo '<section class="q"><h3>Seller listings <small>· $9.99/month per item · ' . count($wait) . ' waiting for you</small></h3>'
++  echo '<section class="q"><h3>Seller listings <small>· $19.99/month per item · ' . count($wait) . ' waiting for you</small></h3>'
+     . '<p class="hint"><b>Rule: ' . h(ST_RULE) . '</b> Instant digital products only (the buyer gets it right after paying: no physical items, shipping, pre-orders, services or appointments), the seller must own the rights, family-friendly, no hate, violence, illegal items or guaranteed-results claims. '
+     . 'Approve only after looking at the picture and the seller\'s link. Approved sellers get a pay link; the listing goes live on every creator store when they pay. Public form: <a href="/sell/" target="_blank">appplanetusa.com/sell/</a></p>';
+   if (!$L) echo '<p class="hint">No listings yet.</p>';
+@@ -387,7 +387,7 @@
+       . '<p style="margin:6px 0">' . h($x['blurb']) . '</p><small><a href="' . h($x['url']) . '" target="_blank" rel="noopener nofollow">' . h(cut($x['url'], 70)) . '</a></small>'
+       . (!empty($x['ends']) ? '<br><small>Cancelled; ends ' . h(fmt_date($x['ends'])) . '</small>' : '') . '<div style="margin-top:8px">'
+       . $f('cr_st_listing') . $hid('listing', $lid) . $hid('do', 'cat') . '<select name="cat" onchange="this.form.submit()" style="width:auto">' . implode('', array_map(fn($k) => '<option value="' . $k . '"' . (st_cats_of($x)[0] === $k ? ' selected' : '') . '>' . h(ST_CATS[$k]) . '</option>', array_keys(ST_CATS))) . '</select></form> ';
+-    if (in_array($x['status'], ['pending', 'rejected'], true)) echo $f('cr_st_listing', ' onsubmit="return confirm(\'Approve this listing? The seller gets a link to pay $9.99/month.\')"') . $hid('listing', $lid) . $hid('do', 'approve') . '<button class="pill" type="submit">Approve</button></form> ';
++    if (in_array($x['status'], ['pending', 'rejected'], true)) echo $f('cr_st_listing', ' onsubmit="return confirm(\'Approve this listing? The seller gets a link to pay $19.99/month.\')"') . $hid('listing', $lid) . $hid('do', 'approve') . '<button class="pill" type="submit">Approve</button></form> ';
+     if (in_array($x['status'], ['pending', 'approved'], true)) echo $f('cr_st_listing') . $hid('listing', $lid) . $hid('do', 'reject') . '<input name="why" placeholder="Reason (sent to the seller)" style="max-width:220px"> <button class="ghostbtn" type="submit">Reject</button></form>';
+     if ($x['status'] === 'approved') echo '<br><small>Waiting for payment. Pay link: ' . h(st_pay_link($x)) . '</small>';
+     if (in_array($x['status'], ['live', 'lapsed'], true)) echo $f('cr_st_listing', ' onsubmit="return confirm(\'Remove this listing from the stores and stop its billing?\')"') . $hid('listing', $lid) . $hid('do', 'remove') . '<button class="ghostbtn" type="submit">Remove</button></form>';
+@@ -569,7 +569,7 @@
+   echo '</div>';
+   if (($_GET['buy'] ?? '') === 'unavailable') echo '<p class="msg">Checkout is busy right now. Please try again in a minute.</p>';
+   // Banner above the other creators' items: invite visitors to sell their own digital products (Joseph, 2026-12-02).
+-  echo '<a class="sellban" href="/sell/"><span class="sb-i" aria-hidden="true">📣</span><span class="sb-t"><b>Have a digital product? Sell it here.</b><small>List your ebook, course, template or printable in the Creators Store for $9.99 a month. Month to month, no contract.</small></span><span class="sb-b">List yours →</span></a>';
++  echo '<a class="sellban" href="/sell/"><span class="sb-i" aria-hidden="true">📣</span><span class="sb-t"><b>Have a digital product? Sell it here.</b><small>List your ebook, course, template or printable in the Creators Store for $19.99 a month. Month to month, no contract.</small></span><span class="sb-b">List yours →</span></a>';
+   if ($others) {
+     echo '<h2>More from our creators</h2><p class="sec">New releases from ' . h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => cs_first($D['creators'][$it['creator']]), $others))))) . '.</p><div class="grid sm">';
+     foreach ($others as $it) echo st_card($it, false);
+@@ -594,7 +594,7 @@
+     . 'document.querySelectorAll(".grid.sm .card a.btn").forEach(function(a){a.addEventListener("click",function(){T("see",a.closest(".card").id);});});'
+     . 'document.querySelectorAll(".card.feat a.btn").forEach(function(a){a.addEventListener("click",function(){T("ad",a.dataset.l);});});'
+     . 'var q=new URLSearchParams(location.search).get("cat");if(q&&document.querySelector(".chips [data-cat=\'"+q.replace(/[^a-z]/g,"")+"\']"))pick(q);})();</script>';
+-  echo '<section class="cta"><h2>Sell your digital product here</h2><p class="lead">List an ebook, course, template or other digital product in the Creators Store for <b>$9.99 a month per item</b>, month to month with <b>no contract</b>: stop anytime. '
++  echo '<section class="cta"><h2>Sell your digital product here</h2><p class="lead">List an ebook, course, template or other digital product in the Creators Store for <b>$19.99 a month per item</b>, month to month with <b>no contract</b>: stop anytime. '
+     . 'Every listing is reviewed and approved by hand. Family-friendly only.</p><a class="btn" href="/sell/" style="max-width:320px;margin:14px auto 0">Apply to list a digital product</a></section>';
+   if (in_array($cid, FR_STORES, true)) echo st_contact_html($cid);   // questions form (Joseph, 2026-12-03: "Add a contact form on both store for questions")
+   st_foot();
+@@ -708,7 +708,7 @@
+   st_foot();
+ }
+ 
+-/** appplanetusa.com/sell/ : apply for a $9.99/month listing. */
++/** appplanetusa.com/sell/ : apply for a $19.99/month listing. */
+ function st_sell_page(): void {
+   $msg = ''; $ok = false;
+   if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+@@ -716,10 +716,10 @@
+     try { [$ok, $msg] = st_apply($_POST, $_FILES); } catch (Throwable $e) { error_log('sell: ' . $e->getMessage()); $msg = 'Something went wrong on our side. Please try again in a few minutes.'; }
+   }
+   $a = '#31C971'; $bg = '#0b120d';
+-  st_head('Sell Your Digital Product in Our Creators Store | App Planet USA', 'List your ebook, course, template or other digital product in the Creators Store (' . st_names(true) . ') for $9.99 a month per item, no contract, stop anytime. Reviewed by hand; family-friendly only.', CS_SITE . '/sell/', $a, $bg);
++  st_head('Sell Your Digital Product in Our Creators Store | App Planet USA', 'List your ebook, course, template or other digital product in the Creators Store (' . st_names(true) . ') for $19.99 a month per item, no contract, stop anytime. Reviewed by hand; family-friendly only.', CS_SITE . '/sell/', $a, $bg);
+   echo '<header class="top"><h1>Sell your digital product<br>in our Creators Store</h1><p class="lead">Put your ebook, course, template or printable in front of the people who visit our AI creators\' stores: '
+     . st_names(false, true) . '. One listing shows on every creator\'s store.</p></header>';
+-  echo '<div class="grid" style="max-width:820px;margin:24px auto 0"><div class="card"><div class="bd"><h3>$9.99 a month</h3><p>Per item. <b>No contract</b>: month to month, stop anytime. It stays up until the end of the month you paid for.</p></div></div>'
++  echo '<div class="grid" style="max-width:820px;margin:24px auto 0"><div class="card"><div class="bd"><h3>$19.99 a month</h3><p>Per item. <b>No contract</b>: month to month, stop anytime. It stays up until the end of the month you paid for.</p></div></div>'
+     . '<div class="card"><div class="bd"><h3>Approved by hand</h3><p>We review every listing and picture first. You pay only after approval.</p></div></div>'
+     . '<div class="card"><div class="bd"><h3>You keep the sale</h3><p>Buyers click through to your own page and buy from you directly. No commission.</p></div></div></div>';
+   if ($msg) echo '<p class="msg' . ($ok ? '' : ' bad') . '" role="status">' . h($msg) . '</p>';
+@@ -742,7 +742,7 @@
+       . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+       . '<label class="ck"><input type="checkbox" name="rules" value="1" required> I agree to the listing rules and the <a href="/terms.html#listings" target="_blank">Terms</a>. My listing has no adult material or nudity.</label>'
+       . '<label class="ck"><input type="checkbox" name="owner" value="1" required> I own the rights to this product and its picture.</label>'
+-      . '<label class="ck"><input type="checkbox" name="digital" value="1" required> It is a digital product the buyer gets instantly after paying, and I understand the listing is $9.99 a month after approval, month to month with no contract, billed by Stripe until I stop it (no refunds for part months).</label>'
++      . '<label class="ck"><input type="checkbox" name="digital" value="1" required> It is a digital product the buyer gets instantly after paying, and I understand the listing is $19.99 a month after approval, month to month with no contract, billed by Stripe until I stop it (no refunds for part months).</label>'
+       . '<button class="btn" type="submit" style="margin-top:18px">Send for review</button><p class="small">Nothing is charged now. If approved, we email you a secure link to start the listing. '
+       . 'We use your email only for this listing (see our <a href="/privacy.html">Privacy Policy</a> and <a href="/terms.html">Terms</a>).</p></form>';
+   }
+--- a/portal/listing-pay.php
++++ b/portal/listing-pay.php
+@@ -1,5 +1,5 @@
+ <?php
+-// Approved sellers start their $9.99/month store listing here (link from the approval email; see creator-store.php).
++// Approved sellers start their $19.99/month store listing here (link from the approval email; see creator-store.php).
+ require_once __DIR__ . '/creator-store.php';
+ require_once __DIR__ . '/ratelimit.php';
+ form_rate_guard('listing-pay', 20);
+@@ -14,5 +14,5 @@
+ }
+ st_note_page('Start your listing', '<p class="lead">"' . h($x['title']) . '" is approved for the Creators Store (Zuri, Darius and Elena).</p>'
+   . (!empty($_GET['canceled']) ? '<p class="msg">No payment was made.</p>' : '')
+-  . '<p class="lead"><b>$9.99 a month, no contract.</b> Month to month, billed by Stripe until you stop it. It goes live as soon as the first payment goes through. Cancel anytime from the link we email you; it stays up until the end of the month you paid for. No refunds for part months.</p>'
++  . '<p class="lead"><b>$19.99 a month, no contract.</b> Month to month, billed by Stripe until you stop it. It goes live as soon as the first payment goes through. Cancel anytime from the link we email you; it stays up until the end of the month you paid for. No refunds for part months.</p>'
+   . '<p class="lead"><b>' . h(ST_RULE) . '</b></p><a class="btn" href="listing-pay.php?t=' . h($x['token']) . '&amp;go=1" style="max-width:320px;margin:16px auto">Continue to secure payment</a>');
+--- a/portal/listing-manage.php
++++ b/portal/listing-manage.php
+@@ -10,5 +10,5 @@
+ $st = ['pending' => 'Waiting for review', 'approved' => 'Approved, waiting for your first payment', 'live' => 'Live in the Creators Store', 'lapsed' => 'Not showing (payment ended)', 'rejected' => 'Not approved', 'removed' => 'Removed'][$x['status']] ?? $x['status'];
+ st_note_page('Your listing', ($msg ? '<p class="msg">' . h($msg) . '</p>' : '') . '<p class="lead"><b>' . h($x['title']) . '</b><br>Status: ' . h($st)
+   . (!empty($x['ends']) ? '<br>Cancelled: shows until ' . h(fmt_date($x['ends'])) : '') . (in_array($x['status'], ['live', 'lapsed'], true) ? '<br>Clicks to your page in the last 30 days: <b>' . st_listing_clicks($x['id']) . '</b>' : '') . '</p>'
+-  . ($x['status'] === 'approved' ? '<a class="btn" href="' . h(st_pay_link($x)) . '" style="max-width:300px;margin:16px auto">Start the listing ($9.99/month)</a>' : '')
++  . ($x['status'] === 'approved' ? '<a class="btn" href="' . h(st_pay_link($x)) . '" style="max-width:300px;margin:16px auto">Start the listing ($19.99/month)</a>' : '')
+   . ($x['status'] === 'live' && empty($x['ends']) ? '<form method="post" onsubmit="return confirm(\'Cancel this listing? It stays up until the end of the month you paid for.\')"><input type="hidden" name="t" value="' . h($x['token']) . '"><input type="hidden" name="do" value="cancel"><button class="btn alt" type="submit" style="max-width:300px;margin:16px auto">Cancel my listing</button></form>' : ''));
+--- a/portal/stripe-events.php
++++ b/portal/stripe-events.php
+@@ -67,7 +67,7 @@
+     sale_record($ev['id'], (float)$o['amount_paid'] / 100, '', (string)($o['customer_email'] ?? ''), 'renewal: ' . $desc, (int)($o['created'] ?? time()));
+   }
+ 
+-  // ---- Creator store listings, $9.99/month (2026-12-02, creator-store.php)
++  // ---- Creator store listings, $19.99/month (2026-12-02, creator-store.php)
+   if ($type === 'checkout.session.completed' && str_starts_with((string)($o['client_reference_id'] ?? ''), 'LST-')) { require_once __DIR__ . '/creator-store.php'; return st_listing_paid($o) ? 'store listing live' : 'store listing not changed'; }
+   if (str_starts_with($type, 'customer.subscription.') && (($o['metadata']['kind'] ?? '') === 'store_listing')) { require_once __DIR__ . '/creator-store.php'; return st_listing_sub($o); }
+ 
+--- a/portal/creators.php
++++ b/portal/creators.php
+@@ -300,7 +300,7 @@
+     echo '<a href="admin.php?tab=creators&v=' . $k . '"' . ($v === $k ? ' class="on"' : '') . '>' . h($t) . '</a>';
+   echo '<a href="admin.php?tab=creators&v=post" class="add">+ New Post</a></nav>';
+ 
+-  if ($v === 'store') { require_once __DIR__ . '/creator-store.php'; st_admin_view(); return; }   // creator stores + $9.99/month listings (2026-12-02)
++  if ($v === 'store') { require_once __DIR__ . '/creator-store.php'; st_admin_view(); return; }   // creator stores + $19.99/month listings (2026-12-02)
+   if ($v === 'home') {
+     echo '<p class="hint">All three start the same way: promoting <b>ClipNow</b> as "ClipNow\'s AI creator", using it on their own videos. Never income claims.</p>'
+       . '<p class="hint">Posting agent: ' . (cr_agent_on() ? '<b class="cr-good">ON</b>, approved posts go out automatically at their day and time.' : '<b>OFF</b>. <a href="admin.php?tab=creators&v=agent">Set it up</a> so approved posts go out automatically.') . '</p>';
