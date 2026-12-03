@@ -1,0 +1,99 @@
+--- a/portal/my-orders.php
++++ b/portal/my-orders.php
+@@ -60,7 +60,9 @@
+       . '<p class="small" style="margin:0">' . h(fmt_date($x['date'])) . ' · ' . h(money((float)$x['amount'])) . ' · Order ' . h($x['ref']) . ' · Downloadable PDF</p>'
+       . ($po ? '<p class="small" style="margin:4px 0 0">' . h($po['occasion']) . ($po['banner'] ? ' · "' . h($po['banner']) . '"' : '') . ($po['from'] ? ' · ' . h($po['from']) : '') . ' · ' . count($po['photos']) . ' photos · designs from ' . h($po['book']) . '</p>' : '')
+       . ($making ? '<p class="small" style="margin:4px 0 0">We email your PDF within ' . CS_PERS_HOURS . ' hours of your order.</p>' : '') . '</div>';
+-    if (!$making) echo '<form method="post" action="my-orders.php?c=' . h($cid) . '">' . csrf_field() . '<input type="hidden" name="a" value="link"><input type="hidden" name="sid" value="' . h($sid) . '"><button class="btn" type="submit">Email me a download link</button></form>';
++    $dl = !$making && cs_downloaded($x);
++    if ($dl) echo '<p class="small" style="margin:0;text-align:right"><span class="st ok" style="margin:0">Downloaded</span><br>' . h(fmt_date(date('c', (int)($x['done_dl'] ?? 0 ?: ($x['first_dl'] ?? 0) ?: time())))) . '</p>';
++    elseif (!$making) echo '<form method="post" action="my-orders.php?c=' . h($cid) . '">' . csrf_field() . '<input type="hidden" name="a" value="link"><input type="hidden" name="sid" value="' . h($sid) . '"><button class="btn" type="submit">Email me my download link</button></form>';
+     echo '</div>';
+   }
+   echo '<form method="post" action="my-orders.php?c=' . h($cid) . '" style="text-align:center;margin-top:24px">' . csrf_field() . '<input type="hidden" name="a" value="out"><button class="btn alt" type="submit" style="width:auto;padding:10px 18px">Sign out</button></form>';
+--- a/portal/creator-download.php
++++ b/portal/creator-download.php
+@@ -33,7 +33,7 @@
+       else {
+         $stamped = cs_stamped($path, $sale);   // the buyer's own copy: "Licensed to <email> · Order <ref>" on every page
+         $send = $stamped ?: $path;
+-        store_update('creator-sales', function (&$d) use ($sale, $who, $stamped) { $x = &$d['sales'][$sale['id']]; if (!$x['downloads']) { $x['first_dl'] = time(); $x['dl_who'] = $who; } $x['downloads']++; $x['stamped'] = (bool)$stamped; });
++        store_update('creator-sales', function (&$d) use ($sale, $who, $stamped) { $x = &$d['sales'][$sale['id']]; if (!$x['downloads']) { $x['first_dl'] = time(); $x['dl_who'] = $who; } if (empty($x['done_dl'])) $x['done_dl'] = time(); $x['downloads']++; $x['stamped'] = (bool)$stamped; });
+         header('Content-Type: application/pdf'); header('X-Content-Type-Options: nosniff'); header('Cache-Control: private, no-store');
+         header('Content-Disposition: attachment; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '', $m['name']) . '"'); header('Content-Length: ' . filesize($send));
+         readfile($send); if ($stamped) @unlink($stamped); exit;
+@@ -52,11 +52,11 @@
+ <p class="saved">📧 Your order is saved under <b><?= h($sale['email']) ?></b>.<br>Sign in to <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a> with this email to see it anytime.</p>
+ <p>Within <?= CS_PERS_HOURS ?> hours we'll email <?= h($sale['email']) ?> a one-time link to download the finished PDF.</p>
+ <p><small>Print it at home, or upload it to a print shop (Staples, Office Depot, FedEx Office) for a bound paperback. Questions? Reply to your receipt email.</small></p>
+-<?php if ($c): ?><p><small>Your orders are always in <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a>: sign in anytime with just your email to check on your book or download it again.<br><a href="/<?= h($sale['creator']) ?>/store/" style="color:inherit">Back to the store</a></small></p><?php endif; ?>
++<?php if ($c): ?><p><small>Your orders are always in <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a>: sign in anytime with just your email to check on your book.<br><a href="/<?= h($sale['creator']) ?>/store/" style="color:inherit">Back to the store</a></small></p><?php endif; ?>
+ <?php elseif ($sale): ?><h1>Thank you! 🎉</h1><p>Your copy of <b><?= h($sale['product']) ?></b> is ready.</p>
+ <p class="saved">📧 Your order is saved under <b><?= h($sale['email']) ?></b>.<br>Sign in to <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a> with this email to see it anytime.</p>
+ <a class="btn" href="creator-download.php?t=<?= h($sale['token']) ?>&amp;dl=1">Download the PDF</a>
+ <p><small><b>This download works one time.</b> Tap the button on the phone or computer where you want to keep the PDF, and save the file right away.<?= $sale['emailed'] ? ' We also emailed this link to ' . h($sale['email']) . ' (it\'s the same one-time link).' : '' ?></small></p>
+-<?php if ($c): ?><p><small>Your orders are always in <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a>: sign in anytime with just your email to download again.<br><a href="/<?= h($sale['creator']) ?>/" style="color:inherit">Back to <?= h($c['name']) ?></a></small></p><?php endif; ?>
++<?php if ($c): ?><p><small>Your orders are always in <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a>: sign in anytime with just your email to see them.<br><a href="/<?= h($sale['creator']) ?>/" style="color:inherit">Back to <?= h($c['name']) ?></a></small></p><?php endif; ?>
+ <?php else: ?><h1>Hmm.</h1><p><?= h($err) ?></p><p><small>If you paid, your receipt email has your order details; reply to it or email info@georgialea.com and we'll help right away.</small></p><?php endif; ?>
+ </main></body></html>
+--- a/portal/creator-shop.php
++++ b/portal/creator-shop.php
+@@ -189,9 +189,9 @@
+     $x['pfile'] = $f; $x['token'] = bin2hex(random_bytes(16)); $x['expires'] = time() + CS_LINK_DAYS * 86400; $x['downloads'] = 0; $x['first_dl'] = 0; $x['dl_who'] = ''; return $x; });
+   $link = CS_SITE . '/portal/creator-download.php?t=' . $sale['token'];
+   $ok = cs_mail($sale['email'], 'Ready: ' . $po['name'] . '\'s ' . ucfirst(cs_pet($sale['creator'])) . ' Coloring Book', "Hi,\n\nYour personalized coloring book is ready! Download it here:\n\n$link\n\n"
+-    . "Important: this link works ONE time. Open it on the phone or computer where you want to keep the PDF, tap Download, and save the file right away. If it isn't used, it expires in " . CS_LINK_DAYS . " days.\n\n"
++    . "Important: you can download it ONE time. Open it on the phone or computer where you want to keep the PDF, tap Download, and save the file right away. If it isn't used, it expires in " . CS_LINK_DAYS . " days.\n\n"
+     . "Printing: print at home on letter paper (8.5 x 11), or upload the PDF to a print shop such as Staples, Office Depot or FedEx Office and ask for a bound book with a cardstock cover.\n\n"
+-    . "Your orders are always in My orders. Sign in anytime with just your email to download it again: " . cs_orders_url($sale['creator']) . "\n\nIf anything doesn't look right, just reply to this email.\n\nApp Planet USA\n", $sale['creator'] . '@appplanetusa.com', $c['name'] . ' (App Planet USA)');
++    . "Your orders are always in My orders. Sign in anytime with just your email to see it: " . cs_orders_url($sale['creator']) . "\n\nIf anything doesn't look right, just reply to this email.\n\nApp Planet USA\n", $sale['creator'] . '@appplanetusa.com', $c['name'] . ' (App Planet USA)');
+   store_update('pers-orders', function (&$d) use ($oid, $ok) { $x = &$d['orders'][$oid]; $x['status'] = 'done'; $x['done'] = date('c'); $x['log'][] = ['at' => date('c'), 'what' => 'book sent' . ($ok ? '' : ' (email failed)')]; });
+   return $ok ? 'Sent: ' . $sale['email'] . ' got a one-time download link.' : 'Saved, but the email could not be sent. Link: ' . $link;
+ }
+@@ -269,11 +269,14 @@
+     $c[$k]['h'] = ''; return true;
+   });
+ }
+-/** A signed-in buyer asks for a fresh one-time link to one of their own downloads (at most 10 times per order). */
++/** True once the buyer has downloaded this order (Joseph, 2026-12-03: "they only have one time to physically download it"). */
++function cs_downloaded(array $x): bool { return !empty($x['done_dl']) || ($x['downloads'] ?? 0) > 0 || !empty($x['first_dl']); }
++/** A signed-in buyer who never downloaded an order (link lost or expired) asks for their one-time link again. One download per purchase. */
+ function cs_buyer_resend(string $sid, string $email): string {
+   $sale = cs_sales()['sales'][$sid] ?? null;
+   if (!$sale || !hash_equals((string)$sale['email'], $email)) return 'Order not found.';
+   if (!empty($sale['pers']) && empty($sale['pfile'])) return 'Your personalized book is still being made. We\'ll email it within ' . CS_PERS_HOURS . ' hours of your order.';
++  if (cs_downloaded($sale)) return 'This order was already downloaded. Each purchase includes one download. If something went wrong with the file, reply to your receipt email and we\'ll help.';
+   if (($sale['self_resent'] ?? 0) >= 10) return 'Please reply to your receipt email and we\'ll help.';
+   $c = cs_creator($sale['creator']); if (!$c) return 'Order not found.';
+   $sale = store_update('creator-sales', function (&$d) use ($sid) { $x = &$d['sales'][$sid];
+@@ -285,8 +288,8 @@
+ function cs_email_link(array $sale, array $c): bool {
+   $link = CS_SITE . '/portal/creator-download.php?t=' . $sale['token'];
+   return cs_mail($sale['email'], 'Your download: ' . $sale['product'], "Hi,\n\nThank you for your order! Here's your download:\n\n" . $sale['product'] . "\n$link\n\n"
+-    . "Important: this link works ONE time. Open it on the phone or computer where you want to keep the PDF, tap Download, and save the file right away. "
+-    . "If it isn't used, it expires in " . CS_LINK_DAYS . " days.\n\nDigital downloads are final sale (no refunds). If the download doesn't work, just reply to this email.\n\nYour orders are always in My orders. Sign in anytime with just your email to see them or download again:\n" . cs_orders_url($sale['creator']) . "\n\n"
++    . "Important: you can download it ONE time. Open it on the phone or computer where you want to keep the PDF, tap Download, and save the file right away. "
++    . "If it isn't used, it expires in " . CS_LINK_DAYS . " days.\n\nDigital downloads are final sale (no refunds). If the download doesn't work, just reply to this email.\n\nYour orders are always in My orders. Sign in anytime with just your email to see them:\n" . cs_orders_url($sale['creator']) . "\n\n"
+     . $c['name'] . " is an AI-generated digital creator from App Planet USA.\n\nApp Planet USA\n", $sale['creator'] . '@appplanetusa.com', $c['name'] . ' (App Planet USA)');
+ }
+ 
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -534,7 +534,7 @@
+   if ($V = ST_VIDEO[$cid] ?? null) echo '<div style="max-width:1040px;margin:16px auto 6px"><video controls playsinline preload="metadata" poster="' . h($V[1]) . '" style="display:block;width:100%;aspect-ratio:16/9;border-radius:18px;background:#000;box-shadow:0 14px 40px #0007" aria-label="' . h($V[2]) . '"><source src="' . h($V[0]) . '" type="video/mp4"></video><p class="small" style="text-align:center">AI-generated ad. Downloadable PDF only, nothing printed or shipped.</p></div>';
+   echo fr_banner($cid);   // fundraiser: "50% supports …" or the free sign-up invitation (Dog Lovers + Cat Lovers)
+   // Customer sign-in (Joseph, 2026-12-03: "make sure to mention the portal, they can always have access to their orders").
+-  echo '<p class="acct">👤 Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>. Sign in anytime with just your email to see them or download again.</p>';
++  echo '<p class="acct">👤 Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>. Sign in anytime with just your email to see them.</p>';
+   // Shop by category: every card carries its categories; the buttons filter all sections at once (?cat=… works too).
+   $count = []; foreach (array_merge(array_values($mine), array_values($others)) as $it) foreach (st_cats_of($it) as $k) $count[$k] = ($count[$k] ?? 0) + 1;
+   foreach ($ads as $x) { $k = st_cats_of($x)[0]; $count[$k] = ($count[$k] ?? 0) + 1; }
+@@ -643,7 +643,7 @@
+   echo '<div class="pfwrap"><div class="pvw"><div class="mock" id="mk"><div class="rb"><span id="mkB">Happy Birthday!</span></div><div class="nm" id="mkN">Emma\'s</div><div class="sb">' . $Pet . ' Coloring Book</div><div class="cd ph" id="mkP">Your photo<br>goes here</div><div class="cd ar" id="mkA"></div><div class="pp" style="left:26px;transform:rotate(-4deg)"></div><div class="pp" style="left:119px;transform:rotate(2deg)"></div><div class="pp" style="left:212px;transform:rotate(-3deg)"></div><div class="fr" id="mkF"></div></div>'
+     . '<p class="small" style="text-align:center">A quick preview. We design the real cover by hand.</p>'
+     . '<div class="only"><b>Downloadable PDF only.</b> We email you a PDF file. Nothing is printed or shipped. You can print it at home, or upload it to a print shop (Staples, Office Depot, FedEx Office) for a bound paperback.</div>'
+-    . '<ol class="steps"><li>Add photos of your child and photos of your ' . $pet . ' (up to ' . ST_PERS_BOX . ' of each). The first photo of your child goes on the cover.</li><li>Type the name and the occasion.</li><li>Pay ' . h($price) . ' securely with Stripe.</li><li>Within ' . CS_PERS_HOURS . ' hours we email your PDF: your photos as coloring pages, plus our ' . $pet . ' designs (about 40 pages).</li><li>Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>. Sign in anytime with just your email to check on your book or download it again.</li></ol></div>';
++    . '<ol class="steps"><li>Add photos of your child and photos of your ' . $pet . ' (up to ' . ST_PERS_BOX . ' of each). The first photo of your child goes on the cover.</li><li>Type the name and the occasion.</li><li>Pay ' . h($price) . ' securely with Stripe.</li><li>Within ' . CS_PERS_HOURS . ' hours we email your PDF: your photos as coloring pages, plus our ' . $pet . ' designs (about 40 pages).</li><li>Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>. Sign in anytime with just your email to check on your book.</li></ol></div>';
+   echo '<form class="f" id="pf" method="post" enctype="multipart/form-data" style="max-width:none">' . ($err ? '<p class="msg bad">' . h($err) . '</p>' : '') . '<p class="msg bad" id="pfE" style="display:none"></p>'
+     . '<div class="pbox"><label>📸 Photos of your child (up to ' . ST_PERS_BOX . ')<input type="file" name="kid_photos[]" id="pfK" accept="image/*" multiple></label><p class="small" style="margin:4px 0 0">The first one goes on the cover.</p><div class="thumbs" id="pfKT"></div></div>'
+     . '<div class="pbox"><label>' . ($pet === 'cat' ? '🐱' : '🐶') . ' Photos of your ' . $pet . ' (up to ' . ST_PERS_BOX . ')<input type="file" name="pet_photos[]" id="pfP" accept="image/*" multiple></label><div class="thumbs" id="pfPT"></div></div>'
