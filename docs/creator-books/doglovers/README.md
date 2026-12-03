@@ -40,3 +40,8 @@ The FPDI download stamping was tested on the largest PDF (25 MB, 42 pages): 0.1 
 - `posts.py` adds the posts as approved TikTok posts to creators.json. The media IDs are in `ads-media.json`.
 - Schedule: intro Dec 2 22:15 ET, then books 1-5 on Dec 3-7 at 18:00 ET.
 - Joseph posts the Instagram copies by hand, using `instagram-captions.txt`.
+
+## Posters (2026-12-02)
+- Joseph's 4 puppy photos were upscaled to 4096² with Higgsfield (jobs 372c55db, 262ee9a8, 82868956, 97267f27; 8 credits).
+- Store items `dlposter1-4` at $3.69. Each is a 2-page PDF: the full poster, plus a letter-size page. Media IDs are in `ads/poster-media-ids.json`.
+- Ad: `ads/slides-posters.py` → `render-posters.cjs`, a TikTok slideshow scheduled for Dec 3 at 12:30 ET.
