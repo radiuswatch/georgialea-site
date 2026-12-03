@@ -1,0 +1,19 @@
+{"released": "2026-12-09", "added": "2026-12-03T20:00:00-05:00",
+ "books": [
+  {"item": "zuriw1", "creator": "zuri", "pdf": "docs/creator-books/zuri-w01-holiday-movement/zuri-holiday-season-movement-plan.pdf",
+   "name": "The Holiday-Season Movement Plan", "sub": "20 minutes a day through December",
+   "price": "$9.99", "cats": ["health"], "libname": "zuri-holiday-season-movement-plan.pdf",
+   "bullets": ["Five 20-minute home sessions, little or no equipment", "Travel and party-week options, cold-weather tips", "31-day roadmap, December calendar and daily tracker", "25-page PDF, instant download"]},
+  {"item": "dariusw1", "creator": "darius", "pdf": "docs/creator-books/darius-w01-holiday-spending/darius-holiday-spending-without-debt.pdf",
+   "name": "Holiday Spending without Debt", "sub": "Give, host and travel with money you already have",
+   "price": "$6.66", "cats": ["money"], "libname": "darius-holiday-spending-without-debt.pdf",
+   "bullets": ["The holiday number method, with a worked example", "Buy Now, Pay Later fine print and holiday scams to know", "Budget, gift list, spending tracker and January clean-up", "24-page PDF, instant download"]},
+  {"item": "elenaw1", "creator": "elena", "pdf": "docs/creator-books/elena-w01-holiday-stress/elena-holiday-stress-as-a-couple.pdf",
+   "name": "Holiday Stress as a Couple", "sub": "A gentle guide to staying on the same team",
+   "price": "$3.33", "cats": ["love", "family"], "libname": "elena-holiday-stress-as-a-couple.pdf",
+   "bullets": ["Family visits, money and gifts, boundaries and travel", "A two-week holiday plan and twelve questions for two", "Printable worksheets: calendar, budget, repair plan", "24-page PDF, instant download"]},
+  {"item": "solomonw1", "creator": "solomon", "pdf": "docs/creator-books/solomon-w01-winter-herbal/solomon-the-winter-herbal.pdf",
+   "name": "The Winter Herbal", "sub": "Old-time comfort for the cold season",
+   "price": "$9.99", "cats": ["natural", "health"], "libname": "solomon-the-winter-herbal.pdf",
+   "bullets": ["Warm cups, soups and the old fireside ways", "Safety notes on every remedy, and when to call a doctor", "Winter cupboard inventory, sick-day log, herb-and-medicine check", "25-page PDF, instant download"]}
+ ]}

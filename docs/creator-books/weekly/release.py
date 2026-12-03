@@ -32,7 +32,7 @@ def upload(updir, *files):
 
 
 def page_jpg(pdf, n, out, badge):
-    tmp = out.with_suffix('')
+    tmp = out.with_name(out.stem + '-raw')   # pdftoppm adds .jpg; must not be the output's own name
     subprocess.run(['pdftoppm', '-f', str(n), '-l', str(n), '-r', '150', '-jpeg', '-singlefile', str(pdf), str(tmp)], check=True)
     im = Image.open(str(tmp) + '.jpg').convert('RGB')
     im = im.resize((900, round(im.height * 900 / im.width)), Image.LANCZOS)
