@@ -86,3 +86,11 @@ Stop and ask again only if the total would go over the approved amount.
   stuttered "Bailey and I"; both cut, with a punch-in on the middle part), then the end card "Episode 1 · Friday, February 5 ·
   7 PM Eastern on YouTube" + Evie's line + the song. 25 s, 720p. Higgsfield media d9a4dc9b-a293-4f7a-beb7-e301f3828c6e;
   sandbox `~/drama-ads/emma-parents-cta/emma-parents-feb5.mp4`. Sent to Joseph; not posted yet.
+
+## Ending text fix (Joseph 2026-12-04: the bottom text zoomed and slid off on phones)
+- End cards now zoom only the picture; the text is a separate still layer on top (`card2.py` / `wrap/cards-fixed.py` write
+  `*-bg2.png` + `*-txt.png`). Use this for every new ending.
+- Parent ad v2: Higgsfield media b71462b8-3645-4fe7-a6ea-8cc2d0e9a791 (`emma-parents-feb5-v2.mp4`).
+- Episode 1 re-rendered with the fixed ending (sound untouched): media a1be259d-e3a3-40aa-9792-baafa27d1e34, sandbox
+  `emma-bailey-first-page-r4t8/emma-bailey-ep1-fixed.mp4` (old file kept as `emma-bailey-ep1.before-textfix.mp4`).
+  **Use the fixed file for the Feb 5 Premiere.**
