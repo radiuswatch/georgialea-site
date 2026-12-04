@@ -1,6 +1,10 @@
-# Emma & Bailey 24-color pencil set (store product, drop ship)
+# Emma & Bailey 24-color pencils + 24 crayons (store products, drop ship)
 
 Status 2026-12-04: box front draft 1 made (Higgsfield media 6c4ef76c-a5a9-4c62-92e3-6e30d28cbd5f, 2400x1200).
+Crayon box front + reference sheets for CJ made the same day (Higgsfield media: pencils ref 57191fef,
+crayons ref 2fdfa6ec, crayon box d7db147d; render script ~/pencils/render.py in the sandbox). Joseph wants both sold.
+CJ account exists (user appplanetusa, made 2026-11-30); the CJ Shopify app is on the Zuri Vale Fit store, NOT the
+Dog Lovers store (our own portal), so orders will go to CJ by API (planned: auto order + pay from CJ wallet + tracking email).
 Waiting on Joseph: CJ Dropshipping account + Shopify connected, then a CJ sourcing request (text below).
 
 ## Brand
