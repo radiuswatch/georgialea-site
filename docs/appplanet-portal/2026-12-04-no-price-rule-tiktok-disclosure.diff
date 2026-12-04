@@ -1,0 +1,79 @@
+# creator-poster.php (live, portal): no prices in any ad + TikTok AI label / Disclose post content. Joseph 2026-12-04 after TikTok restricted 15 posts.
+# Data: portal-data/no-price.json {media:[ids of videos with an on-screen price]}. Backups: site-backups/*-2026-12-04-before-no-price-rule.*
+--- creator-poster.orig.php	2026-12-04 20:56:19.815145746 +0000
++++ creator-poster.php	2026-12-04 21:10:28.790583342 +0000
+@@ -77,6 +77,13 @@
+   $f[] = ['title', $cap]; $f[] = ['external_id', 'apu-creator-' . $p['id']];
+   $f[] = ['is_ai_generated', 'true'];   // AI label on Instagram ("AI info") and TikTok ("AI-generated")
+   if (in_array($p['type'], ['clipnow', 'product'], true)) { $f[] = ['brand_organic_toggle', 'true']; }   // promoting our own business (ClipNow / own product)
++  if (in_array('tt', $p['platforms'], true)) {   // TikTok (2026-12-04, 15 posts restricted): its own AI label, and "Disclose post content" on for every ad
++    $f[] = ['tiktok_is_ai_generated', 'true'];
++    if ($p['type'] !== 'content') {   // Upload-Post docs: with disclose_commercial send your_brand and/or branded_content too, or TikTok doesn't publish
++      $f[] = ['disclose_commercial', 'true'];
++      $f[] = $p['type'] === 'affiliate' ? ['branded_content', 'true'] : ['your_brand', 'true'];
++    }
++  }
+   if ($p['type'] === 'affiliate') { $f[] = ['paid_partnership', 'true']; }
+   if (!$now) { $f[] = ['scheduled_date', $p['date'] . 'T' . ($p['time'] ?: '09:00') . ':00']; $f[] = ['timezone', UP_TZ]; }
+   if ($video) { $f[] = ['video', new CURLFile($video)]; $f[] = ['privacy_level', 'PUBLIC_TO_EVERYONE']; $path = '/upload'; }
+@@ -156,9 +163,10 @@
+     }
+     if ($p['status'] === 'approved' && $sent < $max) {
+       if ($bad = cr_check($p)) { up_set($p['id'], ['status' => 'problem', 'agent_msg' => 'Fails the rules check: ' . implode(' ', $bad)], 'approved'); $probs++; continue; }
++      if (up_has_price($p)) { up_set($p['id'], ['status' => 'draft', 'no_price' => 1, 'agent_msg' => UP_NO_PRICE_MSG], 'approved'); continue; }
+       if ($t < $now - 6 * 3600) { up_set($p['id'], ['status' => 'problem', 'agent_msg' => 'Its time passed more than 6 hours ago. Change the date/time, then approve again.'], 'approved'); $probs++; continue; }
+       $r = up_send($cfg, $p, $D, $t <= $now + 120); $sent++;
+-      if ($r['ok']) { up_set($p['id'], ['status' => 'scheduled', 'up_job' => $r['job'], 'up_req' => $r['req'], 'up_at' => date('c'), 'agent_msg' => $r['msg']], 'approved'); up_log($r['msg'] . ': ' . $p['creator'] . ' ' . $p['id']); }
++      if ($r['ok']) { up_set($p['id'], ['status' => 'scheduled', 'up_v' => 2, 'up_job' => $r['job'], 'up_req' => $r['req'], 'up_at' => date('c'), 'agent_msg' => $r['msg']], 'approved'); up_log($r['msg'] . ': ' . $p['creator'] . ' ' . $p['id']); }
+       elseif (($r['st'] ?? -1) === 0 && (int)($p['up_tries'] ?? 0) < 3) {   // timed out (no answer): try again next run with the SAME key, so no double post
+         up_set($p['id'], ['up_idem' => $r['idem'], 'up_sig' => $r['sig'], 'up_tries' => (int)($p['up_tries'] ?? 0) + 1, 'agent_msg' => 'Upload-Post was slow to answer; trying again with the same request (it can\'t post twice).'], 'approved');
+         up_log('Timeout, will retry (' . $p['creator'] . ' ' . $p['id'] . ')');
+@@ -199,7 +207,48 @@
+   return ['ok' => true, 'plan' => (string)($j['plan'] ?? ''), 'limit' => (int)($j['limit'] ?? 0), 'used' => count($j['profiles'] ?? []), 'profiles' => $out];
+ }
+ 
++/** No prices in any ad (Joseph 2026-12-04: "make a rule no more price showing in any ads ... just cancel those").
++ *  A post shows a price when its caption has one ($6.66, 9.99 dollars) or it uses a video/picture listed in
++ *  portal-data/no-price.json {"media":[ids]} (videos with a price card on screen, checked by eye). Such posts are never sent,
++ *  and every upcoming one already booked at Upload-Post is cancelled and put back to Draft with the reason. */
++const UP_NO_PRICE_MSG = 'Cancelled: it shows a price. Rule (Joseph, 2026-12-04): no prices in any ad. Use a version without the price.';
++function up_has_price(array $p): bool {
++  static $media = null; if ($media === null) $media = (store_read('no-price')['media'] ?? []);
++  if (preg_match('/\$\s?\d|\b\d+(\.\d\d)?\s*(dollars|bucks)\b/i', (string)($p['caption'] ?? ''))) return true;
++  return (bool)array_intersect($p['media'] ?? [], $media);
++}
++/** Each run: cancel upcoming posts that show a price, then re-book ads that went out before TikTok's "Disclose post content"
++ *  switch was sent (up_v < 2), so every booked ad carries it. At most 30 cancels per run (Upload-Post rate limit), soonest first. */
++function up_rules_sweep(int $max = 30): string {
++  $D = cr_data(); $tz = new DateTimeZone(UP_TZ); $soon = time() + 600; $c = 0; $np = 0; $rb = 0; $fail = 0;
++  $due = function ($p) use ($tz) { try { return (new DateTime($p['date'] . ' ' . ($p['time'] ?: '09:00'), $tz))->getTimestamp(); } catch (Throwable $e) { return 0; } };
++  $posts = array_filter($D['posts'], fn($p) => in_array($p['status'], ['scheduled', 'approved', 'problem'], true) && $due($p) > $soon);
++  uasort($posts, fn($a, $b) => $due($a) <=> $due($b));
++  foreach ([true, false] as $pricePass) foreach ($posts as $p) {
++    $price = up_has_price($p);
++    if ($pricePass !== $price) continue;
++    $booked = $p['status'] === 'scheduled' && !empty($p['up_job']);
++    if (!$price) {   // disclosure re-book: only booked TikTok ads from before the switch
++      if (!$booked || !in_array('tt', $p['platforms'] ?? [], true) || ($p['type'] ?? 'content') === 'content' || (int)($p['up_v'] ?? 0) >= 2) continue;
++    } elseif ($p['status'] === 'scheduled' && !$booked) continue;   // marked scheduled by hand, never sent: nothing to cancel, the agent never sends it
++    if ($booked) { if ($c >= $max) break 2; $c++; if (!up_cancel($p)) { $fail++; continue; } }
++    $pid = $p['id']; $was = $p['status'];
++    store_update('creators', function (&$d) use ($pid, $was, $booked, $price) {
++      if (!isset($d['posts'][$pid]) || $d['posts'][$pid]['status'] !== $was) return;
++      $q = &$d['posts'][$pid];
++      if ($booked) foreach (['up_job', 'up_req', 'up_at', 'up_idem', 'up_sig'] as $k) $q[$k] = '';
++      if ($price) { $q['status'] = 'draft'; $q['no_price'] = 1; $q['agent_msg'] = UP_NO_PRICE_MSG; $q['log'][] = ['at' => date('c'), 'what' => 'Agent: ' . UP_NO_PRICE_MSG]; }
++      else { $q['status'] = 'approved'; $q['up_v'] = 2; $q['agent_msg'] = ''; $q['log'][] = ['at' => date('c'), 'what' => 'Agent: re-booking with TikTok\'s "Disclose post content" switch on']; }
++      unset($q);
++    });
++    if ($price) $np++; else $rb++;
++  }
++  if ($np || $rb || $fail) up_log("Rules sweep: $np cancelled (price shown), $rb re-booked with TikTok disclosure" . ($fail ? ", $fail could not be cancelled yet" : ''));
++  return "Rules sweep: $np cancelled for price, $rb re-booked, $fail cancel failures.";
++}
++
+ if (PHP_SAPI === 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'creator-poster.php') {
++  try { echo date('c') . ' ' . up_rules_sweep() . "\n"; } catch (Throwable $e) { echo 'rules sweep: ' . $e->getMessage() . "\n"; }
+   echo date('c') . ' ' . up_tick() . "\n";
+   try { require_once __DIR__ . '/creator-shop.php'; echo date('c') . ' ' . cs_sweep() . "\n"; } catch (Throwable $e) { echo 'shop sweep: ' . $e->getMessage() . "\n"; }   // creator product safety net
+ }
