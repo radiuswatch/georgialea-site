@@ -10,3 +10,10 @@ Emma colors in each episode. 12 Magic Pages (101-112, the path home) + 12 story 
 - Store: `store.json` + `../weekly/release.py prepare|upload` (previews were then remade from pages 1, 4, 3, 13, 24).
   Live 2026-12-04 as Dog Lovers store item `magicbook1`, $9.99, library media `1d241ee07e`.
 - KDP: Joseph uploads `interior.pdf` + `cover.pdf` with `listing.txt`; then add the Amazon link to the store item.
+
+## Print-shop copies (FedEx Office), until the Amazon book is live
+`python3 print.py && node render-print.cjs` -> `out/print/`:
+- `fedex-cover.pdf`: 2 pages, full color, 8.75 x 11.25 in (0.125 in bleed; trim to 8.5 x 11): front and back cover.
+- `fedex-inside.pdf`: 29 pages, black and white, 8.5 x 11, print one side only (no bleed needed).
+- `brochure.pdf`: 2 pages, full color, 11.25 x 8.75 in (0.125 in bleed; trim to 11 x 8.5), letter (C) tri-fold;
+  page 1 = outside (flap | back | front), page 2 = inside. QR codes: Dog Lovers store and the YouTube channel (checked by scanning the print file).

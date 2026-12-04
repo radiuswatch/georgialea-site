@@ -2,3 +2,4 @@ raw/
 pages/
 out/*.pdf
 out/*.png
+out/print/*.pdf
