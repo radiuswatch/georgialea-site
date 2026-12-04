@@ -1,0 +1,88 @@
+--- a/portal/creator-replies.php
++++ b/portal/creator-replies.php
+@@ -287,7 +287,7 @@
+ /** Every view counted (Joseph, 2026-12-03: "I want to always see every view counted", "keep all views showing for the duration").
+  *  Upload-Post's profile "views" is a moving window, so the Overview number fell back every day. Instead each posted post's own
+  *  views are read (GET /uploadposts/post-analytics/<request_id>; a post's views only go up), kept per post as the highest number
+- *  seen (pv), and the Overview shows their sum. Each post is re-read at most every 3 hours, newest first, 40 per run (well inside the shared 80-per-5-minutes analytics budget
++ *  seen (pv), and the Overview shows their sum. Each post is re-read at most every 3 hours (every hour in its first 2 days), newest first, 40 per run (well inside the shared 80-per-5-minutes analytics budget
+  *  that ClipNow's views cron uses). */
+ function cr_pv_parse($j): array {
+   // Same reading as ClipNow's My stats (clipper/admin/lib.php cn_stats_refresh + cn_stats_views): the request_id answer has
+@@ -299,7 +299,10 @@
+ }
+ function cr_pv_refresh(array $cfg): string {
+   $D = cr_data(); $todo = [];
+-  foreach ($D['posts'] as $pid => $p) if (($p['status'] ?? '') === 'posted' && !empty($p['up_req']) && strtotime((string)($p['pv_at'] ?? '2000-01-01')) < time() - 3 * 3600) $todo[$pid] = $p['up_at'] ?? $p['date'];
++  foreach ($D['posts'] as $pid => $p) { if (($p['status'] ?? '') !== 'posted' || empty($p['up_req'])) continue;
++    // New posts (first 2 days) are re-read every hour so Last hour / Last 24 hours move like ClipNow's My stats; older posts every 3 hours.
++    $young = strtotime((string)($p['up_at'] ?? $p['date'])) > time() - 2 * 86400;
++    if (strtotime((string)($p['pv_at'] ?? '2000-01-01')) < time() - ($young ? 50 * 60 : 3 * 3600)) $todo[$pid] = $p['up_at'] ?? $p['date']; }
+   arsort($todo); $todo = array_slice($todo, 0, 40, true); $got = []; $dbg = null;
+   foreach (array_keys($todo) as $pid) {
+     [$st, $j, $raw] = up_http('GET', '/uploadposts/post-analytics/' . rawurlencode($D['posts'][$pid]['up_req']), $cfg['key']);
+@@ -316,6 +319,28 @@
+   });
+   return 'post views read for ' . count($got) . ' of ' . count($todo) . ' post(s).';
+ }
++/** Hourly view history per creator (Joseph, 2026-12-04: the Creators cards should show the same tiles as ClipNow's My stats:
++ *  Total views, Last hour, Last 24 hours, Last 7 days, Clips tracked). Each run adds [t, v, ig, tt] to creators[cid]['vh'];
++ *  v never goes down; 8 days are kept. */
++function cr_vh_record(): void {
++  store_update('creators', function (&$d) {
++    foreach ($d['creators'] as $cid => &$c) {
++      $pt = cr_pv_totals($d, (string)$cid); $vh = $c['vh'] ?? []; $last = $vh ? end($vh) : null;
++      $v = max($pt['ig'] + $pt['tt'], (int)($last['v'] ?? 0));
++      $vh[] = ['t' => time(), 'v' => $v, 'ig' => $pt['ig'], 'tt' => $pt['tt']];
++      $c['vh'] = array_values(array_filter($vh, fn($x) => $x['t'] > time() - 8 * 86400));
++    }
++    unset($c);
++  });
++}
++/** Views gained in the last $sec seconds from the history: [gain, since-timestamp or null when the history covers the whole window]. */
++function cr_vh_gain(array $vh, int $sec): array {
++  if (!$vh) return [null, null];
++  $now = end($vh); $base = null;
++  foreach ($vh as $x) { if ($x['t'] <= $now['t'] - $sec + 300) $base = $x; else break; }
++  if ($base === null) { $base = $vh[0]; return [max(0, $now['v'] - $base['v']), $base['t']]; }
++  return [max(0, $now['v'] - $base['v']), null];
++}
+ /** All-time views per creator from the posts: ['ig' => n, 'tt' => n]. */
+ function cr_pv_totals(array $D, string $cid): array {
+   $t = ['ig' => 0, 'tt' => 0];
+@@ -346,6 +371,7 @@
+       $s = array_values(array_filter($d['creators'][$cid]['stats'] ?? [], fn($x) => $x['week'] !== $row['week'])); $s[] = $row;
+       $d['creators'][$cid]['stats'] = array_slice($s, -60); }
+   });
++  try { cr_vh_record(); } catch (Throwable $e) { $pvm .= ' history failed: ' . $e->getMessage(); }
+   return 'Stats updated for ' . count($rows) . ' creator(s); ' . $pvm;
+ }
+ 
+--- a/portal/creators.php
++++ b/portal/creators.php
+@@ -317,10 +317,22 @@
+         . '<p class="hint" style="margin:0">Instagram ' . $h('ig', 'https://instagram.com/') . ' · TikTok ' . $h('tt', 'https://www.tiktok.com/@') . '</p></div>'
+         . '<span class="cr-light ' . $lc . '">' . h($lt) . '</span></div>'
+         . '<a href="https://appplanetusa.com/' . h($cid) . '/store/" target="_blank" rel="noopener" style="display:block;max-width:300px;margin:12px auto 4px;padding:13px 18px;border-radius:999px;background:linear-gradient(180deg,#5ee39a,#31C971 55%,#22a85a);color:#06230F;font-weight:800;font-size:16px;text-align:center;text-decoration:none">🛍️ Visit ' . h(cr_short($c, true)) . 'Store</a>'   // green store button (Joseph, 2026-12-02)
++        . (function () use ($c, $cid, $now, $D, $postedWk) {   // ClipNow-style view tiles on every creator card (Joseph, 2026-12-04)
++            require_once __DIR__ . '/creator-replies.php'; $vh = $c['vh'] ?? []; $last = $vh ? end($vh) : null;
++            $total = max((int)($last['v'] ?? 0), (int)($now['all_v'] ?? 0)); $ig = $last['ig'] ?? ($now['ig_all'] ?? 0); $tt = $last['tt'] ?? ($now['tt_all'] ?? 0);
++            $clips = count(array_filter($D['posts'], fn($p) => $p['creator'] === $cid && ($p['status'] ?? '') === 'posted' && !empty($p['up_req'])));
++            $g = function (string $label, int $sec) use ($vh) { [$n, $since] = cr_vh_gain($vh, $sec);
++              return '<div class="stat"><span>' . $label . '</span>' . ($n === null ? '<b>—</b><small style="display:block;opacity:.75;font-size:12px">starts with the next hourly update</small>'
++                : '<b style="color:#31C971">+' . number_format($n) . '</b>' . ($since ? '<small style="display:block;opacity:.75;font-size:12px">since ' . h(date('M j, g:i a', $since)) . '</small>' : '')) . '</div>'; };
++            $ago = $last ? max(0, (int)round((time() - $last['t']) / 60)) : null;
++            return '<div class="stats pstats cr-stats">'
++              . '<div class="stat"><span>Total views</span><b>' . number_format($total) . '</b><small style="display:block;opacity:.75;font-size:12px">IG ' . number_format($ig) . ' · TikTok ' . number_format($tt) . '</small></div>'
++              . $g('Last hour', 3600) . $g('Last 24 hours', 86400) . $g('Last 7 days', 7 * 86400)
++              . '<div class="stat"><span>Clips tracked</span><b>' . $clips . '</b></div>'
++              . '<div class="stat"><span>Posted this week</span><b>' . $postedWk . '</b></div></div>'
++              . '<p class="hint" style="margin:6px 0 10px"><b style="color:#31C971">● Live</b> · ' . ($ago === null ? 'view history starts with the next hourly update' : 'views updated ' . ($ago < 1 ? 'just now' : ($ago < 120 ? $ago . ' min ago' : round($ago / 60) . ' h ago')))
++              . ' · new posts are re-checked every hour, older ones every 3 hours</p>'; })()
+         . '<div class="stats pstats cr-stats"><div class="stat"><span>IG followers</span>' . $num('ig_f') . '</div><div class="stat"><span>TikTok followers</span>' . $num('tt_f') . '</div>'
+-        . '<div class="stat"><span>Total views (all time)</span>' . (isset($now['all_v']) ? '<b>' . number_format($now['all_v']) . '</b><small style="display:block;opacity:.75;font-size:12px">IG ' . number_format($now['ig_all'] ?? 0) . ' · TikTok ' . number_format($now['tt_all'] ?? 0) . '</small>'
+-            : (isset($now['ig_v']) ? '<b>' . number_format($now['ig_v'] + $now['tt_v']) . '</b>' : '<b>—</b>')) . '</div>'   // every view counted, never goes down (Joseph, 2026-12-03)
+-        . '<div class="stat"><span>Posted this week</span><b>' . $postedWk . '</b></div>'
+         . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid);   // sales on every creator card (Joseph, 2026-12-02)
+             return '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
+               . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
