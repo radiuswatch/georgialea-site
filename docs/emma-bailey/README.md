@@ -14,3 +14,6 @@ Bailey barks to wake her; they run off the trail, shelter in an old building; so
 Bailey barks at it, and Emma finds the magic coloring book.
 
 `music/`: six 30 s instrumental options (ElevenLabs Music v2.5 via Higgsfield, 26.16 credits, Go 26 on 2026-12-04).
+
+`theme/`: the sung series theme ("Grab your crayons, here we go! … Emma and Bailey! Color the way!"), 4 versions
+(ElevenLabs Music v2.5, 17.44 credits, Go 17 on 2026-12-04). The picked version opens every episode; its chorus closes it.
