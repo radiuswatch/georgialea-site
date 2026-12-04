@@ -29,3 +29,7 @@ custom box cost and minimum, and shipping time to the US.
 ## To do
 - Back of box: safety label, age 3+, "Watch Emma & Bailey" + store URL, barcode space; exact sizes from CJ's box template.
 - No prices in ads (standing rule). Product page in Shopify once CJ is connected.
+
+## Auto-orders to CJ (2026-12-04)
+Test-mode module built and tested, not deployed: `tools/cj-orders/` (README has the plan). Blocker for Joseph: the store's Stripe
+Managed Payments covers digital products only, so the pencils need a normal Stripe checkout with shipping and a sales-tax decision.
