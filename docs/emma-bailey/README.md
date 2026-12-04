@@ -17,3 +17,15 @@ Bailey barks at it, and Emma finds the magic coloring book.
 
 `theme/`: the sung series theme ("Grab your crayons, here we go! … Emma and Bailey! Color the way!"), 4 versions
 (ElevenLabs Music v2.5, 17.44 credits, Go 17 on 2026-12-04). The picked version opens every episode; its chorus closes it.
+
+## Approvals (Joseph, 2026-12-04)
+One "Go" for an episode covers the whole episode: pictures, small picture fixes, clips and the finished film.
+Stop and ask again only if the total would go over the approved amount.
+
+## Episode 1: The Glowing Book (finished 2026-12-04)
+- 1 min 27 s, 9:16, 720p: theme intro (7 s, song 0-7 s) + 5 clips (70 s) + end card (9.6 s, song 20.4-30 s,
+  "Get your coloring book / The link is in my bio"). No AI label on the video (Joseph marks it on the platform).
+- Bailey: white curly coat with brown patches, red collar. The book: thin notebook-size green coloring book titled
+  "The Magic Book" in gold letters.
+- Higgsfield media id 9d0b6b7f-839b-4f03-99fc-375d50aece62. Cost: 25 credits pictures + 490 credits clips
+  (Higgsfield returned about 175 credits cashback on the clips).
