@@ -125,7 +125,8 @@ Stop and ask again only if the total would go over the approved amount.
 4. When the book speaks, the book reads to Emma: page glows and pulses, Emma's mouth closed, she listens.
 5. End card text never zooms; only the picture moves.
 6. Opener sing-along 30 s; Evie's line after the song; Emma colors at least one page and looks into the camera to talk to kids.
-- **Episode 1 final (2026-12-04):** Higgsfield media 3424f304-8a28-4e2c-8e06-0917be1dd291 (v4, 2:32, 720x1280; v3 bd452c38 had "Blue!" early at the bridge;
+- **Episode 1 final (2026-12-04):** Higgsfield media 2d97c2c5-bdc3-4c37-94e0-48d7c43d6a15 (v5, 2:32, 720x1280; v4 3424f304 showed Emma coloring the title page;
+  v3 bd452c38 had "Blue!" early at the bridge;
   v2 3d3830cf drifted out of lip sync). Clips 01/03/04/05/06
   remade fresh (omni_reference + Emma's US voice sample 59ad5db9), plus remakes 02/07/08; joins 0.5 s / 0.3 s crossfades;
   every clip leveled to -16.5 LUFS (episode -16.8 LUFS, peak -0.9 dBFS). Sandbox: ~/drama-ads/ep1-final (clips, opener, outro).
@@ -136,6 +137,12 @@ Stop and ask again only if the total would go over the approved amount.
 - **Lesson (2026-12-04): pad each clip's sound to its picture length before joining.** Seedance clips' audio ends
   ~0.07 s before the video; with crossfades those gaps added up and the voice ran ~0.5 s ahead of the mouth by the
   last clips (v2). Fix: apad=whole_dur=<video duration> per clip; check with a per-clip sync measurement (all within 0.01 s).
+- **Rule (Joseph, 2026-12-04): Emma colors the PATHWAY page, never the title page.** Kids color along with her, so the
+  page she colors on screen must be the story page (Ep1: door on a hill + winding path, colored yellow). v5 fix: clip 01
+  shots 4.6-6.3 s and 7.25-11.5 s replaced: still of the blank pathway page (yellow removed from clip 02's frame), then a
+  Kling 3.0 start/end-frame shot (7.5 credits) of her hand coloring the path bottom to top. Try 1 without a hand in the
+  start frame gave a brown smudge instead of a hand (rejected, 7.5 credits); putting her real hand and crayon from the
+  old shot into the start frame fixed it. Sound untouched (audio bytes identical to v4).
 - **Lesson (2026-12-04): a clip can be out of sync inside itself.** In clip 08 seedance put the spoken "Blue!" ~0.5 s before
   Emma's "oo" mouth, so whole-clip sync checks passed. Fix (v4, free): splice that one word 0.45 s later (fill the gap with
   the room sound just before it, 20 ms fades). Check every spoken line with a frame strip labelled with the word timings.
