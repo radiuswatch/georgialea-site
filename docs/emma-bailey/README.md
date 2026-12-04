@@ -69,3 +69,13 @@ Stop and ask again only if the total would go over the approved amount.
    (4:00 PM PT), or Saturday 10:00 AM ET as the weekend-morning option.
 - Print copies until Amazon is live: `docs/creator-books/magic-book/out/print/` (FedEx settings in that README).
   Joseph is getting the real FedEx price; then make a parent note with the exact cost and settings for self-printing.
+
+## Premiere date (Joseph, 2026-12-04: "January 15th start date")
+- **Episode 1: Friday, January 15, 2027, 7:00 PM ET** on YouTube (We love Dogs, @Coloryourdog). Schedule the upload for that
+  time (set "Premiere" in YouTube Studio for the countdown card); post the TikTok the same evening.
+- **Store countdown live 2026-12-04** at the top of appplanetusa.com/doglovers/store/ (server only: portal `creator-store.php`
+  `ST_PREMIERE` + `st_countdown()`; backup `site-backups/creator-store-2026-12-04-before-countdown.php`). Days/hours/min/sec,
+  "Get the Magic Book" (jumps to item magicbook1) and "Watch the trailer"; at the premiere it switches by itself to
+  "Episode 1 is out now!" with a "Watch Episode 1" button (channel link; swap in the video link once it is up).
+- Parent call-to-action ad: Emma now says "Our show starts January 15th!"; end card "Episode 1 · Friday, January 15 · 7 PM ET".
+  Quoted 105 credits for Emma's 15 s clip; waiting for Joseph's Go.
