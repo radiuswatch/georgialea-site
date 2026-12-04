@@ -43,6 +43,7 @@ Stop and ask again only if the total would go over the approved amount.
   from the trailer clips (`sing/build_moving.py`), not still cards.
 
 ## Where it is published
+- Trailer v9 live on YouTube 2026-12-04: https://www.youtube.com/watch?v=3tD3wwHqleE (public, not made for kids); also queued on the Cat Lovers TikTok.
 - YouTube channel **We love Dogs (@Coloryourdog)**, made by Joseph on 2026-12-04, connected to the Upload-Post profile
   of the Dog Lovers creator. Episodes go into an "Emma & Bailey" playlist; later episodes are scheduled ahead (drip release).
 - App Planet portal (server only, not in this repo), 2026-12-04: the creator connect link now offers YouTube
