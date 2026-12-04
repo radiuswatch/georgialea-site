@@ -125,13 +125,16 @@ Stop and ask again only if the total would go over the approved amount.
 4. When the book speaks, the book reads to Emma: page glows and pulses, Emma's mouth closed, she listens.
 5. End card text never zooms; only the picture moves.
 6. Opener sing-along 30 s; Evie's line after the song; Emma colors at least one page and looks into the camera to talk to kids.
-- **Episode 1 final (2026-12-04):** Higgsfield media 3d3830cf-b2a1-4b5d-94d3-be9484da5885 (2:32, 720x1280). Clips 01/03/04/05/06
+- **Episode 1 final (2026-12-04):** Higgsfield media bd452c38-3764-42d9-91aa-d556a8e17f44 (v3, 2:32, 720x1280; v2 3d3830cf drifted out of lip sync). Clips 01/03/04/05/06
   remade fresh (omni_reference + Emma's US voice sample 59ad5db9), plus remakes 02/07/08; joins 0.5 s / 0.3 s crossfades;
   every clip leveled to -16.5 LUFS (episode -16.8 LUFS, peak -0.9 dBFS). Sandbox: ~/drama-ads/ep1-final (clips, opener, outro).
   Old British-voice Episode 1 files deleted.
 - **Lesson (2026-12-04): check every clip's size before building.** Remake 07 came back 1280x720 (landscape) because the
   request had no aspect_ratio; it was cropped to 9:16 shot by shot (softer than the others). Always set aspect_ratio "9:16"
   and check width x height of each clip the moment it arrives.
+- **Lesson (2026-12-04): pad each clip's sound to its picture length before joining.** Seedance clips' audio ends
+  ~0.07 s before the video; with crossfades those gaps added up and the voice ran ~0.5 s ahead of the mouth by the
+  last clips (v2). Fix: apad=whole_dur=<video duration> per clip; check with a per-clip sync measurement (all within 0.01 s).
 - **Voice check tool:** speaker embeddings on the mixed audio (music + voice) could not tell the British and US voices apart;
   pitch moved toward the US sample on clips 01 and 06. Until vocals can be separated, Joseph's listen-check is the final word.
 - **Lesson (2026-12-04): seedance `video_edit` does NOT change a voice.** Tried on Episode 1 clips 01/03/04/05/06 with Emma's
