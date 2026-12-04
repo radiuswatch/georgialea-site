@@ -24,14 +24,14 @@ Stop and ask again only if the total would go over the approved amount.
 
 ## Series trailer: The Glowing Book (finished 2026-12-04; this is the trailer, not Episode 1)
 - 1 min 50 s, 9:16, 720p: full 30 s sing-along theme with the words on screen + 5 clips (70 s) + end card
-  (9.6 s, song 20.4-30 s, "Get your coloring book at appplanetusa.com/doglovers/store"). No AI label on the video (Joseph marks it on the platform).
+  (9.6 s, song 20.4-30 s, "Get your coloring book at doglovers.space"). No AI label on the video (Joseph marks it on the platform).
 - Bailey: white curly coat with brown patches, red collar. The book: thin notebook-size green coloring book titled
   "The Magic Book" in gold letters.
-- Higgsfield media id 65a0264c-09c8-4103-bd74-38b0e7373102 (trailer with store address). Cost: 25 credits pictures + 490 credits clips
+- Higgsfield media id 397a708d-5970-4c69-8d78-a8badbff03a6 (trailer with doglovers.space). Cost: 25 credits pictures + 490 credits clips
   (Higgsfield returned about 175 credits cashback on the clips).
 
 ## Episode format (Joseph, 2026-12-04)
 - Every episode opens with the full 30 s sing-along theme (words on screen) so kids learn the song.
-- End card shows the store address in words (appplanetusa.com/doglovers/store) instead of "The link is in my bio".
+- End card shows the store address in words (doglovers.space, Joseph's domain; it forwards to the Dog Lovers store) instead of "The link is in my bio".
 - Each episode Emma colors at least one page, and the page helps them on their way home. Proposed: ~2 min story
   (~860 credits at 720p), ending on the next blank page.
