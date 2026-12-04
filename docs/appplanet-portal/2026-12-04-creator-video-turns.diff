@@ -1,0 +1,31 @@
+--- a/portal/creator-replies.php
++++ b/portal/creator-replies.php
+@@ -352,7 +352,7 @@
+  *  close to 2,000 views on launch day that the totals never showed; "do the same for all the others"). Upload-Post lists each account's
+  *  media (GET /uploadposts/media) and reads any post's views by its platform id (GET /uploadposts/post-analytics?platform_post_id=&platform=&user=).
+  *  Kept per video as creators[cid]['org']['tt:<id>' | 'ig:<id>'] = ['v' => highest views seen, 'at', 'url', 'date']. A TikTok video only
+- *  counts when its link is on the creator's own handle. 25 reads per hourly run, each video re-read every 6 hours. */
++ *  counts when its link is on the creator's own handle. 50 reads per hourly run (creators take turns), each video re-read every 6 hours. */
+ const CR_ORG_PL = ['tiktok' => 'tt', 'instagram' => 'ig'];
+ function cr_org_list($j, string $want): array {
+   if (!is_array($j)) return [];
+@@ -379,11 +379,15 @@
+       if ($cursor === '') break;
+     }
+   }
+-  // which videos need a read: never read first, then oldest read; 25 per run
+-  $todo = [];
++  // which videos need a read: never read first, then oldest read; creators take turns so each one fills in; 50 per run
++  $per = [];
+   foreach ($found as $key => $m) { $o = $D['creators'][$m['cid']]['org'][$key] ?? null; $at = $o ? strtotime((string)$o['at']) : 0;
+-    if ($at < time() - 6 * 3600) $todo[$key] = $at; }
+-  asort($todo); $todo = array_slice($todo, 0, 25, true); $got = [];
++    if ($at < time() - 6 * 3600) $per[$m['cid']][$key] = $at; }
++  foreach ($per as &$q) asort($q); unset($q);
++  $todo = [];
++  while (count($todo) < 50 && $per) foreach (array_keys($per) as $cid) { if (!$per[$cid]) { unset($per[$cid]); continue; }
++    $key = array_key_first($per[$cid]); $todo[$key] = $per[$cid][$key]; unset($per[$cid][$key]); if (count($todo) >= 50) break; }
++  $got = [];
+   foreach (array_keys($todo) as $key) { $m = $found[$key]; $cid = $m['cid'];
+     [$st, $j, $raw] = up_http('GET', '/uploadposts/post-analytics?platform_post_id=' . rawurlencode($m['id']) . '&platform=' . $m['pl'] . '&user=' . rawurlencode(up_profile($cfg, $cid)), $cfg['key']);
+     if (!isset($dbg['_read ' . $m['pl']])) $dbg['_read ' . $m['pl']] = ['status' => $st, 'body' => substr((string)$raw, 0, 1500)];
