@@ -6,7 +6,7 @@ Series rules (Joseph, 2026-12-04):
 - No AI labels in the videos: Joseph turns on the platform's AI label when posting.
 - 720p to save credits (overrides the 1080p rule for this series).
 - Look: Higgsfield short-drama `classic_3d` (Classic 3D).
-- Emma: African American girl, about 9, braids, school uniform. Bailey: Joseph's real Cavapoo (she), apricot curly coat.
+- Emma: African American girl, about 9, braids, school uniform. Bailey: Joseph's real Cavapoo (she); in the series she is white with brown patches (Joseph, 2026-12-04).
 - The theme music Joseph picks from `music/` is the series' signature sound, used in every episode.
 
 Episode 1 opening: Emma eats sleeping berries by mistake while picking berries and falls asleep; a storm comes,
@@ -22,10 +22,16 @@ Bailey barks at it, and Emma finds the magic coloring book.
 One "Go" for an episode covers the whole episode: pictures, small picture fixes, clips and the finished film.
 Stop and ask again only if the total would go over the approved amount.
 
-## Episode 1: The Glowing Book (finished 2026-12-04)
-- 1 min 27 s, 9:16, 720p: theme intro (7 s, song 0-7 s) + 5 clips (70 s) + end card (9.6 s, song 20.4-30 s,
-  "Get your coloring book / The link is in my bio"). No AI label on the video (Joseph marks it on the platform).
+## Series trailer: The Glowing Book (finished 2026-12-04; this is the trailer, not Episode 1)
+- 1 min 50 s, 9:16, 720p: full 30 s sing-along theme with the words on screen + 5 clips (70 s) + end card
+  (9.6 s, song 20.4-30 s, "Get your coloring book at appplanetusa.com/doglovers/store"). No AI label on the video (Joseph marks it on the platform).
 - Bailey: white curly coat with brown patches, red collar. The book: thin notebook-size green coloring book titled
   "The Magic Book" in gold letters.
 - Higgsfield media id 9d0b6b7f-839b-4f03-99fc-375d50aece62. Cost: 25 credits pictures + 490 credits clips
   (Higgsfield returned about 175 credits cashback on the clips).
+
+## Episode format (Joseph, 2026-12-04)
+- Every episode opens with the full 30 s sing-along theme (words on screen) so kids learn the song.
+- End card shows the store address in words (appplanetusa.com/doglovers/store) instead of "The link is in my bio".
+- Each episode Emma colors at least one page, and the page helps them on their way home. Proposed: ~2 min story
+  (~860 credits at 720p), ending on the next blank page.
