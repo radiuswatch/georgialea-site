@@ -96,3 +96,13 @@ Stop and ask again only if the total would go over the approved amount.
 - Episode 1 re-rendered with the fixed ending (sound untouched): media a1be259d-e3a3-40aa-9792-baafa27d1e34, sandbox
   `emma-bailey-first-page-r4t8/emma-bailey-ep1-fixed.mp4` (old file kept as `emma-bailey-ep1.before-textfix.mp4`).
   **Use the fixed file for the Feb 5 Premiere.**
+
+## Standing rules from Joseph's Episode 1 notes (2026-12-04)
+- **Smooth joins:** "small tells of when you parsed the shots together, it's not smooth like one single shot". Every clip join
+  had a 50-280 ms hole of total silence. Fix for all episodes: audio crossfades straight through every join (audio fade =
+  picture fade - silent gap, so lips stay in sync) and the pictures blend 0.3 s (0.5 s at the opener and ending); see
+  sandbox `wrap/smooth-ep1.sh`, `wrap/joins.json`. Next episodes: also start each clip from the last frame of the one before.
+- **Say every color:** "every time she chooses a color she says the color, to help kids learning their colors". Emma names
+  the crayon out loud each time she picks one ("Yellow, like sunshine!", "Blue!").
+- **The book talks to her:** the book's voice must come FROM the book: the page glows and pulses with each word, Emma's
+  mouth stays closed, she looks up surprised and listens. Never staged like she is reading the words aloud.
