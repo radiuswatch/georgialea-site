@@ -35,3 +35,21 @@ Stop and ask again only if the total would go over the approved amount.
 - End card shows the store address in words (www.doglovers.space, Joseph's domain, shown and spoken: "Get your coloring book today at www.doglovers.space"; it forwards to the Dog Lovers store) instead of "The link is in my bio".
 - Each episode Emma colors at least one page, and the page helps them on their way home. Proposed: ~2 min story
   (~860 credits at 720p), ending on the next blank page.
+
+## Emma talks to the kids (Joseph, 2026-12-04)
+- When Emma speaks to the kids watching ("Will you help me color our way home? Grab your crayons: page one!"), she looks
+  straight into the camera, as if she sees them. Every episode ends this way ("Grab your crayons, everybody. Page two!").
+- Trailer v9 swaps that line for a 5 s to-camera clip (35 credits, Go 35). The sing-along now plays over moving footage
+  from the trailer clips (`sing/build_moving.py`), not still cards.
+
+## Where it is published
+- YouTube channel **We love Dogs (@Coloryourdog)**, made by Joseph on 2026-12-04, connected to the Upload-Post profile
+  of the Dog Lovers creator. Episodes go into an "Emma & Bailey" playlist; later episodes are scheduled ahead (drip release).
+- App Planet portal (server only, not in this repo), 2026-12-04: the creator connect link now offers YouTube
+  (`creator-poster.php` `up_connect_url`), the scheduler has a YouTube platform (`CR_PLAT` 'yt', videos only;
+  YouTube title = the caption's first line without hashtags, max 100; full caption as description; public; AI disclosure
+  `containsSyntheticMedia`; optional `yt_playlist` on a post adds it to a playlist). Backups in `site-backups/`
+  `creator-poster-2026-12-04-before-youtube*.php` and `creators-php-2026-12-04-before-youtube*.php`.
+- Upload-Post has no YouTube Premiere field: a scheduled episode simply goes public at its time. For the countdown card,
+  set "Premiere" on the video in YouTube Studio.
+- "Made for kids" is Joseph's call per video (default sent: not made for kids).
