@@ -1,0 +1,157 @@
+--- a/portal/creator-replies.php
++++ b/portal/creator-replies.php
+@@ -302,21 +302,21 @@
+   foreach ($D['posts'] as $pid => $p) { if (($p['status'] ?? '') !== 'posted' || empty($p['up_req'])) continue;
+     // New posts (first 2 days) are re-read every hour so Last hour / Last 24 hours move like ClipNow's My stats; older posts every 3 hours.
+     $young = strtotime((string)($p['up_at'] ?? $p['date'])) > time() - 2 * 86400;
+-    if (in_array('tt', (array)($p['platforms'] ?? []), true) && !array_key_exists('tt_id', $p)) { $todo[$pid] = '9999'; continue; }   // TikTok id not known yet: read first
++    if ((in_array('tt', (array)($p['platforms'] ?? []), true) && !array_key_exists('tt_id', $p)) || (in_array('ig', (array)($p['platforms'] ?? []), true) && !array_key_exists('ig_id', $p))) { $todo[$pid] = '9999'; continue; }   // platform ids not known yet: read first
+     if (strtotime((string)($p['pv_at'] ?? '2000-01-01')) < time() - ($young ? 50 * 60 : 3 * 3600)) $todo[$pid] = $p['up_at'] ?? $p['date']; }
+   arsort($todo); $todo = array_slice($todo, 0, 40, true); $got = []; $dbg = null;
+   foreach (array_keys($todo) as $pid) {
+     [$st, $j, $raw] = up_http('GET', '/uploadposts/post-analytics/' . rawurlencode($D['posts'][$pid]['up_req']), $cfg['key']);
+     if ($dbg === null) $dbg = ['at' => date('c'), 'status' => $st, 'body' => substr((string)$raw, 0, 4000)];   // shape check, no keys in it
+     if ($st !== 200 || !is_array($j)) continue;
+-    $got[$pid] = cr_pv_parse($j) + ['tt_id' => (string)($j['platforms']['tiktok']['platform_post_id'] ?? '')];
++    $got[$pid] = cr_pv_parse($j) + ['tt_id' => (string)($j['platforms']['tiktok']['platform_post_id'] ?? ''), 'ig_id' => (string)($j['platforms']['instagram']['platform_post_id'] ?? '')];
+   }
+   if ($dbg) @file_put_contents(pd_dir() . '/creator-pv-debug.json', json_encode($dbg, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+   if ($got) store_update('creators', function (&$d) use ($got) {
+     foreach ($got as $pid => $v) { if (!isset($d['posts'][$pid])) continue; $x = &$d['posts'][$pid]; $pv = $x['pv'] ?? ['ig' => 0, 'tt' => 0];
+       if ($v['instagram'] !== null) $pv['ig'] = max((int)($pv['ig'] ?? 0), $v['instagram']);   // never lower a post's count
+       if ($v['tiktok'] !== null) $pv['tt'] = max((int)($pv['tt'] ?? 0), $v['tiktok']);
+-      if ($v['tt_id'] !== '' || ($x['tt_id'] ?? '') === '') $x['tt_id'] = $v['tt_id'];
++      foreach (['tt_id', 'ig_id'] as $k) if ($v[$k] !== '' || ($x[$k] ?? '') === '') $x[$k] = $v[$k];
+       $x['pv'] = $pv; $x['pv_at'] = date('c'); unset($x); }
+   });
+   return 'post views read for ' . count($got) . ' of ' . count($todo) . ' post(s).';
+@@ -331,7 +331,7 @@
+       // a video posted outside the portal that is counted for the first time brings its old views with it: those are not new views,
+       // so the earlier history is raised by them (otherwise Last hour would jump by the whole video)
+       $shift = 0; foreach ($pt['org_ids'] as $id => $v) if (!isset($c['vh_ids'][$id])) { $shift += $v; $c['vh_ids'][$id] = 1; }
+-      if ($shift) foreach ($vh as &$x) { $x['v'] += $shift; $x['tt'] += $shift; } unset($x);
++      if ($shift) foreach ($vh as &$x) $x['v'] += $shift; unset($x);
+       $last = $vh ? end($vh) : null;
+       $v = max($pt['ig'] + $pt['tt'], (int)($last['v'] ?? 0));
+       $vh[] = ['t' => time(), 'v' => $v, 'ig' => $pt['ig'], 'tt' => $pt['tt']];
+@@ -348,69 +348,72 @@
+   if ($base === null) { $base = $vh[0]; return [max(0, $now['v'] - $base['v']), $base['t']]; }
+   return [max(0, $now['v'] - $base['v']), null];
+ }
+-/** Every TikTok video on a creator's account, not only the ones the portal posted (Joseph, 2026-12-04: Dog Lovers had close to
+- *  2,000 views on launch day that the totals never showed). Upload-Post lists the account's media (GET /uploadposts/media) and reads
+- *  any video's views by its TikTok id (GET /uploadposts/post-analytics?platform_post_id=&platform=tiktok&user=). Kept per video as
+- *  creators[cid]['org'][id] = ['v' => highest views seen, 'at', 'url', 'date']. A video only counts when its link is on the creator's
+- *  own TikTok handle. 20 reads per hourly run, each video re-read every 6 hours. */
+-function cr_org_list($j): array {
++/** Every video on a creator's TikTok and Instagram accounts, not only the ones the portal posted (Joseph, 2026-12-04: Dog Lovers had
++ *  close to 2,000 views on launch day that the totals never showed; "do the same for all the others"). Upload-Post lists each account's
++ *  media (GET /uploadposts/media) and reads any post's views by its platform id (GET /uploadposts/post-analytics?platform_post_id=&platform=&user=).
++ *  Kept per video as creators[cid]['org']['tt:<id>' | 'ig:<id>'] = ['v' => highest views seen, 'at', 'url', 'date']. A TikTok video only
++ *  counts when its link is on the creator's own handle. 25 reads per hourly run, each video re-read every 6 hours. */
++const CR_ORG_PL = ['tiktok' => 'tt', 'instagram' => 'ig'];
++function cr_org_list($j, string $want): array {
+   if (!is_array($j)) return [];
+   $list = $j['media'] ?? $j['data'] ?? $j['items'] ?? $j['posts'] ?? $j['results'] ?? (array_is_list($j) ? $j : []);
+   if (isset($list['media']) || isset($list['items'])) $list = $list['media'] ?? $list['items'];
+   $out = [];
+   foreach ((array)$list as $m) { if (!is_array($m)) continue;
+-    $pl = strtolower((string)($m['platform'] ?? 'tiktok')); if ($pl !== 'tiktok') continue;
+-    $id = (string)($m['platform_post_id'] ?? $m['video_id'] ?? $m['id'] ?? $m['media_id'] ?? ''); if (!preg_match('/^\d{8,}$/', $id)) continue;
++    $pl = strtolower((string)($m['platform'] ?? $want)); if ($pl !== $want) continue;
++    $id = (string)($m['platform_post_id'] ?? $m['video_id'] ?? $m['media_id'] ?? $m['id'] ?? ''); if (!preg_match('/^\d{8,}$/', $id)) continue;
+     $out[$id] = ['url' => (string)($m['permalink'] ?? $m['post_url'] ?? $m['url'] ?? $m['share_url'] ?? ''), 'date' => (string)($m['timestamp'] ?? $m['created_at'] ?? $m['create_time'] ?? $m['date'] ?? '')];
+   }
+   return $out;
+ }
+ function cr_org_refresh(array $cfg): string {
+   $D = cr_data(); $found = []; $dbg = [];
+-  foreach ($D['creators'] as $cid => $c) { if (empty($c['tt'])) continue;
+-    $prof = up_profile($cfg, (string)$cid); $cursor = ''; $ids = [];
++  foreach ($D['creators'] as $cid => $c) foreach (CR_ORG_PL as $pl => $k) { if (empty($c[$k])) continue;
++    $prof = up_profile($cfg, (string)$cid); $cursor = '';
+     for ($page = 0; $page < 3; $page++) {
+-      [$st, $j, $raw] = up_http('GET', '/uploadposts/media?user=' . rawurlencode($prof) . '&platform=tiktok&limit=100' . ($cursor !== '' ? '&cursor=' . rawurlencode($cursor) : ''), $cfg['key']);
+-      if ($page === 0) $dbg[$cid] = ['status' => $st, 'body' => substr((string)$raw, 0, 1500)];
++      [$st, $j, $raw] = up_http('GET', '/uploadposts/media?user=' . rawurlencode($prof) . '&platform=' . $pl . '&limit=100' . ($cursor !== '' ? '&cursor=' . rawurlencode($cursor) : ''), $cfg['key']);
++      if ($page === 0) $dbg["$cid $pl"] = ['status' => $st, 'body' => substr((string)$raw, 0, 1500)];
+       if ($st !== 200) break;
+-      $ids += cr_org_list($j); $cursor = (string)($j['next_cursor'] ?? $j['cursor'] ?? $j['pagination']['next_cursor'] ?? '');
++      foreach (cr_org_list($j, $pl) as $id => $m) $found["$k:$id"] = $m + ['cid' => (string)$cid, 'pl' => $pl, 'id' => $id];
++      $cursor = (string)($j['next_cursor'] ?? $j['cursor'] ?? $j['pagination']['next_cursor'] ?? '');
+       if ($cursor === '') break;
+     }
+-    $found[$cid] = $ids;
+   }
+-  // which ids need a read: never read first, then oldest read; 20 per run
++  // which videos need a read: never read first, then oldest read; 25 per run
+   $todo = [];
+-  foreach ($found as $cid => $ids) foreach ($ids as $id => $m) { $o = $D['creators'][$cid]['org'][$id] ?? null;
+-    $at = $o ? strtotime((string)$o['at']) : 0; if ($at < time() - 6 * 3600) $todo[] = [$at, $cid, $id]; }
+-  usort($todo, fn($a, $b) => $a[0] <=> $b[0]); $todo = array_slice($todo, 0, 20); $got = [];
+-  foreach ($todo as [, $cid, $id]) {
+-    [$st, $j, $raw] = up_http('GET', '/uploadposts/post-analytics?platform_post_id=' . rawurlencode($id) . '&platform=tiktok&user=' . rawurlencode(up_profile($cfg, (string)$cid)), $cfg['key']);
+-    if (!isset($dbg['_read'])) $dbg['_read'] = ['status' => $st, 'body' => substr((string)$raw, 0, 1500)];
++  foreach ($found as $key => $m) { $o = $D['creators'][$m['cid']]['org'][$key] ?? null; $at = $o ? strtotime((string)$o['at']) : 0;
++    if ($at < time() - 6 * 3600) $todo[$key] = $at; }
++  asort($todo); $todo = array_slice($todo, 0, 25, true); $got = [];
++  foreach (array_keys($todo) as $key) { $m = $found[$key]; $cid = $m['cid'];
++    [$st, $j, $raw] = up_http('GET', '/uploadposts/post-analytics?platform_post_id=' . rawurlencode($m['id']) . '&platform=' . $m['pl'] . '&user=' . rawurlencode(up_profile($cfg, $cid)), $cfg['key']);
++    if (!isset($dbg['_read ' . $m['pl']])) $dbg['_read ' . $m['pl']] = ['status' => $st, 'body' => substr((string)$raw, 0, 1500)];
+     if ($st !== 200 || !is_array($j)) continue;
+-    $t = $j['platforms']['tiktok'] ?? []; $pm = $t['post_metrics'] ?? null; if (!is_array($pm) || !isset($pm['views'])) continue;
+-    $url = (string)($t['post_url'] ?? $found[$cid][$id]['url'] ?? '');
+-    $h = strtolower(ltrim((string)$D['creators'][$cid]['tt'], '@'));
+-    if ($url === '' || stripos($url, '/@' . $h . '/') === false) continue;   // only videos on the creator's own account
+-    $got[$cid][$id] = ['v' => (int)$pm['views'], 'url' => $url, 'date' => (string)($j['post']['upload_timestamp'] ?? $found[$cid][$id]['date'] ?? '')];
++    $t = $j['platforms'][$m['pl']] ?? []; $pm = $t['post_metrics'] ?? null; if (!is_array($pm) || !isset($pm['views'])) continue;
++    $url = (string)($t['post_url'] ?? $m['url']);
++    if ($m['pl'] === 'tiktok') { $h = strtolower(ltrim((string)$D['creators'][$cid]['tt'], '@'));
++      if ($url === '' || stripos($url, '/@' . $h . '/') === false) continue; }   // only videos on the creator's own account
++    $got[$cid][$key] = ['v' => (int)($pm['crossposted_views'] ?? $pm['views']), 'url' => $url, 'date' => (string)($j['post']['upload_timestamp'] ?? $m['date'])];
+   }
+   @file_put_contents(pd_dir() . '/creator-org-debug.json', json_encode(['at' => date('c'), 'calls' => $dbg], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+   if ($got) store_update('creators', function (&$d) use ($got) {
+     foreach ($got as $cid => $vids) { if (!isset($d['creators'][$cid])) continue;
+-      foreach ($vids as $id => $x) { $o = $d['creators'][$cid]['org'][$id] ?? null;
+-        $d['creators'][$cid]['org'][$id] = ['v' => max((int)($o['v'] ?? 0), $x['v']), 'at' => date('c'), 'url' => $x['url'], 'date' => $x['date'] ?: ($o['date'] ?? '')]; } }
++      foreach ($vids as $key => $x) { $o = $d['creators'][$cid]['org'][$key] ?? null;
++        $d['creators'][$cid]['org'][$key] = ['v' => max((int)($o['v'] ?? 0), $x['v']), 'at' => date('c'), 'url' => $x['url'], 'date' => $x['date'] ?: ($o['date'] ?? '')]; } }
+   });
+-  return 'TikTok account videos read: ' . array_sum(array_map('count', $got)) . ' of ' . count($todo) . '.';
++  return 'account videos read: ' . array_sum(array_map('count', $got)) . ' of ' . count($todo) . ' (' . count($found) . ' found).';
+ }
+-/** All-time views per creator: ['ig' => n, 'tt' => n, 'org' => videos counted that the portal did not post]. Instagram from the portal's
+- *  posts; TikTok from every video on the account (portal posts matched by TikTok id, the higher reading wins). */
++/** All-time views per creator: ['ig' => n, 'tt' => n, 'org' => videos counted that the portal did not post, 'org_ids' => key => views].
++ *  Every video on the accounts; portal posts are matched by platform id and the higher reading wins. */
+ function cr_pv_totals(array $D, string $cid): array {
+-  $t = ['ig' => 0, 'tt' => 0, 'org' => 0, 'org_ids' => []]; $tt = []; $pending = false;
++  $t = ['ig' => 0, 'tt' => 0, 'org' => 0, 'org_ids' => []]; $by = []; $pending = ['ig' => false, 'tt' => false];
+   foreach ($D['posts'] as $p) { if ($p['creator'] !== $cid || ($p['status'] ?? '') !== 'posted') continue;
+-    $t['ig'] += (int)($p['pv']['ig'] ?? 0); $v = (int)($p['pv']['tt'] ?? 0);
+-    if (!empty($p['tt_id'])) $tt[$p['tt_id']] = max($tt[$p['tt_id']] ?? 0, $v); else $t['tt'] += $v;
+-    if (in_array('tt', (array)($p['platforms'] ?? []), true) && !empty($p['up_req']) && !array_key_exists('tt_id', $p)) $pending = true; }
+-  if (!$pending) foreach (($D['creators'][$cid]['org'] ?? []) as $id => $o) { if (!isset($tt[$id])) { $t['org']++; $t['org_ids'][$id] = (int)$o['v']; } $tt[$id] = max($tt[$id] ?? 0, (int)$o['v']); }   // wait until every portal post's id is known so nothing counts twice
+-  $t['tt'] += array_sum($tt);
++    foreach (['ig', 'tt'] as $k) { $v = (int)($p['pv'][$k] ?? 0);
++      if (!empty($p[$k . '_id'])) $by["$k:" . $p[$k . '_id']] = max($by["$k:" . $p[$k . '_id']] ?? 0, $v); else $t[$k] += $v;
++      if (in_array($k, (array)($p['platforms'] ?? []), true) && !empty($p['up_req']) && !array_key_exists($k . '_id', $p)) $pending[$k] = true; } }
++  foreach (($D['creators'][$cid]['org'] ?? []) as $key => $o) { $k = substr($key, 0, 2);
++    if (!isset($pending[$k]) || $pending[$k]) continue;   // wait until every portal post's id is known so nothing counts twice
++    if (!isset($by[$key])) { $t['org']++; $t['org_ids'][$key] = (int)$o['v']; } $by[$key] = max($by[$key] ?? 0, (int)$o['v']); }
++  foreach ($by as $key => $v) $t[substr($key, 0, 2)] += $v;
+   return $t;
+ }
+ 
+--- a/portal/creators.php
++++ b/portal/creators.php
+@@ -331,7 +331,7 @@
+               . '<div class="stat"><span>Clips tracked</span><b>' . ($clips + ($org = cr_pv_totals($D, (string)$cid)['org'])) . '</b>' . ($org ? '<small style="display:block;opacity:.75;font-size:12px">incl. ' . $org . ' posted outside the portal</small>' : '') . '</div>'
+               . '<div class="stat"><span>Posted this week</span><b>' . $postedWk . '</b></div></div>'
+               . '<p class="hint" style="margin:6px 0 10px"><b style="color:#31C971">● Live</b> · ' . ($ago === null ? 'view history starts with the next hourly update' : 'views updated ' . ($ago < 1 ? 'just now' : ($ago < 120 ? $ago . ' min ago' : round($ago / 60) . ' h ago')))
+-              . ' · new posts are re-checked every hour, older ones every 3 hours; TikTok videos posted outside the portal count too</p>'; })()
++              . ' · new posts are re-checked every hour, older ones every 3 hours; videos posted outside the portal (TikTok and Instagram) count too</p>'; })()
+         . '<div class="stats pstats cr-stats"><div class="stat"><span>IG followers</span>' . $num('ig_f') . '</div><div class="stat"><span>TikTok followers</span>' . $num('tt_f') . '</div>'
+         . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid);   // sales on every creator card (Joseph, 2026-12-02)
+             return '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
