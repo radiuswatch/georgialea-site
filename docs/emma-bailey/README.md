@@ -106,3 +106,18 @@ Stop and ask again only if the total would go over the approved amount.
   the crayon out loud each time she picks one ("Yellow, like sunshine!", "Blue!").
 - **The book talks to her:** the book's voice must come FROM the book: the page glows and pulses with each word, Emma's
   mouth stays closed, she looks up surprised and listens. Never staged like she is reading the words aloud.
+
+## Emma's voice (Joseph 2026-12-04)
+- **Emma's real voice = the FIRST parent ad** (Higgsfield job d40489fc, American girl). Episode 1's Emma sounds British: wrong.
+- Voice sample: Higgsfield media 59ad5db9-cc50-46c9-8ba1-e3d2400fe6fe (`emma-voice-us.mp3`, cut from that ad). The book's voice
+  sample: 482a965f-092f-4584-b12f-9a56def39924 (from Episode 1 clip 2). Attach them as `audio_references` to EVERY clip
+  where Emma or the book speaks, and say in the prompt "in Emma's voice from audio reference N".
+- Parent ad v3 (6d55c1fe, Episode 1 sample) is the wrong voice; the first ad's voice is right.
+
+## Checklist for every new episode (from Joseph's Episode 1 notes)
+1. Voice samples attached to every speaking clip (above); listen-check each clip against the first parent ad.
+2. Each clip continues from the one before (video_extension / last frame), and joins are smoothed (audio crossfade, 0.3 s blend).
+3. Emma says the color out loud every time she picks a crayon.
+4. When the book speaks, the book reads to Emma: page glows and pulses, Emma's mouth closed, she listens.
+5. End card text never zooms; only the picture moves.
+6. Opener sing-along 30 s; Evie's line after the song; Emma colors at least one page and looks into the camera to talk to kids.
