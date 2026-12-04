@@ -51,6 +51,9 @@ Stop and ask again only if the total would go over the approved amount.
   YouTube title = the caption's first line without hashtags, max 100; full caption as description; public; AI disclosure
   `containsSyntheticMedia`; optional `yt_playlist` on a post adds it to a playlist). Backups in `site-backups/`
   `creator-poster-2026-12-04-before-youtube*.php` and `creators-php-2026-12-04-before-youtube*.php`.
+  Fix the same day: the YouTube block had been put between `if ($video)` and its `else`, which sent every non-YouTube
+  video post (TikTok, Instagram) to `/upload_photos` ("Photo files or URLs are required"). The YouTube block now comes
+  after the whole if/else. Backup: `site-backups/creator-poster-2026-12-04-before-video-else-fix.php`.
 - Upload-Post has no YouTube Premiere field: a scheduled episode simply goes public at its time. For the countdown card,
   set "Premiere" on the video in YouTube Studio.
 - "Made for kids" is Joseph's call per video (default sent: not made for kids).
