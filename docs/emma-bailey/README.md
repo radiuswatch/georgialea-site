@@ -39,7 +39,7 @@ Stop and ask again only if the total would go over the approved amount.
 ## Emma talks to the kids (Joseph, 2026-12-04)
 - When Emma speaks to the kids watching ("Will you help me color our way home? Grab your crayons: page one!"), she looks
   straight into the camera, as if she sees them. Every episode ends this way ("Grab your crayons, everybody. Page two!").
-- Trailer v9 swaps that line for a 5 s to-camera clip (35 credits, Go 35). The sing-along now plays over moving footage
+- Trailer v9 (Higgsfield media c10b1bd6-2fa3-4b0b-95d6-b33004b74bd8, 114.9 s) swaps that line for a 5 s to-camera clip (35 credits, Go 35); the episode resumes at 67.90 s so "page one" is not said twice. The sing-along now plays over moving footage
   from the trailer clips (`sing/build_moving.py`), not still cards.
 
 ## Where it is published
