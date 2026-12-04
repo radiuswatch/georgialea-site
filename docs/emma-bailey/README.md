@@ -27,7 +27,7 @@ Stop and ask again only if the total would go over the approved amount.
   (9.6 s, song 20.4-30 s, "Get your coloring book at appplanetusa.com/doglovers/store"). No AI label on the video (Joseph marks it on the platform).
 - Bailey: white curly coat with brown patches, red collar. The book: thin notebook-size green coloring book titled
   "The Magic Book" in gold letters.
-- Higgsfield media id 9d0b6b7f-839b-4f03-99fc-375d50aece62. Cost: 25 credits pictures + 490 credits clips
+- Higgsfield media id 65a0264c-09c8-4103-bd74-38b0e7373102 (trailer with store address). Cost: 25 credits pictures + 490 credits clips
   (Higgsfield returned about 175 credits cashback on the clips).
 
 ## Episode format (Joseph, 2026-12-04)
