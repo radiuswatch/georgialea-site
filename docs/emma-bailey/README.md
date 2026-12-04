@@ -125,3 +125,8 @@ Stop and ask again only if the total would go over the approved amount.
 4. When the book speaks, the book reads to Emma: page glows and pulses, Emma's mouth closed, she listens.
 5. End card text never zooms; only the picture moves.
 6. Opener sing-along 30 s; Evie's line after the song; Emma colors at least one page and looks into the camera to talk to kids.
+- **Lesson (2026-12-04): seedance `video_edit` does NOT change a voice.** Tried on Episode 1 clips 01/03/04/05/06 with Emma's
+  voice as an audio reference (Go 483): the picture stayed identical but the speech came back the same as before
+  (0.94-0.97 correlation with the old audio, same pitch). Never use video_edit for a voice change. What does work: a new
+  clip (omni_reference or video_extension) with the voice sample attached (the parent ad and the 3 Episode 1 remakes).
+  Check every voice fix by comparing the speech with the old file before building.
