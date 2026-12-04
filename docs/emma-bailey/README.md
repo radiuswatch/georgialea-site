@@ -57,3 +57,15 @@ Stop and ask again only if the total would go over the approved amount.
 - Upload-Post has no YouTube Premiere field: a scheduled episode simply goes public at its time. For the countdown card,
   set "Premiere" on the video in YouTube Studio.
 - "Made for kids" is Joseph's call per video (default sent: not made for kids).
+
+## To do (Joseph, 2026-12-04)
+1. **Parent call-to-action ad:** Emma looks into the camera and talks to the parents, along the lines of: "Hey parents, what
+   are you waiting for? The series starts soon! Get your Magic Coloring Book now so your little ones are ready to color
+   along with me. I really want to get home, and we need your help!" (wording can be improved; #ad; no prices; series look
+   and voice; 720p). Joseph picks the Episode 1 release date first, so the ad builds excitement and gives parents time to
+   buy the book.
+2. **Countdown on the store page:** once Joseph has the date, add a countdown to the Dog Lovers store page (and the Magic
+   Book item). Pick the release time for when most kids are home from school and practices: proposed Friday 7:00 PM ET
+   (4:00 PM PT), or Saturday 10:00 AM ET as the weekend-morning option.
+- Print copies until Amazon is live: `docs/creator-books/magic-book/out/print/` (FedEx settings in that README).
+  Joseph is getting the real FedEx price; then make a parent note with the exact cost and settings for self-printing.
