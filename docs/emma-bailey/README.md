@@ -112,7 +112,11 @@ Stop and ask again only if the total would go over the approved amount.
 - Voice sample: Higgsfield media 59ad5db9-cc50-46c9-8ba1-e3d2400fe6fe (`emma-voice-us.mp3`, cut from that ad). The book's voice
   sample: 482a965f-092f-4584-b12f-9a56def39924 (from Episode 1 clip 2). Attach them as `audio_references` to EVERY clip
   where Emma or the book speaks, and say in the prompt "in Emma's voice from audio reference N".
-- Parent ad v3 (6d55c1fe, Episode 1 sample) is the wrong voice; the first ad's voice is right.
+- **The British-sounding voice is banned for good** (Joseph 2026-12-04: "remove the British voice all together so we don't use
+  it ever again"). Never use: sample 40c52e02-d7fa-4b66-b7c5-bb30bc05d1df, parent ad v3 6d55c1fe-60d8-4457-be65-4d0b03121163,
+  clip job ecd9065e-8d59-4b72-b673-9c287396f1d0, or any old Episode 1 file (`emma-bailey-ep1*.mp4` before the voice fix).
+  The sandbox files were deleted; the old Episode 1 files are deleted once the fixed episode is built. Never describe Emma's
+  voice in words only; always attach sample 59ad5db9.
 
 ## Checklist for every new episode (from Joseph's Episode 1 notes)
 1. Voice samples attached to every speaking clip (above); listen-check each clip against the first parent ad.
