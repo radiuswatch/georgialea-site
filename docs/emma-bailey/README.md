@@ -17,6 +17,8 @@ Bailey barks at it, and Emma finds the magic coloring book.
 
 `theme/`: the sung series theme ("Grab your crayons, here we go! … Emma and Bailey! Color the way!"), 4 versions
 (ElevenLabs Music v2.5, 17.44 credits, Go 17 on 2026-12-04). The picked version opens every episode; its chorus closes it.
+`theme/hiphop-1-laid-back.mp3`, `hiphop-2-high-energy.mp3`, `hiphop-3-old-school.mp3`: the same theme words as kid-friendly
+hip hop, 30 s each (ElevenLabs Music v2.5, Go 13 on 2026-12-04). Sent to Joseph; not used anywhere yet.
 
 ## Approvals (Joseph, 2026-12-04)
 One "Go" for an episode covers the whole episode: pictures, small picture fixes, clips and the finished film.
