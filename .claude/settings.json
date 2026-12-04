@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git push origin HEAD:main)"
+      "Bash(git push origin HEAD:main)",
+      "Bash(curl * https://d2ol7oe51mr4n9.cloudfront.net/*)"
     ]
   }
 }
