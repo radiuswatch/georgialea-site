@@ -327,3 +327,14 @@ Scripts: Higgsfield sandbox `~/ep2/prod/` (Ep2) and `~/ep3/prod/` (Ep3: mk.py, o
 Page 5 drawing 4a4b1fc3, page 6 drawing d608dffb, pond location c6be9b66. Unplanned: at the end of clip 13 Bailey
 swims with the ducks (kept). Episode 3 v1: media 8c8fe86a-a0d0-44a0-a817-07765edff54c, 6:31, -16.7 LUFS.
 Waiting for Joseph's sign-off.
+
+**Episode 3 FINAL = v1** (Joseph, 2026-12-05: "That looks great episode 3 done").
+
+## RULE: The Magic Book page plan, 24 pages (Joseph, 2026-12-05)
+"11 for the episodes, 11 of the same episode pages left blank so the kids can color them however they like, two pages
+with large images of Emma and Bailey to color."
+- **Pages 1-11: the story pages**, in episode order, the same drawings Emma colors on screen.
+- **Pages 12-22: the same 11 drawings again, left blank**, for the kids to color in any colors they like.
+- **Pages 23-24: two big full-page pictures of Emma and Bailey** to color.
+The story ends on page 11, so each remaining episode colors exactly two pages: Ep4 colors pages 6-7, Ep5 colors
+pages 8-9, Ep6 colors pages 10-11 (the finale).
