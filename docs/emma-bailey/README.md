@@ -81,6 +81,14 @@ Stop and ask again only if the total would go over the approved amount.
   Keep a running list of good scenes per episode as each one is made. KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
   110 pages (third-party figure, check KDP's calculator), so at $9.99 Joseph makes about $3.15 per sale.
 
+## Episode flow: peek, journey, ask (Joseph, 2026-12-05)
+- "Start having her open the book up after each clue has been completed to see the photo of what the next clue is, then
+  they walk a bit more until she sees the next clue, then opens the book again and it asks her what color will she choose."
+- Every episode: (1) open on last episode's question: Emma answers, grabs the crayon from the box, colors, the magic
+  solves the obstacle; (2) she opens the Magic Book and the next page shows a drawing of the next place; (3) they walk
+  and adventure through Berry Woods until they find that real place; (4) she opens the book again and it asks
+  "What color will ...?" and the episode ends there (cliffhanger rule).
+
 ## Emma talks to the kids (Joseph, 2026-12-04)
 - When Emma speaks to the kids watching ("Will you help me color our way home? Grab your crayons: page one!"), she looks
   straight into the camera, as if she sees them. (Episodes used to end with "Grab your crayons, everybody. Page two!";
