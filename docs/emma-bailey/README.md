@@ -258,3 +258,9 @@ Stop and ask again only if the total would go over the approved amount.
 - Length 6:07, -16.5 LUFS. Video: media 482de8c9-bde7-4a05-a8e6-10ad0233ad94.
 - Joseph (2026-12-05): the series ends up as 6 of these, later joined in pairs into 3 full episodes
   (1+2, 3+4, 5+6); he'll say how to join them once all are done.
+
+## Sparkle eyes (Joseph, 2026-12-05)
+"Keep using them, it's a great effect when something is changing like that." When magic changes something
+(the bridge fixing itself, flowers waking up, animals filling with color), Emma's eyes catch golden sparkles
+from the magic for a beat while she reacts. Write it into every magic-change shot:
+"Emma's eyes reflect sparkling golden magic light for a moment, full of wonder."
