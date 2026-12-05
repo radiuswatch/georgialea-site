@@ -57,8 +57,8 @@ Stop and ask again only if the total would go over the approved amount.
 - One clue per episode: 11 story ("pathway") pages, one per episode, finished at Episode 11.
 - Plus 9 "color on your own" pages using scenes from the episodes (the old house, the berry bush, the trees, the storm
   cloud, etc.). Proposed list awaiting Joseph's OK, see chat 2026-12-05.
-- Book = title page + "This book belongs to" page + 11 story pages + 9 bonus pages = 22 designs, one per sheet
-  (blank backs so markers don't bleed) = about 44 pages. KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
+- Joseph: "20 pages, 11 clue pages and 9 additional pages." No extra title or "belongs to" pages; the front cover is
+  separate. 20 designs, one per sheet (blank backs so markers don't bleed) = 40 printed pages (KDP minimum is 24). KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
   110 pages (third-party figure, check KDP's calculator), so at $9.99 Joseph makes about $3.15 per sale.
 
 ## Emma talks to the kids (Joseph, 2026-12-04)
