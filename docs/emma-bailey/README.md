@@ -339,3 +339,20 @@ with large images of Emma and Bailey to color."
 This replaces the earlier plan of scene pages 12-24.
 The story ends on page 11, so each remaining episode colors exactly two pages: Ep4 colors pages 6-7, Ep5 colors
 pages 8-9, Ep6 colors pages 10-11 (the finale).
+
+## Episode 4 "The Rainbow Falls": script approved, waiting for Go (2026-12-05)
+Joseph approved the outline and added the ball game; production waits for his "Go 2248" (2240 clips + ~8 pictures).
+1 by the grey rowboat, box beside, "Red!" / "Grab your crayons, everybody... page six!" · 2 "Red for the boat...
+yellow for the oars!" · 3 book: "Well done, Emma. Now... row across." · 4 real boat turns red, oars yellow, sparkle
+eyes, "Bailey, our boat is brand new!" · 5 rowing, swans/ducks circle them, "Row, row, row!" · 6 far bank, "Bye,
+ducks! Thank you!" · 7 sits, page 7 (rainbow over waterfall) "Page seven... a rainbow!", closes, "Let's go find it,
+Bailey!" · 8 meadow walk, three balls purple/red/green, "Ooh, look! Three balls!" · 9 sits, "Let's take a break,
+Bailey." "Bailey, get the red ball!" fetch, "Good girl!" · 10 "Now the purple one!" fetch, "Now the green one!"
+fetch, hug "You're the best, Bailey!" · 11 rushing water, grey misty waterfall, no rainbow, "Just like the
+picture... but where's the rainbow?" · 12 book: "Page seven, Emma. What color are you going to use?" "Red!" + grab
+your crayons page seven · 13 colors rainbow red/orange/yellow/green/blue/purple, book "Well done, Emma. Now... look
+up." · 14 real rainbow in exactly those colors, sparkle eyes, "Bailey, a real rainbow!" · 15 peek page 8 (hot air
+balloon) "Page eight... a balloon!", close, grey balloon in a nearby field, "There it is!" · 16 sits, book: "Page
+eight, Emma. What color are you going to use?" -> cliffhanger.
+Pictures first (single photos for OK): page 7 drawing, page 8 drawing, grey-mist waterfall without rainbow, field
+with grey hot air balloon.
