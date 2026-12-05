@@ -396,3 +396,21 @@ character speaks TO someone, keep both fully in frame for the whole line.
 Episode 4 v4 (2026-12-05): media a65d7ffa-0e9f-402a-bedd-d0064c14e539, 7:12, sync-padded assembly (asm3.py). Clip 18
 remade silent (Go 140, job e7cc68eb): camera in front of Emma, page glowing, mouth closed; the book's line
 (bookline18.wav cut from job 518fc05a at 5.8-10.6 s) laid over it at 5.6 s. Awaiting Joseph's sign-off.
+
+## RULE: speaking and mouth sync right the first time (Joseph, 2026-12-05)
+"Let's make sure those past issues don't come back up; focus on the speaking and mouth timing right the first time."
+From Episode 5 on, every clip is built and checked like this:
+1. **Emma speaks only in front shots**: close or medium-close, front or three-quarter front, mouth well lit and big
+   enough to read. Never while turned away, far away, walking in a wide shot or from behind. One short line per shot,
+   with exact start/end seconds, "lips open and close on every syllable", and a closed mouth when she isn't talking.
+2. **The book never speaks inside a generated clip.** Book-reading clips are generated silent (Emma listening, mouth
+   closed, camera in front of her, page glowing); the book's line is laid over in assembly from a clean book-voice
+   recording. No mouth can move to the book's words.
+3. **No voice descriptions in prompt text** (they get spoken); only the words in quotes are dialogue.
+4. **Episode clips are 20 s 1080p, paid from Seedance cashback**, downscaled to 720p in assembly. (Cashback pays
+   1080p Seedance only; 720p goes to regular credits.)
+5. **QA before Joseph sees anything**: per clip, faster_whisper word timings + mouth-crop strip + sync.py correlation
+   on every Emma line; anything more than 2 frames off, a mouth moving during silence, or a stray word is remade or
+   fixed before assembly.
+6. **Assembly**: every segment's audio padded to its exact video length; after building, measure audio-vs-video
+   offset at the start, middle and end of the episode (must stay within 2 frames).
