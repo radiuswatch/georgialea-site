@@ -52,6 +52,11 @@ Stop and ask again only if the total would go over the approved amount.
   end credits roll, then the end card (www.doglovers.space).
 - The next episode starts with that clue: Emma answers, grabs the crayon, "Grab your crayons, everybody. Page N!", and colors.
 - Episode 1 re-cut: story ends at 2:07 (Emma kneeling at the broken bridge, book glowing), before "Blue!" at 2:08.
+- Episode 1 re-cut v2 (2026-12-05, 159.5 s): Higgsfield media 74c1e80a-7d67-4036-bff9-f21690ab344f. Freeze + "To Be
+  Continued..." + Evie narrator (seed_audio preset 7a6845a2, job 3994047b) + 12 s credits roll + original end card.
+  The three old plain-crayon-tray shots now show the Emma & Bailey crayon box (seedance clips 10dc652c = 0:00 red crayon
+  grab, 5adc5f9c = 0:25 book + box, d9c44ee3 = 0:36 yellow crayon). The sing-along intro is reused in every episode: use
+  these replacement shots there too (the old source clips 05.mp4@13.4 and 04.mp4@13.4 show the plain tray).
 
 ## The Magic Book page plan (Joseph, 2026-12-05)
 - One clue per episode: 11 story ("pathway") pages, one per episode, finished at Episode 11.
