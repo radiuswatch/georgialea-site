@@ -246,3 +246,15 @@ Stop and ask again only if the total would go over the approved amount.
   (0.94-0.97 correlation with the old audio, same pitch). Never use video_edit for a voice change. What does work: a new
   clip (omni_reference or video_extension) with the voice sample attached (the parent ad and the 3 Episode 1 remakes).
   Check every voice fix by comparing the speech with the old file before building.
+
+## Episode 2 "The Lantern in the Fog" v1 (2026-12-05, Go 2240)
+- 16 clips x 20 s (seedance_2_5 omni_reference, 720p), jobs in Higgsfield sandbox `~/ep2/prod/jobs.json`;
+  prompts built by `~/ep2/prod/mk.py`, assembly by `~/ep2/prod/asm.py` (+ `asm2.py` resume).
+- Order: sing-along opener (Ep1 v4 first 27 s + new title card "Episode 2 / The Lantern in the Fog") ->
+  recap (Ep1 v4 111-127.67 s) -> clips 1-16 (0.3 s crossfades) -> freeze on Emma thinking -> "To Be Continued"
+  + Evie -> rolling credits ("Episode 2") -> 1 s crossfade -> book+box end card.
+- Trims: clip 2 cut at 16.5 s (page turned into a full-color painting after that), clip 4 starts at 2 s,
+  clip 16 freezes at 15.5 s right after "Page four, Emma. What color are you going to use?".
+- Length 6:07, -16.5 LUFS. Video: media 482de8c9-bde7-4a05-a8e6-10ad0233ad94.
+- Joseph (2026-12-05): the series ends up as 6 of these, later joined in pairs into 3 full episodes
+  (1+2, 3+4, 5+6); he'll say how to join them once all are done.
