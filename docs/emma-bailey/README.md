@@ -44,9 +44,19 @@ Stop and ask again only if the total would go over the approved amount.
 - Each episode Emma colors at least one page, and the page helps them on their way home. Proposed: ~2 min story
   (~860 credits at 720p), ending on the next blank page.
 
+## Cliffhanger ending (Joseph, 2026-12-05)
+- "She should never do the next clue and it ends; the next clue should start at the beginning of the next episode."
+- An episode ends the moment the book asks the next question (e.g. "Page two, Emma, what colors will carry you across?").
+  Emma never answers it, picks a crayon or colors in that episode.
+- Ending: freeze on that frame, "To Be Continued…" fades in (no zoom), a narrator asks "What will Emma and Bailey do now?",
+  end credits roll, then the end card (www.doglovers.space).
+- The next episode starts with that clue: Emma answers, grabs the crayon, "Grab your crayons, everybody. Page N!", and colors.
+- Episode 1 re-cut: story ends at 2:07 (Emma kneeling at the broken bridge, book glowing), before "Blue!" at 2:08.
+
 ## Emma talks to the kids (Joseph, 2026-12-04)
 - When Emma speaks to the kids watching ("Will you help me color our way home? Grab your crayons: page one!"), she looks
-  straight into the camera, as if she sees them. Every episode ends this way ("Grab your crayons, everybody. Page two!").
+  straight into the camera, as if she sees them. (Episodes used to end with "Grab your crayons, everybody. Page two!";
+  since 2026-12-05 that line opens the NEXT episode instead, see "Cliffhanger ending" below.)
 - Trailer v9 (Higgsfield media c10b1bd6-2fa3-4b0b-95d6-b33004b74bd8, 114.9 s) swaps that line for a 5 s to-camera clip (35 credits, Go 35); the episode resumes at 67.90 s so "page one" is not said twice. The sing-along now plays over moving footage
   from the trailer clips (`sing/build_moving.py`), not still cards.
 
