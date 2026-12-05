@@ -63,7 +63,9 @@ Stop and ask again only if the total would go over the approved amount.
 - Joseph OK'd 24 inside pages (2026-12-05): "the first 11 are clue pages". Order: clue pages 1-11 first, then 9 bonus
   scene pages, then the extra pages (open question: title page in front, as the book in the show has one).
 - Final (Joseph, 2026-12-05): "After 11 clue pages the remaining pages are from the scenes." Pages 1-11 = clue pages,
-  pages 12-24 = 13 scene pages from the episodes. No title / belongs-to / watch / draw pages. KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
+  pages 12-24 = 13 scene pages from the episodes. No title / belongs-to / watch / draw pages.
+- Scene pages 12-24 are picked from ALL 11 episodes once they are finished (Joseph, 2026-12-05), not from Episode 1 only.
+  Keep a running list of good scenes per episode as each one is made. KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
   110 pages (third-party figure, check KDP's calculator), so at $9.99 Joseph makes about $3.15 per sale.
 
 ## Emma talks to the kids (Joseph, 2026-12-04)
