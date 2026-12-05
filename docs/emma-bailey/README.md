@@ -60,6 +60,8 @@ Stop and ask again only if the total would go over the approved amount.
 - Episode 1 re-cut v3 (2026-12-05): Higgsfield media 114dc7cb-5c38-4d08-a0bd-844ff0f83659. End card rebuilt on the
   book + crayon box set background (emma-parents-cta/card-bg.png, "Color along with / Emma & Bailey!", zoom 1.04, text
   still). Joseph loves the rolling credits: keep them in every episode.
+- Episode 1 re-cut v4 (2026-12-05): Higgsfield media 8eebbfbb-b91d-426e-b6bd-6ca328793f4a. Credits now crossfade (1 s)
+  into the end card instead of cutting to black (Joseph: "it jumps a bit"). Use a crossfade there in every episode.
 
 ## The Magic Book page plan (Joseph, 2026-12-05)
 - One clue per episode: 11 story ("pathway") pages, one per episode, finished at Episode 11.
