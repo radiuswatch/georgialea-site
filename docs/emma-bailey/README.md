@@ -57,6 +57,9 @@ Stop and ask again only if the total would go over the approved amount.
   The three old plain-crayon-tray shots now show the Emma & Bailey crayon box (seedance clips 10dc652c = 0:00 red crayon
   grab, 5adc5f9c = 0:25 book + box, d9c44ee3 = 0:36 yellow crayon). The sing-along intro is reused in every episode: use
   these replacement shots there too (the old source clips 05.mp4@13.4 and 04.mp4@13.4 show the plain tray).
+- Episode 1 re-cut v3 (2026-12-05): Higgsfield media 114dc7cb-5c38-4d08-a0bd-844ff0f83659. End card rebuilt on the
+  book + crayon box set background (emma-parents-cta/card-bg.png, "Color along with / Emma & Bailey!", zoom 1.04, text
+  still). Joseph loves the rolling credits: keep them in every episode.
 
 ## The Magic Book page plan (Joseph, 2026-12-05)
 - One clue per episode: 11 story ("pathway") pages, one per episode, finished at Episode 11.
