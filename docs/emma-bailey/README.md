@@ -136,6 +136,11 @@ Stop and ask again only if the total would go over the approved amount.
 - Parent ad v4 FINAL candidate (2026-12-05): media 8261c186-5cd4-4721-ac62-ac2f493f7456 (clip 857d91f7 + end card outro3 with
   the book + box set, 34.0 s). Joseph: not posting until the Amazon listing with the book is set up. Open point: at the end of
   the slow zoom the box is cut at the right edge and sits under the bottom text line.
+- Parent ad v5 (2026-12-05): media 53b7149a-2a86-4d0d-b07f-50689afd59d5. End card: book left + box right inside the middle band
+  (seedream job 970a5ff1-26bd-40d8-b551-357d76f7ff60, Go 2), zoom reduced to 1.04 so nothing reaches the edges (outro4.mp4).
+  Lip sync: Joseph saw the words "off just a bit"; frame-by-frame check showed the mouth ~0.1 s behind the voice from "Get your
+  Magic Coloring Book" on (the first half was in sync), so the voice after 8.30 s (pause before "Get") is delayed 83 ms.
+  Automatic sync measures were noisy on this clip (head moves, book lift); the per-word mouth strip was the reliable check.
 - Parent ad v4 (job 857d91f7, 20 s, Go 140, 2026-12-05) was already rendering without the box; Joseph chose to keep it.
   Script: "Hey parents! It's me, Emma, and Bailey! Our show starts Friday, February fifth! What are you waiting for? Get your
   Magic Coloring Book now, so your little ones can color along with me. Bailey and I really want to get home, and we need your
