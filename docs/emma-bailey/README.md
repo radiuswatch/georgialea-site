@@ -384,3 +384,7 @@ xfade/acrossfade, and check `ffprobe` audio vs video durations of the body (must
 re-check it if Joseph reports drift there.) Fix for (2): clip 18 remade (Go 140, job 518fc05a): while the book speaks
 the camera is over her shoulder on the glowing page (her face not in shot), then a close-up of her thinking, lips closed.
 Episode 4 v3 = asm3.py (padded segments, new r18).
+RULE (Joseph, 2026-12-05): when the book reads, the camera is ALWAYS in front of Emma (front or three-quarter front:
+her face, the glowing page and her CLOSED mouth all visible). Never a shot from behind or over her shoulder for the
+book's lines; stay consistent across episodes. Technique when the model keeps moving her mouth: generate the
+book-reading clip with no speech at all (Emma silently listening), then lay the book's line (book voice) over it in assembly.
