@@ -62,6 +62,9 @@ Stop and ask again only if the total would go over the approved amount.
   still). Joseph loves the rolling credits: keep them in every episode.
 - Episode 1 re-cut v4 (2026-12-05): Higgsfield media 8eebbfbb-b91d-426e-b6bd-6ca328793f4a. Credits now crossfade (1 s)
   into the end card instead of cutting to black (Joseph: "it jumps a bit"). Use a crossfade there in every episode.
+- **Episode 1 FINAL = re-cut v4** (Joseph 2026-12-05: "You nailed it episode one is done"):
+  https://d2ol7oe51mr4n9.cloudfront.net/user_3FpkgcX2ClS1uZpslnzuCqE4l4r/8eebbfbb-b91d-426e-b6bd-6ca328793f4a.mp4
+  (replaces the earlier final 2d97c2c5).
 
 ## The Magic Book page plan (Joseph, 2026-12-05)
 - One clue per episode: 11 story ("pathway") pages, one per episode, finished at Episode 11.
