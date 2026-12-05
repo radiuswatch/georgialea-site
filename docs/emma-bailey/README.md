@@ -372,3 +372,7 @@ crayon at a time, max two colors per 20 s clip, each color said aloud.
 Fix plan: remake clips 5-6 (old grey boat) + waterfall/balloon part as 8 clips (stand and look, sit to color with box
 beside her, "Grab your crayons" to the lens, 3 slow coloring clips); frame-by-frame lip-sync check on kept clips.
 Waiting for "Go 1400".
+Episode 4 v2 (Go 1400 + Joseph's 500-credit top-up): media 57d4085e-b672-4875-953f-4db55ab76d34, 7:12, -16.8 LUFS,
+18 clips. Remade: 5-6 (clean pond ref 6e6a1c07, no old boat), waterfall/balloon part as 8 clips (stand and look at
+the place; "Grab your crayons... page seven!" to the lens; rainbow colored two colors per clip). Book's stray words
+muted again ("Now open the door", r15 15.2-16.8 s). Lip sync on kept clips checked (clip 1 within a frame).
