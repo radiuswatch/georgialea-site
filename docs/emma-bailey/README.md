@@ -88,6 +88,8 @@ Stop and ask again only if the total would go over the approved amount.
   solves the obstacle; (2) she opens the Magic Book and the next page shows a drawing of the next place; (3) they walk
   and adventure through Berry Woods until they find that real place; (4) she opens the book again and it asks
   "What color will ...?" and the episode ends there (cliffhanger rule).
+- Length (Joseph, 2026-12-05): "We don't have to be trying to keep it so short." Episodes can run 4-5 minutes; give the
+  coloring, the journey and the fun moments room to breathe instead of squeezing the story into ~2 minutes.
 
 ## Emma talks to the kids (Joseph, 2026-12-04)
 - When Emma speaks to the kids watching ("Will you help me color our way home? Grab your crayons: page one!"), she looks
