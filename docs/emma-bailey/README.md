@@ -414,3 +414,11 @@ From Episode 5 on, every clip is built and checked like this:
    fixed before assembly.
 6. **Assembly**: every segment's audio padded to its exact video length; after building, measure audio-vs-video
    offset at the start, middle and end of the episode (must stay within 2 frames).
+
+## Episode 5 "The Rainbow Balloon" (script OK + lighthouse page 9, Joseph 2026-12-05)
+14 clips at 1080p (cashback-paid; tightened from 16 to fit the 4,556 cashback). Sandbox ~/ep5/prod (mk.py clip 1,
+mk2.py clips 2-14, jobs.txt, shift.py for per-line audio nudges). Start frame 829b9874 (end of Ep4). Pictures: page 9
+5d4db348, island d784f90b, sky view 53d4b44d (lighthouse grey; first try f2c554fb had a red lighthouse), rainbow
+balloon 3ccd3575. Book lines made clean with seed_audio from the book sample 482a965f (jobs 18632ea8 "Well done, Emma.
+Now... climb aboard." and 8d45fa4c "Page nine, Emma. What color are you going to use?"), laid over silent clips 5 and 13.
+Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
