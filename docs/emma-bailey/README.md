@@ -388,3 +388,8 @@ RULE (Joseph, 2026-12-05): when the book reads, the camera is ALWAYS in front of
 her face, the glowing page and her CLOSED mouth all visible). Never a shot from behind or over her shoulder for the
 book's lines; stay consistent across episodes. Technique when the model keeps moving her mouth: generate the
 book-reading clip with no speech at all (Emma silently listening), then lay the book's line (book voice) over it in assembly.
+Dog Diving Championship promo (30 s, 1080p): APPROVED by Joseph 2026-12-05. Final media 9d23c31c-ceb6-4002-8028-3c2515ba1ddc
+(31.4 s, -16.9 LUFS): real-look dives clip d6e74cdd + podium clip 1acd3399 (0-11.9 s; winner beside Emma during her
+line) + 5 s group ending 2dc0dda5 (Emma, winner, Bailey all in frame), #ad, end text "1st Prize: The Magic Coloring
+Book / www.doglovers.space". All paid from Seedance cashback (0 credits of the Go 480 used). Framing lesson: when a
+character speaks TO someone, keep both fully in frame for the whole line.
