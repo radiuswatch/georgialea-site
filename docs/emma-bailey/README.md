@@ -79,9 +79,14 @@ Stop and ask again only if the total would go over the approved amount.
   pages 12-24 = 13 scene pages from the episodes. No title / belongs-to / watch / draw pages.
 - Scene pages 12-24 are picked from ALL 11 episodes once they are finished (Joseph, 2026-12-05), not from Episode 1 only.
   Keep a running list of good scenes per episode as each one is made.
-- **UPDATED (Joseph, 2026-12-05): 2 clues per episode** ("2 is fine"). Episode 1 has page 1; Episodes 2-11 have 2 clue
-  pages each = 21 clue pages. Book = 36 inside pages: pages 1-21 clues, pages 22-36 = 15 scenes from all episodes.
-  Still under 110 pages, so printing cost and the ~$3.15/sale at $9.99 stay the same. Episodes run about 6-7 minutes. KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
+- **UPDATED (Joseph, 2026-12-05): 2 clues per episode, the book stays 24 inside pages.** "We're not changing anything.
+  Only thing different is 1 extra clue. The pages 24 stay the same. She just calls out the number of the next page the
+  clue is on so the kids can follow along." Clue pages are numbered in story order (Ep1 page 1 yellow road, page 2
+  bridge + river; Ep2 colors page 2 and page 3; and so on); pages left after the last clue are scene pages.
+- Clue loop, every clue: finish coloring -> open the book to see the next clue's picture (Emma says the page number) ->
+  short journey through the forest -> they find the real place -> open the book, it asks "What color are you going to
+  use?" -> Emma picks the crayon from the box, says the color's name, colors -> open the book for the next clue.
+  Episodes run about 6-7 minutes. KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
   110 pages (third-party figure, check KDP's calculator), so at $9.99 Joseph makes about $3.15 per sale.
 
 ## Episode flow: peek, journey, ask (Joseph, 2026-12-05)
