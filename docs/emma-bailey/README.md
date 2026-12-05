@@ -291,3 +291,12 @@ the book. Clips 14 and 15 remade (jobs 65066b25, 90399460): book + box held toge
 ("she doesn't need it when she exits the forest"). Clip 13 ends with a punch-in on Emma as she stands so the box left
 on the log is out of frame. Rule: whenever Emma walks or runs, she carries the book AND the crayon box; the box is
 never on the ground on its own. Episode 2 v3: media 4ec9a2b8-dfa8-4c25-ab92-29383662eb0b, 6:08, -16.6 LUFS.
+
+**Episode 2 FINAL = v3** (Joseph, 2026-12-05: "episode 2 done").
+
+## Crayons beside her when she sits (Joseph, 2026-12-05)
+"Make sure the crayons are beside her when she is sitting down with the book." Every shot where Emma sits with the
+Magic Book (open or closed): the Emma & Bailey crayon box stands on the ground right beside her, lid open, front to
+the lens. When she walks or runs she carries book + box together (see Episode 2 v3).
+
+## Episode 3 "The Singing Pond" (Go 2240, 2026-12-05)
