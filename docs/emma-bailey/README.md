@@ -127,6 +127,12 @@ Stop and ask again only if the total would go over the approved amount.
   Script: "Hey parents! It's me, Emma, and Bailey! Our show starts Friday, February fifth! What are you waiting for? Get your
   Magic Coloring Book now, so your little ones can color along with me. Bailey and I really want to get home, and we need your
   help!" + Bailey's bark + end card outro2 (text does not zoom). Request: sandbox ~/drama-ads/emma-parents-v4/req.json.
+- Then Joseph said "Go 140" for the box version too (job 7a2abea6, req-box.json; both clips got 70 credits cashback).
+  Finished ads (clip + outro2, 34.0 s): without box 23588c7f-8440-4df4-9af2-7b9b985621d7, with box
+  f530fb1f-5751-472f-a2cb-f12c2ca53310. All words, US voice (median pitch 308-314 Hz vs 291 Hz in ad v2).
+  **Lesson:** the box came out reading "The Magiey Book" (the model mixed the box with the book's title; a flat box-front
+  image as reference plus "no text on screen" in the prompt). Next try: a 3D product shot of the box as reference, and drop
+  the "no text" line for the box.
 
 ## Checklist for every new episode (from Joseph's Episode 1 notes)
 1. Voice samples attached to every speaking clip (above); listen-check each clip against the first parent ad.
