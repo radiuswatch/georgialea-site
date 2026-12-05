@@ -356,3 +356,7 @@ balloon) "Page eight... a balloon!", close, grey balloon in a nearby field, "The
 eight, Emma. What color are you going to use?" -> cliffhanger.
 Pictures first (single photos for OK): page 7 drawing, page 8 drawing, grey-mist waterfall without rainbow, field
 with grey hot air balloon.
+Ep4 production started (Go 2248, 2026-12-05). Pictures: page 7 81726b66, page 8 c5551573, waterfall fb995c95, balloon
+field e1f835b8 (job ids, used directly as refs); start frame 451c22db (end of Ep3); coloured-pond ref 2403c525.
+Episode 5 balloon colors (Joseph): **rainbow stripes** red/orange/yellow/green/blue/purple, brown basket
+(preview 3ccd3575).
