@@ -364,3 +364,11 @@ Episode 4 v1: media 66386e61-3fbf-49ba-b071-7df566c7abd6, 6:32, -16.7 LUFS. Clip
 words at 14.6-16.6 s ("its voice seeming to come from...") -> muted. Known issue: clips 5-6 wide shots still show the
 old grey rowboat in the reeds while Emma rows the red one (pond ref had the old boat); remake needs Go 280.
 Prompt lesson: never describe a voice ("its voice ...") in the visual text; it can be spoken.
+Joseph's Ep4 notes (2026-12-05): (1) mouth sync off again; (2) she must LOOK AT the waterfall and the balloon, never
+have her back to them, and she is STANDING when she looks at them (not sitting); (3) rainbow coloring too fast and she
+must tell the kids "Grab your crayons, everybody... page N!" like always. Rule from now on: when Emma finds the real
+place she stands facing it (side or over-the-shoulder shot, both her face and the place visible); coloring = one
+crayon at a time, max two colors per 20 s clip, each color said aloud.
+Fix plan: remake clips 5-6 (old grey boat) + waterfall/balloon part as 8 clips (stand and look, sit to color with box
+beside her, "Grab your crayons" to the lens, 3 slow coloring clips); frame-by-frame lip-sync check on kept clips.
+Waiting for "Go 1400".
