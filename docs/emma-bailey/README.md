@@ -284,3 +284,10 @@ orange beaks, brown mama duck body, green mama duck head, yellow ducklings -> th
 peek page 6 (rowboat) -> ducklings lead them -> old gray rowboat in the reeds -> "Page six, Emma. What color are you
 going to use?" -> cliffhanger. Episode 4 opens by coloring the boat and rowing across while the swans and ducks swim
 around them. Title idea: "The Singing Pond".
+
+## Episode 2 v3 (2026-12-05, Go 280)
+Joseph: the crayon box was "walking" on the ground beside Emma on the way to the meadow; it belongs in her hands with
+the book. Clips 14 and 15 remade (jobs 65066b25, 90399460): book + box held together against her chest, no lantern
+("she doesn't need it when she exits the forest"). Clip 13 ends with a punch-in on Emma as she stands so the box left
+on the log is out of frame. Rule: whenever Emma walks or runs, she carries the book AND the crayon box; the box is
+never on the ground on its own. Episode 2 v3: media 4ec9a2b8-dfa8-4c25-ab92-29383662eb0b, 6:08, -16.6 LUFS.
