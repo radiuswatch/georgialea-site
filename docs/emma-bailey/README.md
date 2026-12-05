@@ -78,7 +78,10 @@ Stop and ask again only if the total would go over the approved amount.
 - Final (Joseph, 2026-12-05): "After 11 clue pages the remaining pages are from the scenes." Pages 1-11 = clue pages,
   pages 12-24 = 13 scene pages from the episodes. No title / belongs-to / watch / draw pages.
 - Scene pages 12-24 are picked from ALL 11 episodes once they are finished (Joseph, 2026-12-05), not from Episode 1 only.
-  Keep a running list of good scenes per episode as each one is made. KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
+  Keep a running list of good scenes per episode as each one is made.
+- **UPDATED (Joseph, 2026-12-05): 2 clues per episode** ("2 is fine"). Episode 1 has page 1; Episodes 2-11 have 2 clue
+  pages each = 21 clue pages. Book = 36 inside pages: pages 1-21 clues, pages 22-36 = 15 scenes from all episodes.
+  Still under 110 pages, so printing cost and the ~$3.15/sale at $9.99 stay the same. Episodes run about 6-7 minutes. KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
   110 pages (third-party figure, check KDP's calculator), so at $9.99 Joseph makes about $3.15 per sale.
 
 ## Episode flow: peek, journey, ask (Joseph, 2026-12-05)
