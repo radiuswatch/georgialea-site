@@ -264,3 +264,10 @@ Stop and ask again only if the total would go over the approved amount.
 (the bridge fixing itself, flowers waking up, animals filling with color), Emma's eyes catch golden sparkles
 from the magic for a beat while she reacts. Write it into every magic-change shot:
 "Emma's eyes reflect sparkling golden magic light for a moment, full of wonder."
+
+## Episode 2 v2 (2026-12-05, Go 422)
+Joseph: after the bridge fixes itself it still showed a hole, and the bridge behind them on the far bank was the old one.
+New bridge reference (job 29cc9ca8-9010-4dac-8788-229495105b6f): complete, planks the BROWN Emma colored, river the BLUE
+she colored ("stick with the story, it's all about colors"). Clips 4, 5, 6 remade with it (jobs 61b2b80e, 7fd31357,
+fee83ff3); clip 4 now runs from 0 s (opens on the old broken bridge). Rule: whatever Emma colors must appear in
+exactly those colors in the real world afterwards. Episode 2 v2: media 380b61e3-4c50-4374-9852-2050abaaa997, 6:09.
