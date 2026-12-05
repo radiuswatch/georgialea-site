@@ -393,3 +393,6 @@ Dog Diving Championship promo (30 s, 1080p): APPROVED by Joseph 2026-12-05. Fina
 line) + 5 s group ending 2dc0dda5 (Emma, winner, Bailey all in frame), #ad, end text "1st Prize: The Magic Coloring
 Book / www.doglovers.space". All paid from Seedance cashback (0 credits of the Go 480 used). Framing lesson: when a
 character speaks TO someone, keep both fully in frame for the whole line.
+Episode 4 v4 (2026-12-05): media a65d7ffa-0e9f-402a-bedd-d0064c14e539, 7:12, sync-padded assembly (asm3.py). Clip 18
+remade silent (Go 140, job e7cc68eb): camera in front of Emma, page glowing, mouth closed; the book's line
+(bookline18.wav cut from job 518fc05a at 5.8-10.6 s) laid over it at 5.6 s. Awaiting Joseph's sign-off.
