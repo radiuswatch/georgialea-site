@@ -323,3 +323,7 @@ the lens. When she walks or runs she carries book + box together (see Episode 2 
 Scripts: Higgsfield sandbox `~/ep2/prod/` (Ep2) and `~/ep3/prod/` (Ep3: mk.py, opener.py, credits).
 
 ## Episode 3 "The Singing Pond" (Go 2240, 2026-12-05)
+16 clips, all usable on the first try (2240 credits, 50% cashback). Start frame = last frame of Ep2 (media 4576f426).
+Page 5 drawing 4a4b1fc3, page 6 drawing d608dffb, pond location c6be9b66. Unplanned: at the end of clip 13 Bailey
+swims with the ducks (kept). Episode 3 v1: media 8c8fe86a-a0d0-44a0-a817-07765edff54c, 6:31, -16.7 LUFS.
+Waiting for Joseph's sign-off.
