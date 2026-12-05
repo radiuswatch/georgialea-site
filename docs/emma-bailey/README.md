@@ -376,3 +376,11 @@ Episode 4 v2 (Go 1400 + Joseph's 500-credit top-up): media 57d4085e-b672-4875-95
 18 clips. Remade: 5-6 (clean pond ref 6e6a1c07, no old boat), waterfall/balloon part as 8 clips (stand and look at
 the place; "Grab your crayons... page seven!" to the lens; rainbow colored two colors per clip). Book's stray words
 muted again ("Now open the door", r15 15.2-16.8 s). Lip sync on kept clips checked (clip 1 within a frame).
+Joseph's Ep4 v2 notes (2026-12-05): (1) from the balls on, her talking was not synced; (2) at page 8 Emma's mouth moved
+while the book spoke. Cause of (1): ASSEMBLY DRIFT, not the clips. The recap segment's audio was 0.5 s shorter than its
+video and every 20 s segment's audio 0.03 s shorter, so each acrossfade pulled the sound earlier (~0.75 s by clip 8).
+RULE for every assembly: pad each segment's audio to its exact video length (`apad=whole_dur=<len>` + `-t <len>`) before
+xfade/acrossfade, and check `ffprobe` audio vs video durations of the body (must match). (Ep3 was built the same way;
+re-check it if Joseph reports drift there.) Fix for (2): clip 18 remade (Go 140, job 518fc05a): while the book speaks
+the camera is over her shoulder on the glowing page (her face not in shot), then a close-up of her thinking, lips closed.
+Episode 4 v3 = asm3.py (padded segments, new r18).
