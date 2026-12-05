@@ -271,3 +271,16 @@ New bridge reference (job 29cc9ca8-9010-4dac-8788-229495105b6f): complete, plank
 she colored ("stick with the story, it's all about colors"). Clips 4, 5, 6 remade with it (jobs 61b2b80e, 7fd31357,
 fee83ff3); clip 4 now runs from 0 s (opens on the old broken bridge). Rule: whatever Emma colors must appear in
 exactly those colors in the real world afterwards. Episode 2 v2: media 380b61e3-4c50-4374-9852-2050abaaa997, 6:09.
+
+## One episode at a time (Joseph, 2026-12-05)
+"Wait until the new episode is completely finished always before we go to the next so we don't have to backtrack."
+Do not start the next episode (no page drawings, no clips) until Joseph has signed off the current one as done.
+Scripts can be drafted and discussed, but nothing is generated for episode N+1 until episode N is approved.
+
+## Episode 3 plan (drafted, NOT started)
+Page 4 flowers (pink, yellow, purple) -> peek page 5 -> walk ("Are you hungry, girl?" Bailey barks twice, "Me too!") ->
+red berries they eat -> Bailey runs down the hill -> pond with swans and ducks -> page 5: black swan bodies,
+orange beaks, brown mama duck body, green mama duck head, yellow ducklings -> they come alive in those colors ->
+peek page 6 (rowboat) -> ducklings lead them -> old gray rowboat in the reeds -> "Page six, Emma. What color are you
+going to use?" -> cliffhanger. Episode 4 opens by coloring the boat and rowing across while the swans and ducks swim
+around them. Title idea: "The Singing Pond".
