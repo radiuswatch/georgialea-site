@@ -299,4 +299,27 @@ never on the ground on its own. Episode 2 v3: media 4ec9a2b8-dfa8-4c25-ab92-2938
 Magic Book (open or closed): the Emma & Bailey crayon box stands on the ground right beside her, lid open, front to
 the lens. When she walks or runs she carries book + box together (see Episode 2 v3).
 
+## RULE: same method for every episode (Joseph, 2026-12-05)
+"Use the same method on all episodes." Every episode is made exactly this way:
+1. **Script first** in Joseph's words → wait for his OK. New page drawings + new locations as single photos → wait for "Yes".
+2. **Start frame** = last frame of the previous episode's body (uploaded as the first clip's location ref), so the
+   story continues from the exact spot.
+3. **16 clips × 20 s**, seedance_2_5 omni_reference, 720p 9:16, audio on, two batches of 8. Prompt builder = the
+   `clip()` helper (STRICT no music + style line, refs Location/Emma/Bailey/Book/Box/+page, Emma voice 59ad5db9,
+   book voice 482a965f with glowing pages and Emma's mouth closed). Every clip carries the standing rules:
+   box beside her when sitting (SIT), book + box carried together when walking/running (HOLD), sparkle eyes in
+   magic-change moments (SPARK), real world takes exactly the colors she colored, Emma says every color aloud,
+   "Grab your crayons, everybody... page N!" to the lens.
+4. **Story loop:** color → book: "Well done, Emma. Now..." → real world changes → peek next page (Emma says the
+   page number) → close book → journey → find the real place → sit, reopen → book: "Page N, Emma. What color are
+   you going to use?" 2 clues per episode; the episode ends on that question.
+5. **QA:** faster_whisper transcript of every clip + single-frame checks; remake only the broken clips.
+6. **Assembly:** opener = 30 s sing-along from Ep1 + title card "Emma & Bailey / Episode N / <title>"
+   (opener.py, eov8-epN.png) → recap = last clip of the previous episode (the "Page N" question) → clips with
+   0.3 s crossfades → freeze last frame + "To Be Continued…" + narrator Evie (narr.wav) → rolling credits with the
+   episode title → 1 s crossfade into the end card (ep1card2.mp4, text never zooms) → loudness -16.5 LUFS
+   (measured gain + limiter).
+7. Upload, send Joseph the link, stills as single photos. **Nothing for the next episode until he signs this one off.**
+Scripts: Higgsfield sandbox `~/ep2/prod/` (Ep2) and `~/ep3/prod/` (Ep3: mk.py, opener.py, credits).
+
 ## Episode 3 "The Singing Pond" (Go 2240, 2026-12-05)
