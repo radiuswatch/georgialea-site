@@ -336,5 +336,6 @@ with large images of Emma and Bailey to color."
 - **Pages 1-11: the story pages**, in episode order, the same drawings Emma colors on screen.
 - **Pages 12-22: the same 11 drawings again, left blank**, for the kids to color in any colors they like.
 - **Pages 23-24: two big full-page pictures of Emma and Bailey** to color.
+This replaces the earlier plan of scene pages 12-24.
 The story ends on page 11, so each remaining episode colors exactly two pages: Ep4 colors pages 6-7, Ep5 colors
 pages 8-9, Ep6 colors pages 10-11 (the finale).
