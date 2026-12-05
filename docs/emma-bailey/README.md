@@ -129,6 +129,10 @@ Stop and ask again only if the total would go over the approved amount.
   facing the camera: Emma holds it or it rests beside the book. Attach the box design as an image reference on every clip:
   crayon box front, Higgsfield media d7db147d-686b-45ad-b13c-6188cf37f2bd (pencil box: 6c4ef76c-a5a9-4c62-92e3-6e30d28cbd5f).
   Draft design: switch to photos of CJ's printed box once it arrives.
+- **The set (Joseph, 2026-12-05: "save the same image to be used there going forward, it's like a set together"):**
+  real-looking crayon box, Higgsfield image job e51d0b80-f9db-43ae-8608-aa12d77b5b7b (gpt_image_2_6, 2 credits, words checked);
+  book + box on the table (end-card background), job 718dcd65-af44-4ecb-a43f-7d8a2873ed19 (seedream_5_5, 1.5 credits).
+  Attach e51d0b80 (and 718dcd65 for book shots) wherever the Magic Book appears. Go 5 credits.
 - Parent ad v4 (job 857d91f7, 20 s, Go 140, 2026-12-05) was already rendering without the box; Joseph chose to keep it.
   Script: "Hey parents! It's me, Emma, and Bailey! Our show starts Friday, February fifth! What are you waiting for? Get your
   Magic Coloring Book now, so your little ones can color along with me. Bailey and I really want to get home, and we need your
