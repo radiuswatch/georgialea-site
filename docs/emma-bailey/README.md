@@ -53,6 +53,14 @@ Stop and ask again only if the total would go over the approved amount.
 - The next episode starts with that clue: Emma answers, grabs the crayon, "Grab your crayons, everybody. Page N!", and colors.
 - Episode 1 re-cut: story ends at 2:07 (Emma kneeling at the broken bridge, book glowing), before "Blue!" at 2:08.
 
+## The Magic Book page plan (Joseph, 2026-12-05)
+- One clue per episode: 11 story ("pathway") pages, one per episode, finished at Episode 11.
+- Plus 9 "color on your own" pages using scenes from the episodes (the old house, the berry bush, the trees, the storm
+  cloud, etc.). Proposed list awaiting Joseph's OK, see chat 2026-12-05.
+- Book = title page + "This book belongs to" page + 11 story pages + 9 bonus pages = 22 designs, one per sheet
+  (blank backs so markers don't bleed) = about 44 pages. KDP black-ink 8.5x11 printing is a flat ~$2.84 up to
+  110 pages (third-party figure, check KDP's calculator), so at $9.99 Joseph makes about $3.15 per sale.
+
 ## Emma talks to the kids (Joseph, 2026-12-04)
 - When Emma speaks to the kids watching ("Will you help me color our way home? Grab your crayons: page one!"), she looks
   straight into the camera, as if she sees them. (Episodes used to end with "Grab your crayons, everybody. Page two!";
