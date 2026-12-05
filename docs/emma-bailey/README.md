@@ -20,6 +20,12 @@ Bailey barks at it, and Emma finds the magic coloring book.
 Hip hop versions of the theme (3 tries, Go 13, 2026-12-04): Joseph: "None of those sound good scrap that for now".
 Files removed; do not use. Revisit only if Joseph asks.
 
+## Wait for Joseph's reply (Joseph, 2026-12-05)
+- "When you write, make it a rule that I respond before you continue. That gives me time to give you better input."
+  After proposing a script, plan, picture or change, STOP and wait for Joseph's answer. Do not start the next step, build
+  or spend in the same turn, even when the change looks small or free. (Scheduled checks on work he already approved may
+  still run.)
+
 ## Approvals (Joseph, 2026-12-04)
 One "Go" for an episode covers the whole episode: pictures, small picture fixes, clips and the finished film.
 Stop and ask again only if the total would go over the approved amount.
