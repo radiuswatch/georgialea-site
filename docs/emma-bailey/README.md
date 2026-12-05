@@ -118,13 +118,24 @@ Stop and ask again only if the total would go over the approved amount.
   The sandbox files were deleted; the old Episode 1 files are deleted once the fixed episode is built. Never describe Emma's
   voice in words only; always attach sample 59ad5db9.
 
+## Crayon box in every shot (Joseph, 2026-12-05)
+- From the next video on, the Emma & Bailey crayon box sits next to the Magic Book in every shot (episodes and ads), front
+  facing the camera: Emma holds it or it rests beside the book. Attach the box design as an image reference on every clip:
+  crayon box front, Higgsfield media d7db147d-686b-45ad-b13c-6188cf37f2bd (pencil box: 6c4ef76c-a5a9-4c62-92e3-6e30d28cbd5f).
+  Draft design: switch to photos of CJ's printed box once it arrives.
+- Parent ad v4 (job 857d91f7, 20 s, Go 140, 2026-12-05) was already rendering without the box; Joseph chose to keep it.
+  Script: "Hey parents! It's me, Emma, and Bailey! Our show starts Friday, February fifth! What are you waiting for? Get your
+  Magic Coloring Book now, so your little ones can color along with me. Bailey and I really want to get home, and we need your
+  help!" + Bailey's bark + end card outro2 (text does not zoom). Request: sandbox ~/drama-ads/emma-parents-v4/req.json.
+
 ## Checklist for every new episode (from Joseph's Episode 1 notes)
 1. Voice samples attached to every speaking clip (above); listen-check each clip against the first parent ad.
 2. Each clip continues from the one before (video_extension / last frame), and joins are smoothed (audio crossfade, 0.3 s blend).
 3. Emma says the color out loud every time she picks a crayon.
 4. When the book speaks, the book reads to Emma: page glows and pulses, Emma's mouth closed, she listens.
 5. End card text never zooms; only the picture moves.
-6. Opener sing-along 30 s; Evie's line after the song; Emma colors at least one page and looks into the camera to talk to kids.
+6. Crayon box next to the book in every shot (design reference attached).
+7. Opener sing-along 30 s; Evie's line after the song; Emma colors at least one page and looks into the camera to talk to kids.
 - **Episode 1 final (2026-12-04):** Higgsfield media 2d97c2c5-bdc3-4c37-94e0-48d7c43d6a15 (v5, 2:32, 720x1280; v4 3424f304 showed Emma coloring the title page;
   v3 bd452c38 had "Blue!" early at the bridge;
   v2 3d3830cf drifted out of lip sync). Clips 01/03/04/05/06
