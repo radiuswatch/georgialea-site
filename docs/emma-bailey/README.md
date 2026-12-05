@@ -360,3 +360,7 @@ Ep4 production started (Go 2248, 2026-12-05). Pictures: page 7 81726b66, page 8 
 field e1f835b8 (job ids, used directly as refs); start frame 451c22db (end of Ep3); coloured-pond ref 2403c525.
 Episode 5 balloon colors (Joseph): **rainbow stripes** red/orange/yellow/green/blue/purple, brown basket
 (preview 3ccd3575). Joseph: "She will use all of the colors": in Ep5 she colors the stripes with every color in the box, naming each one aloud.
+Episode 4 v1: media 66386e61-3fbf-49ba-b071-7df566c7abd6, 6:32, -16.7 LUFS. Clip 13: the book spoke stray prompt
+words at 14.6-16.6 s ("its voice seeming to come from...") -> muted. Known issue: clips 5-6 wide shots still show the
+old grey rowboat in the reeds while Emma rows the red one (pond ref had the old boat); remake needs Go 280.
+Prompt lesson: never describe a voice ("its voice ...") in the visual text; it can be spoken.
