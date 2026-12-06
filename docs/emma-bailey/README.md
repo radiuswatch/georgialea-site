@@ -588,3 +588,31 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
   - **Credits:** "Farmer Joe aka Po Po" and "James aka Boy" (credits6.png, build6.py).
   - **Car:** James and Cleo arrive in a silver Lexus ES 350 (Joseph wrote "E350"; Lexus's model is the ES 350). Clip 13's
     first 5 s (the car arriving) is replaced with a 5 s insert, job 2d3ac022 (about 35 credits), cut into 13b at 5.0 s.
+
+## Episode 6 finished (2026-12-06)
+- Final file: ~/ep6/prod/asm/ep6-v1.mp4 in the Higgsfield sandbox (6:17, 720x1280, about -16.5 LUFS). Higgsfield media
+  d0044d36 (md5 1bcf42fa…). Assembled by ~/ep6/prod/asm6.py, which is based on asm5.
+- **Fixes made in the edit:**
+  - **Clip 8:** starts at 4.2 s, because Emma turned the book sideways around 2.5-4 s (Joseph: "Her magic book is upside
+    down").
+  - **Clip 10:** the first job was flagged nsfw (a false positive). The retry, 7ea8650b, had no crayon box, so the clip
+    uses 0-13 s of the retry and then an 8 s insert, 7ef3768a, with the book and box held together.
+  - **Clip 13:** the silver Lexus insert (0-5 s), then 13b from 5 s. 13b said "Hi James" because Joe's voice reference
+    contains that line, so "Hi Boy, hi Cleo!" (seed_audio, Joe preset 6f98d3dd, 4700a7e2) is spliced over 6.0-7.6 s.
+  - **Lesson:** never put a line the script later changes into a voice reference.
+- **Ending:** the page 11 still with a slow zoom and glow, then Evie's line, then "The End", then the credits6 scroll,
+  then the card. Song C runs soft under clip 15 and fuller through the ending.
+
+## Family watch page (Joseph, 2026-12-06: share with family, "Only watch it")
+- **Address:** `https://doglovers.space/watch/?k=KEY`. The keys are only in `/home1/thrypjmy/family-videos/links.json`,
+  outside public_html; never put a key in this public repo. The videos sit in that same folder, so they have no public URL.
+- **Source:** `docs/emma-bailey/watch/` (index.php + v.php), live in `public_html/doglovers-space/watch/`. The
+  doglovers-space `.htaccess` has a `^watch` exception before the store redirect; its backup is
+  `site-backups/doglovers-space-htaccess-2026-12-06-before-watch`.
+- **How it blocks saving:**
+  - The video plays through a ticket tied to the viewer's browser session that lasts 6 hours.
+  - Opening the video address directly, or from another browser, returns 403.
+  - The player has no download button, no picture-in-picture and no casting; right-click and long-press are blocked.
+  - The page is marked noindex.
+  - Screen recording can't be blocked.
+- **Adding an episode:** upload the mp4 to family-videos and add `"<random 20-char key>": {"file", "title"}` to links.json.
