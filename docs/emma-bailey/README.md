@@ -457,6 +457,11 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
 - YouTube can't swap a video's file: v9 (3tD3wwHqleE) set to Private on 2026-12-06 through Upload-Post's edit API
   (`POST /api/uploadposts/posts/edit`, platform youtube, user = Dog Lovers profile, post_id, privacyStatus) from a one-shot
   server script that used the stored key and deleted itself. The same call can change title/description/visibility later.
+- **Trailer on the store page** (Joseph 2026-12-06: "Add the trailer to the store page too"): the Dog Lovers store countdown
+  (`creator-store.php` `st_countdown()`) now has a 9:16 player under the buttons. It shows our poster
+  (`ai-creators/doglovers/ad/emma-bailey-trailer-poster.jpg`, trailer frame at 78 s) and loads the youtube-nocookie player only
+  on tap. The video id comes from `ST_PREMIERE` (swap that URL to change the trailer). "Watch the trailer" jumps to `#trailer`.
+  Checked on iPhone 13 and desktop, no page errors. Backup `site-backups/creator-store-2026-12-06-before-trailer-embed.php`.
 - **Playlist "Emma & Bailey" created 2026-12-06** (Joseph: "Create it"; it did not exist yet), public, on We love Dogs:
   https://www.youtube.com/playlist?list=PLIspYGX6NRWU . Trailer v10 is item 1. Add each episode when it posts: set
   `yt_playlist` = `PLIspYGX6NRWU` on the portal post, or call Upload-Post `POST /api/uploadposts/youtube/playlists/{id}/items`
