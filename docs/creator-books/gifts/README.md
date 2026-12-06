@@ -25,3 +25,22 @@ delivery date.
 - Live: both stores render (Dog Lovers 12 gift panels, Cat Lovers 5), no PHP errors; gift, dated gift and normal buy all reach
   Stripe Checkout (unpaid test sessions, they expire); missing fields bounce back.
 - Backups: `site-backups/{creator-store,creator-buy,creator-shop,creator-download,my-orders}-2026-12-06-before-gifts.php`.
+
+## YouTube one-tap subscribe link (2026-12-06)
+
+Joseph said yes to adding `https://www.youtube.com/@Coloryourdog?sub_confirmation=1` (free). The link opens the channel with
+YouTube's "Subscribe?" box already showing, and the viewer taps once to confirm. YouTube never subscribes anyone automatically.
+
+- `creator-shop.php`: `CS_YT` maps a creator id to `[channel URL, show name]`. Only `doglovers` is in it for now.
+  - `cs_sub_url($cid)` and `cs_sub_line($cid)` return '' for every other store.
+  - The subscribe line goes after the My orders link in four emails: the download email, the gift friend email, and both
+    personalized-book emails.
+  - The HTML email turns the link into a "🔔 Subscribe on YouTube" button.
+- `creator-store.php`: a red "🔔 Subscribe on YouTube" button (`a.b3`) sits under "Watch the trailer" in the Emma & Bailey countdown.
+- `creator-download.php`: a "🔔 Subscribe to Emma & Bailey on YouTube" button on the thank-you and gift pages.
+- **To add another channel:** add one line to `CS_YT`.
+- **Backups:** `site-backups/creator-{store,shop,download}-2026-12-06-before-subscribe.php` (read back and compared).
+- **Tests:**
+  - Local: the email shows the button, the countdown shows the button, the gift page shows the button, and catlovers gets no line.
+  - Live: doglovers has 1 subscribe button and 12 gift forms; catlovers has 0 subscribe buttons and 5 gift forms.
+  - No PHP errors on the store, download or My orders pages.
