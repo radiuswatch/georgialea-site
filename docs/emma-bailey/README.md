@@ -572,7 +572,11 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
   | B: instrumental | febbd654 |
   | C: children's choir | 50ac602a |
 
-- **Clip plan change:** Farmer Joe's call and Cleo's phone line are merged into one clip (her voice comes over the phone, laid
-  over in assembly). That frees a clip, so the reunion is 2 clips: (14) arrival, Joe's greeting, Cleo's thanks;
-  (15) James "Cousin Joe?", Joe "It's me!...", Sweetpooh "cousins!", then the hug with the song.
+- **Clip plan change (still 15 clips):** Farmer Joe's call and Cleo's phone line are merged into clip 12 (her voice comes
+  over the phone, laid over in assembly, with Joe's mouth closed). That frees a clip for the reunion:
+  - 13: the car arrives; Joe: "Hi James, hi Cleo!..."; Cleo: "Thank you, Joe..."
+  - 14: James: "Cousin Joe?"; Joe: "It's me!..."; Sweetpooh: "...cousins!"
+  - 15: the hug with the song; Cleo: "We've been looking for you everywhere!"; James: "Come here, baby girl!..."; Emma: "We found
+    a magic book..."
+  - The real farm takes its colors at the start of clip 10.
 - Pictures, voices and songs were sent to Joseph. Waiting for his OK before making the clips.
