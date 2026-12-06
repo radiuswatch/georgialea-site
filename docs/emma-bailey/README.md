@@ -281,6 +281,17 @@ she colored ("stick with the story, it's all about colors"). Clips 4, 5, 6 remad
 fee83ff3); clip 4 now runs from 0 s (opens on the old broken bridge). Rule: whatever Emma colors must appear in
 exactly those colors in the real world afterwards. Episode 2 v2: media 380b61e3-4c50-4374-9852-2050abaaa997, 6:09.
 
+## Only say what has been checked (Joseph, 2026-12-06: "Lies make sure that doesn't happen going forward")
+What went wrong: from one 7-second Kling test I told Joseph the Ep1 crayon-box edit "doesn't touch the bridge" and leaves
+Emma, Bailey and the motion unchanged. The full batch (9 multi-shot chunks, 84 credits) dropped the bridge shot, invented
+frames and changed other shots. None of it was used; the live Ep1 was not touched.
+Rules from now on:
+- Never promise how a result will look before it exists. Say "untested" or "I expect", never "it won't change X".
+- Before reporting any result, compare it frame by frame with the original and say exactly what changed, good and bad.
+- Report credits actually spent (balance before and after), including failed or wasted work.
+- A test only covers what it tested: if the real job differs (longer, has cuts, other shots), say so and test that case.
+- Kling video_edit: one single shot per edit, never a clip with a cut in it (it merges or drops the shots).
+
 ## Remove the old file after a fix (Joseph, 2026-12-06)
 "When we fix something remove the old file." Once a fixed version is live and checked, delete the old version everywhere we
 keep working copies (Higgsfield sandbox, local out/, scratchpad, and the server copy in site-backups) so nobody picks up an
