@@ -666,3 +666,13 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
   - Ep1 has no title on screen; it is listed as "The Magic Book".
   - **New episode:** upload epN.mp4 to family-videos and append it to `items`.
   - **Backups:** site-backups/watch-{index,v}.php-2026-12-06-before-show and family-links-2026-12-06-before-show.json.
+
+## Ep6 corrections requested (Joseph 2026-12-06), waiting for "Go 145"
+1. Beach: first 4 s of the beach scene (c03) show the book upside down -> cut them (free). Glowing stones (c04 0-6 s): Emma
+   walks back to the lighthouse -> new 8 s shot, Emma hops the stones toward the forest after Bailey (~56 credits).
+2. Stick (c05 0-5 s): Emma throws TOWARD the camera, Bailey runs away -> new 6 s shot from behind Emma, stick and Bailey
+   both go down the path (~42 credits).
+3. Farmer Joe: surprised and excited "Boy! Is that really you?" -> new 6 s close-up (~42 credits).
+4. **Farmer Joe's new voice: "Mark" preset 27c04473-84a9-4b60-a41f-c8e8458bd4f1** (Joseph picked #12; replaces "Marcus"
+   6f98d3dd). Swap his lines in c12-c14 with voice change, timing kept.
+5. Sweetpooh's "Po Po! It's her!" (c11 6-8 s) -> "Paw Paw! It's her!" (pronounced Paw Paw). Credits text: asked Joseph.
