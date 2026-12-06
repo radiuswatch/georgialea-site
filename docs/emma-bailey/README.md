@@ -281,6 +281,12 @@ she colored ("stick with the story, it's all about colors"). Clips 4, 5, 6 remad
 fee83ff3); clip 4 now runs from 0 s (opens on the old broken bridge). Rule: whatever Emma colors must appear in
 exactly those colors in the real world afterwards. Episode 2 v2: media 380b61e3-4c50-4374-9852-2050abaaa997, 6:09.
 
+## Ep1 crayon box: stopped (Joseph 2026-12-06: "Stop Leave it like it is")
+Episode 1 stays as the approved final 8eebbfbb (family-videos/ep1.mp4, untouched). Tried: Kling video_edit on 9 multi-shot
+chunks (84 credits, unusable: merged/dropped shots), then one single shot (7.5 credits; a 2.5 s clip failed uncharged,
+so it was sent forward+backward to 5 s and the first 61 frames kept; timing matched, but the box sat half out of frame).
+Test files deleted. Kling edit needs clips of about 3 s or more.
+
 ## Only say what has been checked (Joseph, 2026-12-06: "Lies make sure that doesn't happen going forward")
 What went wrong: from one 7-second Kling test I told Joseph the Ep1 crayon-box edit "doesn't touch the bridge" and leaves
 Emma, Bailey and the motion unchanged. The full batch (9 multi-shot chunks, 84 credits) dropped the bridge shot, invented
