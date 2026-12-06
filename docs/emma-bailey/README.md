@@ -673,6 +673,8 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
 2. Stick (c05 0-5 s): Emma throws TOWARD the camera, Bailey runs away -> new 6 s shot from behind Emma, stick and Bailey
    both go down the path (~42 credits).
 3. Farmer Joe: surprised and excited "Boy! Is that really you?" -> new 6 s close-up (~42 credits).
+   Joseph: "Have farmer Joe say his line a bit slower so it can be heard clearly": make the voice line first with Mark at a
+   slower speech_rate (about -15%), then build the close-up around it so the mouth matches.
 4. **Farmer Joe's new voice: "Mark" preset 27c04473-84a9-4b60-a41f-c8e8458bd4f1** (Joseph picked #12; replaces "Marcus"
    6f98d3dd). Swap his lines in c12-c14 with voice change, timing kept.
 5. Sweetpooh's "Po Po! It's her!" (c11 6-8 s) -> "Paw Paw! It's her!" (pronounced Paw Paw). Credits text: asked Joseph.
