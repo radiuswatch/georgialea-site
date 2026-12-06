@@ -462,6 +462,9 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
   (`ai-creators/doglovers/ad/emma-bailey-trailer-poster.jpg`, trailer frame at 78 s) and loads the youtube-nocookie player only
   on tap. The video id comes from `ST_PREMIERE` (swap that URL to change the trailer). "Watch the trailer" jumps to `#trailer`.
   Checked on iPhone 13 and desktop, no page errors. Backup `site-backups/creator-store-2026-12-06-before-trailer-embed.php`.
+- **Cat Lovers store too** (Joseph 2026-12-06): `ST_PREMIERE['catlovers']` shows the same countdown + trailer box. Its
+  "Get the Magic Book" goes to `/doglovers/store/#magicbook1` (5th field) and Subscribe to the Dog Lovers channel (6th field).
+  Backup `site-backups/creator-store-2026-12-06-before-catlovers-trailer.php`.
 - **Playlist "Emma & Bailey" created 2026-12-06** (Joseph: "Create it"; it did not exist yet), public, on We love Dogs:
   https://www.youtube.com/playlist?list=PLIspYGX6NRWU . Trailer v10 is item 1. Add each episode when it posts: set
   `yt_playlist` = `PLIspYGX6NRWU` on the portal post, or call Upload-Post `POST /api/uploadposts/youtube/playlists/{id}/items`
