@@ -20,6 +20,12 @@ Bailey barks at it, and Emma finds the magic coloring book.
 Hip hop versions of the theme (3 tries, Go 13, 2026-12-04): Joseph: "None of those sound good scrap that for now".
 Files removed; do not use. Revisit only if Joseph asks.
 
+## No episodes go public before the book is on Amazon (Joseph, 2026-12-06)
+- "Remember no episodes get posted until we have the book on Amazon." Do not post or schedule any episode on YouTube,
+  TikTok or anywhere public until the Magic Book is live on Amazon. This holds even for the Feb 5, 2027 premiere date:
+  if the book isn't on Amazon by then, ask Joseph instead of posting. The trailer and the private family link are fine.
+  Checked 2026-12-06: no Emma & Bailey episode is queued in the portal scheduler.
+
 ## Wait for Joseph's reply (Joseph, 2026-12-05)
 - "When you write, make it a rule that I respond before you continue. That gives me time to give you better input."
   After proposing a script, plan, picture or change, STOP and wait for Joseph's answer. Do not start the next step, build
