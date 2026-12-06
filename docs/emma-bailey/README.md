@@ -460,3 +460,17 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
   - Brenda (C, sheet fea385e2): slim, colorful printed headwrap, gold hoops, white T-shirt, flour-dusted baking apron, rolled jeans.
   - Alvin (A, sheet 57b2e15d): tall, short hair, trimmed beard, glasses, navy sweater, khaki pants, brown shoes.
   - Next: single reference picture of each picked look (crop of its sheet) for clips; story idea from Joseph.
+
+## Episode 6 "The Way Home" (finale) script decisions (Joseph, 2026-12-06)
+- Joseph's story: forest walk, Bailey's fetch stick, Bailey barks at a MISSING poster of Emma + Bailey on a fence, Emma
+  recognizes the petting farm from her school field trip, colors it (page 10), Sweetpooh recognizes her from the poster and
+  calls "Po Po" (her nickname for Farmer Joe), Farmer Joe hugs her and calls the number, Mom: "You found her! We're on our
+  way!", Bailey plays with the farm animals, parents arrive, big hug, "We found a magic book... it helped us get home!"
+- Polished 14-clip script (sent 2026-12-06): clips 1-3 answer Ep5's clue (lighthouse "White and red!", page 9, light beam
+  shows the path, book: "Follow the light, Emma. It will lead you home."), then Joseph's story; page 10 = the farm. Finale
+  ending: last page shows the family drawing, Evie: "And that's how Emma and Bailey found their way home." + The End + credits.
+- Answers: Mom is **Brenda** (not Bridgette). **Sweetpooh is 17** (keep picked look B but teenage). "Po Po" stays.
+  Dad Alvin drives the family car (not Farmer Joe's blue pickup) and joins the hug.
+- Voice candidates (stock presets, previews sent): Sweetpooh Kayla 5c615d8a / Zoe d0374db1 / Skye 1fb253b8;
+  Farmer Joe Marcus 6f98d3dd / Andre f1e8226e / Desmond 563f728c; Brenda Naomi caeba733 / Maya b0f766b7 / Nadine 165d9309.
+- Cost ~1,960 credits at 720p (14 x 140) + pictures/voices; needs a top-up (balance ~0.2, cashback used).
