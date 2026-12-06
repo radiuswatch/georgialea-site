@@ -474,3 +474,6 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
 - Voice candidates (stock presets, previews sent): Sweetpooh Kayla 5c615d8a / Zoe d0374db1 / Skye 1fb253b8;
   Farmer Joe Marcus 6f98d3dd / Andre f1e8226e / Desmond 563f728c; Brenda Naomi caeba733 / Maya b0f766b7 / Nadine 165d9309.
 - Cost ~1,960 credits at 720p (14 x 140) + pictures/voices; needs a top-up (balance ~0.2, cashback used).
+- **VOICES PICKED (Joseph 2026-12-06):** Brenda = Naomi (preset caeba733-3c17-43db-863e-69c7025512cd);
+  Sweetpooh = Maya (preset b0f766b7-8703-4bd1-b973-f857c36837b6); Farmer Joe = Marcus (preset 6f98d3dd-324f-4845-8c28-c1d1647a06cd).
+  Make lines with seed_audio (voice_type preset), lay them over silent or front-facing speaking clips per the speaking rule.
