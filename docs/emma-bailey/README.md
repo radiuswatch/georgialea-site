@@ -689,3 +689,13 @@ How it was done (sandbox ~/ep6/prod, script asm6.py; the v3 script is asm6-v3.py
   (book1 voice at 1.5 s).
 - Joe's voice: voice_change to the Mark preset on cut-out pieces (c12 5.9-9.8, c13p 6.7-13.0, c14 6.8-11.0), spliced back
   into c12v / c13pv / c14v. Timing is kept, and no other speaker is in those windows.
+
+## New Farmer Joe look (Joseph 2026-12-06)
+- Joseph asked for Farmer Joe to look like him ("it's ok to do this time for me") and to use his own voice. His photo is only
+  on Higgsfield (media bba6b249); never put it in the repo, Drive or anything public.
+- **Approved picture: Higgsfield job 021068a9-a510-40ed-8add-3bcc6db8af2d** (no hat, slimmer face; Joseph: "that image of
+  farmer Joe is fine"). The old Joe character 8c1c47dc and the first draft 1d3c7572 (with hat) are no longer used.
+- Voice: Joseph's own voice element 1ff96fce-1a90-489c-a363-ce57c44544f3 ("Joseph (own voice, consent 2026-12-01)").
+  Joseph asked for more excitement ("it's been a long time since they saw each other"). Two takes sent: 6b5319da
+  (louder, same words) and a2224f77 (adds "Whoa... it's been SO long!"). Waiting for his pick, and for whether the new Joe
+  goes into Ep6 (remake ~6 shots, ~400-600 credits, needs a Go) or starts in Ep7.
