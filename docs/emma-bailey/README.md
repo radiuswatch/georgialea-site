@@ -142,6 +142,9 @@ Stop and ask again only if the total would go over the approved amount.
   `...-before-feb5.php`). Days/hours/min/sec, "Get the Magic Book" (jumps to item magicbook1) and "Watch the trailer"; at the
   premiere it switches by itself to "Episode 1 is out now!" with a "Watch Episode 1" button (channel link; swap in the video
   link once it is up).
+- 2026-12-06 (Joseph: "the 7 needs to be moved down, it's out of place" on the timer): on phones "7 PM" ended a line and
+  "Eastern" started the next. Now "7&nbsp;PM Eastern" is kept together (nowrap) and moves down as one. Backup
+  `site-backups/creator-store-2026-12-06-before-7pm-wrap.php`; checked on iPhone 13, iPhone SE and Pixel 5.
 - YouTube can't run our clock on the channel page. Instead: Premiere countdown (above) and a channel banner
   "Episode 1 · Fri, Feb 5 · 7 PM ET" (`youtube-banner/banner.html`, 2560x1440, built from magic-book `raw/301.png`; sent to
   Joseph 2026-12-04 to upload in Studio > Customization > Branding).
