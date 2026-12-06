@@ -451,6 +451,11 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
 - YouTube can't swap a video's file: v9 (3tD3wwHqleE) set to Private on 2026-12-06 through Upload-Post's edit API
   (`POST /api/uploadposts/posts/edit`, platform youtube, user = Dog Lovers profile, post_id, privacyStatus) from a one-shot
   server script that used the stored key and deleted itself. The same call can change title/description/visibility later.
+- **Playlist "Emma & Bailey" created 2026-12-06** (Joseph: "Create it"; it did not exist yet), public, on We love Dogs:
+  https://www.youtube.com/playlist?list=PLIspYGX6NRWU . Trailer v10 is item 1. Add each episode when it posts: set
+  `yt_playlist` = `PLIspYGX6NRWU` on the portal post, or call Upload-Post `POST /api/uploadposts/youtube/playlists/{id}/items`
+  (`user`, `video_id`, `position`). Full Upload-Post API spec: https://docs.upload-post.com/openapi.json. One-shot server
+  scripts need the `humans_21909=1` cookie (bot check). A new playlist can answer "not found" for a few seconds: retry.
 - Server note: `creators.json` is now over 1 MB. `cp_get` and `cp_save` in `tools/cpanel/cpanel.sh` were updated the same day to
   handle that (Joseph: "Fix the daily and weekly scripts too"); the weekly scripts and the daily runbook use them.
 
