@@ -580,3 +580,5 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
     a magic book..."
   - The real farm takes its colors at the start of clip 10.
 - Pictures, voices and songs were sent to Joseph. Waiting for his OK before making the clips.
+- **Joseph: "Yes song C"** (choir, job 50ac602a). The 15 clips were submitted 2026-12-06 (2,100 credits): prompts in sandbox
+  ~/ep6/prod/mk6.py, requests in req.json, job ids in jobs.txt. Clip 1's start frame is media 5b479c55 (the end of Ep5).
