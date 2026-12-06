@@ -515,3 +515,6 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
 - Joseph: the lighter version (78e78ab9) looked the same; it was only about 12% lighter. I redid it as job
   ca7b9ace-79f6-443b-b9ea-1413410e2729, a clearly light-skinned man with the same faces and outfits. This is the CURRENT James sheet.
   Sent to Joseph with a before/after strip. Waiting for his A/B/C pick.
+- **PICKED (Joseph 2026-12-06): James = C** (sheet ca7b9ace, right figure). Clean-shaven, a touch of gray, round wire glasses,
+  short wavy dark hair, light-blue button-up with sleeves rolled, brown belt, wristwatch, gray chinos, brown loafers, car keys in hand.
+  Light-skinned African American man, 40s. Use a crop of figure C as his reference picture in the Episode 6 clips.
