@@ -281,6 +281,10 @@ she colored ("stick with the story, it's all about colors"). Clips 4, 5, 6 remad
 fee83ff3); clip 4 now runs from 0 s (opens on the old broken bridge). Rule: whatever Emma colors must appear in
 exactly those colors in the real world afterwards. Episode 2 v2: media 380b61e3-4c50-4374-9852-2050abaaa997, 6:09.
 
+## Dog Diving promo on YouTube (Joseph 2026-12-06: "post the diving dogs to YouTube channel")
+Posted 2026-12-06 13:51 MT on @Coloryourdog: https://www.youtube.com/watch?v=RReBiaYbDEg (Higgsfield 9d23c31c, #ad,
+AI label on). Portal post 62e85298d1, media b7a3e10cc1 (portal-data/creators).
+
 ## Ep1 crayon box: stopped (Joseph 2026-12-06: "Stop Leave it like it is")
 Episode 1 stays as the approved final 8eebbfbb (family-videos/ep1.mp4, untouched). Tried: Kling video_edit on 9 multi-shot
 chunks (84 credits, unusable: merged/dropped shots), then one single shot (7.5 credits; a 2.5 s clip failed uncharged,
