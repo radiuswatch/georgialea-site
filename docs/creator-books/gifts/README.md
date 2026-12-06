@@ -1,0 +1,27 @@
+# Send as a gift (all creator stores), live 2026-12-06
+
+Joseph, 2026-12-06: "I would like the buyers to any store to have an option to select and purchase a book as a gift for a friend
+and the link goes directly to that person." Decisions: regular PDF books first (personalized books later), with an optional
+delivery date.
+
+## How it works
+- Every sellable PDF book card on every creator store (`st_card` → `st_gift_form` in portal `creator-store.php`) has a
+  "🎁 Send as a gift" panel: friend's name + email, from, message (300 chars), optional delivery day (up to 1 year ahead).
+- `creator-buy.php` checks the fields (bad/missing → `/<creator>/store/?gift=missing#<item>`) and passes them to
+  `cs_checkout_url(..., $gift)` in `creator-shop.php`: Stripe metadata `gift, g_to, g_name, g_from, g_msg, g_on`; the line item
+  reads "Gift for <name>: <book> (PDF)". Price and tax unchanged.
+- `cs_deliver()`: a gift sale is stored under the FRIEND's email (`email`), so the PDF stamp, My orders and the one-time link
+  are theirs; the payer is kept in `payer`, plus `gift {name, from, msg, on}`, `payer_emailed`, `gift_sent`.
+- `cs_gift_mails()`: payer receipt once (no download link); the friend's "<from> sent you a gift" email with their link once
+  `cs_gift_due()` (no date = now; dated = 8 AM Eastern that day; link window starts that day). Failure → PORTAL_NOTIFY.
+- `cs_sweep()` (cron every 22 min) sends dated gifts when due.
+- `creator-download.php?s=` for a gift shows "Your gift is on its way" and never redirects the payer to the friend's link.
+- `my-orders.php`: the friend sees the gift only once delivered; the payer sees "🎁 Gifts you sent" (Scheduled / Delivered).
+- Not for personalized books or link-only items.
+
+## Tests (2026-12-06)
+- Local copy with fake data + fake mail: instant gift (receipt + friend email), dated gift (receipt only, then sent when due),
+  normal sale unchanged, payer thank-you page shows no token.
+- Live: both stores render (Dog Lovers 12 gift panels, Cat Lovers 5), no PHP errors; gift, dated gift and normal buy all reach
+  Stripe Checkout (unpaid test sessions, they expire); missing fields bounce back.
+- Backups: `site-backups/{creator-store,creator-buy,creator-shop,creator-download,my-orders}-2026-12-06-before-gifts.php`.
