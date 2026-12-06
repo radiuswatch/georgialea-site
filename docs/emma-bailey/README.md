@@ -445,6 +445,9 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
 - Posted to YouTube (Joseph 2026-12-06: "Yes go ahead with your plan for the YouTube trailer") as a NEW video through the
   portal scheduler: portal post `b400b9af34`, media `ce0d0e59b7` (portal-data/creators). Caption now names Episode 1 "The
   Magic Book" and the premiere date. Backup `site-backups/creators-2026-12-06-before-trailer-v10.json`.
+- **Live 2026-12-06 18:35 UTC: https://www.youtube.com/watch?v=0pzVn6G2eXA** (public, not made for kids).
+- Store countdown "Watch the trailer" (`creator-store.php` `ST_PREMIERE`) now points to v10; backup
+  `site-backups/creator-store-2026-12-06-before-trailer-v10.php`.
 - YouTube can't swap a video's file: v9 (3tD3wwHqleE) is set to private/unlisted by Joseph in YouTube Studio.
 - Server note: `creators.json` is now over 1 MB. `cp_get` and `cp_save` in `tools/cpanel/cpanel.sh` were updated the same day to
   handle that (Joseph: "Fix the daily and weekly scripts too"); the weekly scripts and the daily runbook use them.
