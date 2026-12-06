@@ -448,4 +448,5 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
 ## Finale new characters (Joseph, 2026-12-06)
 - Four original characters (not real people, original faces): **Sweetpooh** (spelled exactly so; a young woman, 21),
   **Farmer Joe** (spelled "Joe"), **Brenda** (Emma's mom), **Alvin** (Emma's dad). Heartwarming ending; Joseph's story idea to come.
-- 3 written look options each sent 2026-12-06; picture sheets (one per character, options A/B/C) ~3 credits, waiting for Go or picks.
+- Picture sheets (gpt_image_2_6, A/B/C each, ~3 credits, Go 3): Sweetpooh 6a1e180b-261b-43d5-af8a-48b9200a0d7e, Farmer Joe
+  19f391d4-aa88-4093-bbee-206bb9603fbe, Brenda d146aef1-e48d-4888-b3f3-5019862b371e, Alvin 57b2e15d-3f0a-4a7e-bee6-44d318f16819. Waiting for picks.
