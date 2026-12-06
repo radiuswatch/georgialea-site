@@ -582,3 +582,9 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
 - Pictures, voices and songs were sent to Joseph. Waiting for his OK before making the clips.
 - **Joseph: "Yes song C"** (choir, job 50ac602a). The 15 clips were submitted 2026-12-06 (2,100 credits): prompts in sandbox
   ~/ep6/prod/mk6.py, requests in req.json, job ids in jobs.txt. Clip 1's start frame is media 5b479c55 (the end of Ep5).
+- **Joseph's changes during the build (2026-12-06):**
+  - **Nickname:** Farmer Joe calls James "Boy". Clip 13 was remade as job f3795459 with the line "Hi Boy, hi Cleo! ..."; the
+    original clip 13 (1169c31c) still says "Hi James" and is not used.
+  - **Credits:** "Farmer Joe aka Po Po" and "James aka Boy" (credits6.png, build6.py).
+  - **Car:** James and Cleo arrive in a silver Lexus ES 350 (Joseph wrote "E350"; Lexus's model is the ES 350). Clip 13's
+    first 5 s (the car arriving) is replaced with a 5 s insert, job 2d3ac022 (about 35 credits), cut into 13b at 5.0 s.
