@@ -492,3 +492,16 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
   - 3 choices (A/B/C) on one gpt_image_2_6 sheet, about 0.75 credits. Waiting for a top-up; the balance was 0.2 on 2026-12-06.
   - Keep from Alvin A: tall, short hair, trimmed beard, glasses, navy sweater, khaki pants. Make the age and skin tone match the new brief.
 - Episode 6 lines: clip 14 is now James, "Come here, baby girl! We missed you so much." Cleo's lines are unchanged except for her name.
+
+## Episode 6: "We're all family" clip (Joseph, 2026-12-06): LOCKED
+- Joseph picked option 1: **Farmer Joe is James's cousin ("Cousin Joe")**, so Sweetpooh is Emma's cousin.
+- A new clip goes between the parents' arrival and the big hug, so Episode 6 now has 15 clips (about 2,100 credits).
+  - The family car pulls up at the farm gate and James and Cleo hurry out.
+  - Farmer Joe (Marcus), smiling, hand on Emma's shoulder: "Hi James, hi Cleo! This is your little Emma? Look how she's grown!
+    I remember her when she was *this* small." He holds his hand down low.
+  - Cleo (Naomi), teary: "Thank you, Joe, for calling us!" Joseph wrote "James", but Joe made the call, so the line thanks Joe.
+  - James (Julian): "Joe? ...Cousin Joe? Is that really you?"
+  - Farmer Joe, laughing: "It's me! I didn't know it was *your* Emma until I saw that poster!"
+  - Sweetpooh (Maya), to Emma, surprised: "Wait... that makes us cousins!" Emma and Sweetpooh smile, and Bailey barks.
+  - Then the big hug: James, "Come here, baby girl! We missed you so much."
+- Speaking rule: put each speaker's face toward the camera, or lay the lines over silent clips. QA the mouth sync.
