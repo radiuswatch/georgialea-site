@@ -667,7 +667,7 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
   - **New episode:** upload epN.mp4 to family-videos and append it to `items`.
   - **Backups:** site-backups/watch-{index,v}.php-2026-12-06-before-show and family-links-2026-12-06-before-show.json.
 
-## Ep6 corrections requested (Joseph 2026-12-06), waiting for "Go 145"
+## Ep6 corrections (Joseph 2026-12-06, "Yes Paw Paw in credits, Go 145"): done in Ep6 v4
 1. Beach: first 4 s of the beach scene (c03) show the book upside down -> cut them (free). Glowing stones (c04 0-6 s): Emma
    walks back to the lighthouse -> new 8 s shot, Emma hops the stones toward the forest after Bailey (~56 credits).
 2. Stick (c05 0-5 s): Emma throws TOWARD the camera, Bailey runs away -> new 6 s shot from behind Emma, stick and Bailey
@@ -677,4 +677,15 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
    slower speech_rate (about -15%), then build the close-up around it so the mouth matches.
 4. **Farmer Joe's new voice: "Mark" preset 27c04473-84a9-4b60-a41f-c8e8458bd4f1** (Joseph picked #12; replaces "Marcus"
    6f98d3dd). Swap his lines in c12-c14 with voice change, timing kept.
-5. Sweetpooh's "Po Po! It's her!" (c11 6-8 s) -> "Paw Paw! It's her!" (pronounced Paw Paw). Credits text: asked Joseph.
+5. Sweetpooh's "Po Po! It's her!" (c11 6-8 s) -> "Paw Paw! It's her!". Credits: "Farmer Joe aka Paw Paw".
+
+How it was done (sandbox ~/ep6/prod, script asm6.py; the v3 script is asm6-v3.py):
+- Paw Paw: seed_audio with Sweetpooh's ref e229916f. Spelling matters: "Po Po", "Papa" and a plain "Paw Paw" all came out as
+  "Po-po". **"Paw, Paw! It's her!"** (with the comma) worked; Joseph picked it (job 7eb517b1). It is mixed into
+  clips/c11v.mp4 at 6.08 s, with the old line muted.
+- Inserts (seedance, mkfix4.py / reqfix4.json): stones 96c40772 (8 s), stick 97ede9f1 (6 s, camera behind Emma), Joe close-up
+  23cf6132 (6 s, audio ref = Mark line 284698ce, "Boy! ... Is that really you?" slow). c04x = stones + c04 from 6 s;
+  c05x = stick + c05i 3-8 + c05 11-15; c13x = car 5 s + Joe close-up 5 s + c13pv from 6.8 s. c03 now starts at 4 s
+  (book1 voice at 1.5 s).
+- Joe's voice: voice_change to the Mark preset on cut-out pieces (c12 5.9-9.8, c13p 6.7-13.0, c14 6.8-11.0), spliced back
+  into c12v / c13pv / c14v. Timing is kept, and no other speaker is in those windows.
