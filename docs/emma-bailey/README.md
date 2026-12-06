@@ -446,9 +446,8 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
   portal scheduler: portal post `b400b9af34`, media `ce0d0e59b7` (portal-data/creators). Caption now names Episode 1 "The
   Magic Book" and the premiere date. Backup `site-backups/creators-2026-12-06-before-trailer-v10.json`.
 - YouTube can't swap a video's file: v9 (3tD3wwHqleE) is set to private/unlisted by Joseph in YouTube Studio.
-- Server note: `creators.json` is now over 1 MB, which `cp_get` (Fileman get_file_content) refuses. Read it with
-  `curl -H "$(_cp_auth)" "$CP_HOST/download?skipencode=1&file=/home1/thrypjmy/portal-data/creators.json"` and write it with
-  `upload.mjs` (UPDIR=/home1/thrypjmy/portal-data). The weekly/daily scripts that use `cp_get ... creators.json` need the same change.
+- Server note: `creators.json` is now over 1 MB. `cp_get` and `cp_save` in `tools/cpanel/cpanel.sh` were updated the same day to
+  handle that (Joseph: "Fix the daily and weekly scripts too"); the weekly scripts and the daily runbook use them.
 
 ## Ep6 v3: stick throw direction (Joseph 2026-12-06: "Bailey went the other way ... in the first cut it was correct")
 - v2's poster insert (c05i) opened with Bailey trotting TOWARD the camera with the stick, right after Emma threw it down

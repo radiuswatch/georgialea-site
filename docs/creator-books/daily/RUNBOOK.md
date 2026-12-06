@@ -51,8 +51,10 @@ Redos come out of the same 3390. Allow at most 4 page redos a day. If a day woul
 6. **Server.** Follow the golden rules in CLAUDE.md and the cPanel helpers in `tools/cpanel`.
    - Back up `portal-data/creators.json` and `creator-store.json` to `site-backups/<name>-<date>-before-daily-dayNN`, then verify with cmp.
    - Upload `W/up/media/*` to `portal-data/creators` and `W/up/store/*` to `portal-data/store` with `upload.mjs`.
-   - Get fresh copies of both JSON files and run `python3 make.py N merge W creators.json creator-store.json`.
-   - Re-check that the server copies are unchanged, then save the `.new` files back.
+   - Get fresh copies of both JSON files with `cp_get` and run `python3 make.py N merge W creators.json creator-store.json`.
+   - Re-check that the server copies are unchanged, then save the `.new` files back with `cp_save` under their real names
+     (`cp_save $PD creators.json creators.json.new`). `creators.json` is over 1 MB since 2026-12-06: `cp_get`/`cp_save` handle
+     that by themselves (see `tools/cpanel/README.md`); make sure each save prints `saved`.
    - Check that both stores load (`/doglovers/store/`, `/catlovers/store/`) and show the new items.
 7. **Record.**
    - Add the day to `ledger.json` (`{"day": N, "date", "books", "poster", "credits"}`).

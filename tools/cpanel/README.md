@@ -4,6 +4,9 @@ Both read `CPANEL_USER` and `CPANEL_TOKEN` from the cloud environment. No secret
 
 - `cpanel.sh` — `source tools/cpanel/cpanel.sh`, then `cp_list DIR`, `cp_get DIR FILE`, `cp_save DIR FILE LOCALFILE` (text files),
   `cp_mkdir PARENT NAME`. Use `cp_get` only for text (JSON, HTML, PHP): binary files come back damaged.
+  Files over 1 MB (portal-data/creators.json since 2026-12-06): `cp_get` switches to API 2 `Fileman::viewfile` and `cp_save`
+  to an upload that it reads back and compares; nothing changes for the caller. Don't use cPanel's `/download` URL: the token
+  gets 403 there.
 - `cp_forwarder NAME` — sends NAME@appplanetusa.com through the mail relay (`tools/mail-relay/`) to the owner inbox. Standing rule (Joseph, 2026-12-03): every new creator gets one, without asking.
 - `upload.mjs` — binary uploads (videos, images, PDFs). See the header for the command.
 

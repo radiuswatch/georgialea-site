@@ -21,10 +21,29 @@ _cp_auth() { echo "Authorization: cpanel ${CPANEL_USER}:${CPANEL_TOKEN}"; }
 cp_list() { curl -sS -b humans_21909=1 -m 30 -H "$(_cp_auth)" "$CP_HOST/execute/Fileman/list_files?dir=$1&show_hidden=1" |
   python3 -c "import sys,json;[print(f['type'][0],f['size'],f['file']) for f in json.load(sys.stdin)['data']]"; }
 
-cp_get() { curl -sS -b humans_21909=1 -m 30 -H "$(_cp_auth)" "$CP_HOST/execute/Fileman/get_file_content?dir=$1&file=$2&update_html_document_encoding=0" |
-  python3 -c "import sys,json;sys.stdout.write(json.load(sys.stdin)['data']['content'])"; }
+# cp_get reads text files. UAPI refuses files over 1 MB (portal-data/creators.json passed that on 2026-12-06), so those
+# are read with API 2 Fileman::viewfile (HTML-escaped text; checked byte for byte against the uploaded copy). The token
+# can't use /download (403). Exits non-zero, printing nothing, if the file can't be read in full.
+cp_get() { local r; r=$(curl -sS -b humans_21909=1 -m 60 -H "$(_cp_auth)" "$CP_HOST/execute/Fileman/get_file_content?dir=$1&file=$2&update_html_document_encoding=0")
+  if echo "$r" | grep -q 'larger than the maximum allowed file size'; then
+    curl -sS -b humans_21909=1 -m 120 -H "$(_cp_auth)" --data-urlencode "dir=$1" --data-urlencode "file=$2" \
+      "$CP_HOST/json-api/cpanel?cpanel_jsonapi_apiversion=2&cpanel_jsonapi_module=Fileman&cpanel_jsonapi_func=viewfile" |
+    python3 -c "
+import sys,json,html
+d=json.load(sys.stdin)['cpanelresult']['data'][0]
+if 'iframe' in (d.get('formatting_before') or '') or 'contents' not in d: sys.exit('cp_get: viewfile gave no text for $2')
+sys.stdout.write(html.unescape(d['contents']))"
+  else echo "$r" | python3 -c "import sys,json;sys.stdout.write(json.load(sys.stdin)['data']['content'])"; fi; }
 
-cp_save() { curl -sS -b humans_21909=1 -m 60 -H "$(_cp_auth)" --data-urlencode "dir=$1" --data-urlencode "file=$2" \
+# cp_save: save_file_content drops the connection on files over ~1 MB, so bigger files go up through upload.mjs
+# (under the target name) and are read back with cp_get and compared. Prints "saved NAME" or "FAILED NAME".
+cp_save() { if [ "$(stat -c %s "$3")" -gt 900000 ]; then
+    local t r; t=$(mktemp -d); cp "$3" "$t/$2"
+    r=$(UPDIR="$1" NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt \
+      node "$(dirname "${BASH_SOURCE[0]}")/upload.mjs" "$t/$2" 2>/dev/null)
+    if echo "$r" | grep -q '^uploaded' && cp_get "$1" "$2" | cmp -s - "$3"; then echo "saved $2"; else echo "FAILED $2"; fi
+    rm -rf "$t"; return; fi
+  curl -sS -b humans_21909=1 -m 60 -H "$(_cp_auth)" --data-urlencode "dir=$1" --data-urlencode "file=$2" \
   --data-urlencode "content@$3" "$CP_HOST/execute/Fileman/save_file_content" |
   python3 -c "import sys,json;print('saved $2' if json.load(sys.stdin).get('status')==1 else 'FAILED $2')"; }
 
