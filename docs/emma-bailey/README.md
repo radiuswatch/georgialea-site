@@ -422,3 +422,13 @@ mk2.py clips 2-14, jobs.txt, shift.py for per-line audio nudges). Start frame 82
 balloon 3ccd3575. Book lines made clean with seed_audio from the book sample 482a965f (jobs 18632ea8 "Well done, Emma.
 Now... climb aboard." and 8d45fa4c "Page nine, Emma. What color are you going to use?"), laid over silent clips 5 and 13.
 Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
+
+## Episode 5 "The Rainbow Balloon" v1 (2026-12-06)
+- Higgsfield media f30a7494-ecb2-49a7-b074-8a78c7147b07 (5:44, 720p, -16.5 LUFS). 14 clips at 1080p 20 s, all paid from Seedance
+  cashback, downscaled to 720p. Opener + recap (last 15.5 s of Ep4 body) + clips + book1 over clip 5 at 13.5 s + book2 over clip
+  13 at 5.5 s + freeze/TBC/Evie + credits + end card. Build: sandbox ~/ep5/prod/asm5.py.
+- QA per the speaking rule: every Emma line checked with whisper + mouth strips; all in sync (strips are the reliable check,
+  sync.py was noisy on short words). Book clips 5 (13-20 s), 13 and 14: mouth still. Final measured start/mid/end: constant
+  within 2 frames, no drift.
+- Clip 10 cut at 11.0 s: its last 9 s showed an orange balloon instead of the rainbow one.
+- Lesson: `-sseof` recap came out 0.125 s short on video; pad with `tpad=stop_mode=clone` so video = audio length.
