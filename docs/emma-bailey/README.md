@@ -510,3 +510,5 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
   - B: fade, goatee, olive quarter-zip, jeans, white sneakers.
   - C: clean-shaven, round glasses, light-blue shirt, gray chinos, holding car keys.
   - Sent to Joseph as single photos. Waiting for his pick.
+- Joseph asked for James's skin "a bit lighter" (Go 0.75). Edited the sheet with job 43d5bc76 as the reference and kept the
+  same faces and outfits: job 78e78ab9-2ce4-45ff-835e-c3ae1859074a. This lighter sheet is the current one. Waiting for his A/B/C pick.
