@@ -696,6 +696,14 @@ How it was done (sandbox ~/ep6/prod, script asm6.py; the v3 script is asm6-v3.py
 - **Approved picture: Higgsfield job 021068a9-a510-40ed-8add-3bcc6db8af2d** (no hat, slimmer face; Joseph: "that image of
   farmer Joe is fine"). The old Joe character 8c1c47dc and the first draft 1d3c7572 (with hat) are no longer used.
 - Voice: Joseph's own voice element 1ff96fce-1a90-489c-a363-ce57c44544f3 ("Joseph (own voice, consent 2026-12-01)").
-  Joseph asked for more excitement ("it's been a long time since they saw each other"). Two takes sent: 6b5319da
-  (louder, same words) and a2224f77 (adds "Whoa... it's been SO long!"). Waiting for his pick, and for whether the new Joe
-  goes into Ep6 (remake ~6 shots, ~400-600 credits, needs a Go) or starts in Ep7.
+  Takes sent: 171e16c8 (first), 6b5319da / a2224f77 (too pushed: Joseph "isn't normal sounding ... just more excitement"),
+  then natural takes 3791d313 (A) and d2d94f9b (B): no pitch change, normal speed, excitement only from punctuation.
+- **Joseph 2026-12-06: "Keep old Joe with mark's voice"** for Ep6. The new look and his voice are kept on file for later.
+
+## Ep6 v4 (2026-12-06): done
+- All five corrections above are in. 6:13 (373.2 s). md5 e405cae9, 87580430 bytes, Higgsfield media
+  bf943409-187c-4548-b3b4-865e3e2d3cac. Replaced `family-videos/ep6.mp4` (backup
+  site-backups/ep6-2026-12-06-before-v4.mp4, 86879680 bytes = v3). Credits used: about 140 of the Go 145 (3 inserts 140,
+  audio and voice changes about 3).
+- QA: whisper on the full episode missed Joe's "Boy! ... Is that really you?" (quiet start). A cut of that part alone
+  hears it clearly at about 4:37. Check short cuts, not the whole file.
