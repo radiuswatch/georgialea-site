@@ -449,4 +449,6 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
 - Four original characters (not real people, original faces): **Sweetpooh** (spelled exactly so; a young woman, 21),
   **Farmer Joe** (spelled "Joe"), **Brenda** (Emma's mom), **Alvin** (Emma's dad). Heartwarming ending; Joseph's story idea to come.
 - Picture sheets (gpt_image_2_6, A/B/C each, ~3 credits, Go 3): Sweetpooh 6a1e180b-261b-43d5-af8a-48b9200a0d7e, Farmer Joe
-  19f391d4-aa88-4093-bbee-206bb9603fbe, Brenda d146aef1-e48d-4888-b3f3-5019862b371e, Alvin 57b2e15d-3f0a-4a7e-bee6-44d318f16819. Waiting for picks.
+  19f391d4-aa88-4093-bbee-206bb9603fbe, Brenda d146aef1-e48d-4888-b3f3-5019862b371e, Alvin 57b2e15d-3f0a-4a7e-bee6-44d318f16819.
+- Redone (Joseph: Farmer Joe is an African American man, Brenda slimmer; Go 1.5): Farmer Joe d81886fc-d941-48ca-b651-6a52ab38b9f5,
+  Brenda fea385e2-8fe7-4c61-92a9-22e31e3bbe6f. Waiting for picks.
