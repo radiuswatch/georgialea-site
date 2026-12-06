@@ -451,4 +451,12 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
 - Picture sheets (gpt_image_2_6, A/B/C each, ~3 credits, Go 3): Sweetpooh 6a1e180b-261b-43d5-af8a-48b9200a0d7e, Farmer Joe
   19f391d4-aa88-4093-bbee-206bb9603fbe, Brenda d146aef1-e48d-4888-b3f3-5019862b371e, Alvin 57b2e15d-3f0a-4a7e-bee6-44d318f16819.
 - Redone (Joseph: Farmer Joe is an African American man, Brenda slimmer; Go 1.5): Farmer Joe d81886fc-d941-48ca-b651-6a52ab38b9f5,
-  Brenda fea385e2-8fe7-4c61-92a9-22e31e3bbe6f. Waiting for picks.
+  Brenda fea385e2-8fe7-4c61-92a9-22e31e3bbe6f.
+- **PICKED (Joseph 2026-12-06): Farmer Joe C, Brenda C, Alvin A, Sweetpooh B.**
+  - Sweetpooh (B, sheet 6a1e180b): 21, long box braids tied back, round glasses, lavender sweater with paint spots, olive
+    cargo pants, sketchbook + canvas tote with brushes.
+  - Farmer Joe (C, sheet d81886fc): young African American farmer, wide brown hat, cream shirt sleeves rolled, brown vest,
+    jeans, work boots, black-and-white sheepdog, old blue pickup truck.
+  - Brenda (C, sheet fea385e2): slim, colorful printed headwrap, gold hoops, white T-shirt, flour-dusted baking apron, rolled jeans.
+  - Alvin (A, sheet 57b2e15d): tall, short hair, trimmed beard, glasses, navy sweater, khaki pants, brown shoes.
+  - Next: single reference picture of each picked look (crop of its sheet) for clips; story idea from Joseph.
