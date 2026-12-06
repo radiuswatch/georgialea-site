@@ -520,3 +520,59 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
   Light-skinned African American man, 40s. Use a crop of figure C as his reference picture in the Episode 6 clips.
 - **Cleo's look changed (Joseph 2026-12-06): Cleo = B** on sheet fea385e2 (middle figure), replacing C. Shoulder-length twists,
   small pearl earrings, sky-blue blouse, belt, wristwatch, navy trousers, navy flats. Use a crop of figure B as her reference.
+
+## Episode 6 production started (Go Episode 6, 2026-12-06; balance 2,497.95 after Joseph's top-up)
+- 15 clips × 20 s seedance_2_5 omni_reference, **720p** (140 each; 1080p is 320 and no cashback is left). Sandbox ~/ep6/prod.
+- **Pictures** (gpt_image_2_6 jobs, used directly as refs):
+
+  | Picture | Job |
+  |---|---|
+  | Lighthouse colored white/red (edit of island d784f90b) | 27aafdfe |
+  | Missing poster at the fence (grey barn far away) | 06247d2e (first try 30a850c8 had a red barn) |
+  | Farm, grey barn + grass | d1927922 |
+  | Farm colored (red barn, green grass) | ee89c944 |
+  | Page 10 drawing | 6a959626 |
+  | Page 11 (last page) family hug drawing | ef7c15ff |
+  | Start frame (last frame of Ep5 body) | ~/ep6/prod/pics/ep6-start.png |
+
+- **Character refs**, single figure on cream:
+
+  | Character | Job |
+  |---|---|
+  | Sweetpooh (17) | 13c7f1af |
+  | Farmer Joe + sheepdog | 8c1c47dc |
+  | Cleo | 3a74cdd7 |
+  | James | 44bcd612 |
+
+- **Voice references** (seed_audio preset lines, uploaded as audio refs for the clips; Joseph asked for the voices right the first time, like Ep5):
+
+  | Character | Voice | Audio ref |
+  |---|---|---|
+  | Sweetpooh | Maya | e229916f-ab7f-43f2-a41d-e2d17174e53c |
+  | Farmer Joe | Marcus | 37c6b170-9a54-4dca-a13e-13bdd6617332 |
+  | Cleo | Naomi | 3d43696d-7912-42fd-8ec5-a3c25e667289 |
+  | James | Julian | 91378b7c-1ff3-470f-9fd3-fa72c85c568d |
+
+  - James's raw line (13d11e04) had nonsense words in the "..." pause; the reference is the clean cut.
+- **Lines laid over in assembly**, so no mouth is ever on screen for them:
+
+  | Line | Job |
+  |---|---|
+  | Book: "Follow the light..." | 78fbf29d |
+  | Book: "Page ten, Emma. What colors will bring it to life?" | 1440ae16 |
+  | Cleo on the phone: "You found her! We're on our way!" | e982e08b |
+  | Evie: "And that's how Emma and Bailey found their way home." | c7239384 (preset 7a6845a2) |
+
+- **Joseph (2026-12-06): a heartfelt, joyful reunion song plays softly under the hug.** It is mixed under the dialogue in
+  assembly; the clips themselves stay music-free. Options, elevenlabs_music_v2_5, 45 s:
+
+  | Option | Job |
+  |---|---|
+  | A: soulful female vocal | e5e42e35 |
+  | B: instrumental | febbd654 |
+  | C: children's choir | 50ac602a |
+
+- **Clip plan change:** Farmer Joe's call and Cleo's phone line are merged into one clip (her voice comes over the phone, laid
+  over in assembly). That frees a clip, so the reunion is 2 clips: (14) arrival, Joe's greeting, Cleo's thanks;
+  (15) James "Cousin Joe?", Joe "It's me!...", Sweetpooh "cousins!", then the hug with the song.
+- Pictures, voices and songs were sent to Joseph. Waiting for his OK before making the clips.
