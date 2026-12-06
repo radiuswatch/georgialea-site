@@ -444,3 +444,8 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
      beside her (refs e51d0b80 box + 718dcd65 set), camera in front of Emma, book lines laid over silent clips. ~280-320 credits.
 - Then rebuild like v9 (song, Evie after the song, end card), QA lip sync per the speaking rule, send link, replace on YouTube once.
 - Balance at the time: 4.7 regular credits, Seedance cashback used up on Episode 5.
+
+## Finale new characters (Joseph, 2026-12-06)
+- Four original characters (not real people, original faces): **Sweetpooh** (spelled exactly so; a young woman, 21),
+  **Farmer Joe** (spelled "Joe"), **Brenda** (Emma's mom), **Alvin** (Emma's dad). Heartwarming ending; Joseph's story idea to come.
+- 3 written look options each sent 2026-12-06; picture sheets (one per character, options A/B/C) ~3 credits, waiting for Go or picks.
