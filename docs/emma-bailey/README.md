@@ -281,6 +281,16 @@ she colored ("stick with the story, it's all about colors"). Clips 4, 5, 6 remad
 fee83ff3); clip 4 now runs from 0 s (opens on the old broken bridge). Rule: whatever Emma colors must appear in
 exactly those colors in the real world afterwards. Episode 2 v2: media 380b61e3-4c50-4374-9852-2050abaaa997, 6:09.
 
+## Remove the old file after a fix (Joseph, 2026-12-06)
+"When we fix something remove the old file." Once a fixed version is live and checked, delete the old version everywhere we
+keep working copies (Higgsfield sandbox, local out/, scratchpad, and the server copy in site-backups) so nobody picks up an
+old file by mistake. The old version stays only in the Higgsfield library under its media id (listed in this README).
+Still back up before replacing a live file (CLAUDE.md), then delete that backup once the new file is confirmed.
+This does not cover code or data backups, customer data or business cards: those rules are unchanged.
+First cleanup (2026-12-06): old episode renders (Ep1 v2-v5 builds, Ep2 v1-v2, Ep4 v1-v3, Ep6 v1-v3, raws), old trailers
+v1-v9b, old dive promos, show/ep6.mp4 (v2) in the sandbox; site-backups/ep6-2026-12-06-before-v4.mp4 on the server;
+the rejected Joe drafts in out/.
+
 ## One episode at a time (Joseph, 2026-12-05)
 "Wait until the new episode is completely finished always before we go to the next so we don't have to backtrack."
 Do not start the next episode (no page drawings, no clips) until Joseph has signed off the current one as done.
