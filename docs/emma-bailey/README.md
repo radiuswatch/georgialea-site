@@ -448,7 +448,9 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
 - **Live 2026-12-06 18:35 UTC: https://www.youtube.com/watch?v=0pzVn6G2eXA** (public, not made for kids).
 - Store countdown "Watch the trailer" (`creator-store.php` `ST_PREMIERE`) now points to v10; backup
   `site-backups/creator-store-2026-12-06-before-trailer-v10.php`.
-- YouTube can't swap a video's file: v9 (3tD3wwHqleE) was set to Private by Joseph in YouTube Studio on 2026-12-06.
+- YouTube can't swap a video's file: v9 (3tD3wwHqleE) set to Private on 2026-12-06 through Upload-Post's edit API
+  (`POST /api/uploadposts/posts/edit`, platform youtube, user = Dog Lovers profile, post_id, privacyStatus) from a one-shot
+  server script that used the stored key and deleted itself. The same call can change title/description/visibility later.
 - Server note: `creators.json` is now over 1 MB. `cp_get` and `cp_save` in `tools/cpanel/cpanel.sh` were updated the same day to
   handle that (Joseph: "Fix the daily and weekly scripts too"); the weekly scripts and the daily runbook use them.
 
