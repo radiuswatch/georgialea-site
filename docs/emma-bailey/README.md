@@ -518,3 +518,5 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
 - **PICKED (Joseph 2026-12-06): James = C** (sheet ca7b9ace, right figure). Clean-shaven, a touch of gray, round wire glasses,
   short wavy dark hair, light-blue button-up with sleeves rolled, brown belt, wristwatch, gray chinos, brown loafers, car keys in hand.
   Light-skinned African American man, 40s. Use a crop of figure C as his reference picture in the Episode 6 clips.
+- **Cleo's look changed (Joseph 2026-12-06): Cleo = B** on sheet fea385e2 (middle figure), replacing C. Shoulder-length twists,
+  small pearl earrings, sky-blue blouse, belt, wristwatch, navy trousers, navy flats. Use a crop of figure B as her reference.
