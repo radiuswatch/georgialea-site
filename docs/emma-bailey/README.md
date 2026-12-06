@@ -616,3 +616,11 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
   - The page is marked noindex.
   - Screen recording can't be blocked.
 - **Adding an episode:** upload the mp4 to family-videos and add `"<random 20-char key>": {"file", "title"}` to links.json.
+- **Ep6 v2 (2026-12-06, Joseph's notes):** this version replaced ep6.mp4 behind the same family link (6:14, md5 33694ad5,
+  Higgsfield media 0c465c82).
+  - **Clip 5:** the poster at the fence showed only Bailey. Clip 5 is now c05 0-5 s, then the 8 s insert 464d87af (the
+    poster shows Emma hugging Bailey, with c05's barking audio under it), then c05 11-15 s.
+  - **Clip 10:** the insert is now 496381a8: an over-the-shoulder shot of Emma facing Sweetpooh and saying "Hi Sweetpooh!
+    Can you help us? ..." (they met on her school field trip).
+  - **Clip 13:** Joe's "Hi BOY!! Hi Cleo!" was regenerated louder and more excited (seed_audio 8e74fabb, loudness_rate 40),
+    with "Boy" boosted further.
