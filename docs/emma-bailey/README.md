@@ -477,3 +477,5 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
 - **VOICES PICKED (Joseph 2026-12-06):** Brenda = Naomi (preset caeba733-3c17-43db-863e-69c7025512cd);
   Sweetpooh = Maya (preset b0f766b7-8703-4bd1-b973-f857c36837b6); Farmer Joe = Marcus (preset 6f98d3dd-324f-4845-8c28-c1d1647a06cd).
   Make lines with seed_audio (voice_type preset), lay them over silent or front-facing speaking clips per the speaking rule.
+- Alvin = Julian (preset 95429266-c0ac-4137-a209-63b8812b0f23). Alvin's line, clip 14 after Brenda: "Come here, baby girl! We
+  missed you so much." (as he lifts Emma up). Do not use the custom "Alvin Hooper" voice for the character.
