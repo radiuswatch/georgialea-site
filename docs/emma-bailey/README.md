@@ -482,3 +482,13 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
   Make lines with seed_audio (voice_type preset), lay them over silent or front-facing speaking clips per the speaking rule.
 - Alvin = Julian (preset 95429266-c0ac-4137-a209-63b8812b0f23). Alvin's line, clip 14 after Brenda: "Come here, baby girl! We
   missed you so much." (as he lifts Emma up). Do not use the custom "Alvin Hooper" voice for the character.
+
+## Parents renamed (Joseph, 2026-12-06)
+- Emma's mom is now **Cleo** (was Brenda) and her dad is now **James** (was Alvin). Everything above that says Brenda means
+  Cleo, and Alvin means James. Their voices stay the same: Cleo = Naomi (caeba733) and James = Julian (95429266).
+  - Cleo's look also stays: picked sheet C, fea385e2.
+  - The custom "Alvin Hooper" voice is never used for James.
+- James's look is being redone. Joseph wants him to be a light-skinned African American man in his 40s.
+  - 3 choices (A/B/C) on one gpt_image_2_6 sheet, about 0.75 credits. Waiting for a top-up; the balance was 0.2 on 2026-12-06.
+  - Keep from Alvin A: tall, short hair, trimmed beard, glasses, navy sweater, khaki pants. Make the age and skin tone match the new brief.
+- Episode 6 lines: clip 14 is now James, "Come here, baby girl! We missed you so much." Cleo's lines are unchanged except for her name.
