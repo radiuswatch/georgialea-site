@@ -436,17 +436,26 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
 - Clip 10 cut at 11.0 s: its last 9 s showed an orange balloon instead of the rainbow one.
 - Lesson: `-sseof` recap came out 0.125 s short on video; pad with `tpad=stop_mode=clone` so video = audio length.
 
-## TODO: Trailer v10 with the book + crayon box set (Joseph, 2026-12-06: "I will do it all together later")
-Plan already worked out; do it in one go when Joseph tops up (~320 credits) and says Go. No new analysis needed.
-- Source: sandbox ~/drama-ads/emma-bailey-ep1-x7k2/emma-bailey-trailer-v9.mp4 (114.9 s, live on YouTube 3tD3wwHqleE).
-- Shots showing the Magic Book WITHOUT the crayon box (checked frame by frame 2026-12-06):
-  1. Sing-along 0:00-0:13 (crayon grab, coloring) -> swap in the Ep1 re-cut box shots (seedance 10dc652c red crayon grab,
-     5adc5f9c book + box, d9c44ee3 yellow crayon). Free.
-  2. End card 1:40-1:55 (book alone) -> parent ad v5 end card with book + box (seedream 970a5ff1, outro4.mp4). Free.
-  3. Story ~1:14-1:38 (Emma finds the glowing book, page 1 opens, she holds it open) -> remake as 2 clips with the box
-     beside her (refs e51d0b80 box + 718dcd65 set), camera in front of Emma, book lines laid over silent clips. ~280-320 credits.
-- Then rebuild like v9 (song, Evie after the song, end card), QA lip sync per the speaking rule, send link, replace on YouTube once.
-- Balance at the time: 4.7 regular credits, Seedance cashback used up on Episode 5.
+## Trailer v10 with the book + crayon box set (Go 320, done 2026-12-06)
+- Built in sandbox `~/trailer10` (`mk.py`): intro = Ep1 re-cut box shots (frames 0-648) + the moving sing-along; story =
+  Ep1 `episode-v2` 0-45 s + clip 601 (9 s, Emma lifts the book AND the box from the chest: "A coloring book? That glows?") +
+  clip 602 (17 s, box beside her while the book's lines play over the silent part, then to camera "Will you help me color our
+  way home? Grab your crayons, page one!"); outro = book + box end card (`~/ep2/ep1card2.mp4`) with the v9 song tail + Evie.
+  115.65 s, -17 LUFS. Higgsfield media c1de0ca0-a333-412e-bfc8-fb7590cbc862. 182 credits for the two clips.
+- Posted to YouTube (Joseph 2026-12-06: "Yes go ahead with your plan for the YouTube trailer") as a NEW video through the
+  portal scheduler: portal post `b400b9af34`, media `ce0d0e59b7` (portal-data/creators). Caption now names Episode 1 "The
+  Magic Book" and the premiere date. Backup `site-backups/creators-2026-12-06-before-trailer-v10.json`.
+- YouTube can't swap a video's file: v9 (3tD3wwHqleE) is set to private/unlisted by Joseph in YouTube Studio.
+- Server note: `creators.json` is now over 1 MB, which `cp_get` (Fileman get_file_content) refuses. Read it with
+  `curl -H "$(_cp_auth)" "$CP_HOST/download?skipencode=1&file=/home1/thrypjmy/portal-data/creators.json"` and write it with
+  `upload.mjs` (UPDIR=/home1/thrypjmy/portal-data). The weekly/daily scripts that use `cp_get ... creators.json` need the same change.
+
+## Ep6 v3: stick throw direction (Joseph 2026-12-06: "Bailey went the other way ... in the first cut it was correct")
+- v2's poster insert (c05i) opened with Bailey trotting TOWARD the camera with the stick, right after Emma threw it down
+  the path away from the camera. v3 starts the insert at 3.0 s (Bailey already at the fence, stick dropped): c05x =
+  c05 0-5 + c05i 3-8 + c05 11-15 (audio c05 0-10 + 11-15), 14 s. Free. Episode now 6:11.
+- Higgsfield media 78e902d6-5a87-458b-88d9-08313e7fff12 (md5 af1622dd); replaced `family-videos/ep6.mp4` (86879680 bytes),
+  so the family link plays it.
 
 ## Finale new characters (Joseph, 2026-12-06)
 - Four original characters (not real people, original faces): **Sweetpooh** (spelled exactly so; a young woman, 21),
