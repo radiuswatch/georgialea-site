@@ -505,3 +505,8 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
   - Sweetpooh (Maya), to Emma, surprised: "Wait... that makes us cousins!" Emma and Sweetpooh smile, and Bailey barks.
   - Then the big hug: James, "Come here, baby girl! We missed you so much."
 - Speaking rule: put each speaker's face toward the camera, or lay the lines over silent clips. QA the mouth sync.
+- James sheet made (Go 0.75; the 500-credit top-up landed, balance 500.2 before it): gpt_image_2_6 job 43d5bc76-08f0-4eea-9c86-ea45beef4155.
+  - A: salt-and-pepper beard, glasses, navy sweater, khakis.
+  - B: fade, goatee, olive quarter-zip, jeans, white sneakers.
+  - C: clean-shaven, round glasses, light-blue shirt, gray chinos, holding car keys.
+  - Sent to Joseph as single photos. Waiting for his pick.
