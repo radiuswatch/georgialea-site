@@ -432,3 +432,15 @@ Clip 1 QA: line 2 was 4 frames early -> audio nudged with shift.py (now 0).
   within 2 frames, no drift.
 - Clip 10 cut at 11.0 s: its last 9 s showed an orange balloon instead of the rainbow one.
 - Lesson: `-sseof` recap came out 0.125 s short on video; pad with `tpad=stop_mode=clone` so video = audio length.
+
+## TODO: Trailer v10 with the book + crayon box set (Joseph, 2026-12-06: "I will do it all together later")
+Plan already worked out; do it in one go when Joseph tops up (~320 credits) and says Go. No new analysis needed.
+- Source: sandbox ~/drama-ads/emma-bailey-ep1-x7k2/emma-bailey-trailer-v9.mp4 (114.9 s, live on YouTube 3tD3wwHqleE).
+- Shots showing the Magic Book WITHOUT the crayon box (checked frame by frame 2026-12-06):
+  1. Sing-along 0:00-0:13 (crayon grab, coloring) -> swap in the Ep1 re-cut box shots (seedance 10dc652c red crayon grab,
+     5adc5f9c book + box, d9c44ee3 yellow crayon). Free.
+  2. End card 1:40-1:55 (book alone) -> parent ad v5 end card with book + box (seedream 970a5ff1, outro4.mp4). Free.
+  3. Story ~1:14-1:38 (Emma finds the glowing book, page 1 opens, she holds it open) -> remake as 2 clips with the box
+     beside her (refs e51d0b80 box + 718dcd65 set), camera in front of Emma, book lines laid over silent clips. ~280-320 credits.
+- Then rebuild like v9 (song, Evie after the song, end card), QA lip sync per the speaking rule, send link, replace on YouTube once.
+- Balance at the time: 4.7 regular credits, Seedance cashback used up on Episode 5.
