@@ -9,7 +9,10 @@ $dest = $_SERVER['HTTP_SEC_FETCH_DEST'] ?? '';
 if (!$tk || $tk['exp'] < time() || $dest === 'document' || $dest === 'iframe') { http_response_code(403); exit; }
 $base = getenv('FV_BASE') ?: '/home1/thrypjmy/family-videos';
 $links = json_decode(@file_get_contents("$base/links.json"), true) ?: [];
-$f = $base . '/' . basename($links[$tk['k']]['file'] ?? '');
+$e = $links[$tk['k']] ?? [];
+$items = $e['items'] ?? [['file' => $e['file'] ?? '']];
+$i = (int)($_GET['i'] ?? 0);
+$f = $base . '/' . basename($items[$i]['file'] ?? '');
 if (!is_file($f)) { http_response_code(404); exit; }
 $size = filesize($f); $start = 0; $end = $size - 1;
 header('Content-Type: video/mp4');

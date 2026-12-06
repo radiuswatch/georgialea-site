@@ -624,3 +624,13 @@ Plan already worked out; do it in one go when Joseph tops up (~320 credits) and 
     Can you help us? ..." (they met on her school field trip).
   - **Clip 13:** Joe's "Hi BOY!! Hi Cleo!" was regenerated louder and more excited (seed_audio 8e74fabb, loudness_rate 40),
     with "Boy" boosted further.
+- **Full show on the family link (Joseph, 2026-12-06: "Combine all in to the full show ... keeping all as their own
+  episodes"):**
+  - The same key now opens "Emma & Bailey · The Full Show": a "Play the full show" button plays Ep1 to Ep6 back to back,
+    advancing automatically, and there is one button per episode.
+  - links.json uses `items: [{file, title}]`; v.php takes `&i=` for the episode index.
+  - The files in family-videos are the finals: ep1 8eebbfbb, ep2 4ec9a2b8, ep3 8c8fe86a, ep4 a65d7ffa, ep5 f30a7494, ep6 v2
+    0c465c82.
+  - Ep1 has no title on screen; it is listed as "The Magic Book".
+  - **New episode:** upload epN.mp4 to family-videos and append it to `items`.
+  - **Backups:** site-backups/watch-{index,v}.php-2026-12-06-before-show and family-links-2026-12-06-before-show.json.
