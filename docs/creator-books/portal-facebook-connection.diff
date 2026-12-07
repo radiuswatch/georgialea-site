@@ -1,0 +1,74 @@
+# 2026-12-07 Joseph: "Can we add facebook to the creators connections". Live on appplanetusa.com/portal. Backups: site-backups/<file>-2026-12-07-before-facebook.php
+# Upload-Post: platform facebook, facebook_page_id from GET /uploadposts/facebook/pages?profile=<profile> (first Page); videos as facebook_media_type=VIDEO.
+--- a/portal/creator-poster.php
++++ b/portal/creator-poster.php
+@@ -73,7 +73,13 @@
+   $cap = (string)$p['caption']; $first = trim(strtok($cap, "\n")) ?: $cap;
+   $f = [['user', up_profile($cfg, $p['creator'])]];
+   if (in_array('yt', $p['platforms'], true) && !$video) return ['ok' => false, 'msg' => 'YouTube takes videos only: add a video or untick YouTube.'];
+-  foreach ($p['platforms'] as $pl) $f[] = ['platform[]', ['ig' => 'instagram', 'tt' => 'tiktok', 'yt' => 'youtube'][$pl] ?? $pl];
++  foreach ($p['platforms'] as $pl) $f[] = ['platform[]', ['ig' => 'instagram', 'tt' => 'tiktok', 'yt' => 'youtube', 'fb' => 'facebook'][$pl] ?? $pl];
++  if (in_array('fb', $p['platforms'], true)) {   // Facebook Page (Joseph, 2026-12-07: "add facebook to the creators connections")
++    $pg = up_fb_page($cfg, $p['creator']); if ($pg === '') return ['ok' => false, 'msg' => 'Facebook: no Page is connected for this creator in Upload-Post. Use Connect Accounts, or untick Facebook.'];
++    $f[] = ['facebook_page_id', $pg];   // photos: the full caption goes out as the post text (title)
++    if ($video) { $f[] = ['facebook_media_type', 'VIDEO'];   // normal Page video: any shape and length (Reels must be 9:16 and under 90 s)
++      $f[] = ['facebook_title', up_tt_title(trim(preg_replace('/#\S+/u', '', $first)) ?: $first, 100)]; $f[] = ['facebook_description', cut($cap, 5000)]; }
++  }
+   $f[] = ['title', $cap]; $f[] = ['external_id', 'apu-creator-' . $p['id']];
+   $f[] = ['is_ai_generated', 'true'];   // AI label on Instagram ("AI info") and TikTok ("AI-generated")
+   if (in_array($p['type'], ['clipnow', 'product'], true)) { $f[] = ['brand_organic_toggle', 'true']; }   // promoting our own business (ClipNow / own product)
+@@ -183,16 +189,22 @@
+   return "Sent $sent, confirmed $done posted, $probs need attention.";
+ }
+ 
+-/** Make sure the creator's profile exists, then return Upload-Post's page for connecting Instagram + TikTok to it. */
++/** The creator's Facebook Page id at Upload-Post (first connected Page), or '' if none. */
++function up_fb_page(array $cfg, string $cid): string {
++  [$st, $j] = up_http('GET', '/uploadposts/facebook/pages?profile=' . rawurlencode(up_profile($cfg, $cid)), $cfg['key']);
++  return $st === 200 && is_array($j) ? (string)($j['pages'][0]['id'] ?? '') : '';
++}
++
++/** Make sure the creator's profile exists, then return Upload-Post's page for connecting Instagram, TikTok, YouTube and Facebook to it. */
+ function up_connect_url(array $cfg, string $cid, string $name): array {
+   $u = up_profile($cfg, $cid);
+   [$st, $j] = up_http('GET', '/uploadposts/users', $cfg['key']);
+   $have = false; foreach ((is_array($j) ? ($j['profiles'] ?? []) : []) as $p) if (($p['username'] ?? '') === $u) $have = true;
+   if (!$have) { [$st, $j] = up_http('POST', '/uploadposts/users', $cfg['key'], [], [], ['username' => $u]);
+     if ($st < 200 || $st >= 300) return ['', 'Could not create the Upload-Post profile "' . $u . '" (' . $st . (is_array($j) && !empty($j['message']) ? ': ' . cut((string)$j['message'], 160) : '') . '). The plan may be out of profiles.']; }
+-  [$st, $j] = up_http('POST', '/uploadposts/users/generate-jwt', $cfg['key'], [], [], ['username' => $u, 'platforms' => ['instagram', 'tiktok', 'youtube'], 'show_calendar' => false,
++  [$st, $j] = up_http('POST', '/uploadposts/users/generate-jwt', $cfg['key'], [], [], ['username' => $u, 'platforms' => ['instagram', 'tiktok', 'youtube', 'facebook'], 'show_calendar' => false,
+     'redirect_url' => 'https://appplanetusa.com/portal/admin.php?tab=creators&v=agent&check=1', 'redirect_button_text' => 'Back to App Planet Admin',
+-    'connect_title' => "Connect $name's accounts", 'connect_description' => "Tap Instagram, sign in to $name's account and allow access. Then do the same for TikTok and YouTube (pick the We love Dogs channel). Then tap Back to App Planet Admin."]);
++    'connect_title' => "Connect $name's accounts", 'connect_description' => "Tap Instagram, sign in to $name's account and allow access. Then do the same for TikTok, YouTube (pick the We love Dogs channel) and Facebook (pick $name's Facebook Page). Then tap Back to App Planet Admin."]);
+   $url = is_array($j) ? (string)($j['access_url'] ?? '') : '';
+   return $url !== '' ? [$url, ''] : ['', 'Upload-Post did not return a connect link (' . $st . '). Try again.'];
+ }
+@@ -202,7 +214,7 @@
+   [$st, $j] = up_http('GET', '/uploadposts/users', $key);
+   if ($st !== 200 || !is_array($j)) return ['ok' => false, 'msg' => $st === 401 ? 'Upload-Post says the API key is not valid.' : 'Could not reach Upload-Post (' . $st . ').'];
+   $out = []; foreach (($j['profiles'] ?? []) as $p) {
+-    $acc = []; foreach (($p['social_accounts'] ?? []) as $pl => $a) if (in_array($pl, ['instagram', 'tiktok', 'youtube'], true)) $acc[$pl] = is_array($a) ? (($a['handle'] ?? $a['display_name'] ?? 'connected') . (!empty($a['reauth_required']) ? ' (reconnect needed)' : '')) : '';
++    $acc = []; foreach (($p['social_accounts'] ?? []) as $pl => $a) if (in_array($pl, ['instagram', 'tiktok', 'youtube', 'facebook'], true)) $acc[$pl] = is_array($a) ? (($a['handle'] ?? $a['display_name'] ?? 'connected') . (!empty($a['reauth_required']) ? ' (reconnect needed)' : '')) : '';
+     $out[$p['username']] = $acc; }
+   return ['ok' => true, 'plan' => (string)($j['plan'] ?? ''), 'limit' => (int)($j['limit'] ?? 0), 'used' => count($j['profiles'] ?? []), 'profiles' => $out];
+ }
+--- a/portal/creators.php
++++ b/portal/creators.php
+@@ -8,7 +8,7 @@
+ 
+ const CR_TYPES = ['content' => 'Regular post', 'clipnow' => 'ClipNow promo', 'product' => 'Own product', 'affiliate' => 'Affiliate / brand'];
+ const CR_STATUS = ['draft' => 'Draft', 'approved' => 'Approved', 'scheduled' => 'Scheduled', 'posted' => 'Posted', 'problem' => 'Needs attention'];
+-const CR_PLAT = ['ig' => 'Instagram', 'tt' => 'TikTok', 'yt' => 'YouTube'];   // YouTube added 2026-12-04 (videos only)
++const CR_PLAT = ['ig' => 'Instagram', 'tt' => 'TikTok', 'yt' => 'YouTube', 'fb' => 'Facebook'];   // YouTube added 2026-12-04 (videos only); Facebook Page added 2026-12-07
+ const CR_MEDIA = ['jpg' => 'image', 'jpeg' => 'image', 'png' => 'image', 'webp' => 'image', 'mp4' => 'video', 'mov' => 'video', 'pdf' => 'pdf'];
+ 
+ // Every video shows its FIRST FRAME as its thumbnail (standing rule, Joseph 2026-12-02: "all videos show first frame").
+@@ -470,7 +470,7 @@
+     elseif (!$chk['ok']) echo '<p class="cr-bad-1">' . h($chk['msg']) . '</p>';
+     else { echo '<p class="hint">Plan: ' . h($chk['plan'] ?: '?') . ' · profiles used ' . (int)$chk['used'] . ' of ' . (int)$chk['limit'] . ' (ClipNow members use profiles too)</p><ul class="dl">';
+       foreach ($D['creators'] as $cid => $c) { $pn = up_profile($cfg, $cid); $acc = $chk['profiles'][$pn] ?? null;
+-        echo '<li><span><b>' . h($c['name']) . '</b> → profile "' . h($pn) . '"<br><small>' . ($acc === null ? 'Profile not found in Upload-Post' : 'Instagram: ' . h($acc['instagram'] ?? 'not connected') . ' · TikTok: ' . h($acc['tiktok'] ?? 'not connected') . ' · YouTube: ' . h($acc['youtube'] ?? 'not connected')) . '</small></span>'
++        echo '<li><span><b>' . h($c['name']) . '</b> → profile "' . h($pn) . '"<br><small>' . ($acc === null ? 'Profile not found in Upload-Post' : 'Instagram: ' . h($acc['instagram'] ?? 'not connected') . ' · TikTok: ' . h($acc['tiktok'] ?? 'not connected') . ' · YouTube: ' . h($acc['youtube'] ?? 'not connected') . ' · Facebook: ' . h($acc['facebook'] ?? 'not connected')) . '</small></span>'
+           . '<b class="' . ($acc && !empty($acc['instagram']) && !empty($acc['tiktok']) ? 'cr-good' : 'cr-bad-1') . '">' . ($acc && !empty($acc['instagram']) && !empty($acc['tiktok']) ? 'Ready' : 'Not ready') . '</b>'
+           . $f('cr_agent_connect') . $hid('creator', $cid) . '<button class="pill" type="submit">Connect Accounts</button></form></li>'; }
+       echo '</ul>'; }
