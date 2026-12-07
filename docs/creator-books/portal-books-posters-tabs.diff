@@ -1,0 +1,27 @@
+--- portal/creator-store.php.before
++++ portal/creator-store.php
+@@ -782,6 +782,11 @@
+   echo '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
+   echo '<header class="top">' . ($photo ? '<img class="av" src="/portal/creator-photo.php?c=' . h($cid) . '" alt="' . h($c['name']) . '" width="104" height="104">' : '')
+     . '<h1>' . h(cs_owner(['id' => $cid] + $c)) . 'Store</h1><p class="lead">' . h($L['bio']) . '</p><span class="ai">AI-generated digital creator</span> &nbsp;<a class="signin" href="/portal/my-orders.php?c=' . h($cid) . '">🔑 Sign in · My orders</a></header>';
++  // Tabs at the top that jump to the Books and Posters sections (Joseph, 2026-12-07: "add tab at the top for books and posters on both sites").
++  $nPost = count(array_filter($mine, fn($it) => in_array('posters', (array)($it['cats'] ?? []), true))); $nBook = count($mine) - $nPost;
++  if ($nBook && $nPost) echo '<nav aria-label="Store sections" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto 4px">'
++    . '<a href="#books" style="flex:1 1 150px;max-width:240px;text-align:center;padding:13px 18px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6b3a,#3aa35c);border:2px solid #ffd84a;box-shadow:0 8px 22px #0005">📚 Books <small style="opacity:.85">(' . $nBook . ')</small></a>'
++    . '<a href="#posters" style="flex:1 1 150px;max-width:240px;text-align:center;padding:13px 18px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6b3a,#3aa35c);border:2px solid #ffd84a;box-shadow:0 8px 22px #0005">🖼️ Posters <small style="opacity:.85">(' . $nPost . ')</small></a></nav>';
+   echo st_countdown($cid, $mine);   // series premiere countdown (2026-12-04)
+   // Glowing banner for the personalized book (Joseph, 2026-12-03), only on stores that offer one (CS_PAGES 'pers').
+   if (!empty($L['pers']) && isset($mine[$L['pers']])) echo '<a class="persban" href="/' . h($cid) . '/personalized/"><span class="pi" aria-hidden="true">🎁</span><span class="pt"><b>NEW: Your own personalized coloring book</b><small>Send us your photos. We turn them into coloring pages and put your photo and name on the cover. Birthdays, holidays, school. Downloadable PDF only, ' . h(money(st_cents($mine[$L['pers']]['price']) / 100)) . '.</small></span><span class="pg">Make yours →</span></a>';
+@@ -799,10 +804,10 @@
+   // Books and posters in separate sections, never mixed (Joseph, 2026-12-07: "I need the books and posters separated on both stores").
+   $isPoster = fn($it) => in_array('posters', (array)($it['cats'] ?? []), true);
+   $myBooks = array_filter($mine, fn($it) => !$isPoster($it)); $myPosters = array_filter($mine, $isPoster);
+-  if ($myBooks) { echo '<h2>My books &amp; guides</h2><p class="sec">Instant PDF downloads, made to be used, not just read.</p><div class="grid">';
++  if ($myBooks) { echo '<h2 id="books" style="scroll-margin-top:16px">My books &amp; guides</h2><p class="sec">Instant PDF downloads, made to be used, not just read.</p><div class="grid">';
+     foreach ($myBooks as $it) echo st_card($it, true);
+     echo '</div>'; }
+-  if ($myPosters) { echo '<h2>Posters &amp; wall art</h2><p class="sec">Print-ready art files to download and print at home or at any photo shop.</p><div class="grid">';
++  if ($myPosters) { echo '<h2 id="posters" style="scroll-margin-top:16px">Posters &amp; wall art</h2><p class="sec">Print-ready art files to download and print at home or at any photo shop.</p><div class="grid">';
+     foreach ($myPosters as $it) echo st_card($it, true);
+     echo '</div>'; }
+   if (($_GET['buy'] ?? '') === 'unavailable') echo '<p class="msg">Checkout is busy right now. Please try again in a minute.</p>';
