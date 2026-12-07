@@ -40,3 +40,11 @@
   DNS or databases are proposed and wait for Joseph's OK.
 - First run 2026-12-07: 0 high, 0 medium, 6 low (report on the server). Expected on purpose: tabzero.georgialea.com has no
   index page (403), sites.appplanetusa.com root is 404, georgialea.com sits behind Cloudflare's bot challenge.
+
+### Supabase fixes (2026-12-07)
+- CourtWatch: trigger-only functions can no longer be called through the API; delete_my_account and track_case are
+  signed-in only (the app needs them). Triggers checked: still fire.
+- RadiusWatch: nearby_registrants and set_geom_from_latlng now have a fixed search_path.
+- Left as is: spatial_ref_sys / st_estimatedextent / postgis in public (PostGIS, owned by Supabase).
+- Leaked password protection: must be turned on by Joseph in each project's dashboard
+  (Authentication → Attack Protection / Password security). There is no tool for it here.
