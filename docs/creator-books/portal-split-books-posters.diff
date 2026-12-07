@@ -1,0 +1,28 @@
+--- portal/creator-store.php.before
++++ portal/creator-store.php
+@@ -796,15 +796,21 @@
+   if (count($count) > 1) { echo '<nav class="chips" aria-label="Shop by category"><button type="button" data-cat="" aria-pressed="true">All</button>';
+     foreach (ST_CATS as $k => $t) if (!empty($count[$k]) && (empty($L['cats']) || in_array($k, $L['cats'], true))) echo '<button type="button" data-cat="' . $k . '" aria-pressed="false">' . h($t) . '<small>' . $count[$k] . '</small></button>';
+     echo '</nav>'; }
+-  echo '<h2>My books &amp; guides</h2><p class="sec">Instant PDF downloads, made to be used, not just read.</p><div class="grid">';
+-  foreach ($mine as $it) echo st_card($it, true);
+-  echo '</div>';
++  // Books and posters in separate sections, never mixed (Joseph, 2026-12-07: "I need the books and posters separated on both stores").
++  $isPoster = fn($it) => in_array('posters', (array)($it['cats'] ?? []), true);
++  $myBooks = array_filter($mine, fn($it) => !$isPoster($it)); $myPosters = array_filter($mine, $isPoster);
++  if ($myBooks) { echo '<h2>My books &amp; guides</h2><p class="sec">Instant PDF downloads, made to be used, not just read.</p><div class="grid">';
++    foreach ($myBooks as $it) echo st_card($it, true);
++    echo '</div>'; }
++  if ($myPosters) { echo '<h2>Posters &amp; wall art</h2><p class="sec">Print-ready art files to download and print at home or at any photo shop.</p><div class="grid">';
++    foreach ($myPosters as $it) echo st_card($it, true);
++    echo '</div>'; }
+   if (($_GET['buy'] ?? '') === 'unavailable') echo '<p class="msg">Checkout is busy right now. Please try again in a minute.</p>';
+   // Banner above the other creators' items: invite visitors to sell their own digital products (Joseph, 2026-12-02).
+   echo '<a class="sellban" href="/sell/"><span class="sb-i" aria-hidden="true">📣</span><span class="sb-t"><b>Have a digital product? Sell it here.</b><small>List your ebook, course, template or printable on this store for $19.99 a month. Pick one store or several. No contract.</small></span><span class="sb-b">List yours →</span></a>';
+   if ($others) {
+     echo '<h2>More from our creators</h2><p class="sec">New releases from ' . h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => cs_first($D['creators'][$it['creator']]), $others))))) . '.</p><div class="grid sm">';
+-    foreach ($others as $it) echo st_card($it, false);
++    foreach (array_merge(array_filter($others, fn($it) => !$isPoster($it)), array_filter($others, $isPoster)) as $it) echo st_card($it, false);   // books first, then posters
+     echo '</div>';
+   }
+   if ($ads) { echo '<h2>★ Featured products</h2><p class="sec">From independent creators and small businesses. Sold by each seller; every listing is reviewed by hand.</p><div class="grid">'; foreach ($ads as $x) echo st_listing_card($x); echo '</div>'; }
