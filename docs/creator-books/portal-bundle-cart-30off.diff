@@ -1,0 +1,248 @@
+# 2026-12-07 Joseph: "Add a banner between the home and sign in buttons very top of both pages says 30% discount on orders of three or more items and show the savings at check out ... make the banner scroll with colors"
+# Live on appplanetusa.com/portal (Dog Lovers + Cat Lovers stores). Server backups: site-backups/<file>-2026-12-07-before-bundle-cart.php
+# Checkout: full prices + Stripe coupon BUNDLE30 (30% off, made by the code on first use); custom_text is refused with Managed Payments.
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -81,6 +81,37 @@
+   return $out;
+ }
+ const ST_PIN = ['doglovers' => ['magicbook1']];
++// Bundle discount (Joseph, 2026-12-07: "30% discount on orders of three or more items and show the savings at check out"):
++// a cart on these stores; 3 or more items in one checkout are 30% off each (creator-shop.php cs_cart_checkout_url / cs_deliver).
++const ST_BUNDLE = ['doglovers', 'catlovers'];
++const ST_BUNDLE_MIN = 3;
++const ST_BUNDLE_PCT = 30;
++const ST_CART_MAX = 20;
++function st_bundle_cents(int $cents, int $n): int { return $n >= ST_BUNDLE_MIN ? (int)round($cents * (100 - ST_BUNDLE_PCT) / 100) : $cents; }
++/** Cart bar for the bundle stores: kept in the browser per store; Checkout posts the item ids to creator-buy.php (the server
++ *  checks every item and price again). Shows the subtotal, the 30% savings once there are 3+ items, and the total. */
++function st_cart_html(string $cid): string {
++  return '<div class="cartbar" id="cartbar" hidden><form method="post" action="/portal/creator-buy.php"><input type="hidden" name="c" value="' . h($cid) . '"><input type="hidden" name="cart" value="1"><span id="cartIds"></span>'
++    . '<div class="ci" id="cartInfo" aria-live="polite"></div><button type="button" class="clr" id="cartClr">Empty</button><button class="btn go" type="submit">Checkout →</button></form></div>'
++    . '<script>(function(){var K="cart-' . h($cid) . '",MIN=' . ST_BUNDLE_MIN . ',PCT=' . ST_BUNDLE_PCT . ',MAX=' . ST_CART_MAX . ',bar=document.getElementById("cartbar"),info=document.getElementById("cartInfo"),ids=document.getElementById("cartIds"),A={};'
++    . 'document.querySelectorAll(".addc").forEach(function(b){A[b.dataset.id]=b;});'
++    . 'function ld(){var c=[];try{c=JSON.parse(localStorage.getItem(K)||"[]");}catch(e){}return Array.isArray(c)?c.filter(function(i){return A[i];}):[];}'
++    . 'function sv(c){try{localStorage.setItem(K,JSON.stringify(c));}catch(e){}}var cart=ld();'
++    . 'function m(c){return "$"+(c/100).toFixed(2);}'
++    . 'function draw(){var n=cart.length,sub=0,tot=0;cart.forEach(function(i){sub+=+A[i].dataset.c;});tot=n>=MIN?Math.round(sub*(100-PCT)/100):sub;'
++    . 'Object.keys(A).forEach(function(i){var on=cart.indexOf(i)>=0;A[i].classList.toggle("in",on);A[i].textContent=on?"✓ In cart (tap to remove)":"🛒 Add to cart";});'
++    . 'ids.innerHTML="";cart.forEach(function(i){var x=document.createElement("input");x.type="hidden";x.name="i[]";x.value=i;ids.appendChild(x);});'
++    . 'bar.hidden=!n;document.body.classList.toggle("hascart",!!n);if(!n)return;'
++    . 'info.innerHTML="<b>🛒 "+n+" item"+(n>1?"s":"")+"</b> · "+(n>=MIN?"<s>"+m(sub)+"</s> <b>"+m(tot)+"</b><br><span class=sv>You save "+m(sub-tot)+" (30% off)</span>":"<b>"+m(sub)+"</b><br><span class=hint>Add "+(MIN-n)+" more for 30% off everything</span>");}'
++    . 'Object.keys(A).forEach(function(i){A[i].addEventListener("click",function(){var k=cart.indexOf(i);if(k>=0)cart.splice(k,1);else if(cart.length<MAX)cart.push(i);sv(cart);draw();});});'
++    . 'document.getElementById("cartClr").onclick=function(){cart=[];sv(cart);draw();};'
++    . 'bar.querySelector("form").addEventListener("submit",function(e){if(!cart.length)e.preventDefault();});draw();})();</script>';
++}
++/** The scrolling discount banner between Home and Sign in at the very top of the Dog Lovers and Cat Lovers stores. */
++function st_bundle_ticker(): string {
++  $t = '🎉 30% OFF orders of 3 or more items &nbsp;·&nbsp; 🛒 Add 3+ books or posters to your cart &nbsp;·&nbsp; 💰 Your savings show at checkout &nbsp;·&nbsp; ';
++  return '<a class="bt" href="#books" aria-label="30% off orders of 3 or more items. Add 3 or more items to your cart; your savings show at checkout."><span class="bt-in" aria-hidden="true"><span>' . $t . $t . '</span><span>' . $t . $t . '</span></span></a>';
++}
+ /** Can this product be bought right now? (price, file in the private library, Stripe key) */
+ function st_sellable(array $it): bool {
+   if (($it['type'] ?? 'pdf') !== 'pdf') return false;
+@@ -640,6 +671,15 @@
+     . '.signin{position:absolute;top:14px;right:14px;z-index:20;display:inline-block;padding:9px 16px;border-radius:999px;background:#fff;color:#1a1300;font-weight:800;font-size:14px;line-height:1.2;text-decoration:none;box-shadow:0 4px 14px #0005}.signin:hover{transform:translateY(-1px)}@media(max-width:520px){.signin{top:10px;right:10px;padding:7px 12px;font-size:13px}header.top{padding-top:44px}}.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.thumbs img:first-child{outline:3px solid ' . $a . '}#pfPT img:first-child{outline:0}.pbox{border:2px dashed ' . $a . ';border-radius:14px;padding:4px 14px 12px;margin-top:14px}'
+     . '.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:8px}.books label{margin:0;font-weight:600;font-size:12.5px;text-align:center;cursor:pointer}.books input{position:absolute;opacity:0;width:1px}.books img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:3px solid transparent;margin-bottom:4px}.books input:checked+img{border-color:' . $a . '}.books input:focus-visible+img{outline:2px solid #fff}'
+     . '.homebtn{display:inline-block;padding:9px 16px;border-radius:999px;background:#fff;color:#1a1300;font-weight:800;font-size:14px;line-height:1.2;text-decoration:none;box-shadow:0 4px 14px #0005}.homebtn:hover{transform:translateY(-1px)}.homerow{margin:-18px 0 12px;text-align:left}@media(max-width:520px){.homebtn{padding:7px 12px;font-size:13px}.homerow{margin:-22px 0 8px}}'
++    . '.homerow.hasbt{display:flex;align-items:center;gap:10px}.homebtn{flex:none}.bt{flex:1;min-width:0;display:block;overflow:hidden;margin-right:max(0px,min(187px,calc(707px - 50vw)));border-radius:999px;border:2px solid #fff;text-decoration:none;color:#1a1300;font:800 14px/1 Inter;padding:9px 0;'
++    . 'background:linear-gradient(90deg,#ff4f9a,#ffb703,#ffe066,#3ddc84,#38bdf8,#a78bfa,#ff4f9a);background-size:300% 100%;animation:btbg 6s linear infinite;box-shadow:0 4px 18px #0006}'
++    . '.bt-in{display:flex;width:max-content;animation:btmove 22s linear infinite}.bt-in>span{white-space:nowrap;padding-right:0}.bt:hover .bt-in{animation-play-state:paused}'
++    . '@keyframes btmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes btbg{from{background-position:0 0}to{background-position:300% 0}}'
++    . '@media(max-width:520px){.bt{margin-right:164px;font-size:13px;padding:8px 0}}@media(prefers-reduced-motion:reduce){.bt-in{animation-duration:60s}.bt{animation:none}}'
++    . '.addc{display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;font:800 14.5px Inter;cursor:pointer;color:#f6efe9;background:#ffffff14;border:2px dashed ' . $a . '}.addc.in{background:' . $a . ';color:#160b08;border-style:solid}'
++    . '.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#140f1ef2;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:2px solid #ffd84a;box-shadow:0 -8px 30px #0008}'
++    . '.cartbar form{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}.cartbar .ci{flex:1;min-width:0;font-size:13.5px;line-height:1.35}.cartbar .ci b{font-size:15px}.cartbar s{opacity:.6}.cartbar .sv{color:#3ddc84;font-weight:800}.cartbar .hint{color:#ffd84a;font-weight:700}'
++    . '.cartbar .go{flex:none;width:auto;margin:0;padding:12px 16px}.cartbar .clr{flex:none;background:none;border:0;color:#f6efe9;opacity:.7;font:600 12px Inter;cursor:pointer;text-decoration:underline;padding:4px}body.hascart{padding-bottom:96px}'
+     . '</style></head><body><main>' . st_home_btn();
+ }
+ /** Home button at the top of every store page (Joseph, 2026-12-04: "make sure they have a back to home button on all forms and in the stores").
+@@ -652,7 +692,8 @@
+   elseif (preg_match('~^/([a-z0-9]+)/personalized/?$~', $p, $m)) $u = '/' . $m[1] . '/store/';
+   elseif (preg_match('~/my-orders\.php$~', $p) && preg_match('/^[a-z0-9]+$/', (string)($_GET['c'] ?? ''))) $u = '/' . $_GET['c'] . '/store/';
+   else $u = 'https://appplanetusa.com/';
+-  return '<div class="homerow"><a class="homebtn" href="' . h($u) . '">🏠 Home</a></div>';
++  $bt = preg_match('~^/(' . implode('|', ST_BUNDLE) . ')/store/?$~', $p) ? st_bundle_ticker() : '';   // 30% off 3+ banner (2026-12-07)
++  return '<div class="homerow' . ($bt ? ' hasbt' : '') . '"><a class="homebtn" href="' . h($u) . '">🏠 Home</a>' . $bt . '</div>';
+ }
+ /** "Built by App Planet USA" banner at the bottom of every creator store page, linking to appplanetusa.com
+  *  (Joseph, 2026-12-03: "a nice built by appplanet banner at the bottom of each store … sleek and noticeable"). */
+@@ -712,7 +753,8 @@
+   if (!$home) $o .= '<a class="btn alt" href="/' . h($cid) . '/store/#' . h($it['id']) . '">See it' . (st_sellable($it) ? ' · ' . h(money(st_cents($it['price']) / 100)) : '') . '</a>';
+   elseif (($it['type'] ?? 'pdf') === 'link') $o .= '<a class="btn" href="' . h($it['url']) . '" rel="noopener">' . h($it['btn'] ?: 'Shop now') . '</a>';
+   elseif (!empty($it['pers']) && st_sellable($it)) $o .= '<a class="btn" href="/' . h($cid) . '/personalized/">Personalize it · ' . h(money(st_cents($it['price']) / 100)) . '</a><p class="small"><b>Downloadable PDF only</b> (nothing is printed or shipped). Emailed within ' . CS_PERS_HOURS . ' hours. All sales are final. Always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>.</p>';
+-  elseif (st_sellable($it)) $o .= '<form method="post" action="/portal/creator-buy.php" style="margin-top:auto"><input type="hidden" name="c" value="' . h($cid) . '"><input type="hidden" name="i" value="' . h($it['id']) . '"><button class="btn" type="submit">Get it for ' . h(money(st_cents($it['price']) / 100)) . '</button></form><p class="small">PDF, instant download. All sales are final. Always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>.</p>'
++  elseif (st_sellable($it)) $o .= '<form method="post" action="/portal/creator-buy.php" style="margin-top:auto"><input type="hidden" name="c" value="' . h($cid) . '"><input type="hidden" name="i" value="' . h($it['id']) . '"><button class="btn" type="submit">Get it for ' . h(money(st_cents($it['price']) / 100)) . '</button></form>'
++      . (in_array($cid, ST_BUNDLE, true) ? '<button type="button" class="addc" data-id="' . h($it['id']) . '" data-c="' . st_cents($it['price']) . '" data-n="' . h($it['name']) . '">🛒 Add to cart</button>' : '') . '<p class="small">PDF, instant download. All sales are final. Always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>.</p>'
+       . st_gift_form($cid, $it)
+       . (!empty($it['amazon']) ? '<a class="btn alt" href="' . h($it['amazon']) . '" target="_blank" rel="noopener" style="margin-top:10px">📦 Order the printed book on Amazon</a><p class="small">Printed and shipped by Amazon.</p>' : '');
+   else $o .= '<p class="small"><b>Coming soon.</b></p>';
+@@ -837,6 +879,7 @@
+     . 'document.querySelectorAll(".grid.sm .card a.btn").forEach(function(a){a.addEventListener("click",function(){T("see",a.closest(".card").id);});});'
+     . 'document.querySelectorAll(".card.feat a.btn").forEach(function(a){a.addEventListener("click",function(){T("ad",a.dataset.l);});});'
+     . 'var q=new URLSearchParams(location.search).get("cat");if(q&&document.querySelector(".chips [data-cat=\'"+q.replace(/[^a-z]/g,"")+"\']"))pick(q);})();</script>';
++  if (in_array($cid, ST_BUNDLE, true)) echo st_cart_html($cid);   // cart with 30% off 3+ items (2026-12-07)
+   echo '<section class="cta"><h2>Sell your digital product here</h2><p class="lead">List an ebook, course, template or other digital product in the Creators Store for <b>$19.99 a month per store</b>: pick this store, others, or several, with <b>no contract</b>: stop anytime. '
+     . 'Every listing is reviewed and approved by hand. Family-friendly only.</p><a class="btn" href="/sell/" style="max-width:320px;margin:14px auto 0">Apply to list a digital product</a></section>';
+   if (in_array($cid, FR_STORES, true)) echo st_contact_html($cid);   // questions form (Joseph, 2026-12-03: "Add a contact form on both store for questions")
+--- a/portal/creator-shop.php
++++ b/portal/creator-shop.php
+@@ -130,6 +130,44 @@
+   return (string)($s['url'] ?? '');
+ }
+ 
++/** Cart checkout on the bundle stores (Joseph, 2026-12-07: "30% discount on orders of three or more items and show the savings at
++ *  check out"). Every item is checked again here; 3 or more items are 30% off (st_bundle_cents). Stripe shows the 30% coupon
++ *  as its own discount line (see below). Metadata 'items' lists the item ids (cs_deliver makes one sale each). */
++const ST_BUNDLE_COUPON = 'BUNDLE30';   // Stripe coupon: 30% off, made by the code on first use
++function cs_cart_checkout_url(string $cid, array $ids): string {
++  require_once __DIR__ . '/creator-store.php';
++  $c = cs_creator($cid); if (!$c || !in_array($cid, ST_BUNDLE, true)) throw new RuntimeException('not for sale');
++  $all = st_items(); $its = [];
++  foreach (array_unique($ids) as $iid) { $it = $all[$iid] ?? null;
++    if (!$it || $it['creator'] !== $cid || !st_sellable($it) || !empty($it['pers']) || ($it['type'] ?? 'pdf') === 'link') continue; $its[] = $it; }
++  $its = array_slice($its, 0, ST_CART_MAX); $n = count($its); if (!$n) throw new RuntimeException('empty cart');
++  // Savings at checkout: full prices plus the BUNDLE30 coupon, so Stripe shows the subtotal, "30% off 3+ items −$X" and the total.
++  // (custom_text is refused with Managed Payments, 2026-12-07.) If the coupon can't be used, each line is charged at the bundle price
++  // and says "30% off (was $X)" instead.
++  $mk = function (bool $coupon) use ($its, $n, $c) { $l = [];
++    foreach ($its as $it) { $p = st_cents($it['price']); $u = $coupon ? $p : st_bundle_cents($p, $n);
++      $l[] = ['quantity' => 1, 'price_data' => ['currency' => 'usd', 'unit_amount' => $u, 'product_data' => ['name' => $it['name'] . ' (PDF)',
++        'description' => (!$coupon && $u < $p ? ST_BUNDLE_PCT . '% off: 3+ item bundle (was ' . st_money($p) . '). ' : '') . 'Digital download by ' . $c['name'] . ', an AI-generated creator. Instant access after payment.', 'tax_code' => 'txcd_10302000']]]; }
++    return $l; };
++  $full = array_sum(array_map(fn($it) => st_cents($it['price']), $its)); $paid = array_sum(array_map(fn($it) => st_bundle_cents(st_cents($it['price']), $n), $its));
++  $ref = 'CRP-' . $cid . '-' . strtoupper(new_id(4));
++  $p = ['mode' => 'payment', 'client_reference_id' => $ref, 'metadata' => ['creator' => $cid, 'kind' => 'creator_product', 'items' => implode(',', array_column($its, 'id'))] + cs_fr_meta($cid),
++    'success_url' => CS_SITE . '/portal/creator-download.php?s={CHECKOUT_SESSION_ID}', 'cancel_url' => CS_SITE . '/' . $cid . '/store/',
++    'payment_intent_data' => ['description' => $n . ' items (' . $c['name'] . ')' . ($paid < $full ? ', ' . ST_BUNDLE_PCT . '% bundle discount' : '')]];
++  if ($paid < $full) {
++    $q = $p + ['line_items' => $mk(true), 'discounts' => [['coupon' => ST_BUNDLE_COUPON]]];
++    try { return (string)(cs_stripe('POST', '/v1/checkout/sessions', $q)['url'] ?? ''); }
++    catch (Throwable $e) {
++      if (stripos($e->getMessage(), 'coupon') !== false) {   // first use: make the coupon once, then try again
++        try { cs_stripe('POST', '/v1/coupons', ['id' => ST_BUNDLE_COUPON, 'percent_off' => ST_BUNDLE_PCT, 'duration' => 'once', 'name' => ST_BUNDLE_PCT . '% off ' . ST_BUNDLE_MIN . '+ items']);
++          return (string)(cs_stripe('POST', '/v1/checkout/sessions', $q)['url'] ?? ''); } catch (Throwable $e2) { $e = $e2; } }
++      error_log('cart checkout coupon: ' . $e->getMessage());
++    }
++  }
++  $s = cs_stripe('POST', '/v1/checkout/sessions', $p + ['line_items' => $mk(false)]);
++  return (string)($s['url'] ?? '');
++}
++
+ /** Fundraiser code for checkout (2026-12-03): set when the buyer came through a running school/team fundraiser link. */
+ function cs_fr_meta(string $cid): array { if (!in_array($cid, ['doglovers', 'catlovers'], true)) return []; require_once __DIR__ . '/fundraiser-lib.php'; $f = fr_current($cid); return $f ? ['fr' => $f['code']] : []; }
+ 
+@@ -140,6 +178,7 @@
+   $ref = (string)($s['client_reference_id'] ?? '');
+   if (!preg_match('/^CRP-([a-z]{2,12})-[0-9A-F]{8}$/', $ref, $m) || ($s['payment_status'] ?? '') !== 'paid') return null;
+   $c = cs_creator($m[1]); if (!$c) return null;
++  if (($s['metadata']['items'] ?? '') !== '') return cs_deliver_cart($s, $m[1], $c, $email);   // cart (2026-12-07)
+   $iid = (string)($s['metadata']['item'] ?? '');   // store product (2026-12-02): name, file and price come from the store item
+   if ($iid !== '') { require_once __DIR__ . '/creator-store.php'; $it = st_data()['items'][$iid] ?? null; if (!$it || $it['creator'] !== $m[1]) return null;
+     $c = array_merge($c, ['product_name' => $it['name'], 'product_file' => $it['file'], 'product_price' => $it['price']]); }
+@@ -175,6 +214,57 @@
+   return $sale;
+ }
+ 
++/** A paid cart (2026-12-07): one sale per item, each with its own one-time link and its own row in My orders. The first sale is
++ *  stored under the session id (so the success page and the sweep find it); the others under <session id>n2, n3 … The buyer gets
++ *  one email with every link. Never delivers when the total paid is below the bundle price. */
++function cs_deliver_cart(array $s, string $cid, array $c, bool $email): ?array {
++  require_once __DIR__ . '/creator-store.php';
++  $all = st_data()['items']; $its = [];
++  foreach (explode(',', (string)$s['metadata']['items']) as $iid) { $it = $all[$iid] ?? null; if (!$it || $it['creator'] !== $cid || empty($it['file'])) return null; $its[] = $it; }
++  $n = count($its); if (!$n) return null; $sid = (string)$s['id']; $ref = (string)$s['client_reference_id'];
++  $need = array_sum(array_map(fn($it) => st_bundle_cents(st_cents($it['price']), $n), $its));
++  if ((int)($s['amount_total'] ?? 0) + $n < $need) { @mail(PORTAL_NOTIFY, 'Check a creator cart payment: ' . $ref, 'A cart was paid for less than its price, so it was not delivered. Session: ' . $sid); return null; }
++  $buyer = norm_email((string)($s['customer_details']['email'] ?? '')); $md = (array)($s['metadata'] ?? []);
++  $keys = []; foreach ($its as $k => $it) $keys[] = $k ? $sid . 'n' . ($k + 1) : $sid;   // letters/digits only: admin and My orders accept these ids
++  store_update('creator-sales', function (&$d) use ($sid, $ref, $cid, $s, $buyer, $its, $n, $keys, $md) {
++    $d['sales'] = $d['sales'] ?? [];
++    foreach ($its as $k => $it) { $key = $keys[$k]; if (isset($d['sales'][$key])) continue; $amt = round(st_bundle_cents(st_cents($it['price']), $n) / 100, 2);
++      $d['sales'][$key] = ['id' => $key, 'ref' => $ref, 'creator' => $cid, 'product' => $it['name'], 'file' => $it['file'], 'amount' => $amt, 'email' => $buyer,
++        'date' => date('c', (int)($s['created'] ?? time())), 'item' => $it['id'], 'token' => bin2hex(random_bytes(16)), 'cart' => $keys, 'session' => $sid]
++        + ($n >= ST_BUNDLE_MIN ? ['bundle' => ST_BUNDLE_PCT] : [])
++        + (preg_match('/^[A-Z0-9]{4,16}$/', (string)($md['fr'] ?? '')) ? ['fr' => $md['fr'], 'fr_amt' => round($amt / 2, 2)] : [])
++        + ['expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false]; }
++  });
++  $S = cs_sales()['sales']; $first = $S[$sid] ?? null; if (!$first) return null;
++  if ($email && $buyer && empty($first['emailed'])) {
++    $list = ''; foreach ($keys as $key) if (isset($S[$key])) $list .= $S[$key]['product'] . "
++" . CS_SITE . '/portal/creator-download.php?t=' . $S[$key]['token'] . "
++
++";
++    $ok = cs_mail($buyer, 'Your downloads: ' . $n . ' items', "Hi,
++
++Thank you for your order! Here are your downloads" . (!empty($first['bundle']) ? ' (you saved ' . $first['bundle'] . '% with the 3+ item bundle)' : '') . ":
++
++" . $list
++      . "Important: each link works ONE time. Open it on the phone or computer where you want to keep the PDF, tap Download, and save the file right away. "
++      . "If a link isn't used, it expires in " . CS_LINK_DAYS . " days.
++
++Digital downloads are final sale (no refunds). If a download doesn't work, just reply to this email.
++
++Your orders are always in My orders. Sign in anytime with just your email to see them:
++" . cs_orders_url($cid) . cs_sub_line($cid) . "
++
++"
++      . $c['name'] . " is an AI-generated digital creator from App Planet USA.
++
++App Planet USA
++", $cid . '@appplanetusa.com', $c['name'] . ' (App Planet USA)');
++    if ($ok) store_update('creator-sales', function (&$d) use ($keys) { foreach ($keys as $key) if (isset($d['sales'][$key])) $d['sales'][$key]['emailed'] = true; });
++    $first['emailed'] = $ok;
++  }
++  return $first;
++}
++
+ // ------------------------------------------------------------------ personalized coloring books (Joseph, 2026-12-03)
+ // The buyer sends photos (their dog, kids, family) with a name and occasion; we turn the photos into coloring pages, add our dog
+ // designs, put their photo and name on the cover, and email the PDF. Orders: portal-data/pers-orders.json {orders:{id:{...}}};
+--- a/portal/creator-buy.php
++++ b/portal/creator-buy.php
+@@ -5,7 +5,7 @@
+ $cid = preg_match('/^[a-z]{2,12}$/', (string)($_POST['c'] ?? $_GET['c'] ?? '')) ? ($_POST['c'] ?? $_GET['c']) : '';
+ if ($cid === '' || !isset(CS_PAGES[$cid])) { http_response_code(404); exit('Not found'); }
+ form_rate_guard('creator-buy', 20);
+-$iid = preg_match('/^[a-z0-9]{1,16}$/', (string)($_POST['i'] ?? '')) ? $_POST['i'] : '';   // a creator-store product (2026-12-02)
++$iid = is_string($_POST['i'] ?? null) && preg_match('/^[a-z0-9]{1,16}$/', $_POST['i']) ? $_POST['i'] : '';   // a creator-store product (2026-12-02)
+ $gift = [];   // "Send as a gift" (2026-12-06): friend's name + email, from, message, delivery day
+ if (!empty($_POST['g']) && $iid !== '') {
+   $one = fn($k, $n) => trim(mb_substr(preg_replace('/\s+/u', ' ', strip_tags((string)($_POST[$k] ?? ''))), 0, $n));
+@@ -14,6 +14,9 @@
+   $d = (string)($_POST['gd'] ?? ''); if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && $d > date('Y-m-d') && $d <= date('Y-m-d', strtotime('+1 year'))) $gift['on'] = $d;
+   if (!filter_var($gift['to'], FILTER_VALIDATE_EMAIL) || $gift['name'] === '' || $gift['from'] === '') { header('Location: /' . $cid . '/store/?gift=missing#' . $iid, true, 303); exit; }
+ }
++$cart = !empty($_POST['cart']) ? array_values(array_filter(array_map('strval', (array)($_POST['i'] ?? [])), fn($x) => preg_match('/^[a-z0-9]{1,16}$/', $x))) : null;   // cart, 30% off 3+ (2026-12-07)
++if ($cart !== null) { try { $u = $cart ? cs_cart_checkout_url($cid, $cart) : ''; } catch (Throwable $e) { $u = ''; error_log('creator-buy cart: ' . $e->getMessage()); }
++  header('Location: ' . (str_starts_with($u, 'https://') ? $u : '/' . $cid . '/store/?buy=unavailable'), true, 303); exit; }
+ try { $u = cs_checkout_url($cid, $iid, '', $gift); } catch (Throwable $e) { $u = ''; error_log('creator-buy: ' . $e->getMessage()); }
+ if ($u === '' || !str_starts_with($u, 'https://')) { header('Location: /' . $cid . ($iid !== '' ? '/store/' : '/') . '?buy=unavailable', true, 303); exit; }
+ header('Location: ' . $u, true, 303);
+--- a/portal/creator-download.php
++++ b/portal/creator-download.php
+@@ -11,7 +11,9 @@
+     if ($have) $sale = $have;
+     else { try { $sale = cs_deliver(cs_stripe('GET', '/v1/checkout/sessions/' . rawurlencode($sid))); } catch (Throwable $e) { $err = 'We could not confirm the payment yet.'; } }
+   }
+-  if ($sale && !empty($sale['gift'])) $giftview = true;   // gift (2026-12-06): show "on its way", never the friend's link
++  if ($sale && !empty($sale['cart'])) { $S = cs_sales()['sales']; $cartview = array_values(array_filter(array_map(fn($k) => $S[$k] ?? null, (array)$sale['cart']))); }   // cart (2026-12-07): every item's download
++  if ($sale && !empty($cartview)) {}
++  elseif ($sale && !empty($sale['gift'])) $giftview = true;   // gift (2026-12-06): show "on its way", never the friend's link
+   elseif ($sale) { header('Location: creator-download.php?t=' . $sale['token'], true, 303); exit; }
+   elseif (!$err) $err = 'We could not find this order.';
+ } elseif (isset($_GET['t']) && preg_match('/^[a-f0-9]{32}$/', (string)$_GET['t'])) {
+@@ -49,7 +51,12 @@
+ <style>.homebtn{position:fixed;top:12px;left:12px;padding:8px 15px;border-radius:999px;background:#fff;color:#1a1300;font-weight:800;font-size:14px;text-decoration:none;box-shadow:0 4px 14px #0005}body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.55 Inter,system-ui,sans-serif;background:<?= h($L['bg'] ?? '#111') ?>;color:#f6efe9;padding:16px}
+ main{max-width:460px;text-align:center}h1{font-size:26px;margin:0 0 8px}a.btn{display:inline-block;margin:16px 0 8px;padding:15px 26px;border-radius:14px;background:<?= h($L['accent'] ?? '#31C971') ?>;color:#160b08;font-weight:800;text-decoration:none}
+ p{opacity:.9}small{opacity:.7}.saved{background:#fff2;border:1px solid #fff4;border-radius:12px;padding:10px 12px;opacity:1}</style></head><body><a class="homebtn" href="<?= $sale ? '/' . h($sale['creator']) . '/store/' : 'https://appplanetusa.com/' ?>">🏠 Home</a><main>
+-<?php if ($sale && !empty($giftview)): $g = $sale['gift']; ?><h1>Your gift is on its way! 🎁</h1><p><b><?= h($sale['product']) ?></b> for <b><?= h($g['name']) ?></b>.</p>
++<?php if ($sale && !empty($cartview)): ?><h1>Thank you! 🎉</h1><p>Your <?= count($cartview) ?> downloads are ready<?= !empty($sale['bundle']) ? ' (you saved ' . (int)$sale['bundle'] . '%)' : '' ?>.</p>
++<p class="saved">📧 Your order is saved under <b><?= h($sale['email']) ?></b>.<br>Sign in to <a href="my-orders.php?c=<?= h($sale['creator']) ?>" style="color:inherit"><b>My orders</b></a> with this email to see it anytime.</p>
++<?php foreach ($cartview as $x): ?><p style="margin:14px 0 0"><b><?= h($x['product']) ?></b><br><?php if (cs_downloaded($x)): ?><small>Downloaded ✓</small><?php else: ?><a class="btn" style="margin:8px 0 0" href="creator-download.php?t=<?= h($x['token']) ?>&amp;dl=1">Download the PDF</a><?php endif; ?></p><?php endforeach; ?>
++<p><small><b>Each download works one time.</b> Tap each button on the phone or computer where you want to keep the PDFs, and save each file right away.<?= $sale['emailed'] ? ' We also emailed these links to ' . h($sale['email']) . '.' : '' ?></small></p>
++<script>try{localStorage.removeItem(<?= json_encode('cart-' . $sale['creator']) ?>);}catch(e){}</script>
++<?php elseif ($sale && !empty($giftview)): $g = $sale['gift']; ?><h1>Your gift is on its way! 🎁</h1><p><b><?= h($sale['product']) ?></b> for <b><?= h($g['name']) ?></b>.</p>
+ <p class="saved">📧 We <?= $g['on'] !== '' ? 'will email' : 'emailed' ?> <b><?= h($sale['email']) ?></b> their own download link<?= $g['on'] !== '' ? ' on <b>' . h(date('l, F j', strtotime($g['on']))) . '</b> at 8 AM Eastern' : '' ?>.</p>
+ <p><small>You'll get a receipt by email. The download link goes only to <?= h($g['name']) ?>. If the email address is wrong, reply to your receipt and we'll fix it.</small></p>
+ <?php elseif ($sale && !empty($making)): ?><h1>Thank you! 🎉</h1><p>We're making <b><?= h($sale['product']) ?></b> from your photos now.</p>
