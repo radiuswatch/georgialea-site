@@ -1,0 +1,26 @@
+# 2026-12-07 Joseph: Instagram + TikTok buttons on the Cats store. Backup: site-backups/creator-store-2026-12-07-before-cat-social.php
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -81,7 +81,8 @@
+   return $out;
+ }
+ const ST_PIN = ['doglovers' => ['magicbook1']];
+-const ST_SOCIAL = ['doglovers' => [['https://www.facebook.com/share/1F2a6JnSeT/', 'Follow us on Facebook']]];   // Joseph 2026-12-07
++const ST_SOCIAL = ['doglovers' => [['https://www.facebook.com/share/1F2a6JnSeT/', 'Follow us on Facebook', 'fb']],   // Joseph 2026-12-07
++  'catlovers' => [['https://www.instagram.com/happycats220/', 'Instagram', 'ig'], ['https://www.tiktok.com/@cat.lovers195', 'TikTok', 'tt']]];   // Joseph 2026-12-07: "Instagram and TikTok" on the cats store
+ // Bundle discount (Joseph, 2026-12-07: "30% discount on orders of three or more items and show the savings at check out"):
+ // a cart on these stores; 3 or more items in one checkout are 30% off each (creator-shop.php cs_cart_checkout_url / cs_deliver).
+ const ST_BUNDLE = ['doglovers', 'catlovers'];
+@@ -826,7 +827,11 @@
+   echo '<header class="top">' . ($photo ? '<img class="av" src="/portal/creator-photo.php?c=' . h($cid) . '" alt="' . h($c['name']) . '" width="104" height="104">' : '')
+     . '<h1>' . h(cs_owner(['id' => $cid] + $c)) . 'Store</h1><p class="lead">' . h($L['bio']) . '</p><span class="ai">AI-generated digital creator</span> &nbsp;<a class="signin" href="/portal/my-orders.php?c=' . h($cid) . '">🔑 Sign in · My orders</a></header>';
+   // Follow buttons (Joseph, 2026-12-07: "add Facebook to the dog store")
+-  if ($soc = ST_SOCIAL[$cid] ?? null) { echo '<p style="text-align:center;margin:12px 0 0">'; foreach ($soc as [$u, $t]) echo '<a href="' . h($u) . '" target="_blank" rel="noopener" style="display:inline-block;margin:4px;padding:10px 18px;border-radius:999px;background:#1877f2;color:#fff;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 6px 18px #0006"><span aria-hidden="true" style="display:inline-block;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#fff;color:#1877f2;font:900 15px/21px Arial,sans-serif;text-align:center;vertical-align:-3px">f</span>' . h($t) . '</a>'; echo '</p>'; }
++  if ($soc = ST_SOCIAL[$cid] ?? null) { echo '<p style="text-align:center;margin:12px 0 0">';
++    $look = ['fb' => ['#1877f2', 'f'], 'ig' => ['linear-gradient(45deg,#f9ce34,#ee2a7b 50%,#6228d7)', '◎'], 'tt' => ['#010101', '♪']];
++    foreach ($soc as [$u, $t, $k]) { [$bg, $ic] = $look[$k] ?? ['#444', '→'];
++      echo '<a href="' . h($u) . '" target="_blank" rel="noopener" style="display:inline-block;margin:4px;padding:10px 18px;border-radius:999px;background:' . $bg . ';color:#fff;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 6px 18px #0006;border:1.5px solid #ffffff55"><span aria-hidden="true" style="display:inline-block;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#fff;color:#111;font:900 13px/20px Arial,sans-serif;text-align:center;vertical-align:-3px">' . $ic . '</span>' . h($t) . '</a>'; }
++    echo '</p>'; }
+   // Tabs at the top that jump to the Books and Posters sections (Joseph, 2026-12-07: "add tab at the top for books and posters on both sites"); they stay stuck at the top while scrolling ("Make the tabs stick at the top when scrolling").
+   $nPost = count(array_filter($mine, fn($it) => in_array('posters', (array)($it['cats'] ?? []), true))); $nBook = count($mine) - $nPost;
+   if ($nBook && $nPost) echo '<nav aria-label="Store sections" style="position:sticky;top:0;z-index:40;display:flex;justify-content:center;gap:12px;margin:14px -8px 4px;padding:8px;background:#1a1426e6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:0 0 16px 16px">'
