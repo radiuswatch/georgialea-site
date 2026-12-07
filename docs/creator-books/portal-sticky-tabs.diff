@@ -1,0 +1,36 @@
+--- portal/creator-store.php.before
++++ portal/creator-store.php
+@@ -612,7 +612,7 @@
+     . 'main{max-width:1040px;margin:0 auto;padding:32px 16px 40px}a{color:inherit}.top{text-align:center}.av{width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:3px solid ' . $a . ';box-shadow:0 10px 40px ' . $a . '55}'
+     . 'h1{font:800 34px/1.12 "Playfair Display",serif;margin:12px 0 6px}h2{font:800 25px/1.2 "Playfair Display",serif;margin:38px 0 6px}.lead{font-size:16px;opacity:.88;margin:0 auto 10px;max-width:620px;line-height:1.55}'
+     . '.ai{display:inline-block;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:#ffffff14;opacity:.85}.sec{opacity:.75;font-size:14px;margin:0 0 16px}'
+-    . '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,290px));justify-content:center;gap:16px}.grid.sm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:980px;margin:0 auto}.grid.sm h3{font-size:15.5px}.grid.sm .by{font-size:11.5px}.grid.sm .btn{font-size:13.5px;padding:11px}.card{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#ffffff0d;border:1px solid #ffffff1f;scroll-margin-top:16px}'
++    . '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,290px));justify-content:center;gap:16px}.grid.sm{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;max-width:980px;margin:0 auto}.grid.sm h3{font-size:15.5px}.grid.sm .by{font-size:11.5px}.grid.sm .btn{font-size:13.5px;padding:11px}.card{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#ffffff0d;border:1px solid #ffffff1f;scroll-margin-top:84px}'
+     . '.card .pic{position:relative;aspect-ratio:3/4;background:#ffffff10}.card .pic img{width:100%;height:100%;object-fit:cover;display:block}.card .pic.sq{aspect-ratio:1/1}.new{position:absolute;top:10px;left:10px;background:' . $a . ';color:#160b08;font:800 11px Inter;letter-spacing:.06em;padding:4px 9px;border-radius:99px}'
+     . '.card .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.card h3{font:800 18px/1.25 "Playfair Display",serif;margin:0}.by{font-size:12.5px;opacity:.7;margin:0}.card ul{margin:0;padding:0;list-style:none}'
+     . '.card li{font-size:13px;padding:3px 0 3px 20px;position:relative;opacity:.9}.card li::before{content:"✓";position:absolute;left:0;color:' . $a . ';font-weight:800}.card p{font-size:13.5px;line-height:1.5;margin:0;opacity:.9}'
+@@ -782,9 +782,9 @@
+   echo '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
+   echo '<header class="top">' . ($photo ? '<img class="av" src="/portal/creator-photo.php?c=' . h($cid) . '" alt="' . h($c['name']) . '" width="104" height="104">' : '')
+     . '<h1>' . h(cs_owner(['id' => $cid] + $c)) . 'Store</h1><p class="lead">' . h($L['bio']) . '</p><span class="ai">AI-generated digital creator</span> &nbsp;<a class="signin" href="/portal/my-orders.php?c=' . h($cid) . '">🔑 Sign in · My orders</a></header>';
+-  // Tabs at the top that jump to the Books and Posters sections (Joseph, 2026-12-07: "add tab at the top for books and posters on both sites").
++  // Tabs at the top that jump to the Books and Posters sections (Joseph, 2026-12-07: "add tab at the top for books and posters on both sites"); they stay stuck at the top while scrolling ("Make the tabs stick at the top when scrolling").
+   $nPost = count(array_filter($mine, fn($it) => in_array('posters', (array)($it['cats'] ?? []), true))); $nBook = count($mine) - $nPost;
+-  if ($nBook && $nPost) echo '<nav aria-label="Store sections" style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto 4px">'
++  if ($nBook && $nPost) echo '<nav aria-label="Store sections" style="position:sticky;top:0;z-index:40;display:flex;justify-content:center;gap:12px;margin:14px -8px 4px;padding:8px;background:#1a1426e6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:0 0 16px 16px">'
+     . '<a href="#books" style="flex:1 1 150px;max-width:240px;text-align:center;padding:13px 18px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6b3a,#3aa35c);border:2px solid #ffd84a;box-shadow:0 8px 22px #0005">📚 Books <small style="opacity:.85">(' . $nBook . ')</small></a>'
+     . '<a href="#posters" style="flex:1 1 150px;max-width:240px;text-align:center;padding:13px 18px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6b3a,#3aa35c);border:2px solid #ffd84a;box-shadow:0 8px 22px #0005">🖼️ Posters <small style="opacity:.85">(' . $nPost . ')</small></a></nav>';
+   echo st_countdown($cid, $mine);   // series premiere countdown (2026-12-04)
+@@ -804,10 +804,10 @@
+   // Books and posters in separate sections, never mixed (Joseph, 2026-12-07: "I need the books and posters separated on both stores").
+   $isPoster = fn($it) => in_array('posters', (array)($it['cats'] ?? []), true);
+   $myBooks = array_filter($mine, fn($it) => !$isPoster($it)); $myPosters = array_filter($mine, $isPoster);
+-  if ($myBooks) { echo '<h2 id="books" style="scroll-margin-top:16px">My books &amp; guides</h2><p class="sec">Instant PDF downloads, made to be used, not just read.</p><div class="grid">';
++  if ($myBooks) { echo '<h2 id="books" style="scroll-margin-top:84px">My books &amp; guides</h2><p class="sec">Instant PDF downloads, made to be used, not just read.</p><div class="grid">';
+     foreach ($myBooks as $it) echo st_card($it, true);
+     echo '</div>'; }
+-  if ($myPosters) { echo '<h2 id="posters" style="scroll-margin-top:16px">Posters &amp; wall art</h2><p class="sec">Print-ready art files to download and print at home or at any photo shop.</p><div class="grid">';
++  if ($myPosters) { echo '<h2 id="posters" style="scroll-margin-top:84px">Posters &amp; wall art</h2><p class="sec">Print-ready art files to download and print at home or at any photo shop.</p><div class="grid">';
+     foreach ($myPosters as $it) echo st_card($it, true);
+     echo '</div>'; }
+   if (($_GET['buy'] ?? '') === 'unavailable') echo '<p class="msg">Checkout is busy right now. Please try again in a minute.</p>';
