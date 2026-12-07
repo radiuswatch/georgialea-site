@@ -18,3 +18,21 @@
 - Email: SPF, DKIM and DMARC exist for appplanetusa.com, clipnow.vip, georgialea.com and doglovers.space.
   Open: doglovers.space DMARC is `p=none` (should be `p=quarantine` like the others); georgialea.com has a stray
   DMARC text on the root name (harmless, can be deleted). DNS edits need Joseph's OK.
+
+## Twice-weekly full check (`check.py`), Monday and Thursday at midnight ET (Joseph, 2026-12-07)
+- `python3 tools/security/check.py` (read-only, about 5-10 minutes). It checks:
+  1. Every site from the outside (georgialea.com, appplanetusa.com, clipnow.vip, doglovers.space, happycats.website and the
+     ejspro / tabzero / sites subdomains): http -> https redirect, security headers, server errors, and that private paths
+     (`.git`, `.env`, `config.json`, `error_log`, backups, `portal-data/`, `clipnow-data/` ...) and folder listings are NOT
+     readable from the web.
+  2. Server files: walks public_html (names only) for backup/dump/secret-like files and PHP inside upload/image folders;
+     private data folders must stay outside public_html.
+  3. The nightly file-change alarm (`security-watch/run.log`): ran in the last 2 days, nothing marked dangerous.
+  4. Hosting account: unknown cron jobs, unknown FTP accounts, files in anonymous FTP, SSL certificates close to expiry.
+  5. Email spoofing protection: SPF, DKIM and DMARC for the four mail domains.
+  6. This public repo: key patterns and private file names in tracked files; GitHub secret scanning / push protection on,
+     no open alerts.
+- The scheduled session also runs the Supabase security advisors (CourtWatch, RadiusWatch) and compares with the last report.
+- Reports are NOT committed (public repo). They are saved on the server in `/home1/thrypjmy/security-watch/reports/`
+  (outside public_html) and summarized to Joseph. The check never fixes anything by itself: fixes that touch live sites,
+  DNS or databases are proposed and wait for Joseph's OK.
