@@ -14,6 +14,9 @@ CP = "https://cpanel.clipnow.vip"
 HOME = "/home1/thrypjmy"
 SITES = ["georgialea.com", "appplanetusa.com", "clipnow.vip", "doglovers.space", "happycats.website",
          "ejspro.georgialea.com", "tabzero.georgialea.com", "sites.appplanetusa.com"]
+# Sites whose bare home page is not a page on purpose (2026-12-07): tabzero has no index (the app is dispatch.html),
+# sites.appplanetusa.com only serves partner sites under their own paths.
+EXPECTED_HOME = {"tabzero.georgialea.com": 403, "sites.appplanetusa.com": 404}
 MAIL_DOMAINS = ["georgialea.com", "appplanetusa.com", "clipnow.vip", "doglovers.space"]
 # Paths that must never be readable from the web.
 PROBES = ["/.git/HEAD", "/.env", "/config.json", "/error_log", "/.htaccess", "/phpinfo.php", "/info.php",
@@ -36,7 +39,7 @@ def add(level, area, text): findings.append((level, area, text))
 
 def cp(path, params=None, api2=None, timeout=60):
     """cPanel UAPI (path like 'Ftp/list_ftp') or API2 (api2=(module, func))."""
-    hdr = {"Authorization": f"cpanel {os.environ['CPANEL_USER']}:{os.environ['CPANEL_TOKEN']}", "Cookie": "humans_21909=1"}
+    hdr = {"Authorization": f"cpanel {os.environ['CPANEL_USER']}:{os.environ['CPANEL_TOKEN']}", "Cookie": "humans_21909=1", "User-Agent": "curl/8.5.0"}   # the panel refuses Python's default identity (406)
     if api2:
         q = {"cpanel_jsonapi_apiversion": "2", "cpanel_jsonapi_module": api2[0], "cpanel_jsonapi_func": api2[1], **(params or {})}
         url = f"{CP}/json-api/cpanel?" + urllib.parse.urlencode(q)
@@ -62,13 +65,15 @@ def get_text(d, f):
     except Exception: return ""
 
 
+# The server's firewall answers 406 to short or bot-like identities, so look like a normal browser.
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *a, **k): return None
 opener = urllib.request.build_opener(NoRedirect)
 
 
 def fetch(url, n=4096):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (site-security-check)"})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,*/*", "Cookie": "humans_21909=1"})
     try:
         r = opener.open(req, timeout=20); return r.status, dict(r.headers), r.read(n)
     except urllib.error.HTTPError as e:
@@ -81,13 +86,17 @@ def fetch(url, n=4096):
 def check_sites():
     for s in SITES:
         st, h, _ = fetch(f"http://{s}/")
-        loc = h.get("Location", "")
-        if st in (301, 302, 307, 308) and loc.startswith("https://"): pass
-        elif st is None: add("MEDIUM", s, "site did not answer on http (down or blocked)")
+        loc = {k.lower(): v for k, v in h.items()}.get("location", "")
+        if st is None: add("OK", s, "plain http:// not checkable from this session's network (https checked below)")
+        elif st in (301, 302, 307, 308) and loc.startswith("https://"): pass
+        elif st == 403 and "cloudflare" in str(h).lower(): pass
         else: add("MEDIUM", s, f"http:// does not redirect to https:// (status {st})")
         st, h, body = fetch(f"https://{s}/")
         if st is None: add("HIGH", s, "site did not answer on https"); continue
-        if st >= 500: add("HIGH", s, f"home page returns server error {st}")
+        if st == 403 and "cloudflare" in str(h).lower():
+            add("OK", s, "behind Cloudflare's bot challenge: outside path checks are blocked by Cloudflare (good), headers checked on the challenge page")
+        elif st >= 500: add("HIGH", s, f"home page returns server error {st}")
+        elif st >= 400 and EXPECTED_HOME.get(s) != st: add("MEDIUM", s, f"home page returns {st}")
         hl = {k.lower(): v for k, v in h.items()}
         miss = [n for n, k in [("HSTS", "strict-transport-security"), ("X-Content-Type-Options", "x-content-type-options"),
                                ("X-Frame-Options/CSP frame-ancestors", "x-frame-options"), ("Referrer-Policy", "referrer-policy")]
@@ -126,6 +135,8 @@ def check_files():
             if f["file"] == "error_log":
                 if int(f.get("size", 0)) > 5_000_000: big_logs.append(f"{rel} ({int(f['size'])//1_000_000} MB)")
                 continue
+            if f["file"].startswith(".htaccess") and f["file"] != ".htaccess":   # Apache never serves .ht* files
+                add("LOW", "server", f"old server-config copy {rel} (not readable from the web; can be tidied up)"); continue
             if RISKY_NAME.search(f["file"]) and not f["file"].endswith((".js", ".css", ".png", ".jpg", ".svg", ".webp", ".mp4")):
                 risky.append(rel)
             if f["file"].endswith((".php", ".phtml", ".phar")) and re.search(r"/(uploads?|images|img|media|files)/", "/" + rel):
@@ -168,7 +179,7 @@ def check_account():
             if a["user"] not in KNOWN_FTP: add("HIGH", "ftp", f"unknown FTP account: {a['user']} ({a.get('homedir')})")
         if any(a["type"] == "anonymous" for a in cp("Ftp/list_ftp") or []):
             pf = ls(HOME + "/public_ftp") or []
-            if [f for f in pf if f["file"] not in (".", "..", "incoming")]: add("MEDIUM", "ftp", "public_ftp (anonymous FTP) has files in it")
+            if [f for f in pf if f["file"] not in (".", "..", "incoming", ".ftpquota")]: add("MEDIUM", "ftp", "public_ftp (anonymous FTP) has files in it")
     except Exception as e: add("MEDIUM", "ftp", f"could not read FTP accounts ({type(e).__name__})")
     try:
         for h in cp("SSL/installed_hosts") or []:

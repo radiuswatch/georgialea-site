@@ -32,7 +32,11 @@
   5. Email spoofing protection: SPF, DKIM and DMARC for the four mail domains.
   6. This public repo: key patterns and private file names in tracked files; GitHub secret scanning / push protection on,
      no open alerts.
+- Scheduled task trig_018sDRh6X1sd84HwVfjCgF4t (fresh session each run, push notification to Joseph). It has no Supabase
+  connector (connectors can't be attached from here); add Supabase to it in claude.ai's scheduled tasks page to include step 2.
 - The scheduled session also runs the Supabase security advisors (CourtWatch, RadiusWatch) and compares with the last report.
 - Reports are NOT committed (public repo). They are saved on the server in `/home1/thrypjmy/security-watch/reports/`
   (outside public_html) and summarized to Joseph. The check never fixes anything by itself: fixes that touch live sites,
   DNS or databases are proposed and wait for Joseph's OK.
+- First run 2026-12-07: 0 high, 0 medium, 6 low (report on the server). Expected on purpose: tabzero.georgialea.com has no
+  index page (403), sites.appplanetusa.com root is 404, georgialea.com sits behind Cloudflare's bot challenge.
