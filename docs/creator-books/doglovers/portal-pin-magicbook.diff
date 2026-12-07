@@ -1,0 +1,17 @@
+--- portal/creator-store.php.before
++++ portal/creator-store.php
+@@ -74,9 +74,13 @@
+     if (!st_has_preview($it)) continue;   // RULE (Joseph, 2026-12-02): "all books have this preview": no preview, not on the stores
+     $out[$id] = $it;
+   }
+-  uasort($out, fn($a, $b) => [$b['released'] ?? '', $a['order'] ?? 0] <=> [$a['released'] ?? '', $b['order'] ?? 0]);
++  // Pinned items stay first on their creator's store, whatever is released later (Joseph, 2026-12-07:
++  // "Keep the magic book first book listing always on the dog lovers store").
++  $pin = fn($it) => ($cid !== '' && in_array($it['id'] ?? '', ST_PIN[$cid] ?? [], true)) ? 0 : 1;
++  uasort($out, fn($a, $b) => [$pin($a), $b['released'] ?? '', $a['order'] ?? 0] <=> [$pin($b), $a['released'] ?? '', $b['order'] ?? 0]);
+   return $out;
+ }
++const ST_PIN = ['doglovers' => ['magicbook1']];
+ /** Can this product be bought right now? (price, file in the private library, Stripe key) */
+ function st_sellable(array $it): bool {
+   if (($it['type'] ?? 'pdf') !== 'pdf') return false;
