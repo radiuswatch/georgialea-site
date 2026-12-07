@@ -48,3 +48,15 @@
 - Left as is: spatial_ref_sys / st_estimatedextent / postgis in public (PostGIS, owned by Supabase).
 - Leaked password protection: must be turned on by Joseph in each project's dashboard
   (Authentication → Attack Protection / Password security). There is no tool for it here.
+
+## Leftover copies (2026-12-07)
+- `portal/creator-store.php.bak-20261207` was readable on appplanetusa.com (the old rule only blocked names *ending* in `.bak`).
+  Moved to `site-backups/creator-store-2026-12-07-bak-found-in-portal.php`.
+- Full scan of public_html (166 folders): `.htaccess.bk`, `.htaccess.nfd-backup`, `.htaccess_old` (already blocked, unused)
+  moved to `site-backups/public_html-htaccess*-moved-2026-12-07.txt`. The 11 `error_log` files stay (server logs; the host
+  blocks them: an existing one answers 403).
+- New rule at the end of `public_html/.htaccess` and `public_html/appplanetusa/.htaccess` (Joseph: "Yes, add the rule"):
+  `<FilesMatch "(?i)\.(bak|bk|old|orig|save|swp)[-_.][^/]*$"> Require all denied </FilesMatch>`, so dated copies such as
+  `x.php.bak-20261207` or `x.html.old.1` are never served. Checked: no live file matched; all sites still 200; clipnow.vip covered.
+  Backups: `site-backups/htaccess-{root,appplanetusa}-2026-12-07-before-bak-date-rule.txt`.
+- Keep server backups in `site-backups/` (outside public_html), never next to the live file.
