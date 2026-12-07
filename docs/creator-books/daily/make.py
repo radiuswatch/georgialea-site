@@ -11,6 +11,7 @@ def flat(f):  # some pages come back as black lines on a transparent background:
     im = Image.open(f)
     if im.mode in ('RGBA', 'LA', 'P'): im = im.convert('RGBA'); bg = Image.new('RGBA', im.size, 'white'); bg.alpha_composite(im); im = bg
     return im.convert('RGB')
+NOPOSTER = os.environ.get('NOPOSTER') == '1'   # books only, no poster (extra runs such as 2026-12-07 "two more coloring books")
 NN = int(sys.argv[1]); ACT = sys.argv[2]; D = DAYS[NN - 1]; assert D[0] == NN
 PALETTE = {  # per style: background, ink (title), accent, badge, dark background?
  'kids': ('#fff1c9', '#5b2a86', '#ff6b35', '#2bb3a3', False), 'toddler': ('#e3f6ff', '#1d4e89', '#ff8fab', '#ffb703', False),
@@ -48,7 +49,7 @@ def requests():
         R += [{"index": b['n'] * 100 + 1 + i, "params": dict(page, prompt=pre + s + '.')} for i, s in enumerate(S)]
         bgname = 'dark' if b['dark'] else 'light'
         R.append({"index": 600 + b['n'], "params": dict(cov, prompt=COVER.format(aud=b['aud'], title=b['title'], theme=b['theme'], cover=b['cover'], style=b['style'], bgname=bgname))})
-    R.append({"index": 701, "params": {"model": "gpt_image_2_6", "aspect_ratio": "1:1", "quality": "high", "resolution": "2k",
+    if not NOPOSTER: R.append({"index": 701, "params": {"model": "gpt_image_2_6", "aspect_ratio": "1:1", "quality": "high", "resolution": "2k",
               "prompt": f"Wall art poster: {PSUBJ}, {PSTYLE}. Beautiful, detailed, full color, gallery quality composition, no border. No text, no letters, no signature."}})
     return R
 
@@ -146,6 +147,7 @@ def build(W):
         for k, p in enumerate((1, 8, 15, 22), 2):
             pgi = Image.open(f'{W}/pages/{b["n"] * 100 + p}.png').convert('L').resize((745, 998), Image.LANCZOS)
             c = Image.new('RGB', (850, 1100), 'white'); c.paste(pgi, (52, 51)); mark(c.resize((900, 1165), Image.LANCZOS)).save(f'{W}/up/store/prev-{b["id"]}-{k}.jpg', quality=82)
+    if NOPOSTER: json.dump(ids, open(f'{W}/up/ids.json', 'w'), indent=1); print('built (no poster)', ids); return
     big = Image.open(f'{W}/raw/801.png').convert('RGB')
     if big.size != (4096, 4096): big = big.resize((4096, 4096), Image.LANCZOS)
     pgp = Image.new('RGB', (2550, 3300), 'white'); d = ImageDraw.Draw(pgp); BF = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'; RF = BF.replace('-Bold', '-Regular')
@@ -161,7 +163,7 @@ def build(W):
 
 def merge(W, cf, sf):
     ids = json.load(open(f'{W}/up/ids.json')); C = json.load(open(cf)); S = json.load(open(sf)); now = f'2026-12-{2 + NN:02d}T08:00:00+00:00' if NN <= 29 else '2027-01-01T08:00:00+00:00'   # day 1 = Dec 3, 2026
-    rel = now[:10]; no = max(v.get('no', 0) for v in C['media'].values())
+    rel = os.environ.get('REL') or now[:10]; no = max(v.get('no', 0) for v in C['media'].values())
     def med(mid, cid, name, tags):
         nonlocal no; no += 1; assert mid not in C['media']
         C['media'][mid] = {'id': mid, 'creator': cid, 'name': name, 'stored': mid + '.pdf', 'kind': 'pdf', 'tags': tags, 'size': os.path.getsize(f'{W}/up/media/{mid}.pdf'), 'added': now, 'no': no}
@@ -171,6 +173,7 @@ def merge(W, cf, sf):
             'bullets': [f'{NP} original designs, one per page', f'{b["style"].capitalize()} style: {b["theme"]}', 'For ' + b['aud'] + (f' ages {b["age"]}' if b['age'] else ''),
                         'Print at home on letter paper', f'{NP + 2}-page PDF, instant download'],
             'released': rel, 'on': True, 'order': 20 + NN, 'cover': f'item-{i}.jpg', 'cats': ['coloring', 'creative'], 'preview': [f'prev-{i}-{n}.jpg' for n in range(1, 6)]}
+    if NOPOSTER: json.dump(C, open(cf + '.new', 'w'), ensure_ascii=False, indent=4); json.dump(S, open(sf + '.new', 'w'), ensure_ascii=False, indent=4); print('merged (no poster) day', NN, [b['id'] for b in B]); return
     assert PID not in S['items']; med(ids[PID], PCID, f'{PCID}-poster-{PID}.pdf', 'poster, store, daily run day %d' % NN)
     S['items'][PID] = {'id': PID, 'creator': PCID, 'type': 'pdf', 'name': 'Poster: ' + PTITLE[:40], 'sub': PSTYLE[0].upper() + PSTYLE[1:], 'price': POSTER_PRICE, 'file': ids[PID],
         'url': '', 'btn': '', 'amazon': '', 'bullets': ['Sharp 4096 x 4096 art, up to about 14 x 14 in', 'Plus a ready-to-print letter-size page', 'Print at home or at any photo shop', 'Instant PDF download'],
