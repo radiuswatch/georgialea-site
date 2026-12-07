@@ -7,6 +7,10 @@ import json, os, sys, html, secrets, subprocess
 from PIL import Image, ImageDraw, ImageFont
 from plan import DAYS, STYLES, RULES, COVER, PAGES_PER_BOOK as NP, PRICE, POSTER_PRICE
 H = os.path.dirname(os.path.abspath(__file__)); e = html.escape
+def flat(f):  # some pages come back as black lines on a transparent background: put them on white first
+    im = Image.open(f)
+    if im.mode in ('RGBA', 'LA', 'P'): im = im.convert('RGBA'); bg = Image.new('RGBA', im.size, 'white'); bg.alpha_composite(im); im = bg
+    return im.convert('RGB')
 NN = int(sys.argv[1]); ACT = sys.argv[2]; D = DAYS[NN - 1]; assert D[0] == NN
 PALETTE = {  # per style: background, ink (title), accent, badge, dark background?
  'kids': ('#fff1c9', '#5b2a86', '#ff6b35', '#2bb3a3', False), 'toddler': ('#e3f6ff', '#1d4e89', '#ff8fab', '#ffb703', False),
@@ -126,7 +130,7 @@ def build(W):
     for d in ('pages', 'out', 'up/media', 'up/store'): os.makedirs(f'{W}/{d}', exist_ok=True)
     for b in B:
         for k in range(1, NP + 1):
-            i = b['n'] * 100 + k; im = Image.open(f'{W}/raw/{i}.png').convert('L').resize((2235, 2994), Image.LANCZOS)
+            i = b['n'] * 100 + k; im = flat(f'{W}/raw/{i}.png').convert('L').resize((2235, 2994), Image.LANCZOS)
             im.point(lambda v: 255 if v > 150 else 0).convert('1').save(f'{W}/pages/{i}.png', dpi=(300, 300), optimize=True)
         od = f'{W}/out/{b["n"]}-{b["slug"]}'; os.makedirs(od, exist_ok=True)
         for name, fn in (('interior', interior), ('digital', digital), ('cover', cover)): open(f'{od}/{name}.html', 'w').write(fn(W, b))

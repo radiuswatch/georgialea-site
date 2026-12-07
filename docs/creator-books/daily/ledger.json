@@ -10,6 +10,16 @@
    },
    "poster": "dlposter5",
    "credits": 113
+  },
+  {
+   "day": 5,
+   "date": "2026-12-07",
+   "books": {
+    "doglovers10": "My First Puppies",
+    "catlovers7": "Zentangle Cats"
+   },
+   "poster": "dlposter7",
+   "credits": 113
   }
  ],
  "budget_week": 791,
