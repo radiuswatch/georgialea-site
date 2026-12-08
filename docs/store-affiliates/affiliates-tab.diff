@@ -1,0 +1,97 @@
+--- a/portal/admin.php
++++ b/portal/admin.php
+@@ -79,6 +79,7 @@
+     if (strpos($a, 'cr_') === 0) {   // Creators tab actions (AI creators, 2026-11-30)
+       require_once __DIR__ . '/creators.php';
+       [$m, $cv, $cw] = cr_post($a);
++      if ($a === 'cr_st_af' || $a === 'cr_st_fr') { header('Location: admin.php?' . http_build_query(['tab' => 'affiliates', 'm' => $m]) . ($a === 'cr_st_af' ? '#aff' : '#fund')); exit; }   // Affiliates tab
+       if (str_starts_with($m, '__go:https://')) { header('Location: ' . substr($m, 5)); exit; }   // Upload-Post connect page
+       header('Location: admin.php?' . http_build_query(array_filter(['tab' => 'creators', 'v' => $cv, 'w' => $cw ? cr_monday($cw) : null, 'm' => $m]))); exit;
+     }
+@@ -271,7 +272,7 @@
+ $openPW = 0; foreach (($data['partners'] ?? []) as $pp) foreach (($pp['orders'] ?? []) as $po) if (in_array($po['status'], ['Paid', 'In design'], true)) $openPW++;
+ foreach (($data['partners'] ?? []) as $pp) foreach (($pp['payouts'] ?? []) as $px) if ($px['status'] === 'Requested') $openPW++;   // payout requests need action too
+ // Tabs on the two list pages
+-if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators', 'users'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
++if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators', 'users', 'affiliates'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
+ if ($isPartnerView) { if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>'; partners_view($data); page_end(); exit; }
+ 
+ // ---------------------------------------------------------------- Ads (Small Business Ad Spots, $99.99 / 30 days)
+@@ -304,6 +305,17 @@
+   else echo '<p class="hint">Only the owners can change this list.</p>';
+   page_end(); exit;
+ }
++if (($_GET['tab'] ?? '') === 'affiliates') {   // Affiliates: Dog Lovers + Cat Lovers store affiliates and school fundraisers, one tab (2026-12-08)
++  require_once __DIR__ . '/creators.php'; require_once __DIR__ . '/creator-store.php';
++  echo admin_tabs('affiliates', $openPW);
++  if (!empty($_GET['m'])) echo '<div class="sent ok" role="status">' . h($_GET['m']) . '</div>';
++  echo '<div class="dash-head"><h1>Store <span>Affiliates</span></h1></div>'
++    . '<p class="hint">Dog Lovers and Cat Lovers stores. Affiliates earn 50% of every sale from their link or code, paid weekly (Friday) by Apple Pay or Zelle. '
++    . 'School and team fundraisers are below, kept separate. Sign-up pages: <a href="/affiliate/" target="_blank" rel="noopener">appplanetusa.com/affiliate/</a> · '
++    . '<a href="/fundraiser/start/" target="_blank" rel="noopener">appplanetusa.com/fundraiser/start/</a></p>';
++  st_affiliates_view();
++  page_end(); exit;
++}
+ if (($_GET['tab'] ?? '') === 'today') {   // Today: one-screen dashboard (Business bot #2, 2026-11-30)
+   require_once __DIR__ . '/today.php';
+   echo admin_tabs('today', $openPW); today_view($data);
+--- a/portal/lib.php
++++ b/portal/lib.php
+@@ -356,6 +356,8 @@
+   return '<nav class="tabs" aria-label="Admin">' . $t('admin.php?tab=today', 'Today', $active === 'today') . $t('admin.php?tab=clients', 'Clients', $active === 'clients')
+     . $t('admin.php?tab=designs', 'Designs' . ($djN ? ' <span class="tab-n">' . $djN . '</span>' : ''), $active === 'designs')
+     . $t('admin.php?tab=creators', 'Creators' . (($crN = (function () { require_once __DIR__ . '/creators.php'; return cr_pending(); })()) ? ' <span class="tab-n">' . $crN . '</span>' : ''), $active === 'creators')
++    . $t('admin.php?tab=affiliates', 'Affiliates' . (($afN = (function () { require_once __DIR__ . '/affiliate-lib.php'; require_once __DIR__ . '/fundraiser-lib.php';
++        return af_summary()['pending'] + count(array_filter(fr_data()['list'], fn($x) => ($x['status'] ?? '') === 'pending')); })()) ? ' <span class="tab-n">' . $afN . '</span>' : ''), $active === 'affiliates')   // Dog/Cat Lovers store affiliates + fundraisers (2026-12-08)
+     . $t('admin.php?tab=cards', 'Client Cards', $active === 'cards')
+     . $t('admin.php?tab=sites', 'Client Websites', $active === 'sites')
+     . $t('admin.php?tab=marketing', 'Client Marketing', $active === 'marketing')
+--- a/portal/creators.php
++++ b/portal/creators.php
+@@ -296,7 +296,7 @@
+   $pend = count(array_filter($D['posts'], fn($p) => in_array($p['status'], ['draft', 'problem'], true)));
+   echo '<div class="dash-head"><h1>Creators <span>· ' . h(implode(', ', array_map(fn($c) => cr_short($c), $D['creators']))) . '</span></h1></div>';
+   echo '<nav class="subtabs">';
+-  foreach (['home' => 'Overview', 'cal' => 'Calendar' . ($pend ? " ($pend)" : ''), 'lib' => 'Library', 'links' => 'Products & Links', 'store' => 'Store' . (($stw = (function () { require_once __DIR__ . '/creator-store.php'; return count(array_filter(st_data()['listings'], fn($x) => $x['status'] === 'pending')) + (function () { require_once __DIR__ . '/affiliate-lib.php'; return af_summary()['pending']; })(); })()) ? " ($stw)" : ''), 'agent' => 'Posting Agent' . (cr_agent_on() ? ' ●' : ''), 'replies' => 'Replies' . (($rbw = (function () { require_once __DIR__ . '/creator-replies.php'; return rb_waiting(); })()) ? " ($rbw)" : '')] as $k => $t)
++  foreach (['home' => 'Overview', 'cal' => 'Calendar' . ($pend ? " ($pend)" : ''), 'lib' => 'Library', 'links' => 'Products & Links', 'store' => 'Store' . (($stw = (function () { require_once __DIR__ . '/creator-store.php'; return count(array_filter(st_data()['listings'], fn($x) => $x['status'] === 'pending')); })()) ? " ($stw)" : ''), 'agent' => 'Posting Agent' . (cr_agent_on() ? ' ●' : ''), 'replies' => 'Replies' . (($rbw = (function () { require_once __DIR__ . '/creator-replies.php'; return rb_waiting(); })()) ? " ($rbw)" : '')] as $k => $t)
+     echo '<a href="admin.php?tab=creators&v=' . $k . '"' . ($v === $k ? ' class="on"' : '') . '>' . h($t) . '</a>';
+   echo '<a href="admin.php?tab=creators&v=post" class="add">+ New Post</a></nav>';
+ 
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -548,8 +548,7 @@
+   echo '<style>.st-l{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid #ffffff1a}.st-l img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#222}'
+     . '.st-tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#ffffff1a;margin-left:6px}.st-tag.pending{background:#F5C451;color:#1a1300}.st-tag.live{background:#31C971;color:#05210f}</style>';
+   echo st_tracker_html();   // store visitors + sales (2026-12-02)
+-  require_once __DIR__ . '/affiliate-lib.php'; echo af_admin_html($f, $hid);   // store affiliate earnings, its own section (Joseph, 2026-12-08)
+-  require_once __DIR__ . '/fundraiser-lib.php'; echo fr_admin_html($f, $hid);   // school/team fundraisers (2026-12-03)
++  echo '<p class="hint" style="margin:10px 0 18px">Store affiliates and school fundraisers are on the <a href="admin.php?tab=affiliates"><b>Affiliates</b></a> tab.</p>';
+   // Personalized coloring books (2026-12-03): paid orders wait on us (promised within CS_PERS_HOURS hours).
+   $PO = cs_pers_orders(); uasort($PO, fn($a, $b) => strcmp($b['created'], $a['created']));
+   $todo = array_filter($PO, fn($x) => $x['status'] === 'paid'); $unpaid = count(array_filter($PO, fn($x) => $x['status'] === 'new'));
+@@ -1059,3 +1058,12 @@
+   echo '<div class="top" style="max-width:560px;margin:40px auto"><h1>' . h($title) . '</h1>' . $body . '<p class="small"><a href="/sell/">Store listings</a> · Questions: info@georgialea.com</p></div>';
+   st_foot();
+ }
++
++/** The admin "Affiliates" tab (2026-12-08): store affiliate earnings, then school/team fundraisers (moved here from Creators → Store). */
++function st_affiliates_view(): void {
++  $f = fn($a, $extra = '') => '<form method="post" action="admin.php" class="inline"' . $extra . '>' . csrf_field() . '<input type="hidden" name="a" value="' . $a . '">';
++  $hid = fn($k, $v) => '<input type="hidden" name="' . $k . '" value="' . h($v) . '">';
++  echo '<style>.st-tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#ffffff1a;margin-left:6px}.st-tag.pending{background:#F5C451;color:#1a1300}.st-tag.live{background:#31C971;color:#05210f}</style>';
++  require_once __DIR__ . '/affiliate-lib.php'; echo af_admin_html($f, $hid);
++  require_once __DIR__ . '/fundraiser-lib.php'; echo fr_admin_html($f, $hid);
++}
+--- a/portal/today.php
++++ b/portal/today.php
+@@ -36,8 +36,8 @@
+   if ($crD) $need[] = [$crD, $crD === 1 ? 'creator post is waiting for your approval' : 'creator posts are waiting for your approval', 'admin.php?tab=creators&v=cal'];
+   if ($crP) $need[] = [$crP, $crP === 1 ? 'creator post needs attention (the posting agent could not post it)' : 'creator posts need attention (the posting agent could not post them)', 'admin.php?tab=creators&v=cal'];
+   require_once __DIR__ . '/affiliate-lib.php'; $afM = af_summary();   // store affiliates (2026-12-08), separate from fundraisers and partners
+-  if ($afM['pending']) $need[] = [$afM['pending'], $afM['pending'] === 1 ? 'store affiliate sign-up is waiting for approval' : 'store affiliate sign-ups are waiting for approval', 'admin.php?tab=creators&v=store#aff'];
+-  if ($afM['owed'] > 0) $need[] = [$afM['owed_n'], ($afM['owed_n'] === 1 ? 'store affiliate is owed ' : 'store affiliates are owed ') . money($afM['owed']) . ' in all (weekly payout, Friday)', 'admin.php?tab=creators&v=store#aff'];
++  if ($afM['pending']) $need[] = [$afM['pending'], $afM['pending'] === 1 ? 'store affiliate sign-up is waiting for approval' : 'store affiliate sign-ups are waiting for approval', 'admin.php?tab=affiliates#aff'];
++  if ($afM['owed'] > 0) $need[] = [$afM['owed_n'], ($afM['owed_n'] === 1 ? 'store affiliate is owed ' : 'store affiliates are owed ') . money($afM['owed']) . ' in all (weekly payout, Friday)', 'admin.php?tab=affiliates#aff'];
+   if ($wallWait) $need[] = [$wallWait, $wallWait === 1 ? 'ClipNow result is waiting for approval' : 'ClipNow results are waiting for approval', 'https://clipnow.vip/admin/?view=wall'];
+ 
+   // ---- This week's numbers

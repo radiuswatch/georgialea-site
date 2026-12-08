@@ -106,3 +106,11 @@ Joseph: "I only want to pay via Apple Pay and Zelle to be payout options across 
   ClipNow affiliate had payout details saved.)
 - Backups: site-backups/apportal-{affiliate-lib,fundraiser-lib,partner}-2026-12-08-before-applepay-zelle.php and
   clipnow-*-2026-12-08-before-applepay-zelle.
+
+## Admin "Affiliates" tab (2026-12-08)
+Joseph: "I don't see the affiliates link in appplanet dashboard to track affiliates for dog and cat stores."
+- New top-level tab in the App Planet admin: **Affiliates** (`admin.php?tab=affiliates`), with a count of sign-ups waiting
+  for approval (store affiliates + fundraisers). It shows Store affiliate earnings (`#aff`), then school fundraisers (`#fund`).
+- Both sections moved there from Creators → Store, which now links to the new tab. Approve / stop / pay buttons return to
+  the Affiliates tab. Today's "Needs you" links point to it. Diff: `affiliates-tab.diff`.
+- Backups: site-backups/apportal-{admin,lib,creators,creator-store,today}-2026-12-08-before-affiliates-tab.php.
