@@ -4,6 +4,16 @@
    cookie and send once more. */
 (function () {
   try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax; Secure'; } catch (e) {}   // Bluehost bot check: set it up front
+  // Affiliate links on EVERY page (Joseph, 2026-12-08: "make sure ... they can track all sales that use their code"): ?ref=CODE on any
+  // page (not only the home page) is remembered for 60 days, so the pricing buttons add it to checkout, and the visit is counted.
+  // The home page does the same; the server counts one click per code and visitor every 15 minutes, so nothing is counted twice.
+  try {
+    var rm = /[?&]ref=([A-Za-z0-9_-]{3,40})(?:&|$)/.exec(location.search);
+    if (rm) {
+      var rc = rm[1].toLowerCase(); localStorage.setItem('cn_ref', rc); localStorage.setItem('cn_ref_t', String(Date.now()));
+      if (window.fetch) fetch('/api/affiliate.php?click=' + encodeURIComponent(rc), { credentials: 'same-origin' }).catch(function () {});
+    }
+  } catch (e) {}
   var me = document.currentScript;
   try { if (navigator.webdriver || localStorage.getItem('tr-off') === '1') return; } catch (e) {}
   // Second, independent counter (2026-11-26): Cloudflare Web Analytics, to cross-check our own numbers. Main site only.

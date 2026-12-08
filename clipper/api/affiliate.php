@@ -31,11 +31,12 @@ try {
   if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     try { cn_aff_fold_clicks(); } catch (Throwable $e) {}
     $a = cn_aff_current();
+    if ($a) cn_aff_sync_if_stale();   // fresh sales when the dashboard opens (2026-12-08)
     if (!$a) cn_json_out(['ok' => false, 'signedIn' => false], 401);
     $s = cn_aff_summary($a);
     $list = array_map(fn($r) => ['date' => $r['created'], 'who' => $r['who'], 'plan' => $r['plan'], 'status' => $r['status'],
       'commission_cents' => $r['commission_cents'] + array_sum(array_map(fn($x) => $x['status'] === 'earned' ? $x['cents'] : 0, $r['renewals'] ?? [])),
-      'monthly_payments' => count(array_filter($r['renewals'] ?? [], fn($x) => $x['status'] === 'earned')), 'payable_at' => $r['payable_at'], 'why' => $r['why'] ?? ''], array_slice($s['list'], 0, 200));
+      'monthly_payments' => count(array_filter($r['renewals'] ?? [], fn($x) => $x['status'] === 'earned')), 'payable_at' => $r['payable_at'], 'why' => $r['why'] ?? ''], $s['list']);   // every referral, not only the latest (2026-12-08)
     unset($s['list']);
     $disc = ['code' => '', 'used' => false]; try { $disc = cn_aff_own_promo($a); } catch (Throwable $e) {}
     cn_json_out(['ok' => true, 'me' => ['name' => $a['name'], 'email' => $a['email'], 'code' => $a['code'], 'handle' => $a['handle'],

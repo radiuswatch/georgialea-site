@@ -1787,7 +1787,7 @@ function cn_stats_background(int $budget = 70): array {
 /* ---------- Affiliate program ----------
  * Anyone can sign up (email link sign-in, separate from member accounts) and gets a link
  * clipnow.vip/?ref=CODE. The site remembers the code for 60 days and passes it to Stripe
- * checkout as client_reference_id "aff_CODE". Once a day cn_aff_sync() matches completed
+ * checkout as client_reference_id "aff_CODE". Every 10 minutes (cn_aff_sync_if_stale) cn_aff_sync() matches completed
  * checkouts to affiliates and pays a commission on each new customer's first real payment (after any
  * trial, before tax), one time per sale, payable after a 30-day hold if not refunded (7 days 2026-11-27..29, 14 before).
  * Rate: 50%, or 100% of the first month during the launch bonus (see CN_AFF_BONUS_UNTIL).
@@ -1973,6 +1973,7 @@ function cn_aff_summary(array $a, ?array $refs = null): array {
 /** Match new Stripe checkouts to affiliates and work out commissions. Returns a short report. */
 function cn_aff_sync(): array {
   $rep = ['new' => 0, 'earned' => 0, 'void' => 0];
+  $lk = fopen(CN_DATA . '/aff-sync.lock', 'c'); if (!$lk || !flock($lk, LOCK_EX | LOCK_NB)) return $rep + ['busy' => 1];   // one run at a time (2026-12-08)
   $affs = cn_affs(); if (!$affs['by_id']) return $rep;
   $state = cn_read('aff-sync.json', ['last' => 0]);
   $since = max(0, (int)$state['last'] - 3600) ?: time() - 90 * 86400;
@@ -2042,6 +2043,14 @@ function cn_aff_sync(): array {
   cn_write('referrals.json', $refs);
   cn_write('aff-sync.json', ['last' => $now, 'report' => $rep]);
   return $rep;
+}
+
+/** New sales show up within minutes (Joseph, 2026-12-08: "make sure ... they can track all sales that use their code in their
+ *  dashboard"): the 5-minute cron and the affiliate dashboard re-check Stripe when the last check is older than CN_AFF_FRESH. */
+const CN_AFF_FRESH = 600;
+function cn_aff_sync_if_stale(): void {
+  if (cn_config()['stripe_key'] === '' || (int)cn_read('aff-sync.json', ['last' => 0])['last'] > time() - CN_AFF_FRESH) return;
+  try { cn_aff_sync(); } catch (Throwable $e) { error_log('aff sync: ' . $e->getMessage()); }
 }
 
 /** Influencer referral: credit CN_INF_RATE of each later payment made within CN_INF_DAYS of the first one; void refunded ones. */

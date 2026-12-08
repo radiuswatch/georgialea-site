@@ -166,7 +166,7 @@ function af_private_page(): void {
   echo '<h2 style="text-align:center">Your sales</h2>';
   if (!$T['sales']) echo '<p class="sec" style="text-align:center">No sales yet. Share your links to get started!</p>';
   else { echo '<div style="max-width:760px;margin:0 auto;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;opacity:.7"><th style="padding:6px">Date</th><th style="padding:6px">Item</th><th style="padding:6px">Sale</th><th style="padding:6px">Your 50%</th></tr>';
-    foreach (array_slice($T['sales'], 0, 200) as $s) echo '<tr style="border-top:1px solid #ffffff1a"><td style="padding:6px">' . h(fmt_date($s['date'])) . '</td><td style="padding:6px">' . h($s['product']) . '</td><td style="padding:6px">' . h(money($s['amount'])) . '</td><td style="padding:6px">' . h(money($s['af_amt'])) . '</td></tr>';
+    foreach ($T['sales'] as $s) echo '<tr style="border-top:1px solid #ffffff1a"><td style="padding:6px">' . h(fmt_date($s['date'])) . '</td><td style="padding:6px">' . h($s['product']) . '</td><td style="padding:6px">' . h(money($s['amount'])) . '</td><td style="padding:6px">' . h(money($s['af_amt'])) . '</td></tr>';
     echo '</table><p class="small">Buyer names and emails are private and never shown.</p></div>'; }
   if (!empty($x['payouts'])) { echo '<h2 style="text-align:center">Payments to you</h2><ul style="max-width:620px;margin:0 auto">';
     foreach (array_reverse($x['payouts']) as $p) echo '<li>' . h(fmt_date($p['at'])) . ': ' . h(money($p['amount'])) . ($p['note'] ? ' · ' . h($p['note']) : '') . '</li>'; echo '</ul>'; }

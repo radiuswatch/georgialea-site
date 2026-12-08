@@ -38,3 +38,16 @@ Backups: `/home1/thrypjmy/site-backups/apportal-<file>-2026-12-08-before-affilia
 Tested locally with fake data: single sale, self-purchase (no commission), fundraiser plus affiliate (the fundraiser wins), a pending
 affiliate (no commission), a 3-item cart (50% per item), the earnings math, approve, record payment, sign-up and the admin.
 Not yet tested with a real Stripe purchase.
+
+## Every sale shows in every affiliate dashboard (2026-12-08)
+Joseph: "Make sure all affiliate sites across all sites that they can track all sales that use their code in their dashboard".
+
+| Program | Dashboard | Was | Now |
+|---|---|---|---|
+| ClipNow affiliates (and App Planet partners' `pt…` codes) | clipnow.vip/affiliates | The code was only saved when the link pointed at the home page, so links to other pages (ai-clip-generator, opus-clip-alternative, whop-clipping-tool, clipper-u, terms…) lost the sale. Stripe was checked once a day. Max 200 referrals listed. | `a.js` (on every page) saves `?ref=` for 60 days and counts the visit. The server still counts one visit per code and visitor every 15 minutes. Stripe is checked every 10 minutes (`cn_aff_sync_if_stale`, from `views-cron.php`) and when the dashboard opens, with one run at a time (`aff-sync.lock`). Every referral is listed. |
+| App Planet partners | portal/partner.php | ClipNow list showed the latest 15. Influencer monthly payments were missing from the partner's totals. | Every ClipNow sign-up is listed with its full commission. Totals include influencer monthly payments, matching the ClipNow dashboard. Partner orders, partner-website orders and ad credits were already all listed. |
+| School fundraisers | portal/fundraiser.php | Latest 100 sales | Every sale ("Every sale from your link") |
+| Store affiliates | portal/affiliate.php | Latest 200 sales | Every sale |
+
+Server copies: `tracking-all-sales.diff` (portal lib.php, partner.php, fundraiser-lib.php) and `affiliate-lib.php`. ClipNow changes are in
+`clipper/` (a.js, admin/lib.php, admin/views-cron.php, api/affiliate.php, sw.js v61). Backups: `site-backups/*-2026-12-08-before-aff-tracking.*`.

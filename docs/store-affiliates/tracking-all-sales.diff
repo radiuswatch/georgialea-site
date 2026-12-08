@@ -1,0 +1,44 @@
+--- a/portal/lib.php
++++ b/portal/lib.php
+@@ -196,6 +196,11 @@
+     if (($r['status'] ?? '') === 'earned') {
+       $c = ((int)$r['commission_cents']) / 100; $o['sales']++; $o['earned'] += $c;
+       if ((int)$r['payable_at'] <= $now) $o['payable'] += $c; else $o['pending'] += $c;
++      $r['total_cents'] = (int)$r['commission_cents'];
++      foreach (($r['renewals'] ?? []) as $x) {   // influencer partners: later payments in the first 6 months, same as the ClipNow dashboard (2026-12-08)
++        if (($x['status'] ?? '') !== 'earned') continue; $c = ((int)$x['cents']) / 100; $o['earned'] += $c; $r['total_cents'] += (int)$x['cents'];
++        if ((int)$x['payable_at'] <= $now) $o['payable'] += $c; else $o['pending'] += $c;
++      }
+     }
+     $o['list'][] = $r;
+   }
+--- a/portal/partner.php
++++ b/portal/partner.php
+@@ -426,9 +426,9 @@
+     . '<div class="stat"><b>' . h(money($cs['earned'])) . '</b><span>Earned</span></div><div class="stat"><b>' . h(money($cs['balance'])) . '</b><span>Ready to pay</span></div></div>'
+     . '<p class="hint">Earnings are confirmed once the subscriber\'s first payment clears, then held 30 days in case of a refund. ' . ($cs['pending'] ? h(money($cs['pending'])) . ' is in that hold now. ' : '') . 'ClipNow earnings are paid separately from your other commissions' . ($cs['paid'] ? ' (' . h(money($cs['paid'])) . ' paid so far)' : '') . '.</p>';
+   if ($cs['list']) {
+-    echo '<span class="lbl">Recent ClipNow sign-ups</span><ul class="dl">';
+-    foreach (array_slice($cs['list'], 0, 15) as $r) echo '<li><span>' . h(date('M j, Y', (int)$r['created'])) . ' · ' . h($r['who'] ?? 'customer') . (!empty($r['plan']) ? ' · ' . h($r['plan']) : '') . '</span><b class="st">'
+-      . h(['signed_up' => 'Free trial', 'earned' => money(((int)$r['commission_cents']) / 100), 'void' => 'No sale'][$r['status']] ?? $r['status']) . '</b></li>';
++    echo '<span class="lbl">Every ClipNow sign-up from your code (' . count($cs['list']) . ')</span><ul class="dl">';   // all of them, not only the latest 15 (Joseph, 2026-12-08)
++    foreach ($cs['list'] as $r) echo '<li><span>' . h(date('M j, Y', (int)$r['created'])) . ' · ' . h($r['who'] ?? 'customer') . (!empty($r['plan']) ? ' · ' . h($r['plan']) : '') . '</span><b class="st">'
++      . h(['signed_up' => 'Free trial', 'earned' => money(((int)($r['total_cents'] ?? $r['commission_cents'])) / 100), 'void' => 'No sale'][$r['status']] ?? $r['status']) . '</b></li>';
+     echo '</ul>';
+   }
+   echo '</section>';
+--- a/portal/fundraiser-lib.php
++++ b/portal/fundraiser-lib.php
+@@ -218,10 +218,10 @@
+     echo '<h2 style="text-align:center">Change the end date</h2><form class="f" method="post"><input type="hidden" name="t" value="' . h($t) . '"><label>End date<input type="date" name="end" min="' . fr_today() . '" max="' . $max . '" value="' . h($f['end']) . '" required></label>'
+       . '<p class="small">Up to ' . h(date('F j, Y', strtotime($max))) . ' (3 months from the start). Only purchases made while it runs count.</p><button class="btn" type="submit" style="margin-top:10px">Save end date</button></form>';
+   }
+-  echo '<h2 style="text-align:center">Recent sales</h2>';
++  echo '<h2 style="text-align:center">Every sale from your link</h2>';
+   if (!$T['sales']) echo '<p class="sec" style="text-align:center">No sales yet. Share your link to get started!</p>';
+   else { echo '<div style="max-width:760px;margin:0 auto;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;opacity:.7"><th style="padding:6px">Date</th><th style="padding:6px">Item</th><th style="padding:6px">Sale</th><th style="padding:6px">Your 50%</th></tr>';
+-    foreach (array_slice($T['sales'], 0, 100) as $s) echo '<tr style="border-top:1px solid #ffffff1a"><td style="padding:6px">' . h(fmt_date($s['date'])) . '</td><td style="padding:6px">' . h($s['product']) . '</td><td style="padding:6px">' . h(money($s['amount'])) . '</td><td style="padding:6px">' . h(money($s['fr_amt'] ?? round($s['amount'] * FR_SHARE, 2))) . '</td></tr>';
++    foreach ($T['sales'] as $s)   /* every sale (2026-12-08) */ echo '<tr style="border-top:1px solid #ffffff1a"><td style="padding:6px">' . h(fmt_date($s['date'])) . '</td><td style="padding:6px">' . h($s['product']) . '</td><td style="padding:6px">' . h(money($s['amount'])) . '</td><td style="padding:6px">' . h(money($s['fr_amt'] ?? round($s['amount'] * FR_SHARE, 2))) . '</td></tr>';
+     echo '</table><p class="small">Buyer names and emails are private and never shown.</p></div>'; }
+   if (!empty($f['payouts'])) { echo '<h2 style="text-align:center">Payments to your group</h2><ul style="max-width:620px;margin:0 auto">';
+     foreach ($f['payouts'] as $p) echo '<li>' . h(fmt_date($p['at'])) . ': ' . h(money($p['amount'])) . ($p['note'] ? ' · ' . h($p['note']) : '') . '</li>'; echo '</ul>'; }
