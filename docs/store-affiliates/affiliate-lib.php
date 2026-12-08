@@ -204,7 +204,7 @@ function af_admin_html(callable $f, callable $hid): string {
       . $f('cr_st_af', ' onsubmit="return confirm(\'Reject this affiliate and tell them?\')"') . $hid('code', $c) . $hid('do', 'reject') . '<button class="pill danger" type="submit">Reject</button></form>';
     elseif ($x['status'] === 'live') $o .= $f('cr_st_af', ' onsubmit="return confirm(\'Stop this affiliate? New sales stop counting; what they earned is still owed.\')"') . $hid('code', $c) . $hid('do', 'stop') . '<button class="pill danger" type="submit">Stop</button></form>';
     elseif ($x['status'] === 'stopped') $o .= $f('cr_st_af') . $hid('code', $c) . $hid('do', 'restart') . '<button class="pill" type="submit">Turn back on</button></form>';
-    if ($x['status'] !== 'pending' && $x['status'] !== 'rejected') $o .= ' ' . $f('cr_st_af') . $hid('code', $c) . $hid('do', 'pay') . '<input name="amount" inputmode="decimal" placeholder="Amount paid" value="' . ($T['owed'] > 0 ? h(number_format($T['owed'], 2, '.', '')) : '') . '" style="width:120px"> <input name="note" placeholder="PayPal, Cash App…" style="width:160px"> <button class="pill" type="submit">Record payment</button></form>';
+    if ($x['status'] !== 'pending' && $x['status'] !== 'rejected') $o .= ' ' . $f('cr_st_af') . $hid('code', $c) . $hid('do', 'pay') . '<input name="amount" inputmode="decimal" placeholder="Amount paid" value="' . ($T['owed'] > 0 ? h(number_format($T['owed'], 2, '.', '')) : '') . '" style="width:120px"> <input name="note" placeholder="Apple Pay or Zelle" style="width:160px"> <button class="pill" type="submit">Record payment</button></form>';
     $o .= '</div></div>';
   }
   return $o . '</section>';
