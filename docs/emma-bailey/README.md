@@ -738,3 +738,11 @@ How it was done (sandbox ~/ep6/prod, script asm6.py; the v3 script is asm6-v3.py
   audio and voice changes about 3).
 - QA: whisper on the full episode missed Joe's "Boy! ... Is that really you?" (quiet start). A cut of that part alone
   hears it clearly at about 4:37. Check short cuts, not the whole file.
+
+## Dog and cat 60 s ads on YouTube (Joseph 2026-12-08: "Yes go ahead post both")
+Both personalized-book ads go to We love Dogs (@Coloryourdog) through the Dog Lovers Upload-Post profile, as Shorts (vertical, 60 s),
+public, not made for kids, AI label on, store link in the description (YouTube has no "link in bio"). Free (existing videos).
+- Bailey ad (Mom and daughter), media dd37e4b456: portal post f57875f118, Dec 8 19:00 ET.
+- Cat birthday ad (Dad, Jayden, Mango), media 6aec9ce0fa (a Cat Lovers file; the poster only needs the stored file): post a0996a01a9, Dec 9 19:00 ET.
+- The 6 Cat Lovers photo slideshows can't go on YouTube (videos only).
+- Backup: site-backups/creators-2026-12-08-before-youtube-dog-cat-ads.json (cmp-verified).
