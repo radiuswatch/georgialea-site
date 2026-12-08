@@ -1,0 +1,53 @@
+--- a/portal/creator-buy.php
++++ b/portal/creator-buy.php
+@@ -4,7 +4,13 @@
+ require_once __DIR__ . '/ratelimit.php';
+ $cid = preg_match('/^[a-z]{2,12}$/', (string)($_POST['c'] ?? $_GET['c'] ?? '')) ? ($_POST['c'] ?? $_GET['c']) : '';
+ if ($cid === '' || !isset(CS_PAGES[$cid])) { http_response_code(404); exit('Not found'); }
++// "Have a code?" box (2026-12-08): ?check=CODE answers whether an affiliate / fundraiser code works; a posted code is applied
++// (same as arriving through that link) before the checkout is made. A code that doesn't work never blocks a purchase silently.
++if (isset($_GET['check'])) { require_once __DIR__ . '/affiliate-lib.php'; form_rate_guard('code-check', 30); header('Content-Type: application/json'); header('Cache-Control: no-store');
++  $x = af_code_lookup($cid, (string)$_GET['check']); echo json_encode($x ? ['ok' => true, 'label' => $x['label']] : ['ok' => false]); exit; }
+ form_rate_guard('creator-buy', 20);
++if (trim((string)($_POST['code'] ?? '')) !== '' && in_array($cid, ['doglovers', 'catlovers'], true)) { require_once __DIR__ . '/affiliate-lib.php';
++  if (af_apply_code($cid, (string)$_POST['code']) === 'bad') { header('Location: /' . $cid . '/store/?code=bad', true, 303); exit; } }
+ $iid = is_string($_POST['i'] ?? null) && preg_match('/^[a-z0-9]{1,16}$/', $_POST['i']) ? $_POST['i'] : '';   // a creator-store product (2026-12-02)
+ $gift = [];   // "Send as a gift" (2026-12-06): friend's name + email, from, message, delivery day
+ if (!empty($_POST['g']) && $iid !== '') {
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -846,6 +846,7 @@
+   if (!empty($L['pers']) && isset($mine[$L['pers']])) echo '<a class="persban" href="/' . h($cid) . '/personalized/"><span class="pi" aria-hidden="true">🎁</span><span class="pt"><b>NEW: Your own personalized coloring book</b><small>Send us your photos. We turn them into coloring pages and put your photo and name on the cover. Birthdays, holidays, school. Downloadable PDF only, ' . h(money(st_cents($mine[$L['pers']]['price']) / 100)) . '.</small></span><span class="pg">Make yours →</span></a>';
+   // Green panel + yellow frame to match the trailer box (Joseph, 2026-12-07: "put the cat lovers video ... on a green box also so the look matches").
+   if ($V = ST_VIDEO[$cid] ?? null) echo '<div style="max-width:1040px;margin:16px auto 6px;border-radius:20px;padding:18px 20px;background:linear-gradient(135deg,#1f6b3a,#2e8a4c 60%,#3aa35c);color:#fff;box-shadow:0 14px 40px #0006;box-sizing:border-box"><p style="margin:0 0 10px;font-weight:700;text-align:center">🎬 Watch the ad</p><video controls playsinline preload="metadata" poster="' . h($V[1]) . '" style="display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#000;border:3px solid #ffd84a;box-sizing:border-box;box-shadow:0 10px 30px #0007" aria-label="' . h($V[2]) . '"><source src="' . h($V[0]) . '" type="video/mp4"></video><p class="small" style="text-align:center;color:#fff;opacity:.9;margin:10px 0 0">AI-generated ad. Downloadable PDF only, nothing printed or shipped.</p></div>';
++  echo af_code_box($cid);   // "Have a code?" step before Stripe (2026-12-08)
+   echo fr_banner($cid);   // fundraiser: "50% supports …" or the free sign-up invitation (Dog Lovers + Cat Lovers)
+   // Customer sign-in (Joseph, 2026-12-03: "make sure to mention the portal, they can always have access to their orders").
+   echo '<p class="acct">👤 Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>. Sign in anytime with just your email to see them.</p>';
+@@ -951,7 +952,8 @@
+   $err = ''; $ajax = ($_SERVER['HTTP_X_PERS'] ?? '') === '1';
+   if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+     require_once __DIR__ . '/ratelimit.php'; form_rate_guard('pers-order', 8);
+-    [$ok, $r] = st_pers_order($cid, $_POST, $_FILES);
++    if (af_apply_code($cid, (string)($_POST['code'] ?? '')) === 'bad') { $ok = false; $r = 'That code wasn\'t found or has ended. Check it, or clear the code box to continue without one.'; }   // checked before the photos are saved (2026-12-08)
++    else [$ok, $r] = st_pers_order($cid, $_POST, $_FILES);
+     $u = ''; if ($ok) { try { $u = cs_checkout_url($cid, $it['id'], $r); } catch (Throwable $e) { error_log('pers checkout: ' . $e->getMessage()); } if (!str_starts_with($u, 'https://')) { $ok = false; $r = 'Checkout is busy right now. Please try again in a minute.'; } }
+     if ($ajax) { header('Content-Type: application/json'); echo json_encode($ok ? ['url' => $u] : ['err' => $r]); return; }
+     if ($ok) { header('Location: ' . $u, true, 303); return; }
+@@ -979,6 +981,7 @@
+   $first = true; foreach ($books as $bid => $b) { echo '<label><input type="radio" name="book" value="' . h($bid) . '"' . ($first ? ' checked' : '') . '><img src="' . h(st_img_url('i', $bid)) . '" alt="" loading="lazy">' . h($b['name']) . '</label>'; $first = false; }
+   echo '</div><label>Anything we should know? (optional)<textarea name="notes" maxlength="300" rows="3" placeholder="Please use the beach photo on the cover."></textarea></label>'
+     . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
++    . '<label>Affiliate or school fundraiser code (optional)<input name="code" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase" value="' . h($_POST['code'] ?? af_code_now($cid)) . '"></label>'
+     . '<label class="ck"><input type="checkbox" name="ok_photos" value="1" required><span>These are my photos (or I have permission to use them) and they\'re family-friendly.</span></label>'
+     . '<label class="ck"><input type="checkbox" name="ok_ai" value="1" required><span><b>I give permission</b> for my photos to be turned into coloring pages and a cover with AI image tools, and for the people and pets in them to appear in this book. The photos are kept private and used only to make my book.</span></label>'
+     . '<label class="ck"><input type="checkbox" name="ok_pdf" value="1" required><span>I understand this is a <b>downloadable PDF only</b>. Nothing is printed or shipped.</span></label>'
+--- a/portal/creator-shop.php
++++ b/portal/creator-shop.php
+@@ -566,5 +566,5 @@
+ </nav>
+ <footer><?= h($c['name']) ?> is an AI-generated character; posts are labeled as AI. Nothing here is medical, financial or professional advice.<br>Payments are handled by Stripe; we never see your card. Digital downloads are final sale (no refunds).
+ Download problems: <?= h($cid) ?>@appplanetusa.com<br>© <?= date('Y') ?> <a href="https://appplanetusa.com/">App Planet USA</a> · <a href="https://appplanetusa.com/terms.html">Terms</a> · <a href="https://appplanetusa.com/privacy.html">Privacy Policy</a></footer>
+-</main></body></html><?php
++</main><?php if (in_array($cid, ['doglovers', 'catlovers'], true)) { require_once __DIR__ . '/affiliate-lib.php'; echo af_code_box($cid); }   // "Have a code?" (2026-12-08) ?></body></html><?php
+ }

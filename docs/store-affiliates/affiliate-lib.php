@@ -229,3 +229,58 @@ function af_admin_post(): array {
   }
   return ['Nothing changed.', 'store', ''];
 }
+
+// ------------------------------------------------------------------ code box at checkout (Joseph, 2026-12-08: "add the code box at checkout")
+// Stripe Checkout can't show our own fields on this account (Managed Payments refuses them), so the box comes up on the store right
+// before Stripe: tapping any Buy / Gift / Checkout button asks "Have a code?" (optional). A store affiliate code or a running school
+// fundraiser code works the same as arriving through that link (it replaces any earlier link; one code per sale).
+/** Normalize + look up a typed code. Returns ['kind' => 'af'|'fr', 'code' => CODE, 'label' => text] or null. */
+function af_code_lookup(string $cid, string $raw): ?array {
+  $c = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $raw)); if ($c === '' || strlen($c) > 16 || !in_array($cid, AF_STORES, true)) return null;
+  require_once __DIR__ . '/fundraiser-lib.php';
+  if (($f = fr_get($c)) && fr_running($f)) return ['kind' => 'fr', 'code' => $c, 'label' => '50% of your purchase supports ' . $f['org'] . '. Thank you!'];
+  if (($a = af_get($c)) && af_live($a)) return ['kind' => 'af', 'code' => $c, 'label' => 'Code ' . $c . ' applied.'];
+  return null;
+}
+/** Apply a typed code before checkout (sets the same cookie as the link). '' = no code typed, 'ok', or 'bad'. */
+function af_apply_code(string $cid, string $raw): string {
+  if (trim($raw) === '') return '';
+  $x = af_code_lookup($cid, $raw); if (!$x) return 'bad';
+  $g = $_GET; $_GET = [$x['kind'] === 'fr' ? 'f' : 'a' => $x['code']];
+  if ($x['kind'] === 'fr') fr_track($cid); else af_track($cid);
+  $_GET = $g; return 'ok';
+}
+/** The code currently remembered for this visitor (fundraiser first, as at checkout), for prefilling the box. */
+function af_code_now(string $cid): string {
+  require_once __DIR__ . '/fundraiser-lib.php';
+  if ($f = fr_current($cid)) return $f['code'];
+  return ($a = af_current($cid)) ? $a['code'] : '';
+}
+/** The "Have a code?" step: a small dialog shown when any form posting to creator-buy.php is submitted. */
+function af_code_box(string $cid): string {
+  if (!in_array($cid, AF_STORES, true)) return '';
+  $now = af_code_now($cid); $bad = ($_GET['code'] ?? '') === 'bad';
+  return '<style>.cdlg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:#000a}.cdlg[hidden]{display:none}'
+    . '.cdlg .cb{width:100%;max-width:420px;background:#1d1729;color:#f6efe9;border:2px solid #ffd84a;border-radius:20px;padding:22px 20px;box-shadow:0 20px 60px #000c;box-sizing:border-box}'
+    . '.cdlg h3{margin:0 0 6px;font:800 20px Inter,sans-serif}.cdlg p{margin:0 0 12px;font-size:14px;line-height:1.45;opacity:.9}.cdlg input{width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:2px solid #ffffff40;background:#ffffff12;color:#fff;font:700 17px Inter;text-transform:uppercase;letter-spacing:.04em}'
+    . '.cdlg input:focus{outline:0;border-color:#ffd84a}.cdlg .cm{min-height:20px;margin:8px 0 0;font-size:13.5px;font-weight:700}.cdlg .cm.ok{color:#3ddc84}.cdlg .cm.bad{color:#ff8a8a}'
+    . '.cdlg .cgo{display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:14px;background:#ffd84a;color:#1a1300;font:800 16px Inter;cursor:pointer}.cdlg .cgo[disabled]{opacity:.6}'
+    . '.cdlg .cx{display:block;width:100%;margin-top:8px;padding:8px;border:0;background:none;color:#f6efe9;opacity:.75;font:600 13.5px Inter;cursor:pointer;text-decoration:underline}</style>'
+    . ($bad ? '<p class="msg bad" style="text-align:center;max-width:620px;margin:12px auto">That code wasn\'t found or has ended. Check it and try again, or check out without a code.</p>' : '')
+    . '<div class="cdlg" id="cdlg" hidden role="dialog" aria-modal="true" aria-labelledby="cdT"><div class="cb"><h3 id="cdT">🎟️ Have a code?</h3>'
+    . '<p>Got an affiliate or school fundraiser code? Type it here. It\'s optional and doesn\'t change your price.</p>'
+    . '<input id="cdI" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Code (optional)" value="' . h($now) . '" aria-label="Affiliate or fundraiser code">'
+    . '<p class="cm" id="cdM" aria-live="polite"></p><button type="button" class="cgo" id="cdG">Continue to checkout →</button><button type="button" class="cx" id="cdX">Cancel</button></div></div>'
+    . '<script>(function(){var D=document.getElementById("cdlg"),I=document.getElementById("cdI"),M=document.getElementById("cdM"),G=document.getElementById("cdG"),X=document.getElementById("cdX"),F=null;document.body.appendChild(D);'
+    . 'function msg(t,k){M.textContent=t;M.className="cm "+(k||"");}'
+    . 'function go(code){var h=F.querySelector("input[name=code]");if(!h){h=document.createElement("input");h.type="hidden";h.name="code";F.appendChild(h);}h.value=code;F.dataset.coded="1";D.hidden=true;F.submit();}'
+    . 'function check(code,retry){return fetch("/portal/creator-buy.php?check="+encodeURIComponent(code)+"&c=' . h($cid) . '",{credentials:"same-origin"}).then(function(r){return r.text();}).then(function(t){'
+    . 'var m=!retry&&t.match(/document\\.cookie\\s*=\\s*"(humans_\\d+=[^";]*)/);if(m){document.cookie=m[1]+"; path=/";return check(code,true);}return JSON.parse(t);});}'
+    . 'document.addEventListener("submit",function(e){var f=e.target;if(!f||!/creator-buy\\.php$/.test(f.getAttribute("action")||"")||f.dataset.coded==="1"||e.defaultPrevented)return;'
+    . 'e.preventDefault();F=f;msg("");G.disabled=false;D.hidden=false;setTimeout(function(){I.focus();},50);});'
+    . 'G.onclick=function(){var c=I.value.replace(/[^A-Za-z0-9]/g,"").toUpperCase();if(!c){go("");return;}G.disabled=true;msg("Checking…");'
+    . 'check(c,false).then(function(j){if(j.ok){msg("✓ "+j.label,"ok");setTimeout(function(){go(c);},700);}else{G.disabled=false;msg("That code wasn\'t found or has ended. Fix it, or clear the box to continue without a code.","bad");}},'
+    . 'function(){go(c);});};'   // can't check right now: the server checks it again
+    . 'I.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();G.click();}});X.onclick=function(){D.hidden=true;};D.addEventListener("click",function(e){if(e.target===D)D.hidden=true;});'
+    . 'document.addEventListener("keydown",function(e){if(e.key==="Escape")D.hidden=true;});})();</script>';
+}

@@ -51,3 +51,20 @@ Joseph: "Make sure all affiliate sites across all sites that they can track all 
 
 Server copies: `tracking-all-sales.diff` (portal lib.php, partner.php, fundraiser-lib.php) and `affiliate-lib.php`. ClipNow changes are in
 `clipper/` (a.js, admin/lib.php, admin/views-cron.php, api/affiliate.php, sw.js v61). Backups: `site-backups/*-2026-12-08-before-aff-tracking.*`.
+
+## "Have a code?" box at checkout (2026-12-08)
+Joseph: "Yes add the code box at checkout". Stripe Checkout can't show our own fields on this account (Managed Payments refuses
+custom fields), so the box comes up on the store right before Stripe.
+- Every Buy, Gift and cart Checkout button on the Dog Lovers / Cat Lovers stores and link-in-bio pages opens a small "Have a code?" step.
+  It is optional, prefilled with the code already remembered from a link, and has "Continue to checkout" and Cancel.
+- The code is checked live (`creator-buy.php?check=CODE&c=store`, rate-limited). The step shows "Code X applied" for an affiliate, or
+  "50% of your purchase supports ORG" for a fundraiser. An unknown or ended code shows an error; clearing the box continues without a code.
+- The personalized book form has its own code field. The code is checked before any photos are saved.
+- A typed code works exactly like arriving through that link (`af_apply_code` sets the same cookie). Customers who never clicked a link
+  still credit the affiliate or fundraiser. One code per sale, the last one used wins. No commission on the affiliate's own purchases.
+- `creator-buy.php` checks the code again on the server. A bad code that gets past the browser goes back to the store with a message
+  and never reaches checkout.
+Diff: `code-box.diff`. New functions in `affiliate-lib.php`: `af_code_lookup`, `af_apply_code`, `af_code_now`, `af_code_box`.
+Backups: `site-backups/apportal-*-2026-12-08-before-code-box.php`. Tested locally (good, bad and empty code; fundraiser code replacing an
+affiliate code; the code reaching checkout metadata) and on the live stores (the box opens, a bad code is refused, Cancel closes it).
+No real purchase made yet.
