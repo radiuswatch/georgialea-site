@@ -86,3 +86,9 @@ Joseph: "Yes add the see sales list in admin". Under each affiliate in Store aff
 (`af_admin_sales`) shows every sale with date, store, item, buyer email, sale amount, the affiliate's 50% and a status.
 Payments are matched to the oldest earnings first, so each sale is **Paid**, **Owed** (a finished week, pay Friday) or **This week**.
 Also fixed "1 sales" → "1 sale". Backup: `site-backups/apportal-affiliate-lib-2026-12-08-before-see-sales.php`.
+
+## Fundraisers: "See sales" list (2026-12-08)
+Joseph: "Add the see sales list for fundraisers too". Under each fundraiser in Admin → Creators → Store → Fundraisers, a "See N sales"
+list (`fr_admin_sales`) shows date, store, item, buyer email, sale amount, the group's 50% and a status. Payments are matched to the
+oldest sales first, so each sale is **Paid**, **Owed** (the fundraiser ended or was stopped) or **Running** (paid after it ends).
+Also "1 sales" → "1 sale". Diff: `fundraiser-see-sales.diff`. Backup: `site-backups/apportal-fundraiser-lib-2026-12-08-before-see-sales.php`.
