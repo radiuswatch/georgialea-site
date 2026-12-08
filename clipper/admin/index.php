@@ -860,7 +860,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
   <div class="panel">
     <h2>Affiliates</h2>
     <p>Anyone can join at clipnow.vip/affiliates. They earn <?= (int)(CN_AFF_RATE * 100) ?>% of each new customer's first payment (after any trial, before tax), one time per sale<?= cn_aff_bonus_on(time()) ? '; <b>launch bonus:</b> 100% of the first month for customers who sign up through ' . e((new DateTime('@' . (CN_AFF_BONUS_UNTIL - 1)))->setTimezone(new DateTimeZone('America/New_York'))->format('F j, Y')) . ' (yearly plans: the bigger of one month or 50%)' : '' ?>. <b>Influencer partners</b> (turn it on per affiliate below) earn 100% of the first month, then <?= (int)(CN_INF_RATE * 100) ?>% of every payment through month 6 of each customer they refer (Corporate: $150, then <?= (int)(CN_INF_RATE_CORP * 100) ?>%). A commission becomes payable <?= CN_AFF_HOLD_DAYS ?> days after the payment if it wasn't refunded. You pay affiliates yourself, then record it here.
-      Stripe is checked once a day by the cron job<?= $sync['last'] ? '; last check ' . e(date('M j, Y g:i a', (int)$sync['last'])) : '' ?>.</p>
+      Stripe is checked for new sales every 10 minutes<?= $sync['last'] ? '; last check ' . e(date('M j, Y g:i a', (int)$sync['last'])) : '' ?>.</p>
     <form method="post" class="inline"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><button class="btn" name="do" value="aff_sync" <?= $cfg['stripe_key'] === '' ? 'disabled' : '' ?>>Check Stripe for new referrals now</button></form>
   </div>
   <div class="stats">
@@ -889,6 +889,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
         </form>
       </td>
     </tr>
+    <?php if ($s['signups']): ?><tr><td colspan="6" style="padding-top:0"><?= cn_aff_admin_sales($s) ?></td></tr><?php endif; ?>
   <?php endforeach; ?>
   </tbody></table>
   <?php endif; ?>

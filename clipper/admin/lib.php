@@ -2476,3 +2476,45 @@ function cn_wall_public(): array {
   return array_map(fn($r) => ['name' => $r['name'], 'handle' => $r['handle'], 'platform' => CN_WALL_PLATFORMS[$r['platform']] ?? 'Other', 'quote' => $r['quote'],
     'views' => (int)$r['views'], 'earned_cents' => $r['earned_cents'], 'link' => $r['link'], 'when' => date('M Y', (int)($r['created'] ?? time()))], array_slice($l, 0, 24));
 }
+
+/** Admin "See sales" list for one ClipNow affiliate (Joseph, 2026-12-08: "Add the see sales list for ClipNow affiliates too").
+ *  Every sign-up from their link or code, newest first. Payouts are matched to the oldest payable commissions first, so each row
+ *  reads Paid, Ready to pay, In the hold (with the date), Trial (no payment yet) or Void. */
+function cn_aff_admin_sales(array $s): string {
+  $now = time(); $left = (int)$s['paid_cents']; $items = [];
+  foreach ($s['list'] as $r) {
+    if ($r['status'] !== 'earned') continue;
+    $items[] = [(int)$r['payable_at'], (int)$r['commission_cents'], $r];
+    foreach ($r['renewals'] ?? [] as $x) if ($x['status'] === 'earned') $items[] = [(int)$x['payable_at'], (int)$x['cents'], $r];
+  }
+  usort($items, fn($x, $y) => $x[0] <=> $y[0]);
+  $st = [];   // per referral: worst state of its commissions
+  $rank = ['paid' => 0, 'ready' => 1, 'hold' => 2];
+  foreach ($items as [$at, $c, $r]) {
+    $k = ($r['created'] ?? 0) . '|' . ($r['email'] ?? '') . '|' . ($r['subscription'] ?? '');
+    if ($at > $now) $v = ['hold', $at];
+    elseif ($left + 1 >= $c) { $left -= $c; $v = ['paid', 0]; }
+    else { $left = 0; $v = ['ready', 0]; }
+    if (!isset($st[$k]) || $rank[$v[0]] > $rank[$st[$k][0]] || ($v[0] === 'hold' && $st[$k][0] === 'hold' && $v[1] < $st[$k][1])) $st[$k] = $v;
+  }
+  $m = fn($c) => '$' . number_format($c / 100, 2);
+  $n = $s['sales']; $t = $s['signups'] - $s['sales'];
+  $lbl = 'See ' . ($n === 1 ? '1 sale' : $n . ' sales') . ($t > 0 ? ' and ' . ($t === 1 ? '1 other sign-up' : $t . ' other sign-ups') : '');
+  $o = '<details class="sc-table"><summary>' . e($lbl) . '</summary><table class="members"><thead><tr><th>Date</th><th>Customer</th><th>Plan</th><th>Sale</th><th>Their commission</th><th>Status</th></tr></thead><tbody>';
+  foreach ($s['list'] as $r) {
+    $k = ($r['created'] ?? 0) . '|' . ($r['email'] ?? '') . '|' . ($r['subscription'] ?? '');
+    $rn = array_filter($r['renewals'] ?? [], fn($x) => $x['status'] === 'earned');
+    if ($r['status'] === 'earned') {
+      [$w, $at] = $st[$k] ?? ['ready', 0];
+      $status = ['paid' => '<b style="color:var(--green)">Paid</b>', 'ready' => '<b>Ready to pay</b>', 'hold' => 'In the ' . CN_AFF_HOLD_DAYS . '-day hold until ' . e(date('M j', $at))][$w];
+      $com = $m((int)$r['commission_cents'] + array_sum(array_column($rn, 'cents')))
+        . ($rn ? '<div class="sub">first payment ' . $m((int)$r['commission_cents']) . ' + ' . count($rn) . ' monthly payment' . (count($rn) > 1 ? 's' : '') . '</div>' : (!empty($r['inf']) ? '<div class="sub">influencer · 6 months</div>' : ''));
+      $sale = isset($r['sale_cents']) ? $m((int)$r['sale_cents']) : '—';
+    } else {
+      $status = $r['status'] === 'signed_up' ? 'Trial, no payment yet' : ($r['status'] === 'void' ? '<span style="color:var(--warn)">Void: ' . e($r['why'] ?? '') . '</span>' : e($r['status']));
+      $com = '—'; $sale = '—';
+    }
+    $o .= '<tr><td class="num">' . e(date('M j, Y', (int)$r['created'])) . '</td><td>' . e(($r['email'] ?? '') ?: ($r['who'] ?? '')) . '</td><td>' . e($r['plan'] ?? '') . '</td><td class="num">' . $sale . '</td><td class="num">' . $com . '</td><td>' . $status . '</td></tr>';
+  }
+  return $o . '</tbody></table></details>';
+}
