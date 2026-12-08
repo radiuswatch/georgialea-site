@@ -80,3 +80,9 @@ Joseph: "Add the code box to ClipNow checkout too".
 - Unknown or disabled codes are refused. An empty box goes to checkout with no code.
 - Tested locally and on the live site. Zuri's code, typed in mixed case, reached the checkout link (stopped before Stripe).
   sw.js v62. Backups: `site-backups/clipnow-*-2026-12-08-before-code-box.*`.
+
+## Admin "See sales" list (2026-12-08)
+Joseph: "Yes add the see sales list in admin". Under each affiliate in Store affiliate earnings, a "See N sales" list
+(`af_admin_sales`) shows every sale with date, store, item, buyer email, sale amount, the affiliate's 50% and a status.
+Payments are matched to the oldest earnings first, so each sale is **Paid**, **Owed** (a finished week, pay Friday) or **This week**.
+Also fixed "1 sales" → "1 sale". Backup: `site-backups/apportal-affiliate-lib-2026-12-08-before-see-sales.php`.

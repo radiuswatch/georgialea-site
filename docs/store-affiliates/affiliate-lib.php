@@ -191,8 +191,9 @@ function af_admin_html(callable $f, callable $hid): string {
       . '<br><small>Code ' . h($c) . ' · ' . h($x['email']) . ($x['phone'] ? ', ' . h($x['phone']) : '') . ' · signed up ' . h(fmt_date($x['created'])) . '</small>'
       . '<br><small>Pay by ' . h(AF_PAY[$x['pay']] ?? $x['pay']) . ': ' . h($x['pay_to']) . '</small>' . ($x['where'] ? '<br><small>Shares on: ' . h($x['where']) . '</small>' : '');
     if ($x['status'] !== 'pending' && $x['status'] !== 'rejected')
-      $o .= '<p style="margin:6px 0">' . $T['count'] . ' sales · ' . h(money($T['sum'])) . ' total · earned ' . h(money($T['earned'])) . ' · this week ' . h(money($T['week'])) . ' · paid ' . h(money($T['paid'])) . ' · <b>owed now ' . h(money($T['owed'])) . '</b></p>'
+      $o .= '<p style="margin:6px 0">' . $T['count'] . ($T['count'] === 1 ? ' sale · ' : ' sales · ') . h(money($T['sum'])) . ' total · earned ' . h(money($T['earned'])) . ' · this week ' . h(money($T['week'])) . ' · paid ' . h(money($T['paid'])) . ' · <b>owed now ' . h(money($T['owed'])) . '</b></p>'
         . '<p style="margin:4px 0"><small><a href="' . h(af_page_link($x)) . '" target="_blank">their private page</a></small></p>';
+    if ($T['sales']) $o .= af_admin_sales($x, $T);   // "See sales" list (Joseph, 2026-12-08)
     if ($x['status'] === 'pending') $o .= $f('cr_st_af') . $hid('code', $c) . $hid('do', 'approve') . '<button class="pill" type="submit">Approve and email them</button></form> '
       . $f('cr_st_af', ' onsubmit="return confirm(\'Reject this affiliate and tell them?\')"') . $hid('code', $c) . $hid('do', 'reject') . '<button class="pill danger" type="submit">Reject</button></form>';
     elseif ($x['status'] === 'live') $o .= $f('cr_st_af', ' onsubmit="return confirm(\'Stop this affiliate? New sales stop counting; what they earned is still owed.\')"') . $hid('code', $c) . $hid('do', 'stop') . '<button class="pill danger" type="submit">Stop</button></form>';
@@ -283,4 +284,20 @@ function af_code_box(string $cid): string {
     . 'function(){go(c);});};'   // can't check right now: the server checks it again
     . 'I.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();G.click();}});X.onclick=function(){D.hidden=true;};D.addEventListener("click",function(e){if(e.target===D)D.hidden=true;});'
     . 'document.addEventListener("keydown",function(e){if(e.key==="Escape")D.hidden=true;});})();</script>';
+}
+
+/** Admin: every sale from one affiliate, newest first. Status: payments are matched to the oldest earnings first, so each sale is
+ *  "Paid", "Owed" (a finished week, pay this Friday) or "This week" (paid the Friday after this week ends). */
+function af_admin_sales(array $x, array $T): string {
+  $wk = af_week_start(time()); $left = $T['paid']; $st = [];
+  foreach (array_reverse($T['sales']) as $s) { $v = (float)($s['af_amt'] ?? 0);
+    if (strtotime($s['date']) >= $wk) $st[$s['id']] = ['This week', ''];
+    elseif ($left + 0.005 >= $v) { $left -= $v; $st[$s['id']] = ['Paid', 'live']; }
+    else { $left = 0; $st[$s['id']] = ['Owed', 'pending']; } }
+  $o = '<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">See ' . ($T['count'] === 1 ? '1 sale' : $T['count'] . ' sales') . '</summary>'
+    . '<div style="overflow-x:auto"><table class="split" style="width:100%;margin-top:8px;font-size:13.5px"><thead><tr><th>Date</th><th>Store</th><th>Item</th><th>Buyer</th><th>Sale</th><th>Their 50%</th><th>Status</th></tr></thead><tbody>';
+  foreach ($T['sales'] as $s) { $c = cs_creator((string)$s['creator']); [$lbl, $cls] = $st[$s['id']] ?? ['', ''];
+    $o .= '<tr><td>' . h(date('M j, g:i a', strtotime($s['date']))) . '</td><td>' . h($c['name'] ?? $s['creator']) . '</td><td>' . h($s['product']) . '</td><td>' . h($s['email'] ?? '') . '</td>'
+      . '<td>' . h(money($s['amount'])) . '</td><td>' . h(money($s['af_amt'] ?? 0)) . '</td><td><span class="st-tag ' . $cls . '" style="margin:0">' . h($lbl) . '</span></td></tr>'; }
+  return $o . '</tbody></table></div></details>';
 }
