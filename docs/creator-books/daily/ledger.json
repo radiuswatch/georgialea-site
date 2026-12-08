@@ -31,6 +31,16 @@
    },
    "poster": "dlposter7",
    "credits": 113
+  },
+  {
+   "day": 6,
+   "date": "2026-12-08",
+   "books": {
+    "doglovers11": "Zentangle Dogs",
+    "catlovers8": "Christmas Kittens"
+   },
+   "poster": "clposter5",
+   "credits": 113
   }
  ],
  "budget_week": 791,
