@@ -3,7 +3,7 @@
  * One sign-in for both admin portals (Joseph, 2026-12-01: "click into any admin no matter which I am signed into").
  * ClipNow Admin and the App Planet USA admin run on the same server, so a signed-in admin of one gets a one-time pass
  * (random, kept in a private folder outside the website, valid 60 seconds, used once) that opens the other already
- * signed in. The other side still checks that the email is on ITS OWN admin list.
+ * signed in. The other side still checks the email against its own owners and the shared Admin users list (roles).
  *   sso.php?go=appplanet  → (signed in here) open the App Planet USA admin
  *   sso.php?t=<pass>      → arriving from the App Planet USA admin
  */
@@ -45,7 +45,7 @@ if (($_GET['go'] ?? '') === 'appplanet') {
 }
 if (isset($_GET['t'])) {
   $email = sso_take((string)$_GET['t'], 'clipnow');
-  if ($email !== '' && in_array($email, cn_admin_emails(), true)) {
+  if ($email !== '' && cn_admin_role($email) !== '') {   // owners and the shared Admin users list (2026-12-08); index.php applies the role
     session_regenerate_id(true);
     $_SESSION['admin_email'] = $email; $_SESSION['admin'] = true; $_SESSION['seen'] = time();
     setcookie(session_name(), session_id(), ['expires' => time() + $cnKeep] + array_diff_key($cnCp, ['lifetime' => 1]));

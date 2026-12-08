@@ -48,6 +48,49 @@ function cn_admin_emails(): array {
   return array_values(array_filter(array_map(fn($x) => strtolower(trim((string)$x)), (array)(cn_config()['admin_emails'] ?? [])), fn($x) => filter_var($x, FILTER_VALIDATE_EMAIL)));
 }
 
+/* Admin roles (Joseph, 2026-12-08: "a dropdown roles for users partner that they can't change any keys or make changes to
+   anything"). ONE list for both ClipNow Admin and the App Planet USA admin: /home1/thrypjmy/portal-data/admin-roles.json.
+   The owners (Settings → Who can sign in here, ADMIN_EMAILS in App Planet) always have full access and manage the list.
+   'viewer' = View only (Partner): sees every page except Settings; nothing can be saved, changed or deleted (blocked on the
+   server, not only hidden). 'admin' = full admin. Codes for people on this list go only to their own inbox. */
+const CN_ROLES = ['viewer' => 'View only (Partner)', 'admin' => 'Full admin'];
+function cn_roles_file(): string { return CN_HOME . '/portal-data/admin-roles.json'; }
+/** email => ['role' => 'viewer'|'admin', 'added' => ISO date, 'by' => email] */
+function cn_roles(): array {
+  $j = is_file(cn_roles_file()) ? json_decode((string)file_get_contents(cn_roles_file()), true) : [];
+  $out = [];
+  foreach ((array)($j['users'] ?? []) as $em => $r) {
+    $em = strtolower(trim((string)$em));
+    if (filter_var($em, FILTER_VALIDATE_EMAIL) && is_array($r) && isset(CN_ROLES[$r['role'] ?? ''])) $out[$em] = $r;
+  }
+  return $out;
+}
+/** 'owner', 'admin', 'viewer' or '' (no access). */
+function cn_admin_role(string $em): string {
+  $em = strtolower(trim($em));
+  if ($em === '') return '';
+  if (in_array($em, cn_admin_emails(), true)) return 'owner';
+  return (string)(cn_roles()[$em]['role'] ?? '');
+}
+/** Change the shared list under a lock (same lock file as App Planet's store_update). $fn(&$users) returns a message. */
+function cn_roles_update(callable $fn): string {
+  $f = cn_roles_file();
+  if (!is_dir(dirname($f))) @mkdir(dirname($f), 0750, true);
+  $lk = @fopen("$f.lock", 'c'); if (!$lk) return 'The server would not let us save the list. Nothing was changed.';
+  flock($lk, LOCK_EX);
+  try {
+    $j = is_file($f) ? json_decode((string)file_get_contents($f), true) : [];
+    if (!is_array($j)) $j = [];
+    $users = (array)($j['users'] ?? []);
+    $msg = $fn($users);
+    $j['users'] = $users;
+    $tmp = "$f." . bin2hex(random_bytes(4));
+    if (@file_put_contents($tmp, json_encode($j, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) === false || !@rename($tmp, $f)) { @unlink($tmp); return 'The server would not let us save the list. Nothing was changed.'; }
+    @chmod($f, 0600);
+    return (string)$msg;
+  } finally { flock($lk, LOCK_UN); fclose($lk); }
+}
+
 function cn_config(): array {
   // Read once per request (load, 2026-12-01): it was parsed from disk on every call, many times per request.
   if (isset($GLOBALS['cn_config_cache'])) return $GLOBALS['cn_config_cache'];

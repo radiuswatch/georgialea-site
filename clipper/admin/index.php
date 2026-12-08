@@ -56,6 +56,13 @@ function admin_code_hash(string $code): string { return hash_hmac('sha256', $cod
 
 $authed = !empty($_SESSION['admin']) && ($_SESSION['seen'] ?? 0) > time() - 365 * 86400;
 if ($authed) $_SESSION['seen'] = time();
+// Roles (2026-12-08): checked on every request, so a change or removal applies at once. Sessions from before admin_email
+// was saved can only be owners'.
+$role = $authed ? (empty($_SESSION['admin_email']) ? 'owner' : cn_admin_role((string)$_SESSION['admin_email'])) : '';
+if ($authed && $role === '') { $_SESSION = []; session_regenerate_id(true); $authed = false; }   // taken off the list
+$viewer = $role === 'viewer';
+/** Where a person's sign-in code is kept: owners share one (it goes to every owner inbox); everyone else has their own. */
+function admin_code_file(string $em): string { return cn_admin_role($em) === 'owner' ? 'admin-code.json' : 'admin-code-' . substr(hash('sha256', 'cn|' . strtolower($em)), 0, 24) . '.json'; }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) { flash('Your session expired. Please try again.', false); back(); }
@@ -66,13 +73,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!filter_var($em, FILTER_VALIDATE_EMAIL)) { flash('Enter a valid email address.', false); back(); }
     $ip = $_SERVER['REMOTE_ADDR'] ?? '?';
     if (!cn_rate_ok('admin-code-ip:' . $ip, 6) || !cn_rate_ok('admin-code:' . $em, 5)) { flash('Too many code requests. Wait 15 minutes and try again.', false); back(); }
-    if (in_array($em, cn_admin_emails(), true)) {
+    if (($emRole = cn_admin_role($em)) !== '') {
       $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-      cn_write('admin-code.json', ['hash' => admin_code_hash($code), 'exp' => time() + 900, 'tries' => 0]);
+      cn_write(admin_code_file($em), ['hash' => admin_code_hash($code), 'exp' => time() + 900, 'tries' => 0, 'email' => $em]);
       $spaced = substr($code, 0, 3) . ' ' . substr($code, 3);
       $body = "Your ClipNow admin sign-in code is:\n$spaced\n\nType it on the ClipNow Admin sign-in page. It works once and expires in 15 minutes.\n\n"
         . "If you didn't ask to sign in to ClipNow Admin, someone typed your email there. Nothing happens unless the code is entered.\n\nClipNow\n";
-      foreach (cn_admin_emails() as $to) cn_send_mail($to, 'ClipNow admin sign-in code: ' . $code, $body, 'Open ClipNow');
+      foreach ($emRole === 'owner' ? cn_admin_emails() : [$em] as $to) cn_send_mail($to, 'ClipNow admin sign-in code: ' . $code, $body, 'Open ClipNow');   // only owners share codes
     }
     $_SESSION['code_email'] = $em;   // same screen either way, so this can't be used to find admin emails
     back();
@@ -80,18 +87,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if ($do === 'reset_code') { unset($_SESSION['code_email']); back(); }
   if ($do === 'verify_code') {
     if (too_many_attempts()) { flash('Too many tries. Wait 15 minutes and try again.', false); back(); }
-    $adminLock = cn_lock_open(CN_DATA . '/admin-code.json');   // security (2026-11-23): one guess at a time; released when the request ends
-    $c = cn_read('admin-code.json', []);
+    $codeEm = (string)($_SESSION['code_email'] ?? ''); $codeRole = cn_admin_role($codeEm); $codeFile = admin_code_file($codeEm);
+    $adminLock = cn_lock_open(CN_DATA . '/' . $codeFile);   // security (2026-11-23): one guess at a time; released when the request ends
+    $c = cn_read($codeFile, []);
     $in = preg_replace('/\D/', '', (string)($_POST['code'] ?? ''));
-    $ok = $c && in_array($_SESSION['code_email'] ?? '', cn_admin_emails(), true) && ($c['exp'] ?? 0) >= time() && ($c['tries'] ?? 9) < 5
+    $ok = $c && $codeRole !== '' && ($codeRole === 'owner' || ($c['email'] ?? '') === $codeEm) && ($c['exp'] ?? 0) >= time() && ($c['tries'] ?? 9) < 5
       && strlen($in) === 6 && hash_equals((string)$c['hash'], admin_code_hash($in));
     if ($ok) {
-      cn_write('admin-code.json', []);   // one use
+      cn_write($codeFile, []);   // one use
       $adminEmail = $_SESSION['code_email'] ?? ''; session_regenerate_id(true); unset($_SESSION['code_email']); $_SESSION['admin_email'] = $adminEmail;
       $_SESSION['admin'] = true; $_SESSION['seen'] = time();
       back();
     }
-    if ($c) { $c['tries'] = ($c['tries'] ?? 0) + 1; cn_write('admin-code.json', $c); }
+    if ($c) { $c['tries'] = ($c['tries'] ?? 0) + 1; cn_write($codeFile, $c); }
     note_failed_attempt();
     flash('That code is not right or has expired. Check the newest email, or send a new code.', false); back();
   }
@@ -99,6 +107,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!$authed) back();
 
   if ($do === 'logout') { $_SESSION = []; session_destroy(); header('Location: ./'); exit; }
+
+  // View only (Partner): every change is refused here, whatever the form (2026-12-08).
+  if ($viewer) { flash('This is a view-only account, so nothing was changed.', false); $rv = []; parse_str((string)parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_QUERY), $rv); back(preg_replace('/[^a-z]/', '', (string)($rv['view'] ?? ''))); }
+
+  if ($do === 'roles_save') {   // Admin users & roles (owners only)
+    if ($role !== 'owner') { flash('Only the owners can change who has access.', false); back('settings'); }
+    $me = strtolower((string)($_SESSION['admin_email'] ?? ''));
+    $em = strtolower(trim((string)($_POST['email'] ?? ''))); $r = (string)($_POST['role'] ?? '');
+    if (!filter_var($em, FILTER_VALIDATE_EMAIL)) { flash('Enter a valid email address.', false); back('settings'); }
+    if (in_array($em, cn_admin_emails(), true)) { flash("$em is an owner (full access), so it isn't on this list.", false); back('settings'); }
+    if ($r !== 'remove' && !isset(CN_ROLES[$r])) { flash('Pick a role.', false); back('settings'); }
+    $m = cn_roles_update(function (&$u) use ($em, $r, $me) {
+      if ($r === 'remove') { unset($u[$em]); return "$em can no longer sign in to either admin."; }
+      $u[$em] = ['role' => $r, 'added' => $u[$em]['added'] ?? date('c'), 'by' => $me, 'changed' => date('c')];
+      return "$em is now: " . CN_ROLES[$r] . ' (in ClipNow Admin and the App Planet USA admin).';
+    });
+    cn_log(['what' => 'admin role ' . $r, 'email' => $em, 'by' => $me]);
+    flash($m, !str_starts_with($m, 'The server')); back('settings');
+  }
 
   if ($do === 'r2_setup') {
     $err = cn_admin_r2_fields($cfg);
@@ -346,7 +373,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $cfg['schedule'] = $days;
     $ems = array_values(array_unique(array_filter(array_map(fn($x) => strtolower(trim($x)), preg_split('/[\s,;]+/', (string)($_POST['admin_emails'] ?? ''))), fn($x) => filter_var($x, FILTER_VALIDATE_EMAIL))));
     if (!$ems) { flash('Keep at least one admin email, or nobody could sign in.', false); back('settings'); }
-    if (!in_array($_SESSION['admin_email'] ?? '', $ems, true) && !empty($_SESSION['admin_email'])) { flash('Your own email (' . $_SESSION['admin_email'] . ') has to stay on the admin list.', false); back('settings'); }
+    if ($role === 'owner' && !in_array($_SESSION['admin_email'] ?? '', $ems, true) && !empty($_SESSION['admin_email'])) { flash('Your own email (' . $_SESSION['admin_email'] . ') has to stay on the admin list.', false); back('settings'); }
     $cfg['admin_emails'] = $ems;
     cn_save_config($cfg);
     flash('Settings saved.'); back('settings');
@@ -365,6 +392,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $view = $_GET['view'] ?? 'subs';
+if ($viewer && $view === 'settings') $view = 'subs';   // keys and sign-in settings: not for view-only accounts
 if ($authed && $view === 'site' && isset($_GET['export'])) {
   header('Content-Type: text/csv; charset=utf-8');
   header('Content-Disposition: attachment; filename="clipnow-launch-list-' . date('Y-m-d') . '.csv"');
@@ -481,7 +509,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
     </form>
     <?php else: ?>
     <div class="flash codemsg"><b>Check your email.</b> If <?= e($_SESSION['code_email']) ?> has ClipNow admin access, a 6-digit code is on its way from helpdesk@clipnow.vip. Type it here to sign in on this device.
-      <small style="display:block;margin-top:6px;opacity:.85">Admin codes go to both admin inboxes.</small></div>
+      <small style="display:block;margin-top:6px;opacity:.85">Owner codes go to both owner inboxes.</small></div>
     <form method="post">
       <input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="do" value="verify_code">
       <label for="cd">Enter your code</label>
@@ -506,11 +534,13 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
       <a href="?view=traffic" class="<?= $view === 'traffic' ? 'on' : '' ?>">Traffic</a>
       <a href="?view=site" class="<?= $view === 'site' ? 'on' : '' ?>">Site status</a>
       <a href="?view=log" class="<?= $view === 'log' ? 'on' : '' ?>">Notice log</a>
-      <a href="?view=settings" class="<?= $view === 'settings' ? 'on' : '' ?>">Settings</a>
-      <form method="post" class="inline"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><button class="btn" name="do" value="logout">Sign out</button></form>
+      <?php if (!$viewer): ?><a href="?view=settings" class="<?= $view === 'settings' ? 'on' : '' ?>">Settings</a><?php endif; ?>
+      <form method="post" class="inline keep"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><button class="btn" name="do" value="logout">Sign out</button></form>
     </nav>
   </header>
   <?php if ($flash): ?><div class="flash <?= $flash[1] ? '' : 'bad' ?>"><?= e($flash[0]) ?></div><?php endif; ?>
+  <?php if ($viewer): ?><div class="flash viewonly"><b>View only.</b> You can look at everything here, but you can't save, change or delete anything.</div>
+  <style>.wrap form[method="post"]:not(.keep){display:none!important}</style><?php endif; ?>
   <?php if (!cn_site_live() && $view !== 'site'): ?><div class="flash bad">The site is in coming-soon mode: visitors see the coming-soon page. <a href="?view=site">Site status</a></div><?php endif; ?>
 
 <?php if ($view === 'subs'):
@@ -1055,13 +1085,36 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
       </div>
     </div>
     <div class="panel">
-      <h2>Who can sign in</h2>
-      <p>Admin sign-in uses a 6-digit code, emailed from <?= e($cfg['from_email']) ?> to every address below at once. No password is used.</p>
-      <label for="aem">Admin emails (one per line)</label>
+      <h2>Who can sign in: owners</h2>
+      <p>Owners have full access and manage the Admin users list below. Their 6-digit sign-in code is emailed from <?= e($cfg['from_email']) ?> to every owner address at once. No password is used.</p>
+      <label for="aem">Owner emails (one per line)</label>
       <textarea id="aem" name="admin_emails" rows="3" style="width:100%;background:var(--card-2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px;font:inherit"><?= e(implode("\n", cn_admin_emails())) ?></textarea>
     </div>
     <p><button class="btn go">Save settings</button></p>
   </form>
+  <?php $roles = cn_roles(); ksort($roles); ?>
+  <div class="panel" id="roles">
+    <h2>Admin users &amp; roles</h2>
+    <p>One list for both ClipNow Admin and the App Planet USA admin. <b style="color:var(--text)">View only (Partner)</b> sees every page except Settings and can't save, change or delete anything, keys included.
+      <b style="color:var(--text)">Full admin</b> can do everything. Each person signs in with their own email; their code goes only to them. A change applies right away.</p>
+    <?php if ($roles): ?><div class="card scroll" style="margin-bottom:14px"><table>
+      <tr><th>Email</th><th>Role</th><th class="hide-sm">Since</th></tr>
+      <?php foreach ($roles as $rem => $rr): ?><tr><td><?= e($rem) ?></td><td>
+        <?php if ($role === 'owner'): ?><form method="post" class="inline" style="display:flex;gap:6px;flex-wrap:wrap"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="do" value="roles_save"><input type="hidden" name="email" value="<?= e($rem) ?>">
+          <select name="role" aria-label="Role for <?= e($rem) ?>" style="width:auto"><?php foreach (CN_ROLES as $rk => $rl): ?><option value="<?= e($rk) ?>"<?= $rr['role'] === $rk ? ' selected' : '' ?>><?= e($rl) ?></option><?php endforeach; ?><option value="remove">Remove access</option></select>
+          <button class="btn">Save</button></form>
+        <?php else: ?><?= e(CN_ROLES[$rr['role']]) ?><?php endif; ?></td>
+        <td class="hide-sm sub"><?= e(day((int)strtotime((string)($rr['added'] ?? '')))) ?></td></tr><?php endforeach; ?>
+    </table></div><?php else: ?><p>Nobody else has access yet.</p><?php endif; ?>
+    <?php if ($role === 'owner'): ?>
+    <form method="post" class="grid2" style="align-items:end"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="do" value="roles_save">
+      <div><label for="rem">Add a person (their email)</label><input id="rem" type="email" name="email" required autocomplete="off"></div>
+      <div><label for="rrole">Role</label><select id="rrole" name="role"><?php foreach (CN_ROLES as $rk => $rl): ?><option value="<?= e($rk) ?>"><?= e($rl) ?></option><?php endforeach; ?></select></div>
+      <div><button class="btn go">Add</button></div>
+    </form>
+    <p style="margin:12px 0 0">They sign in at clipnow.vip/admin or appplanetusa.com/portal (Admin login) with that email.</p>
+    <?php else: ?><p>Only the owners can change this list.</p><?php endif; ?>
+  </div>
   <div class="panel">
     <h2>What members receive</h2>
     <p>Subject: <b style="color:var(--text)"><?= e($sampleSubject) ?></b></p>

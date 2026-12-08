@@ -1,0 +1,366 @@
+--- a/portal/lib.php
++++ b/portal/lib.php
+@@ -273,7 +273,27 @@
+ function h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+ function new_id(int $bytes = 6): string { return bin2hex(random_bytes($bytes)); }
+ function norm_email($e): string { $e = strtolower(trim((string)$e)); return filter_var($e, FILTER_VALIDATE_EMAIL) ? $e : ''; }
+-function is_admin_email(string $e): bool { return in_array($e, ADMIN_EMAILS, true); }
++/* Admin roles (Joseph, 2026-12-08: "a dropdown roles for users partner that they can't change any keys or make changes to
++   anything"). ONE list for this admin and ClipNow Admin: portal-data/admin-roles.json (Admin → Admin Users, owners only).
++   Owners (ADMIN_EMAILS) always have full access. 'viewer' = View only (Partner): sees every admin page, but admin.php refuses
++   every change and hides the forms. 'admin' = full admin. Codes for people on the list go only to their own inbox. */
++const ADMIN_ROLES = ['viewer' => 'View only (Partner)', 'admin' => 'Full admin'];
++function admin_roles(bool $fresh = false): array {
++  static $u = null;
++  if ($u === null || $fresh) {
++    $u = [];
++    foreach ((array)(store_read('admin-roles')['users'] ?? []) as $em => $r) { $em = norm_email($em); if ($em && is_array($r) && isset(ADMIN_ROLES[$r['role'] ?? ''])) $u[$em] = $r; }
++  }
++  return $u;
++}
++/** 'owner', 'admin', 'viewer' or '' (no admin access). */
++function admin_role(string $e): string { $e = strtolower(trim($e)); if ($e === '') return ''; if (in_array($e, ADMIN_EMAILS, true)) return 'owner'; return (string)(admin_roles()[$e]['role'] ?? ''); }
++function is_owner_email(string $e): bool { return in_array(strtolower(trim($e)), ADMIN_EMAILS, true); }
++/** Full admin access (owners + 'Full admin' role). */
++function is_admin_email(string $e): bool { return in_array(admin_role($e), ['owner', 'admin'], true); }
++/** Can open the admin at all (also View only). */
++function is_staff_email(string $e): bool { return admin_role($e) !== ''; }
++function is_viewer(): bool { return me() !== '' && admin_role(me()) === 'viewer'; }
+ 
+ // ---- JSON store with an exclusive lock for every change ----------------------
+ function store_read(string $name): array {
+@@ -339,7 +359,8 @@
+     . $t('admin.php?tab=paidads', 'Paid Ads' . (($paN = count(array_filter(store_read('creator-store')['listings'] ?? [], fn($x) => in_array($x['status'] ?? '', ['pending', 'lapsed'], true)))
+         + count(array_filter(store_read('ads')['ads'] ?? [], fn($a) => ($a['status'] ?? '') === 'paid'))) ? ' <span class="tab-n">' . $paN . '</span>' : ''), in_array($active, ['paidads', 'ads'], true))   // seller listings + App Planet ad spots (2026-12-03)
+     . $t('admin.php?tab=promos', 'Promo Codes', $active === 'promos')
+-    . $t('admin.php?tab=partners', 'Partners' . ($openPartner ? ' <span class="tab-n">' . $openPartner . '</span>' : ''), $active === 'partners') . '</nav>';
++    . $t('admin.php?tab=partners', 'Partners' . ($openPartner ? ' <span class="tab-n">' . $openPartner . '</span>' : ''), $active === 'partners')
++    . (is_viewer() ? '' : $t('admin.php?tab=users', 'Admin Users', $active === 'users')) . '</nav>';   // roles (2026-12-08)
+ }
+ function client_by_key(array $data, string $key): ?string {
+   if (!preg_match('/^[a-f0-9]{24}$/', $key)) return null;
+@@ -673,7 +694,7 @@
+ /** Email a 6-digit code. Returns '' on success or a message for the visitor. */
+ function send_code(string $email): string {
+   $d0 = store_read('data');
+-  $known = is_admin_email($email) || client_by_email($d0, $email) !== null || partner_by_email($d0, $email) !== null;
++  $known = is_staff_email($email) || client_by_email($d0, $email) !== null || partner_by_email($d0, $email) !== null;
+   $code = (string)random_int(100000, 999999);
+   $msg = store_update('codes', function (&$c) use ($email, $code, $known) {
+     $k = hash('sha256', $email); $now = time();
+@@ -691,14 +712,14 @@
+     return '';
+   });
+   if ($msg !== '' || !$known) return $msg;
+-  $pp = (!is_admin_email($email) && client_by_email($d0, $email) === null && ($pi = partner_by_email($d0, $email)) !== null) ? $d0['partners'][$pi] : null;
++  $pp = (!is_staff_email($email) && client_by_email($d0, $email) === null && ($pi = partner_by_email($d0, $email)) !== null) ? $d0['partners'][$pi] : null;
+   if ($pp) {   // partners: no App Planet USA name anywhere
+     $bn = partner_brand($pp)['name'];
+     $ok = mail($email, "Your $bn sign-in code: $code", "Your $bn sign-in code is:\n\n    $code\n\nIt works for 15 minutes. If you didn't ask for it, you can ignore this email.\n",
+       "From: " . preg_replace('/[^A-Za-z0-9 .&-]/', '', $bn) . " <[business email]>\r\nContent-Type: text/plain; charset=UTF-8\r\n", '-f[business email]');
+     return $ok ? '' : 'We could not send the email right now. Please try again in a few minutes.';
+   }
+-  if (defined('PARTNER_SITE_PID') && !empty($GLOBALS['BRAND']['name']) && !is_admin_email($email)) {   // a partner website's customer
++  if (defined('PARTNER_SITE_PID') && !empty($GLOBALS['BRAND']['name']) && !is_staff_email($email)) {   // a partner website's customer
+     $bn = $GLOBALS['BRAND']['name']; $host = preg_replace('/^www\./', '', strtolower((string)($_SERVER['HTTP_HOST'] ?? '')));
+     $ok = mail($email, "Your $bn sign-in code: $code", "Your $bn client portal sign-in code is:\n\n    $code\n\nIt works for 15 minutes. If you didn't ask for it, you can ignore this email.\n\n$bn · https://$host/portal/\n",
+       "From: " . (preg_replace('/[^A-Za-z0-9 .&-]/', '', $bn) ?: 'Client Portal') . " <[business email]>\r\nContent-Type: text/plain; charset=UTF-8\r\n", '-f[business email]');
+@@ -710,7 +731,7 @@
+   // Admin codes go to BOTH admin inboxes: [business email] is hosted on Titan, which
+   // can hold mail from this server for many minutes; [owner email] (Gmail) gets it
+   // in seconds. Either copy works. Client codes go only to the client.
+-  $to = is_admin_email($email) ? implode(', ', ADMIN_EMAILS) : $email;
++  $to = is_owner_email($email) ? implode(', ', ADMIN_EMAILS) : $email;   // only owners share codes (roles, 2026-12-08)
+   $ok = mail($to, 'Your App Planet USA sign-in code: ' . $code, $body,
+     "From: App Planet USA <[business email]>\r\nContent-Type: text/plain; charset=UTF-8\r\n", '-f[business email]');
+   return $ok ? '' : 'We could not send the email right now. Please try again later, or reach us through our contact form.';
+@@ -809,7 +830,7 @@
+     . '<script>try{if(localStorage.getItem("card-mode")==="light")document.documentElement.setAttribute("data-mode","light")}catch(e){}</script>'
+     . '</head><body class="lux' . ($B ? ' branded' : '') . '"><canvas id="luxStars" aria-hidden="true"></canvas>'
+     . '<div class="lux-bar">' . $brandLink
+-    . '<span class="bar-right">' . (!$B ? '<a class="lux-home" href="https://appplanetusa.com/">🏠 Home</a>' : ($B['site'] ? '<a class="lux-home" href="' . h($B['site']) . '">🏠 Home</a>' : '')) . ($badge === 'Admin' && me() && is_admin_email(me()) ? '<a href="sso.php?go=clipnow" title="Open ClipNow Admin, already signed in" style="display:inline-block;padding:9px 16px;border-radius:999px;background:linear-gradient(180deg,#5ee39a,#31C971 55%,#22a85a);color:#06230F;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap;box-shadow:0 8px 20px -10px rgba(49,201,113,.7)"><span class="sw-l">Switch to </span>ClipNow ↗</a><style>@media(max-width:480px){.sw-l{display:none}}</style>' : '')   // one sign-in for both admins (2026-12-01)
++    . '<span class="bar-right">' . (!$B ? '<a class="lux-home" href="https://appplanetusa.com/">🏠 Home</a>' : ($B['site'] ? '<a class="lux-home" href="' . h($B['site']) . '">🏠 Home</a>' : '')) . ($badge === 'Admin' && me() && is_staff_email(me()) ? '<a href="sso.php?go=clipnow" title="Open ClipNow Admin, already signed in" style="display:inline-block;padding:9px 16px;border-radius:999px;background:linear-gradient(180deg,#5ee39a,#31C971 55%,#22a85a);color:#06230F;font-weight:800;font-size:14px;text-decoration:none;white-space:nowrap;box-shadow:0 8px 20px -10px rgba(49,201,113,.7)"><span class="sw-l">Switch to </span>ClipNow ↗</a><style>@media(max-width:480px){.sw-l{display:none}}</style>' : '')   // one sign-in for both admins (2026-12-01)
+     . (me() ? '<form method="post" class="signout-f" action="index.php?signout=1' . ($badge === 'Admin' ? '&amp;admin=1' : ($B ? '&amp;partner=1' . ($B['key'] ? '&amp;b=' . h($B['key']) : '') : '')) . '">' . csrf_field() . '<span><button class="signout">Sign Out</button></span></form>' : '')
+     . '<button class="mode" type="button" id="modeBtn" aria-label="Switch to light mode"><span class="knob" id="knob"></span></button></span></div><main>';
+ }
+--- a/portal/admin.php
++++ b/portal/admin.php
+@@ -8,8 +8,18 @@
+ try { require_once __DIR__ . '/design-jobs.php'; dj_import_inbox(); dj_export_token(); } catch (Throwable $e) {}   // designs finished with Claude (2026-11-24)
+ require_once __DIR__ . '/stripe-events.php'; try { stripe_pull(); } catch (Throwable $e) {}   // Stripe membership updates (throttled)
+ require_once __DIR__ . '/card-insights.php'; try { card_pull(); } catch (Throwable $e) {}   // card contacts + stats (throttled)
+-if (!me() || !is_admin_email(me())) { header('Location: index.php?admin=1'); exit; }
++if (!me() || !is_staff_email(me())) { header('Location: index.php?admin=1'); exit; }   // owners + Admin Users list (roles, 2026-12-08)
+ define('ADMIN_OK', true);
++// Chart colors per product (sales charts further down). Defined here because the Today tab draws pay_chart() before that
++// point and a later const isn't set yet (fatal error since 2026-12-07; fixed 2026-12-08).
++const SALES_CHART_CATS = ['Websites' => 1, 'Marketing' => 2, 'Cards' => 3, 'Banners' => 4, 'Team cards' => 5];
++const PAY_CHART_CATS = ['Creator products' => 1, 'Store listings' => 2, 'Websites' => 3, 'Cards' => 4, 'Partner memberships' => 5];
++// View only (Partner): every change is refused here, whatever the form or button (the forms are hidden too). Back to the same page.
++if (is_viewer() && $_SERVER['REQUEST_METHOD'] === 'POST') {
++  $back = (string)($_SERVER['HTTP_REFERER'] ?? ''); $q = (string)parse_url($back, PHP_URL_QUERY); parse_str($q, $bq);
++  $bq = array_intersect_key($bq, array_flip(['tab', 'c', 'p', 'v', 'w', 'job'])); $bq['m'] = 'This is a view-only account, so nothing was changed.';
++  header('Location: admin.php?' . http_build_query($bq), true, 303); exit;
++}
+ require __DIR__ . '/admin-partners.php';
+ 
+ $cid = preg_match('/^[a-f0-9]{12}$/', (string)($_GET['c'] ?? $_POST['c'] ?? '')) ? ($_GET['c'] ?? $_POST['c']) : '';
+@@ -19,6 +29,20 @@
+   if (!csrf_ok()) { $flash = 'Page timed out — nothing was changed. Try again.'; }
+   else {
+     $a = (string)($_POST['a'] ?? '');
++    if ($a === 'role_save') {   // Admin Users tab: owners only (roles, 2026-12-08)
++      $em = norm_email($_POST['email'] ?? ''); $r = (string)($_POST['role'] ?? '');
++      $m = !is_owner_email(me()) ? 'Only the owners can change who has access.'
++        : (!$em ? 'Enter a valid email address.'
++        : (is_owner_email($em) ? "$em is an owner (full access), so it isn't on this list."
++        : (($r !== 'remove' && !isset(ADMIN_ROLES[$r])) ? 'Pick a role.'
++        : (($r !== 'remove' && (client_by_email(store_read('data'), $em) !== null || partner_by_email(store_read('data'), $em) !== null)) ? "$em already has a client or partner account here. Use a different email for admin access."
++        : store_update('admin-roles', function (&$d) use ($em, $r) {
++            if ($r === 'remove') { unset($d['users'][$em]); return "$em can no longer sign in to either admin."; }
++            $d['users'][$em] = ['role' => $r, 'added' => $d['users'][$em]['added'] ?? date('c'), 'by' => me(), 'changed' => date('c')];
++            return "$em is now: " . ADMIN_ROLES[$r] . ' (in this admin and ClipNow Admin).';
++          })))));
++      header('Location: admin.php?' . http_build_query(['tab' => 'users', 'm' => $m])); exit;
++    }
+     if (strpos($a, 'dj_') === 0) {   // Designs tab actions (Design Agents Plan, 2026-11-24)
+       require_once __DIR__ . '/admin-designs.php';
+       $jid = preg_match('/^[a-f0-9]{10}$/', (string)($_POST['job'] ?? '')) ? $_POST['job'] : '';
+@@ -240,16 +264,46 @@
+ $data = store_read('data');
+ $clients = $data['clients'] ?? [];
+ 
+-page_top('Admin Portal', 'main{max-width:760px}.lux-bar{max-width:760px}', 'Admin');
++page_top('Admin Portal', 'main{max-width:760px}.lux-bar{max-width:760px}' . (is_viewer() ? 'form[method="post" i]:not(.signout-f){display:none!important}' : ''), 'Admin');
++if (is_viewer()) echo '<div class="sent ok" role="status" style="margin-bottom:14px"><b>View only.</b> You can look at everything here, but you can\'t save, change or delete anything.</div>';
+ echo '<a class="adminlink" href="index.php">← My Own Cards</a><p class="eyebrow">Admin portal · Digital cards</p>';
+ $isPartnerView = ($_GET['tab'] ?? '') === 'partners' || isset($_GET['p']) || isset($_GET['pnew']);
+ $openPW = 0; foreach (($data['partners'] ?? []) as $pp) foreach (($pp['orders'] ?? []) as $po) if (in_array($po['status'], ['Paid', 'In design'], true)) $openPW++;
+ foreach (($data['partners'] ?? []) as $pp) foreach (($pp['payouts'] ?? []) as $px) if ($px['status'] === 'Requested') $openPW++;   // payout requests need action too
+ // Tabs on the two list pages
+-if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
++if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators', 'users'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
+ if ($isPartnerView) { if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>'; partners_view($data); page_end(); exit; }
+ 
+ // ---------------------------------------------------------------- Ads (Small Business Ad Spots, $99.99 / 30 days)
++if (($_GET['tab'] ?? '') === 'users') {   // Admin Users & roles (2026-12-08), shared with ClipNow Admin
++  echo admin_tabs('users', $openPW);
++  if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>';
++  $own = is_owner_email(me()); $roles = admin_roles(true); ksort($roles);
++  echo '<div class="dash-head"><h1>Admin <span>Users</span></h1></div><section class="q">'
++    . '<p class="hint">One list for this admin and ClipNow Admin. <b>View only (Partner)</b> sees every page but can\'t save, change or delete anything (keys included); in ClipNow the Settings page is hidden from them. '
++    . '<b>Full admin</b> can do everything. Each person signs in with their own email on the Admin login, and their code goes only to them. A change applies right away. Owners (' . h(implode(', ', ADMIN_EMAILS)) . ') always have full access.</p>';
++  if ($roles) {
++    echo '<div style="overflow-x:auto"><table class="split rolestbl"><tr><th>Email</th><th>Role</th><th>Since</th></tr>';
++    foreach ($roles as $rem => $rr) {
++      echo '<tr><td>' . h($rem) . '</td><td>';
++      if ($own) {
++        echo '<form method="post" action="admin.php" class="inline" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' . csrf_field() . '<input type="hidden" name="a" value="role_save"><input type="hidden" name="email" value="' . h($rem) . '">'
++          . '<select name="role" aria-label="Role for ' . h($rem) . '" style="width:auto">';
++        foreach (ADMIN_ROLES as $rk => $rl) echo '<option value="' . h($rk) . '"' . ($rr['role'] === $rk ? ' selected' : '') . '>' . h($rl) . '</option>';
++        echo '<option value="remove">Remove access</option></select><button type="submit" class="ghostbtn">Save</button></form>';
++      } else echo h(ADMIN_ROLES[$rr['role']]);
++      echo '</td><td style="font-weight:400">' . h(date('M j, Y', strtotime((string)($rr['added'] ?? 'now')))) . '</td></tr>';
++    }
++    echo '</table></div>';
++  } else echo '<p>Nobody else has admin access yet.</p>';
++  echo '</section>';
++  if ($own) echo '<section class="q"><h3>Add a person</h3><form method="post" action="admin.php">' . csrf_field() . '<input type="hidden" name="a" value="role_save">'
++    . '<label>Email <span class="opt">(they sign in with this)</span><input type="email" name="email" required autocomplete="off"></label>'
++    . '<label>Role<select name="role">' . implode('', array_map(fn($k) => '<option value="' . h($k) . '">' . h(ADMIN_ROLES[$k]) . '</option>', array_keys(ADMIN_ROLES))) . '</select></label>'
++    . '<button type="submit">Add</button></form><p class="hint">They sign in at appplanetusa.com/portal/ (Admin login) or clipnow.vip/admin with that email.</p></section>';
++  else echo '<p class="hint">Only the owners can change this list.</p>';
++  page_end(); exit;
++}
+ if (($_GET['tab'] ?? '') === 'today') {   // Today: one-screen dashboard (Business bot #2, 2026-11-30)
+   require_once __DIR__ . '/today.php';
+   echo admin_tabs('today', $openPW); today_view($data);
+@@ -329,10 +383,10 @@
+ // ---------------------------------------------------------------- Sales chart: order value per month, stacked by product (last 12 months)
+ // Inline SVG drawn on the server (no outside libraries). Each product keeps one color everywhere; hover a month for its breakdown;
+ // "Show as a table" gives the same numbers as text. Colors pass the colorblind and contrast checks in both dark and light mode.
+-const SALES_CHART_CATS = ['Websites' => 1, 'Marketing' => 2, 'Cards' => 3, 'Banners' => 4, 'Team cards' => 5];
++// SALES_CHART_CATS: defined at the top of this file (the Today tab draws the chart before this point).
+ // Money received from Stripe (portal-data/sales.json), App Planet only: ClipNow keeps its own chart in the ClipNow admin
+ // (Joseph 2026-12-03: "I need a sales chart in my appplanet dash board keep them both separate").
+-const PAY_CHART_CATS = ['Creator products' => 1, 'Store listings' => 2, 'Websites' => 3, 'Cards' => 4, 'Partner memberships' => 5];
++// PAY_CHART_CATS: defined at the top of this file.
+ function pay_chart(): string {
+   $pay = store_read('sales')['payments'] ?? [];
+   return sales_chart($pay, 'amount', PAY_CHART_CATS, 'money received through Stripe, last 12 months', 'Money received', 'No payments in the last 12 months yet. Bars appear here as payments come in.');
+--- a/portal/ad-image.php
++++ b/portal/ad-image.php
+@@ -2,7 +2,7 @@
+ // Admin-only preview of any ad picture (live or not).
+ require_once __DIR__ . '/ads.php';
+ start_session();
+-if (!me() || !is_admin_email(me())) { http_response_code(404); exit; }
++if (!me() || !is_staff_email(me())) { http_response_code(404); exit; }
+ $id = (string)($_GET['id'] ?? ''); $a = preg_match('/^[a-f0-9]{10}$/', $id) ? (ads_all()[$id] ?? null) : null;
+ $f = $a && !empty($a['image']) ? ad_dir() . '/' . basename($a['image']) : '';
+ if (!$f || !is_file($f)) { http_response_code(404); exit; }
+--- a/portal/design-file.php
++++ b/portal/design-file.php
+@@ -2,7 +2,7 @@
+ // Admin-only: a design job's draft file (?job=&v=&f=) or one of the customer's uploads (?job=&u=<index>). Never public.
+ require_once __DIR__ . '/design-jobs.php';
+ start_session();
+-if (!me() || !is_admin_email(me())) { http_response_code(404); exit; }
++if (!me() || !is_staff_email(me())) { http_response_code(404); exit; }
+ $id = (string)($_GET['job'] ?? ''); $j = preg_match('/^[a-f0-9]{10}$/', $id) ? dj_get($id) : null;
+ if (!$j) { http_response_code(404); exit; }
+ $f = '';
+--- a/portal/creator-file.php
++++ b/portal/creator-file.php
+@@ -3,7 +3,7 @@
+ require_once __DIR__ . '/lib.php';
+ start_session();
+ $id = (string)($_GET['id'] ?? '');
+-if (!me() || !is_admin_email(me()) || !preg_match('/^[a-f0-9]{10}$/', $id)) { http_response_code(404); exit('Not found'); }
++if (!me() || !is_staff_email(me()) || !preg_match('/^[a-f0-9]{10}$/', $id)) { http_response_code(404); exit('Not found'); }
+ session_write_close();   // release the session lock at once, so thumbnails never make other admin clicks wait (2026-12-01)
+ $m = (store_read('creators')['media'] ?? [])[$id] ?? null;
+ $path = $m ? pd_dir() . '/creators/' . basename($m['stored']) : '';
+--- a/portal/file.php
++++ b/portal/file.php
+@@ -10,7 +10,7 @@
+ foreach (($data['clients'] ?? []) as $cid => $c)
+   foreach (($c['files'] ?? []) as $f) if ($f['id'] === $id) { $found = $f; $owner = $c; break 2; }
+ 
+-if (!$found || !(is_admin_email(me()) || in_array(me(), $owner['emails'] ?? [], true))) { http_response_code(404); exit('Not found'); }
++if (!$found || !(is_staff_email(me()) || in_array(me(), $owner['emails'] ?? [], true))) { http_response_code(404); exit('Not found'); }
+ $path = pd_dir() . '/files/' . $owner['id'] . '/' . basename($found['stored']);
+ if (!is_file($path)) { http_response_code(404); exit('Not found'); }
+ 
+--- a/portal/pfile.php
++++ b/portal/pfile.php
+@@ -5,7 +5,7 @@
+ $pid = (string)($_GET['p'] ?? ''); $oid = (string)($_GET['o'] ?? ''); $n = (string)($_GET['f'] ?? '');
+ if (!me() || !preg_match('/^[a-f0-9]{12}$/', $pid) || !preg_match('/^PW-\d{6}-[A-F0-9]{6}$/', $oid) || !preg_match('/^\d{2}\.[a-z]{3,4}$/', $n)) { http_response_code(404); exit('Not found'); }
+ $p = store_read('data')['partners'][$pid] ?? null;
+-if (!$p || !(is_admin_email(me()) || in_array(me(), $p['emails'] ?? [], true))) { http_response_code(404); exit('Not found'); }
++if (!$p || !(is_staff_email(me()) || in_array(me(), $p['emails'] ?? [], true))) { http_response_code(404); exit('Not found'); }
+ $file = null;
+ foreach ($p['orders'] ?? [] as $o) if ($o['id'] === $oid) foreach ($o['files'] as $f) if ($f['stored'] === $n) $file = $f;
+ $path = pd_dir() . "/partner-files/$pid/$oid/$n";
+--- a/portal/store-img.php
++++ b/portal/store-img.php
+@@ -8,10 +8,10 @@
+ elseif (isset($_GET['p'], $_GET['n']) && preg_match('/^[a-z0-9]{1,16}$/', (string)$_GET['p']) && ctype_digit((string)$_GET['n'])) { $it = $S['items'][$_GET['p']] ?? null; if ($it && !empty($it['on'])) $file = (string)(array_values((array)($it['preview'] ?? []))[(int)$_GET['n'] - 1] ?? ''); $priv = false; }
+ elseif (isset($_GET['l']) && preg_match('/^[a-f0-9]{10}$/', (string)$_GET['l'])) { $x = $S['listings'][$_GET['l']] ?? null; if ($x && $x['status'] === 'live') $file = (string)$x['img']; $priv = false; }
+ elseif (isset($_GET['a']) && preg_match('/^[a-f0-9]{10}$/', (string)$_GET['a'])) {
+-  start_session(); if (me() && is_admin_email(me())) { $x = $S['listings'][$_GET['a']] ?? null; if ($x) $file = (string)$x['img']; } session_write_close(); $priv = true;
++  start_session(); if (me() && is_staff_email(me())) { $x = $S['listings'][$_GET['a']] ?? null; if ($x) $file = (string)$x['img']; } session_write_close(); $priv = true;
+ }
+ elseif (isset($_GET['po'], $_GET['n']) && preg_match('/^[a-f0-9]{10}$/', (string)$_GET['po']) && ctype_digit((string)$_GET['n'])) {   // a personalized-book photo (2026-12-03), admins only
+-  start_session(); if (me() && is_admin_email(me())) { $o = cs_pers_orders()[$_GET['po']] ?? null; if ($o) { $file = (string)($o['photos'][(int)$_GET['n'] - 1] ?? ''); $dir = cs_pers_dir(); } } session_write_close(); $priv = true;
++  start_session(); if (me() && is_staff_email(me())) { $o = cs_pers_orders()[$_GET['po']] ?? null; if ($o) { $file = (string)($o['photos'][(int)$_GET['n'] - 1] ?? ''); $dir = cs_pers_dir(); } } session_write_close(); $priv = true;
+ }
+ $path = $file !== '' ? ($dir ?? st_dir()) . '/' . basename($file) : '';
+ if ($path === '' || !is_file($path)) { http_response_code(404); exit('Not found'); }
+--- a/portal/card-leads.php
++++ b/portal/card-leads.php
+@@ -5,7 +5,7 @@
+ $slug = (string)($_GET['card'] ?? '');
+ if (!me() || !preg_match('/^[a-z0-9-]{2,40}$/', $slug)) { http_response_code(404); exit('Not found'); }
+ [$cid, $c] = card_owner(store_read('data'), $slug);
+-if (!is_admin_email(me()) && !($c && in_array(me(), $c['emails'] ?? [], true))) { http_response_code(404); exit('Not found'); }
++if (!is_staff_email(me()) && !($c && in_array(me(), $c['emails'] ?? [], true))) { http_response_code(404); exit('Not found'); }
+ header('Content-Type: text/csv; charset=UTF-8');
+ header('Content-Disposition: attachment; filename="contacts-' . $slug . '.csv"');
+ header('Cache-Control: private, no-store');
+--- a/portal/partner-signup.php
++++ b/portal/partner-signup.php
+@@ -19,7 +19,7 @@
+ if (trim((string)($_POST['code'] ?? '')) !== '' && $code === '') $fail('That sign-up code is not valid. Check it and try again, or leave it blank.');
+ $d0 = store_read('data');
+ if ($code !== '' && ($why = signup_code_problem($d0['signup_codes'][$code] ?? null)) !== '') $fail($why);
+-if (is_admin_email($email) || client_by_email($d0, $email)) $fail('That email is already used for another account here. Please use a different email for your partner account.');
++if (is_staff_email($email) || client_by_email($d0, $email)) $fail('That email is already used for another account here. Please use a different email for your partner account.');
+ $ref = 'PS-' . date('ymd') . '-' . strtoupper(new_id(3));
+ $existing = partner_by_email($d0, $email);
+ if ($existing && partner_status($d0['partners'][$existing]) === 'Active') $fail('That email already has an active partner account. Sign in at the partner portal.');
+--- a/portal/admin-partners.php
++++ b/portal/admin-partners.php
+@@ -11,7 +11,7 @@
+     if (!$em) return ['', 'Enter a valid email.'];
+     $d0 = store_read('data');
+     if ($x = partner_by_email($d0, $em)) return [$x, 'That email is already a partner — opened it.'];
+-    if (client_by_email($d0, $em) || is_admin_email($em)) return ['', 'That email is already used by a client or admin. Use another email for the partner.'];
++    if (client_by_email($d0, $em) || is_staff_email($em)) return ['', 'That email is already used by a client or admin. Use another email for the partner.'];
+     $id = new_id();
+     store_update('data', function (&$d) use ($id, $em) {
+       $d['partners'][$id] = ['id' => $id, 'name' => clean($_POST['name'] ?? ''), 'business' => clean($_POST['business'] ?? ''),
+@@ -52,7 +52,7 @@
+         if (!$ems) return 'A partner needs at least one valid email.';
+         foreach ($ems as $e) {
+           $o = partner_by_email($d, $e);
+-          if (($o && $o !== $pid) || client_by_email($d, $e) || is_admin_email($e)) return "$e is already used by another account.";
++          if (($o && $o !== $pid) || client_by_email($d, $e) || is_staff_email($e)) return "$e is already used by another account.";
+         }
+         $p['emails'] = $ems; return 'Saved.';
+       case 'p_status':
+--- a/portal/sso.php
++++ b/portal/sso.php
+@@ -2,7 +2,7 @@
+ // One sign-in for both admin portals (Joseph, 2026-12-01: "if I log in to ClipNow I can toggle to App Planet by clicking switch").
+ // App Planet USA admin <-> ClipNow Admin run on the same server: a signed-in admin of one gets a one-time pass (random,
+ // kept in /home1/thrypjmy/admin-sso outside the website, valid 60 seconds, used once) that opens the other already signed in.
+-// Each side still checks the email against ITS OWN admin list. Same pass format as clipnow.vip/admin/sso.php.
++// Each side checks the email against its own owners and the shared Admin users list (roles, 2026-12-08). Same pass format as clipnow.vip/admin/sso.php.
+ //   sso.php?go=clipnow → (signed in here as admin) open ClipNow Admin
+ //   sso.php?t=<pass>   → arriving from ClipNow Admin
+ require_once __DIR__ . '/lib.php';
+@@ -26,12 +26,12 @@
+ }
+ 
+ if (($_GET['go'] ?? '') === 'clipnow') {
+-  if (!me() || !is_admin_email(me())) { header('Location: index.php?admin=1'); exit; }
++  if (!me() || !is_staff_email(me())) { header('Location: index.php?admin=1'); exit; }
+   header('Location: https://clipnow.vip/admin/sso.php?t=' . sso_issue(me(), 'clipnow'), true, 303); exit;
+ }
+ if (isset($_GET['t'])) {
+   $email = sso_take((string)$_GET['t'], 'appplanet');
+-  if ($email !== '' && is_admin_email($email)) {
++  if ($email !== '' && is_staff_email($email)) {   // owners + the shared Admin users list; admin.php applies the role
+     session_regenerate_id(true);
+     $_SESSION['email'] = $email; unset($_SESSION['pending']);
+     header('Location: admin.php', true, 303); exit;
+--- a/portal/index.php
++++ b/portal/index.php
+@@ -33,7 +33,7 @@
+       session_regenerate_id(true);
+       $_SESSION['email'] = $email; unset($_SESSION['pending']);
+       $isPartner = partner_by_email(store_read('data'), $email) !== null;
+-      $go = ($adminLogin && is_admin_email($email)) ? 'admin.php' : ($isPartner && !is_admin_email($email) ? 'partner.php' : 'index.php');
++      $go = ($adminLogin && is_staff_email($email)) ? 'admin.php' : ($isPartner && !is_staff_email($email) ? 'partner.php' : 'index.php');
+       unset($_SESSION['want_admin'], $_SESSION['want_partner']);
+       header('Location: ' . $go); exit;
+     }
+@@ -94,8 +94,8 @@
+       . '<button type="submit">Email Me a Code</button></form>';
+   } else {
+     echo '<form method="post" class="q login" action="index.php">' . csrf_field()
+-      . '<div class="sent ok codemsg" role="status"><b>Check your email.</b> If ' . h($email) . ' has ' . (is_admin_email($email) ? 'admin access' : ($partnerLogin ? 'a partner account' : 'a client portal account')) . ', a 6-digit code is on its way from ' . h(CODE_SENDER) . '. Type it here to sign in on this device.'
+-        . (is_admin_email($email) ? ' <small>Admin codes go to both admin inboxes; the Gmail one usually arrives first.</small>' : '') . '</div>'
++      . '<div class="sent ok codemsg" role="status"><b>Check your email.</b> If ' . h($email) . ' has ' . (is_staff_email($email) ? 'admin access' : ($partnerLogin ? 'a partner account' : 'a client portal account')) . ', a 6-digit code is on its way from ' . h(CODE_SENDER) . '. Type it here to sign in on this device.'
++        . (is_owner_email($email) ? ' <small>Admin codes go to both admin inboxes; the Gmail one usually arrives first.</small>' : '') . '</div>'
+       . '<label for="cd">Enter your code</label><p class="hint">It can take a minute. Check spam too.</p>'
+       . '<input type="text" id="cd" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>'
+       . '<button type="submit">Sign In</button><p class="hint again"><a href="index.php?again=1">Use a different email or send a new code</a></p>' . ($adminLogin ? '<p class="hint again"><a href="index.php?client=1">Client login instead</a></p>' : '') . '</form>';
+@@ -107,13 +107,13 @@
+ $data = store_read('data');
+ $email = me();
+ // Partners have their own portal.
+-if (!is_admin_email($email) && partner_by_email($data, $email) !== null && client_by_email($data, $email) === null) { header('Location: partner.php'); exit; }
++if (!is_staff_email($email) && partner_by_email($data, $email) !== null && client_by_email($data, $email) === null) { header('Location: partner.php'); exit; }
+ $cid = client_by_email($data, $email);
+ $c = $cid ? $data['clients'][$cid] : null;
+ 
+ require_once __DIR__ . '/card-insights.php'; try { card_pull(); } catch (Throwable $e) {}   // card contacts + stats (throttled)
+ page_top('Client Portal', '', 'Client Portal');
+-if (is_admin_email($email)) echo '<a class="adminlink" href="admin.php">Open Admin →</a>';
++if (is_staff_email($email)) echo '<a class="adminlink" href="admin.php">Open Admin →</a>';
+ 
+ if (!$c) {
+   echo '<p class="eyebrow">Client portal</p><h1>Welcome</h1>';
