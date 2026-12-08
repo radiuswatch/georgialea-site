@@ -95,3 +95,14 @@ Also "1 sales" → "1 sale". Diff: `fundraiser-see-sales.diff`. Backup: `site-ba
 - Same day (Joseph: "Yes hide the stop button and relabel it"): "Stop now" shows only while a fundraiser is still running. The amount still due reads
   "to pay after it ends: $X" while it runs and "owed $X" once it has ended or been stopped. `fundraiser-see-sales.diff` includes both changes.
   Backup: `site-backups/apportal-fundraiser-lib-2026-12-08-before-stop-label.php`.
+
+## Payouts: Apple Pay or Zelle only (2026-12-08)
+Joseph: "I only want to pay via Apple Pay and Zelle to be payout options across all affiliate and fundraising portals."
+- Store affiliates (`AF_PAY`), fundraiser sign-up (method list + phone/email, saved as `Zelle: …`), partner payout requests
+  (`PAYOUT_METHODS` in portal/partner.php) and the ClipNow affiliate dashboard all offer only Apple Pay and Zelle, and need a
+  phone number or email. Diff of the portal files: `applepay-zelle-only.diff`. ClipNow terms updated to match.
+- Older records keep what they had; ClipNow affiliates with an older method see a note asking them to choose, and the ClipNow
+  admin marks them "Needs Apple Pay or Zelle". (On the day of the change no store affiliates or fundraisers existed, and no
+  ClipNow affiliate had payout details saved.)
+- Backups: site-backups/apportal-{affiliate-lib,fundraiser-lib,partner}-2026-12-08-before-applepay-zelle.php and
+  clipnow-*-2026-12-08-before-applepay-zelle.

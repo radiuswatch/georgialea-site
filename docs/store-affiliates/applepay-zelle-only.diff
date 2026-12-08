@@ -1,0 +1,106 @@
+--- a/portal/affiliate-lib.php
++++ b/portal/affiliate-lib.php
+@@ -17,7 +17,11 @@
+ const AF_SHARE = 0.5;
+ const AF_DAYS = 30;
+ const AF_COOKIE = 'apu_af';
+-const AF_PAY = ['paypal' => 'PayPal', 'cashapp' => 'Cash App', 'venmo' => 'Venmo', 'zelle' => 'Zelle', 'check' => 'Check by mail'];
++// Payouts by Apple Pay or Zelle only (Joseph, 2026-12-08: "I only want to pay via Apple Pay and Zelle").
++// Older sign-ups keep what they chose; it shows as is until they send a new Apple Pay or Zelle phone/email.
++const AF_PAY = ['applepay' => 'Apple Pay', 'zelle' => 'Zelle'];
++/** An Apple Pay / Zelle destination: an email, or a US phone number (10 digits, or 11 starting with 1). */
++function af_pay_to_ok(string $t): bool { if (norm_email($t)) return true; $d = preg_replace('/\D/', '', $t); return strlen($d) === 10 || (strlen($d) === 11 && $d[0] === '1'); }
+ 
+ function af_data(): array { return store_read('affiliates') + ['list' => []]; }
+ function af_get(string $code): ?array { return af_data()['list'][$code] ?? null; }
+@@ -92,7 +96,8 @@
+   $name = clean($p['name'] ?? '', 80); $em = norm_email($p['email'] ?? ''); $how = isset(AF_PAY[$p['pay'] ?? '']) ? $p['pay'] : '';
+   $to = clean($p['pay_to'] ?? '', 120);
+   if ($name === '' || !$em) return [false, 'Please fill in your name and a valid email.'];
+-  if ($how === '' || $to === '') return [false, 'Tell us how to pay you each week.'];
++  if ($how === '' || $to === '') return [false, 'Tell us how to pay you each week: Apple Pay or Zelle.'];
++  if (!af_pay_to_ok($to)) return [false, 'Enter the phone number or email you use for ' . AF_PAY[$how] . '.'];
+   if (empty($p['ok_terms'])) return [false, 'Please tick the box to agree to the affiliate terms.'];
+   foreach (af_data()['list'] as $x) if ($x['email'] === $em && $x['status'] !== 'rejected') return [true, $x['token']];   // one account per email
+   $base = substr(preg_replace('/[^A-Z0-9]/', '', strtoupper($name)), 0, 8); if (strlen($base) < 3) $base = 'PAL';
+@@ -132,7 +137,8 @@
+     . '<label>Your email<input type="email" name="email" maxlength="120" required value="' . h($_POST['email'] ?? '') . '"></label>'
+     . '<label>Phone (optional)<input name="phone" maxlength="30" value="' . h($_POST['phone'] ?? '') . '"></label>'
+     . '<label>How should we pay you?<select name="pay">' . implode('', array_map(fn($k, $v) => '<option value="' . $k . '"' . (($_POST['pay'] ?? '') === $k ? ' selected' : '') . '>' . h($v) . '</option>', array_keys(AF_PAY), AF_PAY)) . '</select></label>'
+-    . '<label>Your PayPal / Cash App / Venmo / Zelle (or mailing address for checks)<input name="pay_to" maxlength="120" required value="' . h($_POST['pay_to'] ?? '') . '" placeholder="$cashtag, @venmo, email or phone"></label>'
++    . '<label>Your Apple Pay or Zelle phone number or email<input name="pay_to" maxlength="120" required value="' . h($_POST['pay_to'] ?? '') . '" placeholder="(555) 555-1234 or you@email.com"></label>'
++    . '<p class="small">We pay by Apple Pay or Zelle only.</p>'
+     . '<label>Where will you share your link? (optional)<textarea name="where" maxlength="300" rows="3" placeholder="Instagram @…, a Facebook group, my blog…">' . h($_POST['where'] ?? '') . '</textarea></label>'
+     . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+     . '<label class="ck"><input type="checkbox" name="ok_terms" value="1" required><span>I agree to the affiliate terms: I earn 50% of what customers pay for purchases made through my link within ' . AF_DAYS . ' days of clicking it, '
+--- a/portal/fundraiser-lib.php
++++ b/portal/fundraiser-lib.php
+@@ -90,9 +90,17 @@
+   if (!$days && $end === '') return [false, 'Pick how long the fundraiser runs.'];
+   if ($goal < 50 || $goal > 100000) return [false, 'Set a goal between $50 and $100,000.'];
+   if (empty($p['ok_terms'])) return [false, 'Please tick the box to agree to the fundraiser terms.'];
++  // Payouts by Apple Pay or Zelle only (Joseph, 2026-12-08: "I only want to pay via Apple Pay and Zelle").
++  $pm = ['applepay' => 'Apple Pay', 'zelle' => 'Zelle'][$p['pay'] ?? ''] ?? ''; $pt = clean($p['pay_to'] ?? '', 120); $pay = '';
++  if ($pm !== '' || $pt !== '') {
++    $dg = preg_replace('/\D/', '', $pt);
++    if ($pm === '') return [false, 'Choose Apple Pay or Zelle for the payout, or leave both payout boxes empty and tell us later.'];
++    if (!norm_email($pt) && strlen($dg) !== 10 && !(strlen($dg) === 11 && $dg[0] === '1')) return [false, 'Enter the phone number or email the group uses for ' . $pm . '.'];
++    $pay = $pm . ': ' . $pt;
++  }
+   $base = substr(preg_replace('/[^A-Z0-9]/', '', strtoupper($org)), 0, 10); if (strlen($base) < 3) $base = 'FUND';
+   $f = ['org' => $org, 'kind' => $kind, 'city' => $city, 'contact' => $who, 'email' => $em, 'phone' => clean($p['phone'] ?? '', 30), 'goal' => $goal,
+-    'days' => $days, 'end_pick' => $end, 'pay_to' => clean($p['pay_to'] ?? '', 160), 'about' => clean($p['about'] ?? '', 400),
++    'days' => $days, 'end_pick' => $end, 'pay_to' => $pay, 'about' => clean($p['about'] ?? '', 400),
+     'status' => 'pending', 'start' => '', 'end' => '', 'token' => new_id(16), 'created' => date('c'), 'payouts' => [], 'log' => [['at' => date('c'), 'what' => 'signed up']]];
+   $code = store_update('fundraisers', function (&$d) use ($f, $base) {
+     $d['list'] = $d['list'] ?? [];
+@@ -179,7 +187,10 @@
+     . '<option value="date"' . (($_POST['length'] ?? '') === 'date' ? ' selected' : '') . '>Pick an end date</option></select></label>'
+     . '<label id="frE" style="' . (($_POST['length'] ?? '') === 'date' ? '' : 'display:none') . '">End date<input type="date" name="end" min="' . $min . '" max="' . $max . '" value="' . h($_POST['end'] ?? '') . '"></label>'
+     . '<p class="small">It starts the day we approve it. You can change the end date later from your private page (up to 3 months in all).</p>'
+-    . '<label>Who should we pay, and how? (optional)<input name="pay_to" maxlength="160" value="' . h($_POST['pay_to'] ?? '') . '" placeholder="Check to Lincoln Elementary PTA, or the PayPal email"></label>'
++    . '<label>How should we pay the group? (optional, you can tell us later)<select name="pay"><option value="">Choose later</option>'
++      . implode('', array_map(fn($k, $v) => '<option value="' . $k . '"' . (($_POST['pay'] ?? '') === $k ? ' selected' : '') . '>' . $v . '</option>', ['applepay', 'zelle'], ['Apple Pay', 'Zelle'])) . '</select></label>'
++    . '<label>The group\'s Apple Pay or Zelle phone number or email<input name="pay_to" maxlength="120" value="' . h($_POST['pay_to'] ?? '') . '" placeholder="(555) 555-1234 or treasurer@school.org"></label>'
++    . '<p class="small">We pay by Apple Pay or Zelle only.</p>'
+     . '<label>Tell us about your group (optional)<textarea name="about" maxlength="400" rows="3">' . h($_POST['about'] ?? '') . '</textarea></label>'
+     . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+     . '<label class="ck"><input type="checkbox" name="ok_terms" value="1" required><span>I can sign up on behalf of this group. I understand it\'s free, that the group gets 50% of each purchase made through our link while the fundraiser runs, and that App Planet USA sends the group\'s share after the fundraiser ends.</span></label>'
+--- a/portal/partner.php
++++ b/portal/partner.php
+@@ -54,7 +54,8 @@
+   }
+ }
+ // ---------------------------------------------------------------- Payout request (any balance of $PAYOUT_MIN or more)
+-const PAYOUT_METHODS = ['Zelle', 'Cash App', 'PayPal', 'Check', 'Bank transfer'];
++// Payouts by Apple Pay or Zelle only (Joseph, 2026-12-08: "I only want to pay via Apple Pay and Zelle").
++const PAYOUT_METHODS = ['Apple Pay', 'Zelle'];
+ if (($_POST['a'] ?? '') === 'payout') {
+   if (!csrf_ok()) { header('Location: partner.php?payout=0'); exit; }
+   $method = in_array($_POST['method'] ?? '', PAYOUT_METHODS, true) ? $_POST['method'] : '';
+@@ -62,6 +63,7 @@
+   $amt = round((float)($_POST['amount'] ?? 0), 2);
+   $req = store_update('data', function (&$d) use ($pid, $amt, $method, $details) {
+     $t = partner_totals($d['partners'][$pid]);
++    $dg = preg_replace('/\D/', '', $details); if (!norm_email($details) && strlen($dg) !== 10 && !(strlen($dg) === 11 && $dg[0] === '1')) return null;   // a phone or email only
+     if ($method === '' || $details === '' || $amt < PAYOUT_MIN || $amt > $t['available']) return null;
+     $x = ['id' => 'PO-' . date('ymd') . '-' . strtoupper(new_id(3)), 'date' => date('c'), 'amount' => $amt, 'method' => $method, 'details' => $details, 'status' => 'Requested'];
+     $d['partners'][$pid]['payouts'][] = $x; return $x;
+@@ -373,7 +375,7 @@
+ $open = count(array_filter($orders, fn($o) => order_status($o) !== 'Done'));
+ $T = partner_totals($p);
+ if (isset($_GET['msg'])) echo '<div class="sent ' . ($_GET['msg'] === '1' ? 'ok' : 'err') . '" role="status">' . ($_GET['msg'] === '1' ? 'Message sent — we\'ll reply by email.' : 'Your message could not be sent. Please try again.') . '</div>';
+-if (isset($_GET['payout'])) echo '<div class="sent ' . ($_GET['payout'] === '1' ? 'ok' : 'err') . '" role="status">' . ($_GET['payout'] === '1' ? '<b>Payout requested.</b> We\'ll send it and email you when it\'s paid.' : 'The payout request didn\'t go through. Check the amount (at least $' . PAYOUT_MIN . ', up to your available balance) and your payment details.') . '</div>';
++if (isset($_GET['payout'])) echo '<div class="sent ' . ($_GET['payout'] === '1' ? 'ok' : 'err') . '" role="status">' . ($_GET['payout'] === '1' ? '<b>Payout requested.</b> We\'ll send it and email you when it\'s paid.' : 'The payout request didn\'t go through. Check the amount (at least $' . PAYOUT_MIN . ', up to your available balance) and that Where to send it is the phone number or email you use for Apple Pay or Zelle.') . '</div>';
+ if (isset($_GET['renewed'])) echo '<div class="sent ok" role="status"><b>Thank you!</b> Your membership will be reactivated as soon as the payment is confirmed.</div>';
+ if ($pstatus === 'Pending payment') echo '<div class="status"><b>Welcome' . (isset($_GET['welcome']) ? ' — thank you for joining' : '') . '!</b> Your partner account activates as soon as your payment is confirmed, usually the same business day. Ordering opens then, and you\'ll get an email.</div>';
+ if ($pstatus === 'Past due') echo '<div class="sent err" role="alert"><b>Your $' . PARTNER_MEMBERSHIP . ' monthly membership payment didn\'t go through.</b> New orders are paused until it\'s paid. Your earnings are safe.'
+@@ -474,7 +476,7 @@
+   echo '<form method="post" action="partner.php" class="sub-form">' . csrf_field() . '<input type="hidden" name="a" value="payout"><h4>Request a payout</h4>'
+     . '<label for="pa">Amount</label><input type="text" inputmode="decimal" pattern="[0-9]+([.][0-9]{1,2})?" id="pa" name="amount" value="' . h(number_format($T['available'], 2, '.', '')) . '" required>'
+     . '<label for="pm">Pay me by</label><select id="pm" name="method" required>' . implode('', array_map(fn($m) => '<option>' . $m . '</option>', PAYOUT_METHODS)) . '</select>'
+-    . '<label for="pd">Where to send it</label><p class="hint">Your Zelle phone or email, $Cashtag, PayPal email, mailing address for a check, or bank details.</p><input type="text" id="pd" name="details" maxlength="200" required>'
++    . '<label for="pd">Where to send it</label><p class="hint">The phone number or email you use for Apple Pay or Zelle. We pay by Apple Pay or Zelle only.</p><input type="text" id="pd" name="details" maxlength="200" required placeholder="(555) 555-1234 or you@email.com">'
+     . '<button type="submit">Request Payout</button></form>';
+ } else {
+   echo '<p class="hint">You can request a payout once you have $' . PAYOUT_MIN . ' or more available' . ($T['available'] > 0 ? ' (' . h(money(PAYOUT_MIN - $T['available'])) . ' to go)' : '') . '.</p>';

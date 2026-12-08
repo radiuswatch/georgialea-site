@@ -17,7 +17,11 @@ const AF_STORES = ['doglovers', 'catlovers'];
 const AF_SHARE = 0.5;
 const AF_DAYS = 30;
 const AF_COOKIE = 'apu_af';
-const AF_PAY = ['paypal' => 'PayPal', 'cashapp' => 'Cash App', 'venmo' => 'Venmo', 'zelle' => 'Zelle', 'check' => 'Check by mail'];
+// Payouts by Apple Pay or Zelle only (Joseph, 2026-12-08: "I only want to pay via Apple Pay and Zelle").
+// Older sign-ups keep what they chose; it shows as is until they send a new Apple Pay or Zelle phone/email.
+const AF_PAY = ['applepay' => 'Apple Pay', 'zelle' => 'Zelle'];
+/** An Apple Pay / Zelle destination: an email, or a US phone number (10 digits, or 11 starting with 1). */
+function af_pay_to_ok(string $t): bool { if (norm_email($t)) return true; $d = preg_replace('/\D/', '', $t); return strlen($d) === 10 || (strlen($d) === 11 && $d[0] === '1'); }
 
 function af_data(): array { return store_read('affiliates') + ['list' => []]; }
 function af_get(string $code): ?array { return af_data()['list'][$code] ?? null; }
@@ -92,7 +96,8 @@ function af_signup(array $p): array {
   $name = clean($p['name'] ?? '', 80); $em = norm_email($p['email'] ?? ''); $how = isset(AF_PAY[$p['pay'] ?? '']) ? $p['pay'] : '';
   $to = clean($p['pay_to'] ?? '', 120);
   if ($name === '' || !$em) return [false, 'Please fill in your name and a valid email.'];
-  if ($how === '' || $to === '') return [false, 'Tell us how to pay you each week.'];
+  if ($how === '' || $to === '') return [false, 'Tell us how to pay you each week: Apple Pay or Zelle.'];
+  if (!af_pay_to_ok($to)) return [false, 'Enter the phone number or email you use for ' . AF_PAY[$how] . '.'];
   if (empty($p['ok_terms'])) return [false, 'Please tick the box to agree to the affiliate terms.'];
   foreach (af_data()['list'] as $x) if ($x['email'] === $em && $x['status'] !== 'rejected') return [true, $x['token']];   // one account per email
   $base = substr(preg_replace('/[^A-Z0-9]/', '', strtoupper($name)), 0, 8); if (strlen($base) < 3) $base = 'PAL';
@@ -132,7 +137,8 @@ function af_public_page(): void {
     . '<label>Your email<input type="email" name="email" maxlength="120" required value="' . h($_POST['email'] ?? '') . '"></label>'
     . '<label>Phone (optional)<input name="phone" maxlength="30" value="' . h($_POST['phone'] ?? '') . '"></label>'
     . '<label>How should we pay you?<select name="pay">' . implode('', array_map(fn($k, $v) => '<option value="' . $k . '"' . (($_POST['pay'] ?? '') === $k ? ' selected' : '') . '>' . h($v) . '</option>', array_keys(AF_PAY), AF_PAY)) . '</select></label>'
-    . '<label>Your PayPal / Cash App / Venmo / Zelle (or mailing address for checks)<input name="pay_to" maxlength="120" required value="' . h($_POST['pay_to'] ?? '') . '" placeholder="$cashtag, @venmo, email or phone"></label>'
+    . '<label>Your Apple Pay or Zelle phone number or email<input name="pay_to" maxlength="120" required value="' . h($_POST['pay_to'] ?? '') . '" placeholder="(555) 555-1234 or you@email.com"></label>'
+    . '<p class="small">We pay by Apple Pay or Zelle only.</p>'
     . '<label>Where will you share your link? (optional)<textarea name="where" maxlength="300" rows="3" placeholder="Instagram @…, a Facebook group, my blog…">' . h($_POST['where'] ?? '') . '</textarea></label>'
     . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
     . '<label class="ck"><input type="checkbox" name="ok_terms" value="1" required><span>I agree to the affiliate terms: I earn 50% of what customers pay for purchases made through my link within ' . AF_DAYS . ' days of clicking it, '

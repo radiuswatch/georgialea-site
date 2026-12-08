@@ -1792,7 +1792,7 @@ function cn_stats_background(int $budget = 70): array {
  * trial, before tax), one time per sale, payable after a 30-day hold if not refunded (7 days 2026-11-27..29, 14 before).
  * Rate: 50%, or 100% of the first month during the launch bonus (see CN_AFF_BONUS_UNTIL).
  * Affiliates also get their own single-use 50% off the first payment on any plan (cn_aff_own_promo).
- * Payouts are made by the owner (PayPal etc.) and recorded in the admin portal.
+ * Payouts are made by the owner by Apple Pay or Zelle only (2026-12-08) and recorded in the admin portal.
  * Data: ~/clipnow-data/affiliates.json and referrals.json.
  */
 const CN_AFF_RATE = 0.50;

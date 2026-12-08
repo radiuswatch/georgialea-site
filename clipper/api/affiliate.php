@@ -6,7 +6,7 @@
 // GET  ?click=<code>       → count a visit through an affiliate link (the site calls this once)
 // GET                      → the signed-in affiliate's dashboard
 // POST action=join         → {email, name, agree}: creates the account if new, emails a sign-in link
-// POST action=details      → {name, handle}: name and where to send payouts
+// POST action=details      → {name, pay, handle}: name, payout method (Apple Pay or Zelle) and its phone or email
 // POST action=logout
 declare(strict_types=1);
 require __DIR__ . '/../admin/lib.php';
@@ -79,6 +79,15 @@ try {
     $name = mb_substr(trim(preg_replace('/\s+/u', ' ', (string)($in['name'] ?? ''))), 0, 60);
     $handle = mb_substr(trim(preg_replace('/\s+/u', ' ', (string)($in['handle'] ?? ''))), 0, 120);
     if ($name === '') cn_json_out(['ok' => false, 'error' => 'Add your name.'], 422);
+    // Payouts by Apple Pay or Zelle only (Joseph, 2026-12-08): saved as "Apple Pay: <phone or email>" or "Zelle: <phone or email>".
+    $pay = (string)($in['pay'] ?? '');
+    if ($handle !== '' || $pay !== '') {
+      if (!in_array($pay, ['Apple Pay', 'Zelle'], true)) cn_json_out(['ok' => false, 'error' => 'Choose Apple Pay or Zelle.'], 422);
+      $dg = preg_replace('/\D/', '', $handle);
+      if (!filter_var($handle, FILTER_VALIDATE_EMAIL) && strlen($dg) !== 10 && !(strlen($dg) === 11 && $dg[0] === '1'))
+        cn_json_out(['ok' => false, 'error' => 'Enter the phone number or email you use for ' . $pay . '.'], 422);
+      $handle = $pay . ': ' . $handle;
+    }
     cn_locked('affiliates.json', function (&$d) use ($a, $name, $handle) { $d['by_id'][$a['id']]['name'] = $name; $d['by_id'][$a['id']]['handle'] = $handle; });
     cn_json_out(['ok' => true]);
   }

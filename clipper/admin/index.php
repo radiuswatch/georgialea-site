@@ -876,7 +876,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
   <?php foreach ($rows as [$a, $s]): ?>
     <tr>
       <td class="who"><b><?= e($a['name'] ?: $a['email']) ?></b><span><?= e($a['email']) ?> · code <?= e($a['code']) ?><?= $a['status'] !== 'active' ? ' · <b style="color:var(--warn)">closed</b>' : '' ?><?= cn_aff_is_influencer($a) ? ' · <b style="color:var(--green)">Influencer partner (6 months)</b>' : '' ?></span></td>
-      <td><?= e($a['handle'] ?: 'Not set yet') ?></td>
+      <td><?= e($a['handle'] ?: 'Not set yet') ?><?= $a['handle'] !== '' && !preg_match('/^(Apple Pay|Zelle): /', $a['handle']) ? '<div class="sub" style="color:var(--warn)">Needs Apple Pay or Zelle</div>' : '' ?></td>
       <td class="num"><?= (int)($a['clicks'] ?? 0) ?> · <?= $s['signups'] ?> · <?= $s['sales'] ?></td>
       <td class="num"><?= $money($s['earned_cents']) ?><div class="sub"><?= $money($s['pending_cents']) ?> in the <?= CN_AFF_HOLD_DAYS ?>-day hold · <?= $money($s['paid_cents']) ?> paid</div></td>
       <td class="num"><b><?= $money($s['balance_cents']) ?></b></td>

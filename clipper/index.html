@@ -1460,8 +1460,10 @@
         <h4>Where we send your payouts</h4>
         <div class="fields"><div class="cp-2">
           <div class="field"><label for="adName">Name</label><input type="text" id="adName" maxlength="60"></div>
-          <div class="field"><label for="adHandle">PayPal email, Cash App tag or similar</label><input type="text" id="adHandle" maxlength="120" placeholder="PayPal: you@email.com"></div>
-        </div></div>
+          <div class="field"><label for="adPay">Pay me by</label><select id="adPay"><option value="">Choose…</option><option>Apple Pay</option><option>Zelle</option></select></div>
+        </div>
+        <div class="field"><label for="adHandle">Your Apple Pay or Zelle phone number or email</label><input type="text" id="adHandle" maxlength="100" placeholder="(555) 555-1234 or you@email.com"></div>
+        <p class="cp-fine">We pay by Apple Pay or Zelle only.</p></div>
         <div class="cp-acts" style="margin-top:12px"><button class="btn btn-green btn-sm" type="button" id="adSave">Save</button><button class="cp-link" type="button" id="afOut">Sign out</button></div>
         <p class="cp-msg" id="adMsg"></p>
       </div>
@@ -5834,7 +5836,10 @@ window.Push = (function(){
         }).join('');
         $('#afDiscNote').textContent = dc.used ? 'You’ve used your 50% off code. Thanks for being a member!' : 'Corporate or a yearly plan? Pick it on the Plans section and enter your code at checkout.';
       }
-      $('#adName').value = me.name || ''; $('#adHandle').value = me.handle || '';
+      $('#adName').value = me.name || '';
+      // Payout details are saved as "Apple Pay: …" or "Zelle: …" (Apple Pay and Zelle only, 2026-12-08); anything older asks for a new choice
+      var pm = (me.handle || '').match(/^(Apple Pay|Zelle): (.*)$/); $('#adPay').value = pm ? pm[1] : ''; $('#adHandle').value = pm ? pm[2] : '';
+      if (me.handle && !pm) say($('#adMsg'), 'We now pay by Apple Pay or Zelle only. Please choose one and save your phone number or email.', true);
       $('#afStats').innerHTML = [[me.clicks, 'Visits through your link'], [s.signups, 'Sign-ups'], [s.sales, 'Paid sales'], [money(s.earned_cents), 'Earned'], [money(s.pending_cents), 'In the ' + j.hold_days + '-day hold'], [money(s.balance_cents), 'Ready to be paid'], [money(s.paid_cents), 'Paid to you']]
         .map(function(x){ return '<div class="cp-stat"><b>' + (typeof x[0] === 'number' ? x[0].toLocaleString() : x[0]) + '</b><span>' + x[1] + '</span></div>'; }).join('');
       $('#afRefs').innerHTML = j.referrals.length ? j.referrals.map(function(r){
@@ -5865,7 +5870,7 @@ window.Push = (function(){
   });
   $('#adSave').addEventListener('click', function(){
     var b = this; b.disabled = true;
-    post({ action:'details', name:$('#adName').value, handle:$('#adHandle').value }).then(function(j){ b.disabled = false; if (!j.ok) return say($('#adMsg'), j.error || 'Couldn’t save.', true); say($('#adMsg'), ''); toast('Saved'); load(); });
+    post({ action:'details', name:$('#adName').value, pay:$('#adPay').value, handle:$('#adHandle').value }).then(function(j){ b.disabled = false; if (!j.ok) return say($('#adMsg'), j.error || 'Couldn’t save.', true); say($('#adMsg'), ''); toast('Saved'); load(); });
   });
   $('#afOut').addEventListener('click', function(){ post({ action:'logout' }).then(function(){ toast('Signed out'); load(); }); });
 
