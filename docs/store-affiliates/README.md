@@ -114,3 +114,20 @@ Joseph: "I don't see the affiliates link in appplanet dashboard to track affilia
 - Both sections moved there from Creators → Store, which now links to the new tab. Approve / stop / pay buttons return to
   the Affiliates tab. Today's "Needs you" links point to it. Diff: `affiliates-tab.diff`.
 - Backups: site-backups/apportal-{admin,lib,creators,creator-store,today}-2026-12-08-before-affiliates-tab.php.
+
+## One affiliate account on every site (2026-12-08)
+Joseph: "when affiliate signup it enrolls them in all programs across all sites so they don't have to register for each
+separately"; "show that message to them so they will know"; "If they try the system tells them that their already registered
+and it's the same link across all sites."
+- Store affiliates (Dog Lovers / Cat Lovers) and ClipNow affiliates share one account per email and ONE code (MAYA42 on the
+  stores = maya42 on ClipNow). New codes are checked free on both sites.
+- Store sign-up (appplanetusa.com/affiliate/) also creates the ClipNow account at once (`af_cn_join`, under ClipNow's lock).
+  ClipNow join also creates the store account, waiting for approval (`cn_store_join` in clipper/admin/lib.php, using the
+  store's own lock + temp file + rename). Existing ClipNow affiliates get an "Add the stores to my account" button.
+- Signing up again anywhere says "You're already registered" (one account, same code and links on every site) and emails the
+  page or sign-in link; the store form no longer opens a private page from a typed email.
+- Both sign-up forms, both terms, the store private page and the ClipNow dashboard ("One account, every site") say so.
+  Saving payout details on ClipNow updates the store account too.
+- School fundraisers and Card Studio partners stay separate (groups / paid members).
+- Diff: `one-account.diff`. Backups: site-backups/apportal-affiliate-lib-2026-12-08-before-one-account.php,
+  clipnow-*-2026-12-08-before-one-account, data-clipnow-data-affiliates.json-2026-12-08-before-one-account.

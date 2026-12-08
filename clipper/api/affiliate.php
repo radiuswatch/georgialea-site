@@ -7,6 +7,7 @@
 // GET                      → the signed-in affiliate's dashboard
 // POST action=join         → {email, name, agree}: creates the account if new, emails a sign-in link
 // POST action=details      → {name, pay, handle}: name, payout method (Apple Pay or Zelle) and its phone or email
+// POST action=add_store    → {agree}: add the App Planet USA Dog Lovers / Cat Lovers store program to the same account
 // POST action=logout
 declare(strict_types=1);
 require __DIR__ . '/../admin/lib.php';
@@ -48,7 +49,8 @@ try {
       'monthly_payments' => count(array_filter($r['renewals'] ?? [], fn($x) => $x['status'] === 'earned')), 'payable_at' => $r['payable_at'], 'why' => $r['why'] ?? ''], $s['list']);   // every referral, not only the latest (2026-12-08)
     unset($s['list']);
     $disc = ['code' => '', 'used' => false]; try { $disc = cn_aff_own_promo($a); } catch (Throwable $e) {}
-    cn_json_out(['ok' => true, 'me' => ['name' => $a['name'], 'email' => $a['email'], 'code' => $a['code'], 'handle' => $a['handle'],
+    $store = null; try { $store = cn_store_view($a['email']); } catch (Throwable $e) {}   // the same account on the stores (2026-12-08)
+    cn_json_out(['ok' => true, 'store' => $store, 'me' => ['name' => $a['name'], 'email' => $a['email'], 'code' => $a['code'], 'handle' => $a['handle'],
       'link' => CN_SITE . '/?ref=' . $a['code'], 'clicks' => (int)($a['clicks'] ?? 0)], 'stats' => $s, 'referrals' => $list,
       'rate' => CN_AFF_RATE, 'hold_days' => CN_AFF_HOLD_DAYS, 'discount' => $disc,
       'bonus' => cn_aff_bonus_on(time()), 'bonus_until' => 'January 31, 2027',
@@ -64,13 +66,19 @@ try {
     $name = mb_substr(trim(preg_replace('/\s+/u', ' ', (string)($in['name'] ?? ''))), 0, 60);
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) cn_json_out(['ok' => false, 'error' => 'Enter a valid email address.'], 422);
     $exists = isset(cn_affs()['emails'][$email]);
-    if (!$exists && empty($in['agree'])) cn_json_out(['ok' => false, 'error' => 'Please agree to the affiliate terms.'], 422);
+    $st = cn_store_aff($email);   // one account on every site (2026-12-08): already a store affiliate counts as registered
+    if (!$exists && !$st && empty($in['agree'])) cn_json_out(['ok' => false, 'error' => 'Please agree to the affiliate terms.'], 422);
+    if (!$exists && $name === '') $name = (string)($st['name'] ?? '');
     if (!$exists && $name === '') cn_json_out(['ok' => false, 'error' => 'Add your name.'], 422);
     if (!cn_rate_ok('afflogin:' . $email, 5) || !cn_rate_ok('affloginip:' . ($_SERVER['REMOTE_ADDR'] ?? ''), 20)) cn_json_out(['ok' => false, 'error' => 'Too many tries. Wait 15 minutes.'], 429);
-    $a = $exists ? cn_affs()['by_id'][cn_affs()['emails'][$email]] : cn_aff_join($email, $name);
+    $a = $exists ? cn_affs()['by_id'][cn_affs()['emails'][$email]] : cn_aff_join($email, $name, $st ? strtolower((string)$st['code']) : '');
     if ($a['status'] !== 'active') cn_json_out(['ok' => false, 'error' => 'This affiliate account is closed. Contact us if you think that’s a mistake.'], 403);
+    $storeNew = false;
+    if (!$st && !empty($in['agree'])) { try { $storeNew = cn_store_join($a) !== ''; } catch (Throwable $e) {} }   // the same sign-up enrolls them in the stores
     $sent = cn_aff_send_link($a);
-    cn_json_out(['ok' => $sent, 'error' => $sent ? '' : 'We couldn’t send the email. Please try again.', 'new' => !$exists]);
+    // new: brand new everywhere · added: was a store affiliate, ClipNow added to the same account · already: had a ClipNow account
+    cn_json_out(['ok' => $sent, 'error' => $sent ? '' : 'We couldn’t send the email. Please try again.', 'new' => !$exists,
+      'kind' => $exists ? 'already' : ($st ? 'added' : 'new'), 'store_new' => $storeNew]);
   }
 
   $a = cn_aff_current();
@@ -89,7 +97,13 @@ try {
       $handle = $pay . ': ' . $handle;
     }
     cn_locked('affiliates.json', function (&$d) use ($a, $name, $handle) { $d['by_id'][$a['id']]['name'] = $name; $d['by_id'][$a['id']]['handle'] = $handle; });
+    try { cn_store_set_pay($a['email'], $handle); } catch (Throwable $e) {}   // the store side of the same account pays to the same place
     cn_json_out(['ok' => true]);
+  }
+  if ($act === 'add_store') {   // older ClipNow affiliates: add the Dog Lovers / Cat Lovers stores to the same account (2026-12-08)
+    if (empty($in['agree'])) cn_json_out(['ok' => false, 'error' => 'Please agree to the store affiliate terms.'], 422);
+    $c = ''; try { $c = cn_store_join($a); } catch (Throwable $e) {}
+    cn_json_out(['ok' => $c !== '', 'error' => $c !== '' ? '' : 'Couldn’t add the stores right now. Please try again.']);
   }
   if ($act === 'logout') { cn_aff_end_session(); cn_json_out(['ok' => true]); }
   cn_json_out(['ok' => false, 'error' => 'Unknown action.'], 400);

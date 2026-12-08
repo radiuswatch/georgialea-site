@@ -1900,13 +1900,15 @@ function cn_affs(): array { $d = cn_read('affiliates.json', []); return $d + ['b
 function cn_refs(): array { return cn_read('referrals.json', []); }
 
 /** Find or create an affiliate for this email. */
-function cn_aff_join(string $email, string $name): array {
+function cn_aff_join(string $email, string $name, string $want = ''): array {
   $email = strtolower(trim($email));
-  return cn_locked('affiliates.json', function (&$d) use ($email, $name) {
+  $S = cn_store_affs();   // one code on every site (2026-12-08): a new code must be free in the store program too
+  return cn_locked('affiliates.json', function (&$d) use ($email, $name, $want, $S) {
     $d += ['by_id' => [], 'codes' => [], 'emails' => []];
     if (isset($d['emails'][$email])) return $d['by_id'][$d['emails'][$email]];
-    $base = substr(preg_replace('/[^a-z0-9]/', '', strtolower($name !== '' ? $name : explode('@', $email)[0])), 0, 14) ?: 'clip';
-    do { $code = $base . random_int(10, 999); } while (isset($d['codes'][$code]));
+    $base = substr(preg_replace('/[^a-z0-9]/', '', strtolower($name !== '' ? $name : explode('@', $email)[0])), 0, 13) ?: 'clip';
+    if (preg_match('/^[a-z0-9]{4,16}$/', $want) && !isset($d['codes'][$want])) $code = $want;   // their store code
+    else do { $code = $base . random_int(10, 999); } while (isset($d['codes'][$code]) || isset($S[strtoupper($code)]));
     $id = 'a' . bin2hex(random_bytes(6));
     $d['by_id'][$id] = ['id' => $id, 'email' => $email, 'name' => $name, 'code' => $code, 'handle' => '', 'created' => time(), 'status' => 'active', 'clicks' => 0, 'paid_cents' => 0, 'payouts' => []];
     $d['codes'][$code] = $id; $d['emails'][$email] = $id;
@@ -2517,4 +2519,70 @@ function cn_aff_admin_sales(array $s): string {
     $o .= '<tr><td class="num">' . e(date('M j, Y', (int)$r['created'])) . '</td><td>' . e(($r['email'] ?? '') ?: ($r['who'] ?? '')) . '</td><td>' . e($r['plan'] ?? '') . '</td><td class="num">' . $sale . '</td><td class="num">' . $com . '</td><td>' . $status . '</td></tr>';
   }
   return $o . '</tbody></table></details>';
+}
+
+
+/* ---------- One affiliate account across all sites (Joseph, 2026-12-08) ----------
+ * "when affiliate signup it enrolls them in all programs across all sites so they don't have to register for each separately";
+ * "If they try the system tells them that their already registered and it's the same link across all sites".
+ * ClipNow affiliates and the App Planet USA Dog Lovers / Cat Lovers store affiliates share one account per email and ONE code
+ * (maya42 here, MAYA42 there). Joining here also creates the store account (waiting for the owner's approval, like every store
+ * sign-up); the store's sign-up page does the same for ClipNow (portal/affiliate-lib.php af_cn_join). The store data is
+ * portal-data/affiliates.json, written with the store's own lock (<file>.lock) and a temp file + rename, exactly like its store_update(). */
+const CN_STORE_SITE = 'https://appplanetusa.com';
+function cn_store_file(): string { return (getenv('CLIPNOW_PORTAL_DATA') ?: CN_HOME . '/portal-data') . '/affiliates.json'; }
+function cn_store_affs(): array { $f = cn_store_file(); $d = is_file($f) ? json_decode((string)@file_get_contents($f), true) : null; return (array)(is_array($d) ? ($d['list'] ?? []) : []); }
+/** The store affiliate account for this email (not rejected ones), or null. */
+function cn_store_aff(string $email): ?array {
+  $email = strtolower($email);
+  foreach (cn_store_affs() as $x) if (($x['email'] ?? '') === $email && ($x['status'] ?? '') !== 'rejected') return $x;
+  return null;
+}
+function cn_store_update(callable $fn) {
+  $f = cn_store_file(); if (!is_dir(dirname($f))) return null;
+  $lk = fopen("$f.lock", 'c'); if (!$lk) return null;
+  flock($lk, LOCK_EX);
+  try {
+    $raw = is_file($f) ? (string)file_get_contents($f) : '';
+    $d = trim($raw) === '' ? [] : json_decode($raw, true);
+    if (!is_array($d)) return null;   // can't read it: change nothing
+    $ret = $fn($d);
+    $json = json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    $tmp = "$f.tmp-" . getmypid();
+    if ($json === false || @file_put_contents($tmp, $json) !== strlen($json)) { @unlink($tmp); return null; }
+    @chmod($tmp, 0640);
+    if (!@rename($tmp, $f)) { @unlink($tmp); return null; }
+    return $ret;
+  } finally { flock($lk, LOCK_UN); fclose($lk); }
+}
+/** Store payout fields from a ClipNow handle ("Apple Pay: …" / "Zelle: …"). */
+function cn_store_pay(string $handle): array {
+  return preg_match('/^(Apple Pay|Zelle): (.+)$/', $handle, $m) ? [$m[1] === 'Apple Pay' ? 'applepay' : 'zelle', $m[2]] : ['', ''];
+}
+/** Enroll a ClipNow affiliate in the store program with the same code (waiting for approval). Returns the store code or ''. */
+function cn_store_join(array $a): string {
+  [$pay, $to] = cn_store_pay((string)($a['handle'] ?? ''));
+  return (string)cn_store_update(function (&$d) use ($a, $pay, $to) {
+    $d['list'] = $d['list'] ?? [];
+    foreach ($d['list'] as $c => $x) if (($x['email'] ?? '') === $a['email'] && ($x['status'] ?? '') !== 'rejected') return $c;
+    $c = strtoupper((string)$a['code']);
+    if (!preg_match('/^[A-Z0-9]{4,16}$/', $c) || isset($d['list'][$c])) { $b = substr(preg_replace('/[^A-Z0-9]/', '', $c), 0, 10) ?: 'PAL'; do { $c = $b . random_int(10, 999); } while (isset($d['list'][$c])); }
+    $d['list'][$c] = ['code' => $c, 'name' => (string)$a['name'], 'email' => (string)$a['email'], 'phone' => '', 'pay' => $pay, 'pay_to' => $to, 'where' => '',
+      'status' => 'pending', 'token' => bin2hex(random_bytes(16)), 'created' => date('c'), 'approved' => '', 'payouts' => [], 'from' => 'clipnow',
+      'log' => [['at' => date('c'), 'what' => 'signed up on ClipNow (one account on every site)']]];
+    return $c;
+  });
+}
+/** Keep the store payout in step when the affiliate saves it on their ClipNow dashboard. */
+function cn_store_set_pay(string $email, string $handle): void {
+  [$pay, $to] = cn_store_pay($handle); if ($pay === '') return;
+  cn_store_update(function (&$d) use ($email, $pay, $to) {
+    foreach (($d['list'] ?? []) as $c => $x) if (($x['email'] ?? '') === $email && ($x['status'] ?? '') !== 'rejected') { $d['list'][$c]['pay'] = $pay; $d['list'][$c]['pay_to'] = $to; }
+  });
+}
+/** What the ClipNow dashboard shows about the store side of the same account. */
+function cn_store_view(string $email): ?array {
+  $x = cn_store_aff($email); if (!$x) return null;
+  return ['status' => $x['status'], 'code' => $x['code'], 'page' => CN_STORE_SITE . '/portal/affiliate.php?t=' . $x['token'],
+    'links' => $x['status'] === 'live' ? [['Dog Lovers', CN_STORE_SITE . '/doglovers/store/?a=' . $x['code']], ['Cat Lovers', CN_STORE_SITE . '/catlovers/store/?a=' . $x['code']]] : []];
 }

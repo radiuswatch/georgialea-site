@@ -1424,11 +1424,12 @@
           <div class="field"><label for="ajName">Your name</label><input type="text" id="ajName" maxlength="60" autocomplete="name"></div>
           <div class="field"><label for="ajEmail">Email</label><input type="email" id="ajEmail" maxlength="120" autocomplete="email" inputmode="email"></div>
         </div>
-        <label class="af-agree"><input type="checkbox" id="ajAgree"> I agree to the <a href="terms.html#affiliates" target="_blank">affiliate terms</a></label>
+        <label class="af-agree"><input type="checkbox" id="ajAgree"> I agree to the <a href="terms.html#affiliates" target="_blank">affiliate terms</a> and the <a href="https://appplanetusa.com/affiliate/" target="_blank" rel="noopener">store affiliate terms</a></label>
       </div>
+      <p class="cp-fine" style="margin:10px 0 0"><b>One sign-up, every site.</b> Joining also makes you an affiliate of the App Planet USA <b>Dog Lovers</b> and <b>Cat Lovers</b> stores (50% of every store sale). You get one code that works on all three. Already signed up on any of them? Just enter the same email: you don’t need to register again.</p>
       <div class="cp-acts" style="margin-top:12px"><button class="btn btn-green" type="button" id="ajGo">Email me my sign-in link</button></div>
       <p class="cp-msg" id="ajMsg"></p>
-      <p class="cp-fine">Already an affiliate? Just enter your email and we’ll send a new sign-in link.</p>
+      <p class="cp-fine">Already an affiliate here or on the stores? Just enter your email and we’ll send a sign-in link.</p>
     </div>
 
     <div id="afDash" hidden>
@@ -1436,6 +1437,10 @@
         <h4>Your affiliate link</h4>
         <div class="cp-acts"><input type="text" id="afLink" readonly style="flex:1;min-width:220px"><button class="btn btn-green btn-sm" type="button" id="afCopy">Copy link</button></div>
         <p class="cp-fine" style="margin:8px 0 0">Tip: any ClipNow page works too. Add <b id="afSuffix"></b> to the end of the address.</p>
+      </div>
+      <div class="cp-box" id="afAll">
+        <h4>One account, every site</h4>
+        <div id="afAllBody"></div>
       </div>
       <div class="cp-stats" id="afStats"></div>
       <div class="cp-box" id="afDisc" hidden>
@@ -5826,6 +5831,18 @@ window.Push = (function(){
       $('#afJoin').hidden = true; $('#afDash').hidden = false;
       var me = j.me, s = j.stats;
       $('#afLink').value = me.link; $('#afSuffix').textContent = '?ref=' + me.code; promo(me.link);
+      // One account on every site (2026-12-08): the stores use the same code
+      var st = j.store, ab = '<p class="cp-fine" style="margin:0 0 10px">You only register once. Your code <b>' + esc(me.code) + '</b> works on ClipNow and on the App Planet USA Dog Lovers and Cat Lovers stores (50% of every store sale).</p>';
+      if (!st) ab += '<p class="cp-fine" style="margin:0 0 10px">Your account doesn’t include the stores yet.</p><label class="af-agree"><input type="checkbox" id="afStAgree"> I agree to the <a href="https://appplanetusa.com/affiliate/" target="_blank" rel="noopener">store affiliate terms</a></label><div class="cp-acts" style="margin-top:10px"><button class="btn btn-green btn-sm" type="button" id="afStAdd">Add the stores to my account</button></div><p class="cp-msg" id="afStMsg"></p>';
+      else if (st.status === 'pending') ab += '<p class="cp-fine" style="margin:0">Stores: <b>waiting for approval</b> (usually within one business day). We’ll email you your store links. <a href="' + esc(st.page) + '" target="_blank" rel="noopener">Your store page</a></p>';
+      else if (st.status === 'live') ab += st.links.map(function(l){ return '<div class="cp-acts" style="margin-top:6px"><span style="min-width:90px">' + esc(l[0]) + '</span><input type="text" readonly value="' + esc(l[1]) + '" style="flex:1;min-width:200px"></div>'; }).join('')
+        + '<p class="cp-fine" style="margin:8px 0 0">Store sales and weekly payouts are on <a href="' + esc(st.page) + '" target="_blank" rel="noopener">your store page</a>.</p>';
+      else ab += '<p class="cp-fine" style="margin:0">Stores: your store affiliate account is stopped. <a href="' + esc(st.page) + '" target="_blank" rel="noopener">Your store page</a></p>';
+      $('#afAllBody').innerHTML = ab;
+      if (!st) $('#afStAdd').addEventListener('click', function(){
+        var b = this; b.disabled = true;
+        post({ action:'add_store', agree:$('#afStAgree').checked }).then(function(r){ b.disabled = false; if (!r.ok) return say($('#afStMsg'), r.error || 'Couldn’t add the stores.', true); toast('Stores added'); load(); });
+      });
       // affiliate's own 50%-off-first-payment code (2026-11-27)
       var dc = j.discount || {};
       $('#afDisc').hidden = !dc.code;
@@ -5861,7 +5878,10 @@ window.Push = (function(){
     post({ action:'join', name:$('#ajName').value, email:$('#ajEmail').value, agree:$('#ajAgree').checked }).then(function(j){
       b.disabled = false;
       if (!j.ok) return say(msg, j.error || 'Something went wrong.', true);
-      say(msg, (j.new ? 'Welcome! ' : '') + 'Check your email for your sign-in link (and your spam folder). It works for ' + 20 + ' minutes.');
+      var check = ' Check your email for your sign-in link (and your spam folder). It works for 20 minutes.', same = ' Your code and links are the same on ClipNow and the Dog Lovers and Cat Lovers stores.';
+      if (j.kind === 'already') say(msg, 'You’re already registered, so there’s nothing more to sign up for.' + same + (j.store_new ? ' We also added the two stores to your account: store sales count once we approve it (usually within one business day).' : '') + check);
+      else if (j.kind === 'added') say(msg, 'You’re already registered as a store affiliate, so we added ClipNow to the same account.' + same + check);
+      else say(msg, 'Welcome! One sign-up covers ClipNow and the Dog Lovers and Cat Lovers stores, with one code on every site. Store sales count once we approve your store account (usually within one business day).' + check);
     });
   });
   $('#afCopy').addEventListener('click', function(){
