@@ -2,6 +2,7 @@
 // Affiliate program API (open to anyone with an email).
 //
 // GET  ?t=<token>          → sign-in link from the email: signs in and opens /affiliates
+// GET  ?check=<code>      → {ok}: is it a working affiliate code? (the "Have a code?" step before checkout)
 // GET  ?click=<code>       → count a visit through an affiliate link (the site calls this once)
 // GET                      → the signed-in affiliate's dashboard
 // POST action=join         → {email, name, agree}: creates the account if new, emails a sign-in link
@@ -17,6 +18,14 @@ try {
     if ($id) cn_aff_start_session($id);
     header('Location: ' . CN_SITE . '/affiliates' . ($id ? '?aff=ok' : '?aff=expired'), true, 303);
     exit;
+  }
+  // "Have a code?" step before checkout (Joseph, 2026-12-08): is this a working affiliate code? Says only yes or no.
+  if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['check'])) {
+    $code = strtolower(trim((string)$_GET['check'])); $ip = (string)($_SERVER['REMOTE_ADDR'] ?? ''); $ok = false;
+    if (preg_match('/^[a-z0-9_-]{3,40}$/', $code) && cn_rate_ok('affcheck:' . $ip, 30)) {
+      $affs = cn_affs(); $id = $affs['codes'][$code] ?? ''; $ok = $id !== '' && (($affs['by_id'][$id]['status'] ?? '') === 'active');
+    }
+    cn_json_out(['ok' => $ok, 'code' => $ok ? $code : '']);
   }
   if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['click'])) {
     $code = strtolower((string)$_GET['click']);

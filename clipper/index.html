@@ -1744,6 +1744,24 @@
     </div>
   </div>
 </div>
+<!-- "Have a code?" before checkout (Joseph, 2026-12-08: "Add the code box to ClipNow checkout too"): an affiliate's code credits them
+     even when the customer never tapped their link. Stripe can't show our own fields, so the step comes right before it. -->
+<div class="modal sheet" id="codeModal" style="z-index:80" role="dialog" aria-modal="true" aria-labelledby="cdTitle">
+  <div class="modal-box contact-box">
+    <div class="ct-head">
+      <div>
+        <h3 id="cdTitle">Referred by someone?</h3>
+        <p>Type their affiliate code (optional). It doesn't change your price. Have a discount code? You'll enter it on the next page.</p>
+      </div>
+      <button type="button" class="ct-x" id="cdClose" aria-label="Close">×</button>
+    </div>
+    <form id="codeForm" novalidate>
+      <div class="field"><label for="cdCode">Affiliate code</label><input type="text" id="cdCode" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Leave empty if you don't have one"></div>
+      <p class="ct-err" id="cdMsg" role="alert"></p>
+      <button class="btn btn-green" type="submit" id="cdGo">Continue to checkout →</button>
+    </form>
+  </div>
+</div>
 <div class="app-banner" id="appBanner" role="region" aria-label="Get the ClipNow app" hidden>
   <img src="icon-192.png" alt="">
   <div><b>Get the ClipNow app</b><span>One tap from your home screen, full screen.</span></div>
@@ -4664,9 +4682,44 @@ function withRef(url){
   if (!/^[a-z0-9_-]{3,40}$/i.test(ref)) return url;
   return url + (url.indexOf('?') > -1 ? '&' : '?') + 'client_reference_id=' + encodeURIComponent('aff_' + ref);
 }
+/** "Referred by someone?" step before every plan checkout (2026-12-08). Prefilled with the code from a link; a typed code is checked,
+ *  then saved exactly like tapping that affiliate's link (cn_ref), so withRef() adds it to the checkout. Empty = no code. */
+var codeNext = null;
+function askCode(next){
+  var ref = ''; try { ref = localStorage.getItem('cn_ref') || ''; if (Date.now() - (+localStorage.getItem('cn_ref_t') || 0) > 60 * 864e5) ref = ''; } catch(e){}
+  codeNext = next; $('#cdCode').value = ref; $('#cdMsg').textContent = ''; $('#cdMsg').style.color = ''; $('#cdGo').disabled = false;
+  $('#codeModal').classList.add('on'); setTimeout(function(){ $('#cdCode').focus(); }, 60);
+}
+function closeCode(){ $('#codeModal').classList.remove('on'); }
+function checkCode(code, retry){
+  return fetch('api/affiliate.php?check=' + encodeURIComponent(code), { credentials:'same-origin' }).then(function(r){ return r.text(); }).then(function(t){
+    var m = !retry && t.match(/document\.cookie\s*=\s*"(humans_\d+=[^";]*)/);   // Bluehost cookie check: set it and ask again
+    if (m){ document.cookie = m[1] + '; path=/'; return checkCode(code, true); }
+    return JSON.parse(t);
+  });
+}
+$('#cdClose').addEventListener('click', closeCode);
+$('#codeModal').addEventListener('click', function(e){ if (e.target === this) closeCode(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && $('#codeModal').classList.contains('on')) closeCode(); });
+$('#codeForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var code = $('#cdCode').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, ''), go = function(){ closeCode(); var n = codeNext; codeNext = null; if (n) n(); };
+  if (!code){ go(); return; }
+  $('#cdGo').disabled = true; $('#cdMsg').style.color = ''; $('#cdMsg').textContent = 'Checking…';
+  checkCode(code, false).then(function(j){
+    if (!j.ok){ $('#cdGo').disabled = false; $('#cdMsg').textContent = 'That code wasn’t found. Check it, or clear the box to continue without one.'; return; }
+    try { localStorage.setItem('cn_ref', j.code); localStorage.setItem('cn_ref_t', String(Date.now())); } catch(e){}
+    $('#cdMsg').style.color = 'var(--green)'; $('#cdMsg').textContent = '✓ Code ' + j.code + ' applied.'; setTimeout(go, 600);
+  }, function(){ $('#cdGo').disabled = false; $('#cdMsg').textContent = 'Couldn’t check the code right now. Try again, or clear the box to continue.'; });
+});
 $$('[data-plan]').forEach(function(a){
   a.addEventListener('click', function(e){
     e.preventDefault();
+    askCode(function(){ startPlan(a); });
+  });
+});
+function startPlan(a){
+  {
     if (a.dataset.plan === 'corporate'){
       // The Corporate checkout link is created from the admin portal and served by the site.
       // Bluehost may answer a first .php request with a "humans_NNNN" cookie page: set the cookie and ask again.
@@ -4689,8 +4742,8 @@ $$('[data-plan]').forEach(function(a){
       var label = a.dataset.plan.charAt(0).toUpperCase() + a.dataset.plan.slice(1) + ' (' + (bill==='m'?'monthly':'yearly') + ')';
       openContact('Start a free trial', label, 'I’d like to start the 7-day free trial of the ' + label + ' plan.');
     }
-  });
-});
+  }
+}
 
 /* ---------- Scheduling how-to video: plays when opened, stops when closed ---------- */
 (function(){

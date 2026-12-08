@@ -68,3 +68,15 @@ Diff: `code-box.diff`. New functions in `affiliate-lib.php`: `af_code_lookup`, `
 Backups: `site-backups/apportal-*-2026-12-08-before-code-box.php`. Tested locally (good, bad and empty code; fundraiser code replacing an
 affiliate code; the code reaching checkout metadata) and on the live stores (the box opens, a bad code is refused, Cancel closes it).
 No real purchase made yet.
+
+## ClipNow: "Referred by someone?" code box (2026-12-08)
+Joseph: "Add the code box to ClipNow checkout too".
+- Every plan button on clipnow.vip, Corporate included, opens a short step before Stripe: "Referred by someone? Type their affiliate code (optional)".
+- The code is prefilled from the affiliate link if there was one. Discount codes still go on Stripe's page.
+- `api/affiliate.php?check=CODE` answers only whether the code is a working affiliate code (30 checks per visitor every 15 minutes).
+- A working code is saved exactly like tapping that affiliate's link (`cn_ref`, 60 days), so the checkout carries `client_reference_id=aff_CODE`.
+  The 10-minute sync then credits the affiliate as usual. One referral per customer and no self-referrals still apply.
+- App Planet partners' `pt…` codes work too.
+- Unknown or disabled codes are refused. An empty box goes to checkout with no code.
+- Tested locally and on the live site. Zuri's code, typed in mixed case, reached the checkout link (stopped before Stripe).
+  sw.js v62. Backups: `site-backups/clipnow-*-2026-12-08-before-code-box.*`.
