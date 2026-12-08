@@ -204,7 +204,7 @@ function af_admin_html(callable $f, callable $hid): string {
       . $f('cr_st_af', ' onsubmit="return confirm(\'Reject this affiliate and tell them?\')"') . $hid('code', $c) . $hid('do', 'reject') . '<button class="pill danger" type="submit">Reject</button></form>';
     elseif ($x['status'] === 'live') $o .= $f('cr_st_af', ' onsubmit="return confirm(\'Stop this affiliate? New sales stop counting; what they earned is still owed.\')"') . $hid('code', $c) . $hid('do', 'stop') . '<button class="pill danger" type="submit">Stop</button></form>';
     elseif ($x['status'] === 'stopped') $o .= $f('cr_st_af') . $hid('code', $c) . $hid('do', 'restart') . '<button class="pill" type="submit">Turn back on</button></form>';
-    if ($x['status'] !== 'pending' && $x['status'] !== 'rejected') $o .= ' ' . $f('cr_st_af') . $hid('code', $c) . $hid('do', 'pay') . '<input name="amount" inputmode="decimal" placeholder="Amount paid" value="' . ($T['owed'] > 0 ? h(number_format($T['owed'], 2, '.', '')) : '') . '" style="width:120px"> <input name="note" placeholder="Apple Pay or Zelle" style="width:160px"> <button class="pill" type="submit">Record payment</button></form>';
+    if ($x['status'] !== 'pending' && $x['status'] !== 'rejected') $o .= ' ' . $f('cr_st_af') . $hid('code', $c) . $hid('do', 'pay') . '<input name="amount" inputmode="decimal" placeholder="Amount paid" value="' . ($T['owed'] > 0 ? h(number_format($T['owed'], 2, '.', '')) : '') . '" style="width:120px"> ' . '<select name="note" aria-label="Paid by" style="width:auto">' . implode('', array_map(fn($m) => '<option' . ($m === (AF_PAY[$x['pay']] ?? '') ? ' selected' : '') . '>' . $m . '</option>', ['Apple Pay', 'Zelle'])) . '</select>' . ' <button class="pill" type="submit">Record payment</button></form>';
     $o .= '</div></div>';
   }
   return $o . '</section>';
@@ -231,7 +231,7 @@ function af_admin_post(): array {
   if ($do === 'restart' && $x['status'] === 'stopped') { $log('live', 'turned back on by admin'); return ['Turned back on.', 'store', '']; }
   if ($do === 'pay') {
     $amt = round((float)preg_replace('/[^0-9.]/', '', (string)($_POST['amount'] ?? '')), 2); if ($amt <= 0) return ['Enter the amount you paid.', 'store', ''];
-    store_update('affiliates', function (&$d) use ($c, $amt) { $d['list'][$c]['payouts'][] = ['at' => date('c'), 'amount' => $amt, 'note' => clean($_POST['note'] ?? '', 80)]; });
+    store_update('affiliates', function (&$d) use ($c, $amt) { $d['list'][$c]['payouts'][] = ['at' => date('c'), 'amount' => $amt, 'note' => in_array($_POST['note'] ?? '', ['Apple Pay', 'Zelle'], true) ? $_POST['note'] : 'Zelle']; });
     return ['Recorded a payment of ' . money($amt) . ' to ' . $x['name'] . '.', 'store', ''];
   }
   return ['Nothing changed.', 'store', ''];
