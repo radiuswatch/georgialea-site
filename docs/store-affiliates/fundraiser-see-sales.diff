@@ -1,15 +1,20 @@
 --- a/portal/fundraiser-lib.php
 +++ b/portal/fundraiser-lib.php
-@@ -243,7 +243,8 @@
+@@ -243,11 +243,12 @@
        . '<br><small>Code ' . h($c) . ' · ' . h($x['contact']) . ', ' . h($x['email']) . ($x['phone'] ? ', ' . h($x['phone']) : '') . ' · goal ' . h(money($x['goal']))
        . ' · ' . ($x['start'] ? h($x['start']) . ' to ' . h($x['end']) : 'length: ' . h($x['days'] ? FR_LENGTHS[$x['days']] : 'until ' . $x['end_pick'])) . '</small>'
        . ($x['pay_to'] ? '<br><small>Pay to: ' . h($x['pay_to']) . '</small>' : '') . ($x['about'] ? '<br><small>About: ' . h($x['about']) . '</small>' : '')
 -      . '<p style="margin:6px 0">' . $T['count'] . ' sales · ' . h(money($T['sum'])) . ' total · their 50%: <b>' . h(money($T['share'])) . '</b> · paid ' . h(money($T['paid'])) . ' · <b>owed ' . h(money($T['owed'])) . '</b></p>';
-+      . '<p style="margin:6px 0">' . $T['count'] . ($T['count'] === 1 ? ' sale · ' : ' sales · ') . h(money($T['sum'])) . ' total · their 50%: <b>' . h(money($T['share'])) . '</b> · paid ' . h(money($T['paid'])) . ' · <b>owed ' . h(money($T['owed'])) . '</b></p>';
++      . '<p style="margin:6px 0">' . $T['count'] . ($T['count'] === 1 ? ' sale · ' : ' sales · ') . h(money($T['sum'])) . ' total · their 50%: <b>' . h(money($T['share'])) . '</b> · paid ' . h(money($T['paid'])) . ' · <b>' . (fr_today() > ($x['end'] ?: '9') || $x['status'] === 'stopped' ? 'owed ' : 'to pay after it ends: ') . h(money($T['owed'])) . '</b></p>';
 +    if ($T['sales']) $o .= fr_admin_sales($x, $T);   // "See sales" list (Joseph, 2026-12-08)
      if ($x['status'] !== 'pending') $o .= '<p style="margin:4px 0"><small>Share link: <a href="' . h(fr_link($x)) . '" target="_blank">' . h(fr_link($x)) . '</a> · <a href="' . h(fr_org_link($x)) . '" target="_blank">their private page</a></small></p>';
      if ($x['status'] === 'pending') $o .= $f('cr_st_fr') . $hid('code', $c) . $hid('do', 'approve') . '<button class="pill" type="submit">Approve and email them</button></form> '
        . $f('cr_st_fr', ' onsubmit="return confirm(\'Reject this fundraiser and tell them?\')"') . $hid('code', $c) . $hid('do', 'reject') . '<button class="pill danger" type="submit">Reject</button></form>';
+-    elseif ($x['status'] === 'live') $o .= $f('cr_st_fr', ' onsubmit="return confirm(\'Stop this fundraiser now? New sales stop counting.\')"') . $hid('code', $c) . $hid('do', 'stop') . '<button class="pill danger" type="submit">Stop now</button></form>';
++    elseif ($x['status'] === 'live' && fr_today() <= $x['end']) $o .= $f('cr_st_fr', ' onsubmit="return confirm(\'Stop this fundraiser now? New sales stop counting.\')"') . $hid('code', $c) . $hid('do', 'stop') . '<button class="pill danger" type="submit">Stop now</button></form>';
+     if ($x['status'] !== 'pending' && $x['status'] !== 'rejected') $o .= ' ' . $f('cr_st_fr') . $hid('code', $c) . $hid('do', 'pay') . '<input name="amount" inputmode="decimal" placeholder="Amount paid" style="width:120px"> <input name="note" placeholder="Check #, PayPal…" style="width:160px"> <button class="pill" type="submit">Record payment</button></form>';
+     $o .= '</div></div>';
+   }
 @@ -298,3 +299,18 @@
      . '<label>Your question<textarea name="msg" maxlength="2000" rows="4" required></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
      . '<button class="btn" type="submit" style="margin-top:14px">Send</button><p class="small">Looking for something you bought? Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>.</p></form></section>';
