@@ -1,0 +1,231 @@
+<?php
+// Store affiliates (Joseph, 2026-12-08): "add a banner ... for both dog and cat stores for an affiliate that pays 50% on all sales that come
+// from their code on a weekly payout on all items in the store".
+// - Free sign-up at appplanetusa.com/affiliate/. Joseph approves each one in Admin → Creators → Store → Store affiliate earnings.
+// - The affiliate shares /doglovers/store/?a=CODE or /catlovers/store/?a=CODE (or any store page with ?a=CODE). The code is remembered
+//   for AF_DAYS days (cookie). Every purchase on those two stores in that time (single items, carts, personalized books, gifts) records
+//   the code, and 50% of what the customer paid goes to the affiliate.
+// - One code per sale: a school/team fundraiser link and an affiliate link replace each other (the last link the buyer clicked wins), so a
+//   sale never pays two 50% shares. No commission when the buyer's email is the affiliate's own.
+// - Weekly payout: sales Monday to Sunday are paid by hand the following Friday. The admin lists what each affiliate is owed and
+//   records each payment. The affiliate's private page (portal/affiliate.php?t=TOKEN) shows links, sales and earnings (no buyer names or emails).
+// Data: portal-data/affiliates.json {list:{CODE:{...}}}. Sales: creator-sales.json, fields 'af' and 'af_amt' on each sale.
+require_once __DIR__ . '/creator-shop.php';
+require_once __DIR__ . '/creator-store.php';   // st_head / st_foot page layout
+
+const AF_STORES = ['doglovers', 'catlovers'];
+const AF_SHARE = 0.5;
+const AF_DAYS = 30;
+const AF_COOKIE = 'apu_af';
+const AF_PAY = ['paypal' => 'PayPal', 'cashapp' => 'Cash App', 'venmo' => 'Venmo', 'zelle' => 'Zelle', 'check' => 'Check by mail'];
+
+function af_data(): array { return store_read('affiliates') + ['list' => []]; }
+function af_get(string $code): ?array { return af_data()['list'][$code] ?? null; }
+function af_code_ok(string $c): string { $c = strtoupper(trim($c)); return preg_match('/^[A-Z0-9]{4,16}$/', $c) ? $c : ''; }
+function af_live(?array $a): bool { return $a && ($a['status'] ?? '') === 'live'; }
+function af_link(array $a, string $cid): string { return CS_SITE . '/' . $cid . '/store/?a=' . rawurlencode($a['code']); }
+function af_page_link(array $a): string { return CS_SITE . '/portal/affiliate.php?t=' . $a['token']; }
+/** Monday 00:00 of the week a time falls in (server time). */
+function af_week_start(int $t): int { return strtotime('monday this week', strtotime(date('Y-m-d', $t))); }
+
+/** Call on any Dog Lovers / Cat Lovers page before output: ?a=CODE remembers the affiliate for AF_DAYS days. */
+function af_track(string $cid = ''): ?array {
+  if ($cid !== '' && !in_array($cid, AF_STORES, true)) return null;
+  $q = af_code_ok((string)($_GET['a'] ?? ''));
+  if ($q !== '' && ($a = af_get($q)) && af_live($a)) {
+    if (!headers_sent()) {
+      setcookie(AF_COOKIE, $q, ['expires' => time() + AF_DAYS * 86400, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+      if (!empty($_COOKIE['apu_fr'])) setcookie('apu_fr', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);   // last link wins
+    }
+    $_COOKIE[AF_COOKIE] = $q; unset($_COOKIE['apu_fr']); return $a;
+  }
+  return af_current($cid);
+}
+function af_current(string $cid = ''): ?array {
+  if ($cid !== '' && !in_array($cid, AF_STORES, true)) return null;
+  $c = af_code_ok((string)($_COOKIE[AF_COOKIE] ?? '')); if ($c === '') return null;
+  $a = af_get($c); return af_live($a) ? $a : null;
+}
+/** Sale fields for a paid checkout: ['af' => CODE, 'af_amt' => 50%] or [] (no code, a fundraiser sale, or the affiliate buying for themselves). */
+function af_sale_fields(array $md, string $buyer, float $amount): array {
+  $c = af_code_ok((string)($md['af'] ?? '')); if ($c === '' || ($md['fr'] ?? '') !== '') return [];
+  $a = af_get($c); if (!$a || in_array($a['status'], ['pending', 'rejected'], true)) return [];
+  if ($buyer !== '' && norm_email($buyer) === $a['email']) return [];
+  return ['af' => $c, 'af_amt' => round($amount * AF_SHARE, 2)];
+}
+
+/** Earnings for one affiliate. 'owed' = earned in finished weeks minus paid; 'week' = this week so far (paid next Friday after it ends). */
+function af_totals(array $a, ?array $sales = null): array {
+  $sales = array_values(array_filter($sales ?? cs_sales()['sales'], fn($s) => ($s['af'] ?? '') === $a['code']));
+  usort($sales, fn($x, $y) => strcmp($y['date'], $x['date']));
+  $wk = af_week_start(time()); $earned = 0.0; $week = 0.0; $sum = 0.0;
+  foreach ($sales as $s) { $v = (float)($s['af_amt'] ?? 0); $earned += $v; $sum += (float)$s['amount']; if (strtotime($s['date']) >= $wk) $week += $v; }
+  $paid = round(array_sum(array_map(fn($p) => (float)$p['amount'], $a['payouts'] ?? [])), 2);
+  return ['sales' => $sales, 'count' => count($sales), 'sum' => round($sum, 2), 'earned' => round($earned, 2), 'week' => round($week, 2), 'paid' => $paid,
+    'owed' => max(0, round($earned - $week - $paid, 2))];
+}
+/** For the admin: affiliates waiting for approval, and the total owed for finished weeks. */
+function af_summary(): array {
+  $L = af_data()['list']; $S = cs_sales()['sales']; $owed = 0.0; $n = 0; $week = 0.0; $earned = 0.0; $paid = 0.0;
+  foreach ($L as $a) { if ($a['status'] === 'pending' || $a['status'] === 'rejected') continue; $T = af_totals($a, $S);
+    $owed += $T['owed']; $week += $T['week']; $earned += $T['earned']; $paid += $T['paid']; if ($T['owed'] > 0) $n++; }
+  return ['pending' => count(array_filter($L, fn($a) => $a['status'] === 'pending')), 'live' => count(array_filter($L, fn($a) => $a['status'] === 'live')),
+    'owed' => round($owed, 2), 'owed_n' => $n, 'week' => round($week, 2), 'earned' => round($earned, 2), 'paid' => round($paid, 2)];
+}
+
+/** The affiliate banner on the store pages, under the 30% ticker. */
+function af_banner(string $cid): string {
+  if (!in_array($cid, AF_STORES, true)) return '';
+  return '<style>.afban{display:flex;align-items:center;gap:10px 14px;margin:0 0 12px;padding:11px 16px;border-radius:18px;text-decoration:none;color:#fff;'
+    . 'background:linear-gradient(120deg,#0f7a4a,#13a35f 55%,#0f7a4a);background-size:200% 100%;animation:afbg 8s ease infinite;border:2px solid #ffd84a;box-shadow:0 6px 20px #0006}'
+    . '.afban .ai2{font-size:28px;line-height:1;flex:none}.afban .at{flex:1;min-width:0;line-height:1.3}.afban b{display:block;font:800 16.5px/1.2 Inter,sans-serif}.afban small{display:block;font-size:13px;opacity:.95;margin-top:2px}'
+    . '.afban .ag{flex:none;background:#ffd84a;color:#1a1300;font:800 14px Inter;padding:9px 14px;border-radius:99px;white-space:nowrap}.afban:hover .ag{transform:scale(1.05)}'
+    . '@keyframes afbg{0%,100%{background-position:0 0}50%{background-position:100% 0}}@media(max-width:520px){.afban{flex-wrap:wrap;padding:10px 12px}.afban b{font-size:15px}.afban .ag{width:100%;text-align:center}}'
+    . '@media(prefers-reduced-motion:reduce){.afban{animation:none}}</style>'
+    . '<a class="afban" href="/affiliate/"><span class="ai2" aria-hidden="true">💸</span><span class="at"><b>Become an affiliate: earn 50% of every sale from your link</b>'
+    . '<small>Every item in the store · paid weekly · free to join</small></span><span class="ag">Join free →</span></a>';
+}
+
+/** A new sign-up from the public form. Returns [ok, token or message]. */
+function af_signup(array $p): array {
+  if (!empty($p['website'])) return [false, 'Something went wrong. Please try again.'];   // honeypot
+  $name = clean($p['name'] ?? '', 80); $em = norm_email($p['email'] ?? ''); $how = isset(AF_PAY[$p['pay'] ?? '']) ? $p['pay'] : '';
+  $to = clean($p['pay_to'] ?? '', 120);
+  if ($name === '' || !$em) return [false, 'Please fill in your name and a valid email.'];
+  if ($how === '' || $to === '') return [false, 'Tell us how to pay you each week.'];
+  if (empty($p['ok_terms'])) return [false, 'Please tick the box to agree to the affiliate terms.'];
+  foreach (af_data()['list'] as $x) if ($x['email'] === $em && $x['status'] !== 'rejected') return [true, $x['token']];   // one account per email
+  $base = substr(preg_replace('/[^A-Z0-9]/', '', strtoupper($name)), 0, 8); if (strlen($base) < 3) $base = 'PAL';
+  $a = ['name' => $name, 'email' => $em, 'phone' => clean($p['phone'] ?? '', 30), 'pay' => $how, 'pay_to' => $to, 'where' => clean($p['where'] ?? '', 300),
+    'status' => 'pending', 'token' => new_id(16), 'created' => date('c'), 'approved' => '', 'payouts' => [], 'log' => [['at' => date('c'), 'what' => 'signed up']]];
+  $code = store_update('affiliates', function (&$d) use ($a, $base) {
+    $d['list'] = $d['list'] ?? [];
+    do { $c = $base . random_int(10, 99); } while (isset($d['list'][$c]));
+    $d['list'][$c] = ['code' => $c] + $a; return $c;
+  });
+  $a['code'] = $code;
+  @send_mail_text(PORTAL_NOTIFY, 'New store affiliate sign-up: ' . $name, "$name signed up as a Dog Lovers / Cat Lovers store affiliate.\n\nEmail: $em" . ($a['phone'] ? "\nPhone: " . $a['phone'] : '')
+    . "\nPaid by: " . AF_PAY[$how] . ' (' . $to . ')' . ($a['where'] ? "\nWhere they'll share: " . $a['where'] : '')
+    . "\n\nApprove or reject it here:\nhttps://appplanetusa.com/portal/admin.php?tab=creators&v=store#aff\n", $em);
+  @send_mail_text($em, 'We got your affiliate sign-up', "Hi $name,\n\nThanks for signing up as a Dog Lovers and Cat Lovers store affiliate. It's free.\n\n"
+    . "We review every sign-up by hand, usually within one business day. When you're approved we'll email you your links.\n\n"
+    . "Your private page (keep it to yourself):\n" . af_page_link($a) . "\n\nQuestions? Just reply to this email.\n\nApp Planet USA\n");
+  return [true, $a['token']];
+}
+
+// ------------------------------------------------------------------ pages
+/** appplanetusa.com/affiliate/ : how it works + the free sign-up form. */
+function af_public_page(): void {
+  $a = '#ffd84a'; $bg = '#10261b'; $err = '';
+  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+    require_once __DIR__ . '/ratelimit.php'; form_rate_guard('af-signup', 6);
+    [$ok, $r] = af_signup($_POST); if ($ok) { header('Location: /portal/affiliate.php?t=' . $r . '&new=1', true, 303); return; } $err = $r;
+  }
+  st_head('Become a Store Affiliate · Earn 50% · Free', 'Share the Dog Lovers and Cat Lovers stores and earn 50% of every sale from your link, on every item, paid weekly. Free to join.', CS_SITE . '/affiliate/', $a, $bg);
+  echo '<header class="top"><p class="ai">Free to join</p><h1>Earn 50% of every sale you send us</h1><p class="lead">Share the <b>Dog Lovers</b> and <b>Cat Lovers</b> stores with your followers, friends or customers. '
+    . 'You earn <b>50% of every purchase</b> made through your link: coloring books, posters and personalized books. Paid every week.</p></header>';
+  echo '<ol class="steps" style="max-width:620px;margin:22px auto"><li><b>Sign up below.</b> It\'s free.</li><li><b>We approve you</b>, usually within one business day, and email you your links.</li>'
+    . '<li><b>Share your links</b> anywhere: social posts, groups, your website, texts to friends. Your link is remembered for ' . AF_DAYS . ' days, so a sale still counts if they come back later.</li>'
+    . '<li><b>Get paid weekly.</b> Sales from Monday to Sunday are paid the following Friday. Your private page shows every sale and what you\'ve earned.</li></ol>';
+  echo '<form class="f" method="post">' . ($err ? '<p class="msg bad">' . h($err) . '</p>' : '')
+    . '<label>Your name<input name="name" maxlength="80" required value="' . h($_POST['name'] ?? '') . '"></label>'
+    . '<label>Your email<input type="email" name="email" maxlength="120" required value="' . h($_POST['email'] ?? '') . '"></label>'
+    . '<label>Phone (optional)<input name="phone" maxlength="30" value="' . h($_POST['phone'] ?? '') . '"></label>'
+    . '<label>How should we pay you?<select name="pay">' . implode('', array_map(fn($k, $v) => '<option value="' . $k . '"' . (($_POST['pay'] ?? '') === $k ? ' selected' : '') . '>' . h($v) . '</option>', array_keys(AF_PAY), AF_PAY)) . '</select></label>'
+    . '<label>Your PayPal / Cash App / Venmo / Zelle (or mailing address for checks)<input name="pay_to" maxlength="120" required value="' . h($_POST['pay_to'] ?? '') . '" placeholder="$cashtag, @venmo, email or phone"></label>'
+    . '<label>Where will you share your link? (optional)<textarea name="where" maxlength="300" rows="3" placeholder="Instagram @…, a Facebook group, my blog…">' . h($_POST['where'] ?? '') . '</textarea></label>'
+    . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+    . '<label class="ck"><input type="checkbox" name="ok_terms" value="1" required><span>I agree to the affiliate terms: I earn 50% of what customers pay for purchases made through my link within ' . AF_DAYS . ' days of clicking it, '
+    . 'paid weekly (sales Monday to Sunday are paid the following Friday). My own purchases and fundraiser sales don\'t count. I won\'t spam, make false claims or post my link where it isn\'t allowed, and I\'ll mention that I earn from my link. '
+    . 'App Planet USA can end the program or my account at any time, and pays what I\'ve already earned. Affiliates paid $600 or more in a year may be asked for a W-9 for tax reporting.</span></label>'
+    . '<button class="btn" type="submit" style="margin-top:16px">Sign up free</button></form>';
+  st_foot();
+}
+
+/** portal/affiliate.php?t=TOKEN : the affiliate's private page. */
+function af_private_page(): void {
+  header('X-Robots-Tag: noindex'); $t = (string)($_GET['t'] ?? ''); $x = null;
+  if (preg_match('/^[a-f0-9]{32}$/', $t)) foreach (af_data()['list'] as $y) if (hash_equals($y['token'], $t)) $x = $y;
+  if (!$x) { http_response_code(404); echo 'Not found'; return; }
+  $a = '#ffd84a'; $bg = '#10261b';
+  st_head('Your affiliate page', 'Your store affiliate earnings.', af_page_link($x), $a, $bg);
+  echo '<meta name="robots" content="noindex"><header class="top"><p class="ai">Private page · keep this link to yourself</p><h1>Hi ' . h($x['name']) . '!</h1>';
+  if (!empty($_GET['new'])) echo '<p class="msg">Thanks for signing up! We emailed you a copy of this link. We review every sign-up by hand, usually within one business day.</p>';
+  if ($x['status'] === 'pending') { echo '<p class="lead">Your affiliate account is waiting for approval. We\'ll email ' . h($x['email']) . ' with your links as soon as it\'s ready.</p></header>'; st_foot(); return; }
+  if ($x['status'] === 'rejected') { echo '<p class="lead">We weren\'t able to approve this affiliate account. Questions? Use the contact form on either store.</p></header>'; st_foot(); return; }
+  $T = af_totals($x);
+  echo '<p class="lead">' . ($x['status'] === 'live' ? 'You earn 50% of every sale from your links. Paid weekly: sales Monday to Sunday are paid the following Friday.' : 'This affiliate account is stopped, so new sales no longer count. We pay what you\'ve already earned.') . '</p></header>';
+  $box = fn($n, $l) => '<div style="flex:1;min-width:140px;padding:16px;border-radius:16px;background:#ffffff12;text-align:center"><div style="font:800 26px Inter">' . $n . '</div><div class="small">' . $l . '</div></div>';
+  echo '<div style="display:flex;flex-wrap:wrap;gap:12px;max-width:760px;margin:20px auto">' . $box($T['count'], 'sales') . $box(h(money($T['week'])), 'this week so far') . $box(h(money($T['owed'])), 'to be paid Friday') . $box(h(money($T['paid'])), 'paid to you') . '</div>';
+  if ($x['status'] === 'live') {
+    echo '<h2 style="text-align:center">Your links</h2>';
+    foreach (AF_STORES as $cid) { $c = cs_creator($cid); if (!$c) continue; $u = af_link($x, $cid);
+      echo '<div class="acct" style="font-size:15px;word-break:break-all;margin-top:10px">' . h($c['name']) . ': <b>' . h($u) . '</b> <button type="button" class="pill" onclick="navigator.clipboard.writeText(' . h(json_encode($u)) . ');this.textContent=\'Copied!\'">Copy</button></div>'; }
+    echo '<p class="small" style="text-align:center">Your code is <b>' . h($x['code']) . '</b>. Add <b>?a=' . h($x['code']) . '</b> to any Dog Lovers or Cat Lovers store page. Please mention that you earn from your link (for example #ad or "affiliate link").</p>';
+  }
+  echo '<h2 style="text-align:center">Your sales</h2>';
+  if (!$T['sales']) echo '<p class="sec" style="text-align:center">No sales yet. Share your links to get started!</p>';
+  else { echo '<div style="max-width:760px;margin:0 auto;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;opacity:.7"><th style="padding:6px">Date</th><th style="padding:6px">Item</th><th style="padding:6px">Sale</th><th style="padding:6px">Your 50%</th></tr>';
+    foreach (array_slice($T['sales'], 0, 200) as $s) echo '<tr style="border-top:1px solid #ffffff1a"><td style="padding:6px">' . h(fmt_date($s['date'])) . '</td><td style="padding:6px">' . h($s['product']) . '</td><td style="padding:6px">' . h(money($s['amount'])) . '</td><td style="padding:6px">' . h(money($s['af_amt'])) . '</td></tr>';
+    echo '</table><p class="small">Buyer names and emails are private and never shown.</p></div>'; }
+  if (!empty($x['payouts'])) { echo '<h2 style="text-align:center">Payments to you</h2><ul style="max-width:620px;margin:0 auto">';
+    foreach (array_reverse($x['payouts']) as $p) echo '<li>' . h(fmt_date($p['at'])) . ': ' . h(money($p['amount'])) . ($p['note'] ? ' · ' . h($p['note']) : '') . '</li>'; echo '</ul>'; }
+  echo '<p class="small" style="text-align:center;margin-top:24px">We pay by ' . h(AF_PAY[$x['pay']] ?? '') . ' to ' . h($x['pay_to']) . '. To change it, or for any question, use the contact form on either store.</p>';
+  st_foot();
+}
+
+// ------------------------------------------------------------------ admin (Creators → Store → Store affiliate earnings)
+function af_admin_html(callable $f, callable $hid): string {
+  $L = af_data()['list']; uasort($L, fn($a, $b) => strcmp($b['created'], $a['created'])); $S = cs_sales()['sales']; $M = af_summary();
+  $wk = af_week_start(time()); $fri = date('l, M j', strtotime('friday this week', $wk));
+  $stat = fn($n, $l, $w = false) => '<div class="stat' . ($w ? ' warn' : '') . '"><b>' . $n . '</b><span>' . $l . '</span></div>';
+  $o = '<section class="q" id="aff"><h3>Store affiliate earnings <small>· separate from fundraisers</small></h3>'
+    . '<div class="stats pstats">' . $stat(h(money($M['owed'])), 'Owed now (pay by ' . h($fri) . ')', $M['owed'] > 0) . $stat(h(money($M['week'])), 'Earned this week (paid next Friday)')
+    . $stat(h(money($M['earned'])), 'Earned, all time') . $stat(h(money($M['paid'])), 'Paid out') . $stat($M['live'], 'Active affiliates') . $stat($M['pending'], 'Waiting for approval', $M['pending'] > 0) . '</div>'
+    . '<p class="hint">Anyone can sign up free at <a href="/affiliate/" target="_blank">appplanetusa.com/affiliate/</a>. Approve to email them their links. They earn 50% of every Dog Lovers / Cat Lovers sale from their link '
+    . '(remembered ' . AF_DAYS . ' days; not their own purchases; a fundraiser link replaces it). Weekly: pay sales from Monday to Sunday the following Friday, then record the payment here.</p>';
+  if (!$L) return $o . '<p>No affiliates yet.</p></section>';
+  foreach ($L as $c => $x) {
+    $T = af_totals($x, $S); $tag = ['pending' => 'pending', 'live' => 'live'][$x['status']] ?? '';
+    $o .= '<div class="st-l" style="grid-template-columns:1fr"><div><b>' . h($x['name']) . '</b><span class="st-tag ' . $tag . '">' . h(['pending' => 'Waiting', 'live' => 'Active', 'stopped' => 'Stopped', 'rejected' => 'Rejected'][$x['status']] ?? $x['status']) . '</span>'
+      . '<br><small>Code ' . h($c) . ' · ' . h($x['email']) . ($x['phone'] ? ', ' . h($x['phone']) : '') . ' · signed up ' . h(fmt_date($x['created'])) . '</small>'
+      . '<br><small>Pay by ' . h(AF_PAY[$x['pay']] ?? $x['pay']) . ': ' . h($x['pay_to']) . '</small>' . ($x['where'] ? '<br><small>Shares on: ' . h($x['where']) . '</small>' : '');
+    if ($x['status'] !== 'pending' && $x['status'] !== 'rejected')
+      $o .= '<p style="margin:6px 0">' . $T['count'] . ' sales · ' . h(money($T['sum'])) . ' total · earned ' . h(money($T['earned'])) . ' · this week ' . h(money($T['week'])) . ' · paid ' . h(money($T['paid'])) . ' · <b>owed now ' . h(money($T['owed'])) . '</b></p>'
+        . '<p style="margin:4px 0"><small><a href="' . h(af_page_link($x)) . '" target="_blank">their private page</a></small></p>';
+    if ($x['status'] === 'pending') $o .= $f('cr_st_af') . $hid('code', $c) . $hid('do', 'approve') . '<button class="pill" type="submit">Approve and email them</button></form> '
+      . $f('cr_st_af', ' onsubmit="return confirm(\'Reject this affiliate and tell them?\')"') . $hid('code', $c) . $hid('do', 'reject') . '<button class="pill danger" type="submit">Reject</button></form>';
+    elseif ($x['status'] === 'live') $o .= $f('cr_st_af', ' onsubmit="return confirm(\'Stop this affiliate? New sales stop counting; what they earned is still owed.\')"') . $hid('code', $c) . $hid('do', 'stop') . '<button class="pill danger" type="submit">Stop</button></form>';
+    elseif ($x['status'] === 'stopped') $o .= $f('cr_st_af') . $hid('code', $c) . $hid('do', 'restart') . '<button class="pill" type="submit">Turn back on</button></form>';
+    if ($x['status'] !== 'pending' && $x['status'] !== 'rejected') $o .= ' ' . $f('cr_st_af') . $hid('code', $c) . $hid('do', 'pay') . '<input name="amount" inputmode="decimal" placeholder="Amount paid" value="' . ($T['owed'] > 0 ? h(number_format($T['owed'], 2, '.', '')) : '') . '" style="width:120px"> <input name="note" placeholder="PayPal, Cash App…" style="width:160px"> <button class="pill" type="submit">Record payment</button></form>';
+    $o .= '</div></div>';
+  }
+  return $o . '</section>';
+}
+function af_admin_post(): array {
+  $c = af_code_ok((string)($_POST['code'] ?? '')); $do = (string)($_POST['do'] ?? ''); $x = $c !== '' ? af_get($c) : null;
+  if (!$x) return ['Affiliate not found.', 'store', ''];
+  $log = function (string $st, string $what) use ($c) { store_update('affiliates', function (&$d) use ($c, $st, $what) { if ($st !== '') $d['list'][$c]['status'] = $st; if ($st === 'live' && empty($d['list'][$c]['approved'])) $d['list'][$c]['approved'] = date('c'); $d['list'][$c]['log'][] = ['at' => date('c'), 'what' => $what]; }); };
+  if ($do === 'approve' && $x['status'] === 'pending') {
+    $log('live', 'approved'); $x = af_get($c);
+    $links = ''; foreach (AF_STORES as $cid) if ($cr = cs_creator($cid)) $links .= $cr['name'] . ":\n" . af_link($x, $cid) . "\n\n";
+    $ok = send_mail_text($x['email'], 'You\'re approved: your affiliate links', "Hi " . $x['name'] . ",\n\nYou're approved as a Dog Lovers and Cat Lovers store affiliate.\n\nYOUR LINKS (share these):\n" . $links
+      . "You earn 50% of every purchase made through your links, on every item, for " . AF_DAYS . " days after someone clicks. Please mention that you earn from your link (for example #ad).\n\n"
+      . "PAYMENT: weekly. Sales from Monday to Sunday are paid the following Friday by " . (AF_PAY[$x['pay']] ?? '') . " to " . $x['pay_to'] . ".\n\n"
+      . "YOUR PRIVATE PAGE (sales and earnings):\n" . af_page_link($x) . "\nKeep this one to yourself.\n\nQuestions? Just reply to this email.\n\nApp Planet USA\n");
+    return ['Approved ' . $x['name'] . '. ' . ($ok ? 'They were emailed their links.' : 'The email could not be sent; send them ' . af_page_link($x)), 'store', ''];
+  }
+  if ($do === 'reject' && $x['status'] === 'pending') {
+    $log('rejected', 'rejected');
+    @send_mail_text($x['email'], 'About your affiliate sign-up', "Hi " . $x['name'] . ",\n\nThank you for signing up. Unfortunately we aren't able to approve this affiliate account. If you have questions, just reply to this email.\n\nApp Planet USA\n");
+    return ['Rejected; they were told.', 'store', ''];
+  }
+  if ($do === 'stop' && $x['status'] === 'live') { $log('stopped', 'stopped by admin'); return ['Stopped. New sales no longer count; what they earned is still owed.', 'store', '']; }
+  if ($do === 'restart' && $x['status'] === 'stopped') { $log('live', 'turned back on by admin'); return ['Turned back on.', 'store', '']; }
+  if ($do === 'pay') {
+    $amt = round((float)preg_replace('/[^0-9.]/', '', (string)($_POST['amount'] ?? '')), 2); if ($amt <= 0) return ['Enter the amount you paid.', 'store', ''];
+    store_update('affiliates', function (&$d) use ($c, $amt) { $d['list'][$c]['payouts'][] = ['at' => date('c'), 'amount' => $amt, 'note' => clean($_POST['note'] ?? '', 80)]; });
+    return ['Recorded a payment of ' . money($amt) . ' to ' . $x['name'] . '.', 'store', ''];
+  }
+  return ['Nothing changed.', 'store', ''];
+}

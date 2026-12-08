@@ -1,0 +1,148 @@
+--- a/portal/creator-store.php
++++ b/portal/creator-store.php
+@@ -537,6 +537,7 @@
+     }
+   }
+   if ($a === 'cr_st_fr') { require_once __DIR__ . '/fundraiser-lib.php'; return fr_admin_post(); }   // fundraisers (2026-12-03)
++  if ($a === 'cr_st_af') { require_once __DIR__ . '/affiliate-lib.php'; return af_admin_post(); }   // store affiliates (2026-12-08)
+   return ['Unknown action.', 'store', ''];
+ }
+ 
+@@ -547,6 +548,7 @@
+   echo '<style>.st-l{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;padding:12px 0;border-top:1px solid #ffffff1a}.st-l img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#222}'
+     . '.st-tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#ffffff1a;margin-left:6px}.st-tag.pending{background:#F5C451;color:#1a1300}.st-tag.live{background:#31C971;color:#05210f}</style>';
+   echo st_tracker_html();   // store visitors + sales (2026-12-02)
++  require_once __DIR__ . '/affiliate-lib.php'; echo af_admin_html($f, $hid);   // store affiliate earnings, its own section (Joseph, 2026-12-08)
+   require_once __DIR__ . '/fundraiser-lib.php'; echo fr_admin_html($f, $hid);   // school/team fundraisers (2026-12-03)
+   // Personalized coloring books (2026-12-03): paid orders wait on us (promised within CS_PERS_HOURS hours).
+   $PO = cs_pers_orders(); uasort($PO, fn($a, $b) => strcmp($b['created'], $a['created']));
+@@ -673,11 +675,11 @@
+     . '.signin{position:absolute;top:14px;right:14px;z-index:20;display:inline-block;padding:9px 16px;border-radius:999px;background:#fff;color:#1a1300;font-weight:800;font-size:14px;line-height:1.2;text-decoration:none;box-shadow:0 4px 14px #0005}.signin:hover{transform:translateY(-1px)}@media(max-width:520px){.signin{top:10px;right:10px;padding:7px 12px;font-size:13px}header.top{padding-top:44px}}.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;margin-top:10px}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}.thumbs img:first-child{outline:3px solid ' . $a . '}#pfPT img:first-child{outline:0}.pbox{border:2px dashed ' . $a . ';border-radius:14px;padding:4px 14px 12px;margin-top:14px}'
+     . '.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:8px}.books label{margin:0;font-weight:600;font-size:12.5px;text-align:center;cursor:pointer}.books input{position:absolute;opacity:0;width:1px}.books img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:3px solid transparent;margin-bottom:4px}.books input:checked+img{border-color:' . $a . '}.books input:focus-visible+img{outline:2px solid #fff}'
+     . '.homebtn{display:inline-block;padding:9px 16px;border-radius:999px;background:#fff;color:#1a1300;font-weight:800;font-size:14px;line-height:1.2;text-decoration:none;box-shadow:0 4px 14px #0005}.homebtn:hover{transform:translateY(-1px)}.homerow{margin:-18px 0 12px;text-align:left}@media(max-width:520px){.homebtn{padding:7px 12px;font-size:13px}.homerow{margin:-22px 0 8px}}'
+-    . '.homerow.hasbt{display:flex;align-items:center;gap:10px}.homebtn{flex:none}.bt{flex:1;min-width:0;display:block;overflow:hidden;margin-right:max(0px,min(187px,calc(707px - 50vw)));border-radius:999px;border:2px solid #fff;text-decoration:none;color:#1a1300;font:800 14px/1 Inter;padding:9px 0;'
++    . '.homerow.hasbt{margin-bottom:10px}.btrow{position:relative;z-index:21}.bt{display:block;overflow:hidden;margin:0 0 10px;border-radius:999px;border:2px solid #fff;text-decoration:none;color:#1a1300;font:800 14px/1 Inter;padding:9px 0;'
+     . 'background:linear-gradient(90deg,#ff4f9a,#ffb703,#ffe066,#3ddc84,#38bdf8,#a78bfa,#ff4f9a);background-size:300% 100%;animation:btbg 6s linear infinite;box-shadow:0 4px 18px #0006}'
+     . '.bt-in{display:flex;width:max-content;animation:btmove 32s linear infinite}.bt-in>span{white-space:nowrap;padding-right:0}.bt:hover .bt-in{animation-play-state:paused}'
+     . '@keyframes btmove{from{transform:translateX(0)}to{transform:translateX(-50%)}}@keyframes btbg{from{background-position:0 0}to{background-position:300% 0}}'
+-    . '@media(max-width:520px){.bt{margin-right:164px;font-size:13px;padding:8px 0}}@media(prefers-reduced-motion:reduce){.bt-in{animation-duration:60s}.bt{animation:none}}'
++    . '@media(max-width:520px){.bt{font-size:13px;padding:8px 0}}@media(prefers-reduced-motion:reduce){.bt-in{animation-duration:60s}.bt{animation:none}}'
+     . '.addc{display:block;width:100%;margin-top:8px;padding:11px;border-radius:12px;font:800 14.5px Inter;cursor:pointer;color:#f6efe9;background:#ffffff14;border:2px dashed ' . $a . '}.addc.in{background:' . $a . ';color:#160b08;border-style:solid}'
+     . '.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#140f1ef2;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:2px solid #ffd84a;box-shadow:0 -8px 30px #0008}'
+     . '.cartbar form{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}.cartbar .ci{flex:1;min-width:0;font-size:13.5px;line-height:1.35}.cartbar .ci b{font-size:15px}.cartbar s{opacity:.6}.cartbar .sv{color:#3ddc84;font-weight:800}.cartbar .hint{color:#ffd84a;font-weight:700}'
+@@ -694,8 +696,9 @@
+   elseif (preg_match('~^/([a-z0-9]+)/personalized/?$~', $p, $m)) $u = '/' . $m[1] . '/store/';
+   elseif (preg_match('~/my-orders\.php$~', $p) && preg_match('/^[a-z0-9]+$/', (string)($_GET['c'] ?? ''))) $u = '/' . $_GET['c'] . '/store/';
+   else $u = 'https://appplanetusa.com/';
+-  $bt = preg_match('~^/(' . implode('|', ST_BUNDLE) . ')/store/?$~', $p) ? st_bundle_ticker() : '';   // 30% off 3+ banner (2026-12-07)
+-  return '<div class="homerow' . ($bt ? ' hasbt' : '') . '"><a class="homebtn" href="' . h($u) . '">🏠 Home</a>' . $bt . '</div>';
++  // 30% off 3+ banner (2026-12-07), moved under the Home and Sign in buttons with the affiliate banner under it (Joseph, 2026-12-08).
++  $bt = preg_match('~^/(' . implode('|', ST_BUNDLE) . ')/store/?$~', $p, $sm) ? st_bundle_ticker() . (function () use ($sm) { require_once __DIR__ . '/affiliate-lib.php'; return af_banner($sm[1]); })() : '';
++  return '<div class="homerow' . ($bt ? ' hasbt' : '') . '"><a class="homebtn" href="' . h($u) . '">🏠 Home</a></div>' . ($bt ? '<div class="btrow">' . $bt . '</div>' : '');
+ }
+ /** "Built by App Planet USA" banner at the bottom of every creator store page, linking to appplanetusa.com
+  *  (Joseph, 2026-12-03: "a nice built by appplanet banner at the bottom of each store … sleek and noticeable"). */
+@@ -815,6 +818,7 @@
+   $first = cs_first($c); $url = CS_SITE . "/$cid/store/";
+   // Dog Lovers and Cat Lovers show only their own books, no other creators' books (Joseph, 2026-12-03).
+   require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid);   // ?f=CODE: purchases count toward a school/team fundraiser (2026-12-03)
++  require_once __DIR__ . '/affiliate-lib.php'; af_track($cid);   // ?a=CODE: a store affiliate earns 50% (2026-12-08)
+   $mine = st_items($cid); $others = in_array($cid, ST_SOLO, true) ? [] : array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings($cid);   // only listings that paid for this store
+   $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
+   $ogimg = ($k = array_key_first($mine)) && !empty($mine[$k]['cover']) ? CS_SITE . st_img_url('i', $k) : $photo;
+@@ -943,6 +947,7 @@
+   $D = cr_data(); $c = $D['creators'][$cid] ?? null; $L = CS_PAGES[$cid] ?? null; $it = $L && !empty($L['pers']) ? (st_items($cid)[$L['pers']] ?? null) : null;
+   if (!$c || !$it || !st_sellable($it)) { http_response_code(404); echo 'Not found'; return; }
+   require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid);   // fundraiser visitors (2026-12-03)
++  require_once __DIR__ . '/affiliate-lib.php'; af_track($cid);   // store affiliate visitors (2026-12-08)
+   $err = ''; $ajax = ($_SERVER['HTTP_X_PERS'] ?? '') === '1';
+   if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+     require_once __DIR__ . '/ratelimit.php'; form_rate_guard('pers-order', 8);
+--- a/portal/creator-shop.php
++++ b/portal/creator-shop.php
+@@ -169,7 +169,8 @@
+ }
+ 
+ /** Fundraiser code for checkout (2026-12-03): set when the buyer came through a running school/team fundraiser link. */
+-function cs_fr_meta(string $cid): array { if (!in_array($cid, ['doglovers', 'catlovers'], true)) return []; require_once __DIR__ . '/fundraiser-lib.php'; $f = fr_current($cid); return $f ? ['fr' => $f['code']] : []; }
++function cs_fr_meta(string $cid): array { if (!in_array($cid, ['doglovers', 'catlovers'], true)) return []; require_once __DIR__ . '/fundraiser-lib.php'; $f = fr_current($cid); if ($f) return ['fr' => $f['code']];
++  require_once __DIR__ . '/affiliate-lib.php'; $a = af_current($cid); return $a ? ['af' => $a['code']] : []; }   // store affiliate (2026-12-08): one code per sale
+ 
+ function cs_sales(): array { return store_read('creator-sales') + ['sales' => []]; }
+ 
+@@ -191,12 +192,13 @@
+   if (($md['gift'] ?? '') === '1' && $oid === '' && filter_var((string)($md['g_to'] ?? ''), FILTER_VALIDATE_EMAIL))
+     $gift = ['name' => (string)($md['g_name'] ?? ''), 'from' => (string)($md['g_from'] ?? ''), 'msg' => (string)($md['g_msg'] ?? ''), 'on' => (string)($md['g_on'] ?? ''), 'to' => norm_email((string)$md['g_to'])];
+   $payer = $buyer; if ($gift) $buyer = $gift['to'];
+-  $sale = store_update('creator-sales', function (&$d) use ($sid, $ref, $m, $c, $s, $buyer, $oid, $gift, $payer) {
++  $afm = ($md['af'] ?? '') !== '' ? (function () use ($md, $payer, $s) { require_once __DIR__ . '/affiliate-lib.php'; return af_sale_fields($md, $payer, ((int)($s['amount_total'] ?? 0)) / 100); })() : [];   // store affiliate: 50% (2026-12-08)
++  $sale = store_update('creator-sales', function (&$d) use ($sid, $ref, $m, $c, $s, $buyer, $oid, $gift, $payer, $afm) {
+     $d['sales'] = $d['sales'] ?? [];
+     if (!isset($d['sales'][$sid])) $d['sales'][$sid] = ['id' => $sid, 'ref' => $ref, 'creator' => $m[1], 'product' => $c['product_name'], 'file' => $c['product_file'],
+       'amount' => round(((int)($s['amount_total'] ?? 0)) / 100, 2), 'email' => $buyer, 'date' => date('c', (int)($s['created'] ?? time())),
+       'item' => (string)($s['metadata']['item'] ?? ''), 'token' => bin2hex(random_bytes(16)),
+-      ] + (preg_match('/^[A-Z0-9]{4,16}$/', (string)($s['metadata']['fr'] ?? '')) ? ['fr' => $s['metadata']['fr'], 'fr_amt' => round(((int)($s['amount_total'] ?? 0)) / 200, 2)] : []) + [   // fundraiser: 50% to the group (2026-12-03)
++      ] + (preg_match('/^[A-Z0-9]{4,16}$/', (string)($s['metadata']['fr'] ?? '')) ? ['fr' => $s['metadata']['fr'], 'fr_amt' => round(((int)($s['amount_total'] ?? 0)) / 200, 2)] : []) + $afm + [   // fundraiser: 50% to the group (2026-12-03)
+       'expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false] + ($oid !== '' ? ['pers' => $oid, 'pfile' => ''] : [])
+       + ($gift ? ['payer' => $payer, 'gift' => ['name' => $gift['name'], 'from' => $gift['from'], 'msg' => $gift['msg'], 'on' => $gift['on']], 'payer_emailed' => false] : []);
+     return $d['sales'][$sid];
+@@ -226,6 +228,7 @@
+   if ((int)($s['amount_total'] ?? 0) + $n < $need) { @mail(PORTAL_NOTIFY, 'Check a creator cart payment: ' . $ref, 'A cart was paid for less than its price, so it was not delivered. Session: ' . $sid); return null; }
+   $buyer = norm_email((string)($s['customer_details']['email'] ?? '')); $md = (array)($s['metadata'] ?? []);
+   $keys = []; foreach ($its as $k => $it) $keys[] = $k ? $sid . 'n' . ($k + 1) : $sid;   // letters/digits only: admin and My orders accept these ids
++  if (($md['af'] ?? '') !== '') require_once __DIR__ . '/affiliate-lib.php';   // store affiliate: 50% of each item (2026-12-08)
+   store_update('creator-sales', function (&$d) use ($sid, $ref, $cid, $s, $buyer, $its, $n, $keys, $md) {
+     $d['sales'] = $d['sales'] ?? [];
+     foreach ($its as $k => $it) { $key = $keys[$k]; if (isset($d['sales'][$key])) continue; $amt = round(st_bundle_cents(st_cents($it['price']), $n) / 100, 2);
+@@ -233,6 +236,7 @@
+         'date' => date('c', (int)($s['created'] ?? time())), 'item' => $it['id'], 'token' => bin2hex(random_bytes(16)), 'cart' => $keys, 'session' => $sid]
+         + ($n >= ST_BUNDLE_MIN ? ['bundle' => ST_BUNDLE_PCT] : [])
+         + (preg_match('/^[A-Z0-9]{4,16}$/', (string)($md['fr'] ?? '')) ? ['fr' => $md['fr'], 'fr_amt' => round($amt / 2, 2)] : [])
++        + (($md['af'] ?? '') !== '' ? af_sale_fields($md, $buyer, $amt) : [])
+         + ['expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false]; }
+   });
+   $S = cs_sales()['sales']; $first = $S[$sid] ?? null; if (!$first) return null;
+@@ -503,7 +507,7 @@
+ function cs_page(string $cid): void {
+   $c = cs_creator($cid); $L = CS_PAGES[$cid] ?? null;
+   if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
+-  if (in_array($cid, ['doglovers', 'catlovers'], true)) { require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid); }   // fundraiser links (2026-12-03)
++  if (in_array($cid, ['doglovers', 'catlovers'], true)) { require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid); require_once __DIR__ . '/affiliate-lib.php'; af_track($cid); }   // fundraiser links (2026-12-03)
+   $first = cs_first($c); $url = CS_SITE . '/' . $cid . '/';
+   $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
+   $price = cs_price_cents($c); $sell = cs_ready($c);
+--- a/portal/fundraiser-lib.php
++++ b/portal/fundraiser-lib.php
+@@ -44,7 +44,8 @@
+   $q = fr_code_ok((string)($_GET['f'] ?? ''));
+   if ($q !== '' && ($f = fr_get($q)) && fr_running($f)) {
+     if (!headers_sent()) setcookie(FR_COOKIE, $q, ['expires' => strtotime($f['end'] . ' 23:59:59') + 86400, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+-    $_COOKIE[FR_COOKIE] = $q; return $f;
++    if (!headers_sent() && !empty($_COOKIE['apu_af'])) setcookie('apu_af', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);   // last link wins over a store affiliate (2026-12-08)
++    $_COOKIE[FR_COOKIE] = $q; unset($_COOKIE['apu_af']); return $f;
+   }
+   return fr_current($cid);
+ }
+--- a/portal/today.php
++++ b/portal/today.php
+@@ -35,6 +35,9 @@
+   $crP = cr_problems(); $crD -= $crP;
+   if ($crD) $need[] = [$crD, $crD === 1 ? 'creator post is waiting for your approval' : 'creator posts are waiting for your approval', 'admin.php?tab=creators&v=cal'];
+   if ($crP) $need[] = [$crP, $crP === 1 ? 'creator post needs attention (the posting agent could not post it)' : 'creator posts need attention (the posting agent could not post them)', 'admin.php?tab=creators&v=cal'];
++  require_once __DIR__ . '/affiliate-lib.php'; $afM = af_summary();   // store affiliates (2026-12-08), separate from fundraisers and partners
++  if ($afM['pending']) $need[] = [$afM['pending'], $afM['pending'] === 1 ? 'store affiliate sign-up is waiting for approval' : 'store affiliate sign-ups are waiting for approval', 'admin.php?tab=creators&v=store#aff'];
++  if ($afM['owed'] > 0) $need[] = [$afM['owed_n'], ($afM['owed_n'] === 1 ? 'store affiliate is owed ' : 'store affiliates are owed ') . money($afM['owed']) . ' in all (weekly payout, Friday)', 'admin.php?tab=creators&v=store#aff'];
+   if ($wallWait) $need[] = [$wallWait, $wallWait === 1 ? 'ClipNow result is waiting for approval' : 'ClipNow results are waiting for approval', 'https://clipnow.vip/admin/?view=wall'];
+ 
+   // ---- This week's numbers
+--- a/portal/creators.php
++++ b/portal/creators.php
+@@ -296,7 +296,7 @@
+   $pend = count(array_filter($D['posts'], fn($p) => in_array($p['status'], ['draft', 'problem'], true)));
+   echo '<div class="dash-head"><h1>Creators <span>· ' . h(implode(', ', array_map(fn($c) => cr_short($c), $D['creators']))) . '</span></h1></div>';
+   echo '<nav class="subtabs">';
+-  foreach (['home' => 'Overview', 'cal' => 'Calendar' . ($pend ? " ($pend)" : ''), 'lib' => 'Library', 'links' => 'Products & Links', 'store' => 'Store' . (($stw = (function () { require_once __DIR__ . '/creator-store.php'; return count(array_filter(st_data()['listings'], fn($x) => $x['status'] === 'pending')); })()) ? " ($stw)" : ''), 'agent' => 'Posting Agent' . (cr_agent_on() ? ' ●' : ''), 'replies' => 'Replies' . (($rbw = (function () { require_once __DIR__ . '/creator-replies.php'; return rb_waiting(); })()) ? " ($rbw)" : '')] as $k => $t)
++  foreach (['home' => 'Overview', 'cal' => 'Calendar' . ($pend ? " ($pend)" : ''), 'lib' => 'Library', 'links' => 'Products & Links', 'store' => 'Store' . (($stw = (function () { require_once __DIR__ . '/creator-store.php'; return count(array_filter(st_data()['listings'], fn($x) => $x['status'] === 'pending')) + (function () { require_once __DIR__ . '/affiliate-lib.php'; return af_summary()['pending']; })(); })()) ? " ($stw)" : ''), 'agent' => 'Posting Agent' . (cr_agent_on() ? ' ●' : ''), 'replies' => 'Replies' . (($rbw = (function () { require_once __DIR__ . '/creator-replies.php'; return rb_waiting(); })()) ? " ($rbw)" : '')] as $k => $t)
+     echo '<a href="admin.php?tab=creators&v=' . $k . '"' . ($v === $k ? ' class="on"' : '') . '>' . h($t) . '</a>';
+   echo '<a href="admin.php?tab=creators&v=post" class="add">+ New Post</a></nav>';
+ 
