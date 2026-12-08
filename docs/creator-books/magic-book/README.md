@@ -17,3 +17,8 @@ Emma colors in each episode. 12 Magic Pages (101-112, the path home) + 12 story 
 - `fedex-inside.pdf`: 29 pages, black and white, 8.5 x 11, print one side only (no bleed needed).
 - `brochure.pdf`: 2 pages, full color, 11.25 x 8.75 in (0.125 in bleed; trim to 11 x 8.5), letter (C) tri-fold;
   page 1 = outside (flap | back | front), page 2 = inside. QR codes: Dog Lovers store and the YouTube channel (checked by scanning the print file).
+
+## KDP (2026-12-08)
+Joseph submitted the paperback on KDP on 2026-12-08 (56-page interior, 17.38 in wrap cover). KDP review takes up to 72 hours.
+When it is live: add an "Order the printed book on Amazon" button to the Dog Lovers store item `magicbook1` with the Amazon link
+Joseph sends. Episodes may go public only once the book is on Amazon (Emma & Bailey rule).
