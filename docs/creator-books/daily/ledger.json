@@ -54,5 +54,17 @@
   }
  ],
  "budget_week": 791,
- "last_day": 7
+ "last_day": 7,
+ "extras": [
+  {
+   "name": "xmas-dogs",
+   "date": "2026-12-09",
+   "books": {
+    "doglovers40": "Santa's Dog Helpers",
+    "doglovers41": "A Dog's Christmas Village"
+   },
+   "credits": 108.5,
+   "note": "Joseph: 'Go 110 credits' (outside the daily week budget)"
+  }
+ ]
 }
