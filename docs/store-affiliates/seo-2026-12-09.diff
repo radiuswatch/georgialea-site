@@ -1,0 +1,97 @@
+# SEO fixes on appplanetusa.com, 2026-12-09 (live; backups in site-backups/*-2026-12-09-before-seo.txt)
+--- .htaccess (before)
++++ .htaccess (after)
+@@ -5,6 +5,13 @@
+ RewriteCond %{HTTP_HOST} ^www\. [NC]
+ RewriteRule ^(.*)$ https://appplanetusa.com/$1 [R=301,L]
+ 
++# Store pictures at plain .jpg addresses (2026-12-09, SEO): the host's bot check stops crawlers at
++# addresses ending in .php, so Google and link previews get /store-img/<item>.jpg instead.
++RewriteRule ^store-img/([a-z0-9]{1,16})\.jpg$ portal/store-img.php?i=$1 [L]
++RewriteRule ^store-img/([a-z0-9]{1,16})-([0-9]{1,3})\.jpg$ portal/store-img.php?p=$1&n=$2 [L]
++RewriteRule ^store-img/l-([a-f0-9]{10})\.jpg$ portal/store-img.php?l=$1 [L]
++RewriteRule ^creator-photo/([a-z0-9_-]{1,32})\.jpg$ portal/creator-photo.php?c=$1 [L]
++
+ # Always serve the newest version of App Planet USA pages (no stale copies in
+ # browsers or at Cloudflare). Images and other files keep normal caching.
+ <IfModule mod_headers.c>
+--- sitemap.xml (before)
++++ sitemap.xml (after)
+@@ -16,4 +16,13 @@
+   <url><loc>https://appplanetusa.com/privacy.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+   <url><loc>https://appplanetusa.com/terms.html</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+   <url><loc>https://appplanetusa.com/ai-spokesperson.html</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
++  <url><loc>https://appplanetusa.com/doglovers/store/</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
++  <url><loc>https://appplanetusa.com/catlovers/store/</loc><lastmod>2026-12-09</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
++  <url><loc>https://appplanetusa.com/doglovers/</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
++  <url><loc>https://appplanetusa.com/catlovers/</loc><lastmod>2026-12-09</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
++  <url><loc>https://appplanetusa.com/doglovers/personalized/</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
++  <url><loc>https://appplanetusa.com/catlovers/personalized/</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
++  <url><loc>https://appplanetusa.com/affiliate/</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
++  <url><loc>https://appplanetusa.com/fundraiser/</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
++  <url><loc>https://appplanetusa.com/fundraiser/start/</loc><lastmod>2026-12-09</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+ </urlset>
+--- portal/creator-store.php (before)
++++ portal/creator-store.php (after)
+@@ -127,8 +127,11 @@
+   uasort($l, fn($a, $b) => strcmp($a['live_since'] ?? '', $b['live_since'] ?? ''));
+   return $l;
+ }
+-function st_prev_urls(array $it): array { $o = []; foreach (array_values((array)($it['preview'] ?? [])) as $n => $f) $o[] = '/portal/store-img.php?p=' . rawurlencode($it['id']) . '&n=' . ($n + 1); return $o; }
+-function st_img_url(string $kind, string $id): string { return '/portal/store-img.php?' . $kind . '=' . rawurlencode($id); }
++function st_prev_urls(array $it): array { $o = []; foreach (array_values((array)($it['preview'] ?? [])) as $n => $f) $o[] = preg_match('/^[a-z0-9]{1,16}$/', (string)$it['id']) ? '/store-img/' . $it['id'] . '-' . ($n + 1) . '.jpg' : '/portal/store-img.php?p=' . rawurlencode($it['id']) . '&n=' . ($n + 1); return $o; }
++function st_img_url(string $kind, string $id): string {   // plain .jpg addresses so Google and link previews get past the host's bot check (SEO, 2026-12-09; see root .htaccess)
++  if ($kind === 'i' && preg_match('/^[a-z0-9]{1,16}$/', $id)) return '/store-img/' . $id . '.jpg';
++  if ($kind === 'l' && preg_match('/^[a-f0-9]{10}$/', $id)) return '/store-img/l-' . $id . '.jpg';
++  return '/portal/store-img.php?' . $kind . '=' . rawurlencode($id); }
+ const ST_NEW_DAYS = 30;   // "New Release" ribbon falls off 30 days after the release date (Joseph, 2026-12-02)
+ function st_is_new(array $it): bool { return ($it['released'] ?? '') >= date('Y-m-d', strtotime('-' . ST_NEW_DAYS . ' days')); }
+ 
+@@ -822,15 +825,17 @@
+   require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid);   // ?f=CODE: purchases count toward a school/team fundraiser (2026-12-03)
+   require_once __DIR__ . '/affiliate-lib.php'; af_track($cid);   // ?a=CODE: a store affiliate earns 50% (2026-12-08)
+   $mine = st_items($cid); $others = in_array($cid, ST_SOLO, true) ? [] : array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings($cid);   // only listings that paid for this store
+-  $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
++  $photo = !empty($c['photo']) ? CS_SITE . '/creator-photo/' . $cid . '.jpg' : '';
+   $ogimg = ($k = array_key_first($mine)) && !empty($mine[$k]['cover']) ? CS_SITE . st_img_url('i', $k) : $photo;
+-  st_head(cs_owner(['id' => $cid] + $c) . 'Store · Books & Guides', cs_owner(['id' => $cid] + $c) . 'books and guides: ' . implode(', ', array_column($mine, 'name')) . ($others ? '. Plus new releases from our other creators.' : '.'), $url, $L['accent'], $L['bg'], $ogimg, cs_wall($cid));   // bone wallpaper on Dog Lovers (2026-12-03)
++  $seo = ['doglovers' => ['Dog Coloring Books & Printable Pages for Kids and Adults | Dog Lovers', 'Printable dog coloring books for kids and adults: Christmas pups, breed mandalas, Emma & Bailey and more. Instant PDF download, print at home.'],
++          'catlovers' => ['Cat Coloring Books & Printable Pages for Kids and Adults | Cat Lovers', 'Printable cat coloring books for kids and adults: Christmas kittens, magical cats, stained glass and more. Instant PDF download, print at home.']][$cid] ?? null;   // SEO titles (2026-12-09)
++  st_head($seo[0] ?? (cs_owner(['id' => $cid] + $c) . 'Store · Books & Guides'), $seo[1] ?? (cs_owner(['id' => $cid] + $c) . 'books and guides: ' . implode(', ', array_column($mine, 'name')) . ($others ? '. Plus new releases from our other creators.' : '.')), $url, $L['accent'], $L['bg'], $ogimg, cs_wall($cid));   // bone wallpaper on Dog Lovers (2026-12-03)
+   $ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => cs_owner(['id' => $cid] + $c) . 'Store', 'url' => $url, 'itemListElement' => []];
+   $n = 0; foreach ($mine as $it) if (st_sellable($it)) $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$n, 'item' => ['@type' => 'Product', 'name' => $it['name'], 'url' => $url . '#' . $it['id'],
+     'brand' => ['@type' => 'Brand', 'name' => 'App Planet USA'], 'offers' => ['@type' => 'Offer', 'price' => number_format(st_cents($it['price']) / 100, 2, '.', ''), 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock']]
+     + (!empty($it['cover']) ? ['image' => CS_SITE . st_img_url('i', $it['id'])] : [])];
+   echo '<script type="application/ld+json">' . json_encode($ld, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
+-  echo '<header class="top">' . ($photo ? '<img class="av" src="/portal/creator-photo.php?c=' . h($cid) . '" alt="' . h($c['name']) . '" width="104" height="104">' : '')
++  echo '<header class="top">' . ($photo ? '<img class="av" src="/creator-photo/' . h($cid) . '.jpg" alt="' . h($c['name']) . '" width="104" height="104">' : '')
+     . '<h1>' . h(cs_owner(['id' => $cid] + $c)) . 'Store</h1><p class="lead">' . h($L['bio']) . '</p><span class="ai">AI-generated digital creator</span> &nbsp;<a class="signin" href="/portal/my-orders.php?c=' . h($cid) . '">🔑 Sign in · My orders</a></header>';
+   // Follow buttons (Joseph, 2026-12-07: "add Facebook to the dog store")
+   if ($soc = ST_SOCIAL[$cid] ?? null) { echo '<p style="text-align:center;margin:12px 0 0">';
+--- portal/creator-shop.php (before)
++++ portal/creator-shop.php (after)
+@@ -509,7 +509,7 @@
+   if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
+   if (in_array($cid, ['doglovers', 'catlovers'], true)) { require_once __DIR__ . '/fundraiser-lib.php'; fr_track($cid); require_once __DIR__ . '/affiliate-lib.php'; af_track($cid); }   // fundraiser links (2026-12-03)
+   $first = cs_first($c); $url = CS_SITE . '/' . $cid . '/';
+-  $photo = !empty($c['photo']) ? CS_SITE . '/portal/creator-photo.php?c=' . $cid : '';
++  $photo = !empty($c['photo']) ? CS_SITE . '/creator-photo/' . $cid . '.jpg' : '';
+   $price = cs_price_cents($c); $sell = cs_ready($c);
+   $title = $c['name'] . ' · ' . $c['usp'] . ' | Links';
+   $desc = $L['bio'] . ' ' . $c['product_name'] . ', ClipNow and more from ' . $c['name'] . ', an AI-generated creator.';
+@@ -545,13 +545,13 @@
+ .homerow{margin:-12px 0 10px;text-align:left}.homebtn{display:inline-block;padding:9px 16px;border-radius:999px;background:#fff;color:#1a1300;font:800 14px/1.2 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 4px 14px #0005}
+ </style></head><body><main>
+ <?php require_once __DIR__ . '/creator-store.php'; if (st_items($cid)): ?><div class="homerow"><a class="homebtn" href="/<?= h($cid) ?>/store/">🏠 Home</a></div><?php endif; /* Joseph 2026-12-04: one Home button at the top of every page; a creator's home is their store */ ?>
+-<?= $photo ? '<img class="av" src="/portal/creator-photo.php?c=' . h($cid) . '" alt="' . h($c['name']) . '" width="116" height="116">' : '<div class="mono" aria-hidden="true">' . h($c['name'][0]) . '</div>' ?>
++<?= $photo ? '<img class="av" src="/creator-photo/' . h($cid) . '.jpg" alt="' . h($c['name']) . '" width="116" height="116">' : '<div class="mono" aria-hidden="true">' . h($c['name'][0]) . '</div>' ?>
+ <h1><?= h($c['name']) ?></h1><p class="usp"><?= h($c['usp']) ?></p><p class="bio"><?= h($L['bio']) ?></p><span class="ai">AI-generated digital creator</span>
+ <?php require_once __DIR__ . '/creator-store.php'; if (st_items($cid)): ?><a class="storebtn" href="/<?= h($cid) ?>/store/">🛍️ Visit my store</a><?php endif; /* store button up top, centered, green (Joseph, 2026-12-02) */ ?>
+ <?php if (!empty($L['shop'])): ?><section class="card"><h2><?= h($L['shop']['title']) ?></h2><p class="bio" style="margin:0 0 14px"><?= h($L['shop']['text']) ?></p><a class="btn" href="<?= h($L['shop']['url']) ?>" rel="noopener"><?= h($L['shop']['btn']) ?></a></section><?php endif; ?>
+ <?php require_once __DIR__ . '/creator-store.php'; $mine = st_items($cid); $more = array_filter(st_items(), fn($it) => $it['creator'] !== $cid);
+ if ($mine): ?><section class="card"><h2>My store</h2><?php foreach (array_slice($mine, 0, 4, true) as $it): ?>
+-<a href="/<?= h($cid) ?>/store/#<?= h($it['id']) ?>" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid #ffffff14"><?php if (!empty($it['cover'])): ?><img src="<?= h(st_img_url('i', $it['id'])) ?>" alt="" width="52" height="69" style="width:52px;height:69px;object-fit:cover;border-radius:6px" loading="lazy"><?php endif; ?>
++<a href="/<?= h($cid) ?>/store/#<?= h($it['id']) ?>" style="display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:8px 0;border-top:1px solid #ffffff14"><?php if (!empty($it['cover'])): ?><img src="<?= h(st_img_url('i', $it['id'])) ?>" alt="<?= h($it['name']) ?> cover" width="52" height="69" style="width:52px;height:69px;object-fit:cover;border-radius:6px" loading="lazy"><?php endif; ?>
+ <span style="flex:1;font-size:14.5px;font-weight:600;line-height:1.3"><?= st_is_new($it) ? '<span style="color:' . $a . ';font-size:11px;font-weight:800">NEW · </span>' : '' ?><?= h($it['name']) ?><br><small style="opacity:.7;font-weight:400"><?= st_sellable($it) ? h(money(st_cents($it['price']) / 100)) . ' · PDF' : h($it['btn'] ?: 'Shop') ?></small></span><span aria-hidden="true">›</span></a><?php endforeach; ?>
+ <?php if ($more): ?><p class="small">New from <?= h((function ($n) { return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n) : implode('', $n); })(array_values(array_unique(array_map(fn($it) => cs_first(cs_creator($it['creator'])), $more))))) ?> in the store too.</p><?php endif; ?></section>
+ <?php elseif (!empty($c['product_name'])): ?>

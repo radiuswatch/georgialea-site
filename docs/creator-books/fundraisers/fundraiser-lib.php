@@ -44,7 +44,8 @@ function fr_track(string $cid = ''): ?array {
   $q = fr_code_ok((string)($_GET['f'] ?? ''));
   if ($q !== '' && ($f = fr_get($q)) && fr_running($f)) {
     if (!headers_sent()) setcookie(FR_COOKIE, $q, ['expires' => strtotime($f['end'] . ' 23:59:59') + 86400, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
-    $_COOKIE[FR_COOKIE] = $q; return $f;
+    if (!headers_sent() && !empty($_COOKIE['apu_af'])) setcookie('apu_af', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);   // last link wins over a store affiliate (2026-12-08)
+    $_COOKIE[FR_COOKIE] = $q; unset($_COOKIE['apu_af']); return $f;
   }
   return fr_current($cid);
 }
@@ -89,9 +90,17 @@ function fr_signup(array $p): array {
   if (!$days && $end === '') return [false, 'Pick how long the fundraiser runs.'];
   if ($goal < 50 || $goal > 100000) return [false, 'Set a goal between $50 and $100,000.'];
   if (empty($p['ok_terms'])) return [false, 'Please tick the box to agree to the fundraiser terms.'];
+  // Payouts by Apple Pay or Zelle only (Joseph, 2026-12-08: "I only want to pay via Apple Pay and Zelle").
+  $pm = ['applepay' => 'Apple Pay', 'zelle' => 'Zelle'][$p['pay'] ?? ''] ?? ''; $pt = clean($p['pay_to'] ?? '', 120); $pay = '';
+  if ($pm !== '' || $pt !== '') {
+    $dg = preg_replace('/\D/', '', $pt);
+    if ($pm === '') return [false, 'Choose Apple Pay or Zelle for the payout, or leave both payout boxes empty and tell us later.'];
+    if (!norm_email($pt) && strlen($dg) !== 10 && !(strlen($dg) === 11 && $dg[0] === '1')) return [false, 'Enter the phone number or email the group uses for ' . $pm . '.'];
+    $pay = $pm . ': ' . $pt;
+  }
   $base = substr(preg_replace('/[^A-Z0-9]/', '', strtoupper($org)), 0, 10); if (strlen($base) < 3) $base = 'FUND';
   $f = ['org' => $org, 'kind' => $kind, 'city' => $city, 'contact' => $who, 'email' => $em, 'phone' => clean($p['phone'] ?? '', 30), 'goal' => $goal,
-    'days' => $days, 'end_pick' => $end, 'pay_to' => clean($p['pay_to'] ?? '', 160), 'about' => clean($p['about'] ?? '', 400),
+    'days' => $days, 'end_pick' => $end, 'pay_to' => $pay, 'about' => clean($p['about'] ?? '', 400),
     'status' => 'pending', 'start' => '', 'end' => '', 'token' => new_id(16), 'created' => date('c'), 'payouts' => [], 'log' => [['at' => date('c'), 'what' => 'signed up']]];
   $code = store_update('fundraisers', function (&$d) use ($f, $base) {
     $d['list'] = $d['list'] ?? [];
@@ -139,7 +148,7 @@ function fr_public_page(bool $start = false): void {
   $a = '#f2a93b'; $bg = '#1b1530';
   if ($f) {
     $T = fr_totals($f); $run = fr_running($f); $ended = fr_today() > $f['end'] || $f['status'] === 'stopped';
-    st_head($f['org'] . ' Coloring Book Fundraiser', '50% of every purchase supports ' . $f['org'] . '. Dog and cat coloring books, posters and personalized books: downloadable PDFs you print at home.', fr_link($f), $a, $bg);
+    st_head($f['org'] . ' Coloring Book Fundraiser', '50% of every purchase supports ' . $f['org'] . '. Dog and cat coloring books, posters and personalized books: downloadable PDFs you print at home.', fr_link($f), $a, $bg, CS_SITE . st_img_url('i', 'magicbook1'));   // share picture (SEO, 2026-12-09)
     echo '<header class="top"><p class="ai">Coloring book fundraiser</p><h1>Support ' . h($f['org']) . '</h1><p class="lead">' . ($run ? '50% of every purchase goes to ' . h($f['org']) . ' until ' . h(fr_end_text($f)) . '.' : ($ended ? 'This fundraiser has ended. Thank you to everyone who took part!' : 'This fundraiser starts soon.')) . '</p></header>';
     echo '<div style="max-width:620px;margin:22px auto;padding:20px;border-radius:18px;background:#ffffff12"><div style="display:flex;justify-content:space-between;font-weight:800"><span>' . h(money($T['share'])) . ' raised</span><span>Goal ' . h(money($f['goal'])) . '</span></div>'
       . '<div style="height:18px;border-radius:99px;background:#ffffff22;margin-top:10px;overflow:hidden"><div style="height:100%;width:' . max(2, $T['pct']) . '%;background:' . $a . ';border-radius:99px"></div></div>'
@@ -159,11 +168,13 @@ function fr_public_page(bool $start = false): void {
     require_once __DIR__ . '/ratelimit.php'; form_rate_guard('fr-signup', 6);
     [$ok, $r] = fr_signup($_POST); if ($ok) { header('Location: /portal/fundraiser.php?t=' . $r . '&new=1', true, 303); return; } $err = $r;
   }
-  st_head($start ? 'Start a Coloring Book Fundraiser · Free' : 'Coloring Book Fundraisers for Schools, Teams and Clubs', 'Raise money with Dog Lovers and Cat Lovers coloring books. Your group keeps 50% of every sale. Free to sign up, you choose how long it runs.', CS_SITE . '/fundraiser/' . ($start ? 'start/' : ''), $a, $bg);
+  st_head($start ? 'Start a Coloring Book Fundraiser · Free' : 'Coloring Book Fundraisers for Schools, Teams and Clubs', 'Raise money with Dog Lovers and Cat Lovers coloring books. Your group keeps 50% of every sale. Free to sign up, you choose how long it runs.', CS_SITE . '/fundraiser/' . ($start ? 'start/' : ''), $a, $bg, CS_SITE . st_img_url('i', 'magicbook1'));   // share picture (SEO, 2026-12-09)
   echo '<header class="top"><p class="ai">Free to sign up</p><h1>Coloring book fundraisers</h1><p class="lead">For schools, PTAs, teams, clubs, churches and animal rescues. Share one link with families. <b>Your group keeps 50% of every sale</b> while your fundraiser runs.</p></header>';
   echo '<ol class="steps" style="max-width:620px;margin:22px auto"><li><b>Sign up below.</b> It\'s free. Pick your goal and how long it runs, from 1 week to 3 months.</li><li><b>We approve it</b>, usually within one business day, and email you your share link.</li>'
     . '<li><b>Share the link</b> with families and supporters. They shop the Dog Lovers and Cat Lovers stores: coloring books for kids and adults, posters and personalized books.</li>'
-    . '<li><b>Watch it grow.</b> Your private page shows every sale and your 50%. When it ends, we send your group its share.</li></ol>';
+    . '<li><b>Watch it grow.</b> Your private page shows every sale and your 50%. When it ends, we send your group its share.</li></ol>'
+    . '<p class="msg" style="max-width:620px;margin:0 auto 16px"><b>Store purchases only.</b> Your group earns on purchases made in the Dog Lovers and Cat Lovers stores. '
+    . 'Nothing is paid on books bought on Amazon or anywhere else. Supporters who arrive through your link won\'t see the Amazon button, so they buy in the store.</p>';   // 2026-12-09
   if (!$start) { echo '<p style="text-align:center"><a class="btn" href="/fundraiser/start/" style="max-width:320px;margin:0 auto">Start a fundraiser</a></p>'; st_foot(); return; }
   $min = date('Y-m-d', strtotime('+3 days')); $max = date('Y-m-d', strtotime('+' . FR_MAX_DAYS . ' days'));
   echo '<form class="f" method="post">' . ($err ? '<p class="msg bad">' . h($err) . '</p>' : '')
@@ -178,10 +189,13 @@ function fr_public_page(bool $start = false): void {
     . '<option value="date"' . (($_POST['length'] ?? '') === 'date' ? ' selected' : '') . '>Pick an end date</option></select></label>'
     . '<label id="frE" style="' . (($_POST['length'] ?? '') === 'date' ? '' : 'display:none') . '">End date<input type="date" name="end" min="' . $min . '" max="' . $max . '" value="' . h($_POST['end'] ?? '') . '"></label>'
     . '<p class="small">It starts the day we approve it. You can change the end date later from your private page (up to 3 months in all).</p>'
-    . '<label>Who should we pay, and how? (optional)<input name="pay_to" maxlength="160" value="' . h($_POST['pay_to'] ?? '') . '" placeholder="Check to Lincoln Elementary PTA, or the PayPal email"></label>'
+    . '<label>How should we pay the group? (optional, you can tell us later)<select name="pay"><option value="">Choose later</option>'
+      . implode('', array_map(fn($k, $v) => '<option value="' . $k . '"' . (($_POST['pay'] ?? '') === $k ? ' selected' : '') . '>' . $v . '</option>', ['applepay', 'zelle'], ['Apple Pay', 'Zelle'])) . '</select></label>'
+    . '<label>The group\'s Apple Pay or Zelle phone number or email<input name="pay_to" maxlength="120" value="' . h($_POST['pay_to'] ?? '') . '" placeholder="(555) 555-1234 or treasurer@school.org"></label>'
+    . '<p class="small">We pay by Apple Pay or Zelle only.</p>'
     . '<label>Tell us about your group (optional)<textarea name="about" maxlength="400" rows="3">' . h($_POST['about'] ?? '') . '</textarea></label>'
     . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
-    . '<label class="ck"><input type="checkbox" name="ok_terms" value="1" required><span>I can sign up on behalf of this group. I understand it\'s free, that the group gets 50% of each purchase made through our link while the fundraiser runs, and that App Planet USA sends the group\'s share after the fundraiser ends.</span></label>'
+    . '<label class="ck"><input type="checkbox" name="ok_terms" value="1" required><span>I can sign up on behalf of this group. I understand it\'s free, that the group gets 50% of each purchase made through our link while the fundraiser runs, that only purchases made in the Dog Lovers and Cat Lovers stores count (nothing is paid on Amazon sales or sales anywhere else), and that App Planet USA sends the group\'s share after the fundraiser ends.</span></label>'
     . '<button class="btn" type="submit" style="margin-top:16px">Sign up free</button></form>'
     . '<script>(function(){var s=document.getElementById("frL"),e=document.getElementById("frE");s.onchange=function(){e.style.display=s.value==="date"?"":"none";};})();</script>';
   st_foot();
@@ -217,10 +231,10 @@ function fr_org_page(): void {
     echo '<h2 style="text-align:center">Change the end date</h2><form class="f" method="post"><input type="hidden" name="t" value="' . h($t) . '"><label>End date<input type="date" name="end" min="' . fr_today() . '" max="' . $max . '" value="' . h($f['end']) . '" required></label>'
       . '<p class="small">Up to ' . h(date('F j, Y', strtotime($max))) . ' (3 months from the start). Only purchases made while it runs count.</p><button class="btn" type="submit" style="margin-top:10px">Save end date</button></form>';
   }
-  echo '<h2 style="text-align:center">Recent sales</h2>';
+  echo '<h2 style="text-align:center">Every sale from your link</h2>';
   if (!$T['sales']) echo '<p class="sec" style="text-align:center">No sales yet. Share your link to get started!</p>';
   else { echo '<div style="max-width:760px;margin:0 auto;overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;opacity:.7"><th style="padding:6px">Date</th><th style="padding:6px">Item</th><th style="padding:6px">Sale</th><th style="padding:6px">Your 50%</th></tr>';
-    foreach (array_slice($T['sales'], 0, 100) as $s) echo '<tr style="border-top:1px solid #ffffff1a"><td style="padding:6px">' . h(fmt_date($s['date'])) . '</td><td style="padding:6px">' . h($s['product']) . '</td><td style="padding:6px">' . h(money($s['amount'])) . '</td><td style="padding:6px">' . h(money($s['fr_amt'] ?? round($s['amount'] * FR_SHARE, 2))) . '</td></tr>';
+    foreach ($T['sales'] as $s)   /* every sale (2026-12-08) */ echo '<tr style="border-top:1px solid #ffffff1a"><td style="padding:6px">' . h(fmt_date($s['date'])) . '</td><td style="padding:6px">' . h($s['product']) . '</td><td style="padding:6px">' . h(money($s['amount'])) . '</td><td style="padding:6px">' . h(money($s['fr_amt'] ?? round($s['amount'] * FR_SHARE, 2))) . '</td></tr>';
     echo '</table><p class="small">Buyer names and emails are private and never shown.</p></div>'; }
   if (!empty($f['payouts'])) { echo '<h2 style="text-align:center">Payments to your group</h2><ul style="max-width:620px;margin:0 auto">';
     foreach ($f['payouts'] as $p) echo '<li>' . h(fmt_date($p['at'])) . ': ' . h(money($p['amount'])) . ($p['note'] ? ' · ' . h($p['note']) : '') . '</li>'; echo '</ul>'; }
@@ -242,12 +256,13 @@ function fr_admin_html(callable $f, callable $hid): string {
       . '<br><small>Code ' . h($c) . ' · ' . h($x['contact']) . ', ' . h($x['email']) . ($x['phone'] ? ', ' . h($x['phone']) : '') . ' · goal ' . h(money($x['goal']))
       . ' · ' . ($x['start'] ? h($x['start']) . ' to ' . h($x['end']) : 'length: ' . h($x['days'] ? FR_LENGTHS[$x['days']] : 'until ' . $x['end_pick'])) . '</small>'
       . ($x['pay_to'] ? '<br><small>Pay to: ' . h($x['pay_to']) . '</small>' : '') . ($x['about'] ? '<br><small>About: ' . h($x['about']) . '</small>' : '')
-      . '<p style="margin:6px 0">' . $T['count'] . ' sales · ' . h(money($T['sum'])) . ' total · their 50%: <b>' . h(money($T['share'])) . '</b> · paid ' . h(money($T['paid'])) . ' · <b>owed ' . h(money($T['owed'])) . '</b></p>';
+      . '<p style="margin:6px 0">' . $T['count'] . ($T['count'] === 1 ? ' sale · ' : ' sales · ') . h(money($T['sum'])) . ' total · their 50%: <b>' . h(money($T['share'])) . '</b> · paid ' . h(money($T['paid'])) . ' · <b>' . (fr_today() > ($x['end'] ?: '9') || $x['status'] === 'stopped' ? 'owed ' : 'to pay after it ends: ') . h(money($T['owed'])) . '</b></p>';
+    if ($T['sales']) $o .= fr_admin_sales($x, $T);   // "See sales" list (Joseph, 2026-12-08)
     if ($x['status'] !== 'pending') $o .= '<p style="margin:4px 0"><small>Share link: <a href="' . h(fr_link($x)) . '" target="_blank">' . h(fr_link($x)) . '</a> · <a href="' . h(fr_org_link($x)) . '" target="_blank">their private page</a></small></p>';
     if ($x['status'] === 'pending') $o .= $f('cr_st_fr') . $hid('code', $c) . $hid('do', 'approve') . '<button class="pill" type="submit">Approve and email them</button></form> '
       . $f('cr_st_fr', ' onsubmit="return confirm(\'Reject this fundraiser and tell them?\')"') . $hid('code', $c) . $hid('do', 'reject') . '<button class="pill danger" type="submit">Reject</button></form>';
-    elseif ($x['status'] === 'live') $o .= $f('cr_st_fr', ' onsubmit="return confirm(\'Stop this fundraiser now? New sales stop counting.\')"') . $hid('code', $c) . $hid('do', 'stop') . '<button class="pill danger" type="submit">Stop now</button></form>';
-    if ($x['status'] !== 'pending' && $x['status'] !== 'rejected') $o .= ' ' . $f('cr_st_fr') . $hid('code', $c) . $hid('do', 'pay') . '<input name="amount" inputmode="decimal" placeholder="Amount paid" style="width:120px"> <input name="note" placeholder="Check #, PayPal…" style="width:160px"> <button class="pill" type="submit">Record payment</button></form>';
+    elseif ($x['status'] === 'live' && fr_today() <= $x['end']) $o .= $f('cr_st_fr', ' onsubmit="return confirm(\'Stop this fundraiser now? New sales stop counting.\')"') . $hid('code', $c) . $hid('do', 'stop') . '<button class="pill danger" type="submit">Stop now</button></form>';
+    if ($x['status'] !== 'pending' && $x['status'] !== 'rejected') $o .= ' ' . $f('cr_st_fr') . $hid('code', $c) . $hid('do', 'pay') . '<input name="amount" inputmode="decimal" placeholder="Amount paid" style="width:120px"> ' . '<select name="note" aria-label="Paid by" style="width:auto">' . implode('', array_map(fn($m) => '<option' . ($m === (str_starts_with((string)$x['pay_to'], 'Apple Pay') ? 'Apple Pay' : 'Zelle') ? ' selected' : '') . '>' . $m . '</option>', ['Apple Pay', 'Zelle'])) . '</select>' . ' <button class="pill" type="submit">Record payment</button></form>';
     $o .= '</div></div>';
   }
   return $o . '</section>';
@@ -278,7 +293,7 @@ function fr_admin_post(): array {
   }
   if ($do === 'pay') {
     $amt = round((float)preg_replace('/[^0-9.]/', '', (string)($_POST['amount'] ?? '')), 2); if ($amt <= 0) return ['Enter the amount you paid.', 'store', ''];
-    store_update('fundraisers', function (&$d) use ($c, $amt) { $d['list'][$c]['payouts'][] = ['at' => date('c'), 'amount' => $amt, 'note' => clean($_POST['note'] ?? '', 80)]; });
+    store_update('fundraisers', function (&$d) use ($c, $amt) { $d['list'][$c]['payouts'][] = ['at' => date('c'), 'amount' => $amt, 'note' => in_array($_POST['note'] ?? '', ['Apple Pay', 'Zelle'], true) ? $_POST['note'] : 'Zelle']; });
     return ['Recorded a payment of ' . money($amt) . ' to ' . $x['org'] . '.', 'store', ''];
   }
   return ['Nothing changed.', 'store', ''];
@@ -296,4 +311,19 @@ function st_contact_html(string $cid): string {
     . '<label>About<select name="topic">' . implode('', array_map(fn($k, $v) => '<option value="' . $k . '">' . h($v) . '</option>', array_keys(FR_TOPICS), FR_TOPICS)) . '</select></label>'
     . '<label>Your question<textarea name="msg" maxlength="2000" rows="4" required></textarea></label><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
     . '<button class="btn" type="submit" style="margin-top:14px">Send</button><p class="small">Looking for something you bought? Your orders are always in <a href="/portal/my-orders.php?c=' . h($cid) . '">My orders</a>.</p></form></section>';
+}
+
+/** Admin: every sale for one fundraiser, newest first. Payments are matched to the oldest sales first, so each sale is "Paid",
+ *  "Owed" (the fundraiser has ended or was stopped: pay the group) or "Running" (paid after it ends). */
+function fr_admin_sales(array $x, array $T): string {
+  $ended = fr_today() > ($x['end'] ?: '9') || $x['status'] === 'stopped'; $left = $T['paid']; $st = [];
+  foreach (array_reverse($T['sales']) as $s) { $v = (float)($s['fr_amt'] ?? round((float)$s['amount'] * FR_SHARE, 2));
+    if ($left + 0.005 >= $v) { $left -= $v; $st[$s['id']] = ['Paid', 'live']; }
+    else { $left = 0; $st[$s['id']] = $ended ? ['Owed', 'pending'] : ['Running', '']; } }
+  $o = '<details style="margin:8px 0"><summary style="cursor:pointer;font-weight:700">See ' . ($T['count'] === 1 ? '1 sale' : $T['count'] . ' sales') . '</summary>'
+    . '<div style="overflow-x:auto"><table class="split" style="width:100%;margin-top:8px;font-size:13.5px"><thead><tr><th>Date</th><th>Store</th><th>Item</th><th>Buyer</th><th>Sale</th><th>Their 50%</th><th>Status</th></tr></thead><tbody>';
+  foreach ($T['sales'] as $s) { $c = cs_creator((string)$s['creator']); [$lbl, $cls] = $st[$s['id']] ?? ['', ''];
+    $o .= '<tr><td>' . h(date('M j, g:i a', strtotime($s['date']))) . '</td><td>' . h($c['name'] ?? $s['creator']) . '</td><td>' . h($s['product']) . '</td><td>' . h($s['email'] ?? '') . '</td>'
+      . '<td>' . h(money($s['amount'])) . '</td><td>' . h(money($s['fr_amt'] ?? round((float)$s['amount'] * FR_SHARE, 2))) . '</td><td><span class="st-tag ' . $cls . '" style="margin:0">' . h($lbl) . '</span></td></tr>'; }
+  return $o . '</tbody></table></div></details>';
 }

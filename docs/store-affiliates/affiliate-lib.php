@@ -139,7 +139,7 @@ function af_public_page(): void {
     require_once __DIR__ . '/ratelimit.php'; form_rate_guard('af-signup', 6);
     $res = af_signup($_POST); [$ok, $r] = $res; if ($ok) { header('Location: /portal/affiliate.php?t=' . $r . '&new=1', true, 303); return; } $err = $r; $already = ($res[2] ?? '') === 'already';
   }
-  st_head('Become a Store Affiliate · Earn 50% · Free', 'Share the Dog Lovers and Cat Lovers stores and earn 50% of every sale from your link, on every item, paid weekly. Free to join.', CS_SITE . '/affiliate/', $a, $bg);
+  st_head('Become a Store Affiliate · Earn 50% · Free', 'Share the Dog Lovers and Cat Lovers stores and earn 50% of every sale from your link, on every item, paid weekly. Free to join.', CS_SITE . '/affiliate/', $a, $bg, CS_SITE . st_img_url('i', 'magicbook1'));   // share picture (SEO, 2026-12-09)
   echo '<header class="top"><p class="ai">Free to join</p><h1>Earn 50% of every sale you send us</h1><p class="lead">Share the <b>Dog Lovers</b> and <b>Cat Lovers</b> stores with your followers, friends or customers. '
     . 'You earn <b>50% of every purchase</b> made through your link: coloring books, posters and personalized books. Paid every week.</p></header>';
   echo '<ol class="steps" style="max-width:620px;margin:22px auto"><li><b>Sign up below.</b> It\'s free.</li><li><b>We approve you</b>, usually within one business day, and email you your links.</li>'
