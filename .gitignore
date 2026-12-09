@@ -10,3 +10,4 @@ docs/creator-books/*-w[0-9][0-9]-*/plan.html
 docs/creator-books/*-w[0-9][0-9]-*/pv*.png
 docs/creator-books/*-w[0-9][0-9]-*/previews/
 __pycache__/
+review/
