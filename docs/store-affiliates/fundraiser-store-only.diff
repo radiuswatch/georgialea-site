@@ -1,0 +1,10 @@
+175c175,177
+<     . '<li><b>Watch it grow.</b> Your private page shows every sale and your 50%. When it ends, we send your group its share.</li></ol>';
+---
+>     . '<li><b>Watch it grow.</b> Your private page shows every sale and your 50%. When it ends, we send your group its share.</li></ol>'
+>     . '<p class="msg" style="max-width:620px;margin:0 auto 16px"><b>Store purchases only.</b> Your group earns on purchases made in the Dog Lovers and Cat Lovers stores. '
+>     . 'Nothing is paid on books bought on Amazon or anywhere else. Supporters who arrive through your link won\'t see the Amazon button, so they buy in the store.</p>';   // 2026-12-09
+196c198
+<     . '<label class="ck"><input type="checkbox" name="ok_terms" value="1" required><span>I can sign up on behalf of this group. I understand it\'s free, that the group gets 50% of each purchase made through our link while the fundraiser runs, and that App Planet USA sends the group\'s share after the fundraiser ends.</span></label>'
+---
+>     . '<label class="ck"><input type="checkbox" name="ok_terms" value="1" required><span>I can sign up on behalf of this group. I understand it\'s free, that the group gets 50% of each purchase made through our link while the fundraiser runs, that only purchases made in the Dog Lovers and Cat Lovers stores count (nothing is paid on Amazon sales or sales anywhere else), and that App Planet USA sends the group\'s share after the fundraiser ends.</span></label>'

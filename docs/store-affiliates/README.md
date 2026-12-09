@@ -143,3 +143,5 @@ No store item has an Amazon link yet; the Magic Book gets one when KDP makes it 
   purchases"): a "Store purchases only" note under the steps on /affiliate/, the same rule in the terms checkbox, and a sentence in the
   ClipNow terms "One account on every site" bullet (clipnow-v65). Backups: apportal-affiliate-lib-2026-12-09-before-store-only-note.php,
   clipnow-{terms.html,sw.js}-2026-12-09-before-store-only-note.
+- Fundraiser sign-up (Joseph, 2026-12-09: "Add the same note to the fundraiser signup too"): the same "Store purchases only" note on
+  /fundraiser/start/ and the rule in its terms checkbox. Diff: fundraiser-store-only.diff. Backup: apportal-fundraiser-lib-2026-12-09-before-store-only-note.php.
