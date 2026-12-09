@@ -1,0 +1,8 @@
+50a51,53
+> /** Show the Amazon button only to shoppers with no affiliate or fundraiser code (Joseph, 2026-12-09: "disable the Amazon link if a customer
+>  *  comes to the store using an affiliates link ... if they purchase from Amazon we can't pay any commissions out"). */
+> function st_amazon_shown(string $cid): bool { require_once __DIR__ . '/affiliate-lib.php'; return af_code_now($cid) === ''; }
+763c766
+<       . (!empty($it['amazon']) ? '<a class="btn alt" href="' . h($it['amazon']) . '" target="_blank" rel="noopener" style="margin-top:10px">📦 Order the printed book on Amazon</a><p class="small">Printed and shipped by Amazon.</p>' : '');
+---
+>       . (!empty($it['amazon']) && st_amazon_shown($cid) ? '<a class="btn alt" href="' . h($it['amazon']) . '" target="_blank" rel="noopener" style="margin-top:10px">📦 Order the printed book on Amazon</a><p class="small">Printed and shipped by Amazon.</p>' : '');

@@ -131,3 +131,11 @@ and it's the same link across all sites."
 - School fundraisers and Card Studio partners stay separate (groups / paid members).
 - Diff: `one-account.diff`. Backups: site-backups/apportal-affiliate-lib-2026-12-08-before-one-account.php,
   clipnow-*-2026-12-08-before-one-account, data-clipnow-data-affiliates.json-2026-12-08-before-one-account.
+
+## Amazon button hidden for affiliate and fundraiser shoppers (Joseph, 2026-12-09)
+"disable the Amazon link if a customer comes to the store using an affiliates link ... if they purchase from Amazon we can't pay any
+commissions out". `creator-store.php` `st_amazon_shown($cid)` = `af_code_now($cid) === ''`: the "Order the printed book on Amazon"
+button shows only when the shopper has no live affiliate code and no fundraiser code (link or typed code, kept for the cookie's days).
+Pending/unknown codes earn nothing, so those shoppers still see it. Diff: `amazon-hide.diff`. Tested locally (none: shown; live
+affiliate: hidden; live fundraiser: hidden; pending/bogus code: shown). Backup: site-backups/apportal-creator-store-2026-12-09-before-amazon-hide-affiliates.php.
+No store item has an Amazon link yet; the Magic Book gets one when KDP makes it live.
