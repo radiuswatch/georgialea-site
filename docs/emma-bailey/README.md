@@ -746,3 +746,16 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Cat birthday ad (Dad, Jayden, Mango), media 6aec9ce0fa (a Cat Lovers file; the poster only needs the stored file): post a0996a01a9, Dec 9 19:00 ET.
 - The 6 Cat Lovers photo slideshows can't go on YouTube (videos only).
 - Backup: site-backups/creators-2026-12-08-before-youtube-dog-cat-ads.json (cmp-verified).
+
+## "Emma & Bailey are on YouTube" ad (Joseph 2026-12-09: "Go 5 credits, post it to TikTok and Facebook too", "And Instagram also")
+- 26.5 s, 720x1280, built from trailer v10 shots (no new video), Evie narration (seed_audio, voice 7a6845a2), music bed
+  `music/5-magic-book-reveal.mp3` at 0.22 under the voice, -15 LUFS. Sandbox `~/ytad`.
+  Shots: 75-79 chest opens · 33-35 + 42-44 meadow/Bailey · 86-91 reading · 78.5-83.95 (+1.05 s hold, cut at ~84) book + crayons ·
+  end card (blurred 97 s frame, red "We love Dogs @Coloryourdog" box, yellow SUBSCRIBE, "Search @Coloryourdog").
+- v1 20 s; v2 added "Get your Magic Book now…"; v3 (Joseph: "add how they can … print it directly from the store") says
+  "Download it and print it at home today". Amazon left out until the KDP book is live (then edit the captions).
+- Final: Higgsfield media 02d71fc7-6d58-44b3-a616-006a9fd05927. Credits 176.29 -> 173.79 (2.5).
+- Portal media 908ac8aacc; posts 6503fc3b91 (YouTube + TikTok), a9fb5dba1f (Instagram), 56f5023831 (Facebook), Dog Lovers profile.
+  Backup site-backups/creators-2026-12-09-before-emma-bailey-on-youtube-ad.json.
+- Server note: cPanel uploads of ~6 MB kept resetting (curl and upload.mjs). Worked around with a one-shot PHP script in
+  portal/ (random name) that copied the CDN file into portal-data/creators, checked size, deleted itself; md5 matched.
