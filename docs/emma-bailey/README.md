@@ -757,5 +757,8 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Final: Higgsfield media 02d71fc7-6d58-44b3-a616-006a9fd05927. Credits 176.29 -> 173.79 (2.5).
 - Portal media 908ac8aacc; posts 6503fc3b91 (YouTube + TikTok), a9fb5dba1f (Instagram), 56f5023831 (Facebook), Dog Lovers profile.
   Backup site-backups/creators-2026-12-09-before-emma-bailey-on-youtube-ad.json.
+- Live 2026-12-09 08:00 UTC: YouTube https://www.youtube.com/watch?v=NqxISLX7BEI · TikTok https://www.tiktok.com/@dog.lovers476/video/7717208648627375373
+  · Instagram https://www.instagram.com/reel/DguFZ0mTgv0/ (first Dog Lovers Instagram post from the portal) · Facebook https://www.facebook.com/1538481226004629/videos/1797884824841663
+- To do when the Magic Book is live on Amazon: edit these captions ("Printed copy coming soon on Amazon" -> the Amazon link).
 - Server note: cPanel uploads of ~6 MB kept resetting (curl and upload.mjs). Worked around with a one-shot PHP script in
   portal/ (random name) that copied the CDN file into portal-data/creators, checked size, deleted itself; md5 matched.
