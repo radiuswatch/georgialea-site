@@ -139,3 +139,7 @@ button shows only when the shopper has no live affiliate code and no fundraiser 
 Pending/unknown codes earn nothing, so those shoppers still see it. Diff: `amazon-hide.diff`. Tested locally (none: shown; live
 affiliate: hidden; live fundraiser: hidden; pending/bogus code: shown). Backup: site-backups/apportal-creator-store-2026-12-09-before-amazon-hide-affiliates.php.
 No store item has an Amazon link yet; the Magic Book gets one when KDP makes it live.
+- Sign-up wording (Joseph, 2026-12-09: "add that to the affiliate signup that no commissions are paid off any Amazon sales only store
+  purchases"): a "Store purchases only" note under the steps on /affiliate/, the same rule in the terms checkbox, and a sentence in the
+  ClipNow terms "One account on every site" bullet (clipnow-v65). Backups: apportal-affiliate-lib-2026-12-09-before-store-only-note.php,
+  clipnow-{terms.html,sw.js}-2026-12-09-before-store-only-note.

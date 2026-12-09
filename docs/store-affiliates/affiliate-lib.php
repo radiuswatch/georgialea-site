@@ -144,7 +144,9 @@ function af_public_page(): void {
     . 'You earn <b>50% of every purchase</b> made through your link: coloring books, posters and personalized books. Paid every week.</p></header>';
   echo '<ol class="steps" style="max-width:620px;margin:22px auto"><li><b>Sign up below.</b> It\'s free.</li><li><b>We approve you</b>, usually within one business day, and email you your links.</li>'
     . '<li><b>Share your links</b> anywhere: social posts, groups, your website, texts to friends. Your link is remembered for ' . AF_DAYS . ' days, so a sale still counts if they come back later.</li>'
-    . '<li><b>Get paid weekly.</b> Sales from Monday to Sunday are paid the following Friday. Your private page shows every sale and what you\'ve earned.</li></ol>';
+    . '<li><b>Get paid weekly.</b> Sales from Monday to Sunday are paid the following Friday. Your private page shows every sale and what you\'ve earned.</li></ol>'
+    . '<p class="msg" style="max-width:620px;margin:0 auto 16px"><b>Store purchases only.</b> You earn on purchases made in the Dog Lovers and Cat Lovers stores. '
+    . 'No commission is paid on books bought on Amazon or anywhere else. Shoppers who arrive through your link won\'t see the Amazon button, so they buy in the store.</p>';   // 2026-12-09
   echo '<p class="msg" style="max-width:620px;margin:0 auto 16px"><b>One sign-up, every site.</b> Joining also makes you a <b>ClipNow</b> affiliate (clipnow.vip, the video clipping app). '
     . 'You get one code that works on the Dog Lovers store, the Cat Lovers store and ClipNow. Already signed up on any of them? Just enter the same email: you don\'t need to register again.</p>';
   echo '<form class="f" method="post">' . ($err ? '<p class="msg' . ($already ? '' : ' bad') . '">' . h($err) . '</p>' : '')
@@ -157,7 +159,7 @@ function af_public_page(): void {
     . '<label>Where will you share your link? (optional)<textarea name="where" maxlength="300" rows="3" placeholder="Instagram @…, a Facebook group, my blog…">' . h($_POST['where'] ?? '') . '</textarea></label>'
     . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
     . '<label class="ck"><input type="checkbox" name="ok_terms" value="1" required><span>I agree to the affiliate terms: I earn 50% of what customers pay for purchases made through my link within ' . AF_DAYS . ' days of clicking it, '
-    . 'paid weekly (sales Monday to Sunday are paid the following Friday). My own purchases and fundraiser sales don\'t count. I won\'t spam, make false claims or post my link where it isn\'t allowed, and I\'ll mention that I earn from my link. '
+    . 'paid weekly (sales Monday to Sunday are paid the following Friday). Only purchases made in the Dog Lovers and Cat Lovers stores count: no commission is paid on Amazon sales or sales anywhere else. My own purchases and fundraiser sales don\'t count. I won\'t spam, make false claims or post my link where it isn\'t allowed, and I\'ll mention that I earn from my link. '
     . 'App Planet USA can end the program or my account at any time, and pays what I\'ve already earned. Affiliates paid $600 or more in a year may be asked for a W-9 for tax reporting. '
     . 'I also agree to the <a href="https://clipnow.vip/terms.html#affiliates" target="_blank" rel="noopener">ClipNow affiliate terms</a>, since this sign-up enrolls me there too.</span></label>'
     . '<button class="btn" type="submit" style="margin-top:16px">Sign up free</button></form>';
