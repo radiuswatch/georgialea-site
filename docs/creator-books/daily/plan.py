@@ -124,3 +124,15 @@ assert len(DAYS) == 30 and len({d[1][0] for d in DAYS} | {d[2][0] for d in DAYS}
 PAGES_PER_BOOK = 30
 PRICE = '$9.99'; POSTER_PRICE = '$3.69'
 BUDGET = 3390   # credits for the whole run (Joseph: "Go 3390")
+
+# Extra books outside the daily run: EXTRA=<name> python3 make.py 7 requests|build|merge ...  (dog/cat books only, no poster).
+# Each entry: (kind, store id, book tuple as in DAYS). Page subjects go in days/<name>.json as {"b1": [...30], "b2": [...30]}.
+# Ids 40+ so they never clash with a restarted daily run (doglovers{5+N}).
+EXTRAS = {
+ 'xmas-dogs': [  # Joseph 2026-12-09: "Let's make 2 more Christmas books for dog lovers store"; "Go 110 credits"
+  ('dog', 'doglovers40', ("Santa's Dog Helpers", "Christmas Workshop Dog Coloring Book for Kids Ages 4-8", 'kids',
+     "dogs helping in Santa's workshop: wrapping gifts, painting toys, loading the sleigh, feeding the reindeer", "puppy elves wrapping presents in Santa's workshop")),
+  ('dog', 'doglovers41', ("A Dog's Christmas Village", 'Holiday Village Dog Coloring Book for Adults', 'detailed',
+     'dogs in a snowy Christmas village: cocoa stand, ice skating, carolers, Christmas market, cozy cabins', 'dogs strolling through a snowy Christmas market with lights')),
+ ],
+}

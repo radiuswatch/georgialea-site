@@ -41,6 +41,16 @@
    },
    "poster": "clposter5",
    "credits": 113
+  },
+  {
+   "day": 7,
+   "date": "2026-12-09",
+   "books": {
+    "doglovers12": "Christmas Pups",
+    "catlovers9": "Magical Cats"
+   },
+   "poster": "dlposter8",
+   "credits": 113
   }
  ],
  "budget_week": 791,

@@ -35,16 +35,23 @@ def books():
             tag=f'{NP} original designs · {S["aud"]}'))
     return out
 B = books()
+EXTRA = os.environ.get('EXTRA')   # extra books (plan.EXTRAS): replaces the day's two books, no poster
+if EXTRA:
+    from plan import EXTRAS; NOPOSTER = True; B = []
+    for n, (kind, bid, bk) in enumerate(EXTRAS[EXTRA], 1):
+        D2 = list(D); D2[n] = bk; D = tuple(D2)
+        b = [x for x in books() if x['n'] == n][0]; cid, pen, caps = BRAND[kind]
+        b.update(id=bid, kind=kind, key=f'b{n}', creator=cid, pen=pen, caps=caps, store=f'https://appplanetusa.com/{cid}/store/'); B.append(b)
 PK, PSUBJ, PSTYLE = D[3]; PCID = BRAND[PK][0]; PNUM = (NN + 1) // 2 if PK == 'dog' else NN // 2
 PID = ('dlposter%d' % (4 + PNUM)) if PK == 'dog' else ('clposter%d' % (2 + PNUM))
 PTITLE = PSUBJ[0].upper() + PSUBJ[1:]
 
 def requests():
-    subj = json.load(open(f'{H}/days/d{NN:02d}.json'))
+    subj = json.load(open(f'{H}/days/{EXTRA}.json' if EXTRA else f'{H}/days/d{NN:02d}.json'))
     page = {"model": "gpt_image_2_6", "aspect_ratio": "3:4", "quality": "medium", "resolution": "2k"}
     cov = dict(page, quality="high"); R = []
     for b in B:
-        S = subj[b['kind']]; assert len(S) == NP and len(set(S)) == NP
+        S = subj[b.get('key', b['kind'])]; assert len(S) == NP and len(set(S)) == NP
         pre = STYLES[b['style']]['pre'] + RULES
         R += [{"index": b['n'] * 100 + 1 + i, "params": dict(page, prompt=pre + s + '.')} for i, s in enumerate(S)]
         bgname = 'dark' if b['dark'] else 'light'
@@ -168,7 +175,7 @@ def merge(W, cf, sf):
         nonlocal no; no += 1; assert mid not in C['media']
         C['media'][mid] = {'id': mid, 'creator': cid, 'name': name, 'stored': mid + '.pdf', 'kind': 'pdf', 'tags': tags, 'size': os.path.getsize(f'{W}/up/media/{mid}.pdf'), 'added': now, 'no': no}
     for b in B:
-        i = b['id']; assert i not in S['items']; med(ids[i], b['creator'], f'{b["creator"]}-{b["slug"]}.pdf', 'book, store, coloring, daily run day %d' % NN)
+        i = b['id']; assert i not in S['items']; med(ids[i], b['creator'], f'{b["creator"]}-{b["slug"]}.pdf', ('book, store, coloring, extra ' + EXTRA) if EXTRA else 'book, store, coloring, daily run day %d' % NN)
         S['items'][i] = {'id': i, 'creator': b['creator'], 'type': 'pdf', 'name': b['title'], 'sub': b['sub'], 'price': PRICE, 'file': ids[i], 'url': '', 'btn': '', 'amazon': '',
             'bullets': [f'{NP} original designs, one per page', f'{b["style"].capitalize()} style: {b["theme"]}', 'For ' + b['aud'] + (f' ages {b["age"]}' if b['age'] else ''),
                         'Print at home on letter paper', f'{NP + 2}-page PDF, instant download'],
