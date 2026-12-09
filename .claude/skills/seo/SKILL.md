@@ -62,3 +62,13 @@ Never touch business cards (`/card/`), customer data or server data.
   `portal/creator-store.php`. Image addresses come from `st_img_url()` / `st_prev_urls()` in the same file. The link-in-bio
   pages come from `portal/creator-shop.php`.
 - **Rules:** no prices in ads (store pages may show prices). Keep the "#ad" and AI labels wherever they are.
+
+## Other sites (checked 2026-12-09)
+
+- **clipnow.vip:** source in `clipper/`. Since 2026-12-09, `clipper/.htaccess` sends www to clipnow.vip.
+- **doglovers.space / happycats.website:** 301 redirects to the stores, with `Cache-Control: max-age=86400` so a full
+  site can replace them later. `/watch/` on doglovers.space is the private family page: never redirect or index it.
+- **georgialea.com (GALEA):** a "Just a moment…" check in front of the site (Cloudflare or the host, not the site files)
+  answers **403** to every automated visitor, including the Googlebot user agent and `sitemap.xml`. Only the owner can
+  change it (Cloudflare → Security). Check its page tags from the server files (`public_html/*.html`) instead.
+- **Business cards** (`*.pages.dev`, `/card/`) are never part of an SEO change.
