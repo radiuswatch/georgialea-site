@@ -818,3 +818,14 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Credits: 702.53 -> 669.13 (33.4 of the 36 approved). Finished videos: Higgsfield media e721ea4c (song 1), 73581ae7 (song 2), d84f7da6 (song 3). Not posted yet.
 - **Scheduled** (Joseph 2026-12-10: "Yes schedule them"): portal posts dd57140806 (Dec 11), 72537d2338 (Dec 12), ebafa9d149 (Dec 13),
   all 18:30 ET, YouTube only, made for kids, Safety Tips playlist, titles "… | Kids Safety Song 🐾", `ai_label` + `yt_no_ai` (no YouTube AI label).
+
+## Viral-topic remakes made + Shorts Factory (Joseph 2026-12-10: "Words approved, make all 5", "Yes build it", "Go 1 credit")
+- Words: `viral-remakes/SCRIPTS.md`. Built with the new **Shorts Factory** (`tools/shorts-factory/`, skill `/short`), tested on
+  these 5: automatic word timing matched the hand timing on both songs it could hear clearly (14/14 and 12/12 lines).
+- Takes: bus `t0` (both verses), Where Did Bailey Go `t3`, Safe Paws: A = `t4` (all lines), B = `t5` (sings "kids",
+  last chorus missing; the factory flagged it). Story narration remade as 6 single lines (the one-take version had 25 s of
+  mumbling); line 5 trimmed automatically. House coloring colored from a full-color version (job c90e0c1a) so the family
+  has natural skin colors (the random crayon colors gave purple faces).
+- Review copies (Higgsfield media): bus e925acfe, Bailey f1ccf1a8, Safe Paws A 2e397285 / B ef9617e3, snow story aabd6b59,
+  house 05ac105c. Sent to Joseph. NOT scheduled yet: plan Dec 14–18 18:30 ET, waiting for his yes and his Safe Paws pick.
+- Credits 669.13 -> 621.35 (47.78: 46 approved + 1 approved for the color fix; about 0.8 over, told Joseph).
