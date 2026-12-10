@@ -769,3 +769,12 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Home sections in order: Trailer & Episodes, Page of the Day, Safety Tips, Recent uploads. Trailer 0pzVn6G2eXA is the
   channel trailer for visitors who aren't subscribed. All set through Upload-Post (playlists, channel/sections, PATCH channel)
   with a temporary token-protected script in portal/, deleted afterwards. Shorts plan and 60-day list: `shorts/IDEAS.md`.
+
+## Episode 1 uploaded PRIVATE (Joseph 2026-12-10: "Yes upload it as private")
+- Horizontal 1080p Episode 1 (final cut v4 on a blurred 16:9 fill; vertical 2:40 would be a Short, and Shorts can't premiere)
+  uploaded to the channel as **Private** on 2026-12-10 via portal post 497e5463a5 (media 7082321e66): title "Emma & Bailey ·
+  Episode 1: The First Page", made for kids, AI label, custom thumbnail (Higgsfield 087d10ec). Not in a playlist yet.
+- New portal poster fields: `yt_private` (privacyStatus private) and `yt_thumb` (thumbnail_url). Backup
+  `site-backups/creator-poster-2026-12-10-before-yt-private.php`.
+- When the Magic Book is on Amazon: Studio > Content > Episode 1 > Visibility > Schedule > Set as Premiere, Fri Feb 5 2027
+  7:00 PM ET; then add it to playlist PLIspYGX6NRWU. Not before (rule above).
