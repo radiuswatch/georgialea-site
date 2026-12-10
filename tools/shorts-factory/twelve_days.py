@@ -155,7 +155,7 @@ def plan_slow(S):
                'prompt': f"{S['slow']['music_style']} Lyrics, sung exactly:\n{txt}"}} for t in range(S['takes'])]
     json.dump(A, open(f"{S['dir']}/requests-slow.json", 'w'), indent=1); print(json.dumps({'audio': len(A), 'ref': f"sandbox:~/factory/{S['slug']}/requests-slow.json"}))
 
-PICK = {4: 'v03_t0.mp3', 9: 'v08_t0.mp3', 11: 'v10_t0.mp3', 12: 'v11_t0.mp3'}   # takes a closer listen heard word-perfect (2026-12-10)
+PICK = {3: 'v02_t0.mp3', 4: 'v03_t0.mp3', 7: 'v06_t1.mp3', 9: 'v08_t0.mp3', 11: 'v10_t0.mp3', 12: 'v11_t0.mp3'}   # takes a closer listen heard word-perfect (2026-12-10)
 def check_slow(S):
     os.chdir(S['dir']); L = F.lines(S); rep = []
     for k in range(12):
