@@ -1,0 +1,606 @@
+{
+ "pages": [
+  {
+   "day": 1,
+   "book": "The Magic Book",
+   "page": "Magic Page 1: The little door and the winding path",
+   "source": "magic-book/pages/101.png"
+  },
+  {
+   "day": 2,
+   "book": "The Magic Book",
+   "page": "Magic Page 2: The rope bridge",
+   "source": "magic-book/pages/102.png"
+  },
+  {
+   "day": 3,
+   "book": "The Magic Book",
+   "page": "Magic Page 3: The stepping stones",
+   "source": "magic-book/pages/103.png"
+  },
+  {
+   "day": 4,
+   "book": "The Magic Book",
+   "page": "Magic Page 4: The log tunnel",
+   "source": "magic-book/pages/104.png"
+  },
+  {
+   "day": 5,
+   "book": "The Magic Book",
+   "page": "Magic Page 5: The owl tree",
+   "source": "magic-book/pages/105.png"
+  },
+  {
+   "day": 6,
+   "book": "The Magic Book",
+   "page": "Magic Page 6: The butterfly meadow",
+   "source": "magic-book/pages/106.png"
+  },
+  {
+   "day": 7,
+   "book": "The Magic Book",
+   "page": "Magic Page 7: The rowboat",
+   "source": "magic-book/pages/107.png"
+  },
+  {
+   "day": 8,
+   "book": "Christmas Pups",
+   "page": "a puppy decorating a Christmas tree with a garland in its mouth",
+   "source": "daily d07 dog page 1"
+  },
+  {
+   "day": 9,
+   "book": "Christmas Pups",
+   "page": "a puppy next to a snowman wearing a top hat and a scarf",
+   "source": "daily d07 dog page 3"
+  },
+  {
+   "day": 10,
+   "book": "Christmas Pups",
+   "page": "a puppy wearing reindeer antlers and a jingle bell collar",
+   "source": "daily d07 dog page 5"
+  },
+  {
+   "day": 11,
+   "book": "Christmas Pups",
+   "page": "a puppy curled up inside a Christmas stocking by the fire",
+   "source": "daily d07 dog page 10"
+  },
+  {
+   "day": 12,
+   "book": "Christmas Pups",
+   "page": "a puppy wearing a Santa beard and hat",
+   "source": "daily d07 dog page 14"
+  },
+  {
+   "day": 13,
+   "book": "Christmas Pups",
+   "page": "a puppy sledding on a saucer sled",
+   "source": "daily d07 dog page 19"
+  },
+  {
+   "day": 14,
+   "book": "Christmas Pups",
+   "page": "a puppy writing a letter to Santa with a crayon",
+   "source": "daily d07 dog page 24"
+  },
+  {
+   "day": 15,
+   "book": "Santa's Dog Helpers",
+   "page": "a puppy elf wrapping a present with a big bow at a workbench",
+   "source": "daily xmas-dogs b1 page 1"
+  },
+  {
+   "day": 16,
+   "book": "Santa's Dog Helpers",
+   "page": "a puppy painting a wooden toy rocking horse",
+   "source": "daily xmas-dogs b1 page 2"
+  },
+  {
+   "day": 17,
+   "book": "Santa's Dog Helpers",
+   "page": "a puppy hammering together a toy train in the workshop",
+   "source": "daily xmas-dogs b1 page 3"
+  },
+  {
+   "day": 18,
+   "book": "Santa's Dog Helpers",
+   "page": "two puppies loading presents into Santa's sleigh",
+   "source": "daily xmas-dogs b1 page 4"
+  },
+  {
+   "day": 19,
+   "book": "The Magic Book",
+   "page": "Magic Page 8: The moonlit steps",
+   "source": "magic-book/pages/108.png"
+  },
+  {
+   "day": 20,
+   "book": "The Magic Book",
+   "page": "Magic Page 9: The rainbow waterfall",
+   "source": "magic-book/pages/109.png"
+  },
+  {
+   "day": 21,
+   "book": "The Magic Book",
+   "page": "Magic Page 10: The garden gate",
+   "source": "magic-book/pages/110.png"
+  },
+  {
+   "day": 22,
+   "book": "The Magic Book",
+   "page": "Magic Page 11: The berry patch",
+   "source": "magic-book/pages/111.png"
+  },
+  {
+   "day": 23,
+   "book": "The Magic Book",
+   "page": "Magic Page 12: Home!",
+   "source": "magic-book/pages/112.png"
+  },
+  {
+   "day": 24,
+   "book": "The Magic Book",
+   "page": "Story page: Picking berries",
+   "source": "magic-book/pages/201.png"
+  },
+  {
+   "day": 25,
+   "book": "The Magic Book",
+   "page": "Story page: The storm is coming!",
+   "source": "magic-book/pages/202.png"
+  },
+  {
+   "day": 26,
+   "book": "The Magic Book",
+   "page": "Story page: Run to the cabin!",
+   "source": "magic-book/pages/203.png"
+  },
+  {
+   "day": 27,
+   "book": "The Magic Book",
+   "page": "Story page: What is glowing?",
+   "source": "magic-book/pages/204.png"
+  },
+  {
+   "day": 28,
+   "book": "The Magic Book",
+   "page": "Story page: The Magic Book",
+   "source": "magic-book/pages/205.png"
+  },
+  {
+   "day": 29,
+   "book": "The Magic Book",
+   "page": "Story page: Page one",
+   "source": "magic-book/pages/206.png"
+  },
+  {
+   "day": 30,
+   "book": "The Magic Book",
+   "page": "Story page: The glowing path",
+   "source": "magic-book/pages/207.png"
+  },
+  {
+   "day": 31,
+   "book": "The Magic Book",
+   "page": "Story page: The broken bridge",
+   "source": "magic-book/pages/208.png"
+  },
+  {
+   "day": 32,
+   "book": "The Magic Book",
+   "page": "Story page: Color Bailey!",
+   "source": "magic-book/pages/209.png"
+  },
+  {
+   "day": 33,
+   "book": "The Magic Book",
+   "page": "Story page: Color Emma!",
+   "source": "magic-book/pages/210.png"
+  },
+  {
+   "day": 34,
+   "book": "The Magic Book",
+   "page": "Story page: Under the stars",
+   "source": "magic-book/pages/211.png"
+  },
+  {
+   "day": 35,
+   "book": "The Magic Book",
+   "page": "Story page: Grab your crayons!",
+   "source": "magic-book/pages/212.png"
+  },
+  {
+   "day": 36,
+   "book": "My First Puppies",
+   "page": "a puppy with a big bone",
+   "source": "daily d05 dog page 1"
+  },
+  {
+   "day": 37,
+   "book": "My First Puppies",
+   "page": "a puppy with a round ball",
+   "source": "daily d05 dog page 2"
+  },
+  {
+   "day": 38,
+   "book": "My First Puppies",
+   "page": "a puppy wearing a party hat",
+   "source": "daily d05 dog page 3"
+  },
+  {
+   "day": 39,
+   "book": "My First Puppies",
+   "page": "a puppy with a bow on its head",
+   "source": "daily d05 dog page 4"
+  },
+  {
+   "day": 40,
+   "book": "My First Puppies",
+   "page": "a puppy looking at one big bubble",
+   "source": "daily d05 dog page 5"
+  },
+  {
+   "day": 41,
+   "book": "My First Puppies",
+   "page": "a puppy chewing a shoe",
+   "source": "daily d05 dog page 6"
+  },
+  {
+   "day": 42,
+   "book": "My First Puppies",
+   "page": "a puppy with a little sock",
+   "source": "daily d05 dog page 7"
+  },
+  {
+   "day": 43,
+   "book": "My First Puppies",
+   "page": "a puppy holding a balloon string",
+   "source": "daily d05 dog page 8"
+  },
+  {
+   "day": 44,
+   "book": "My First Puppies",
+   "page": "a puppy next to a food bowl",
+   "source": "daily d05 dog page 9"
+  },
+  {
+   "day": 45,
+   "book": "My First Puppies",
+   "page": "a puppy with a teddy bear",
+   "source": "daily d05 dog page 10"
+  },
+  {
+   "day": 46,
+   "book": "My First Puppies",
+   "page": "a puppy in a small basket",
+   "source": "daily d05 dog page 11"
+  },
+  {
+   "day": 47,
+   "book": "My First Puppies",
+   "page": "a puppy with a star",
+   "source": "daily d05 dog page 12"
+  },
+  {
+   "day": 48,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy sipping boba tea through a big straw",
+   "source": "daily d01 dog page 1"
+  },
+  {
+   "day": 49,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy hugging a giant donut with sprinkles",
+   "source": "daily d01 dog page 2"
+  },
+  {
+   "day": 50,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy sleeping on a fluffy cloud",
+   "source": "daily d01 dog page 3"
+  },
+  {
+   "day": 51,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy sliding down a rainbow",
+   "source": "daily d01 dog page 4"
+  },
+  {
+   "day": 52,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy eating a strawberry ice cream cone",
+   "source": "daily d01 dog page 5"
+  },
+  {
+   "day": 53,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy in a bunny-ear hoodie",
+   "source": "daily d01 dog page 6"
+  },
+  {
+   "day": 54,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy holding a big heart balloon",
+   "source": "daily d01 dog page 7"
+  },
+  {
+   "day": 55,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy in a teacup with a little cookie",
+   "source": "daily d01 dog page 8"
+  },
+  {
+   "day": 56,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy eating ramen noodles with chopsticks",
+   "source": "daily d01 dog page 9"
+  },
+  {
+   "day": 57,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy wearing a strawberry hat",
+   "source": "daily d01 dog page 10"
+  },
+  {
+   "day": 58,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy surrounded by stars playing a tiny ukulele",
+   "source": "daily d01 dog page 11"
+  },
+  {
+   "day": 59,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy with a stack of pancakes and syrup",
+   "source": "daily d01 dog page 12"
+  },
+  {
+   "day": 60,
+   "book": "Kawaii Puppies",
+   "page": "a chibi puppy peeking out of a gift box",
+   "source": "daily d01 dog page 13"
+  }
+ ],
+ "tips": [
+  {
+   "day": 1,
+   "tip": "Meeting a new dog: ask the grown-up first, let it sniff your hand, pet gently on the back, and let eating or sleeping dogs rest."
+  },
+  {
+   "day": 2,
+   "tip": "Know your grown-up's phone number by heart. Practice saying it like a song."
+  },
+  {
+   "day": 3,
+   "tip": "Crossing the street: stop at the curb, look left, right and left again, listen, and hold a grown-up's hand."
+  },
+  {
+   "day": 4,
+   "tip": "Wear your helmet every time you ride a bike, scooter or skates. Snug and buckled!"
+  },
+  {
+   "day": 5,
+   "tip": "Only swim when a grown-up is watching, and never go in the water alone."
+  },
+  {
+   "day": 6,
+   "tip": "Lost in a store? Stay where you are and ask a worker or a mom with kids for help."
+  },
+  {
+   "day": 7,
+   "tip": "Sun safety: wear a hat and sunscreen, and drink lots of water when it's hot."
+  },
+  {
+   "day": 8,
+   "tip": "Bundle up in the cold: hat, gloves and a warm coat, and come inside if your fingers feel numb."
+  },
+  {
+   "day": 9,
+   "tip": "Never walk on a frozen pond or lake. The ice can be thinner than it looks."
+  },
+  {
+   "day": 10,
+   "tip": "Holiday lights and candles are hot. Look, but don't touch, and never play near a flame."
+  },
+  {
+   "day": 11,
+   "tip": "Hot cocoa can be very hot! Blow on it and take tiny sips."
+  },
+  {
+   "day": 12,
+   "tip": "In busy crowds, keep holding your grown-up's hand or the cart."
+  },
+  {
+   "day": 13,
+   "tip": "Gifts with small pieces, button batteries or magnets go to a grown-up first. Never put them in your mouth."
+  },
+  {
+   "day": 14,
+   "tip": "If you see a dog loose on the street, don't chase it. Stand still like a tree and tell a grown-up."
+  },
+  {
+   "day": 15,
+   "tip": "Medicine and cleaning sprays are only for grown-ups. Never taste anything without asking first."
+  },
+  {
+   "day": 16,
+   "tip": "Fire safety: if your clothes catch fire, stop, drop and roll."
+  },
+  {
+   "day": 17,
+   "tip": "If there's smoke, get low and go! Crawl outside and never go back in."
+  },
+  {
+   "day": 18,
+   "tip": "Make a family meeting spot outside your home for fire drills."
+  },
+  {
+   "day": 19,
+   "tip": "Know how to call 911, and only call it for a real emergency."
+  },
+  {
+   "day": 20,
+   "tip": "Seat belt or car seat every ride, even short ones."
+  },
+  {
+   "day": 21,
+   "tip": "Wash your hands with soap for 20 seconds. Sing Happy Birthday twice!"
+  },
+  {
+   "day": 22,
+   "tip": "Sneeze or cough into your elbow, like a vampire!"
+  },
+  {
+   "day": 23,
+   "tip": "Stove and oven are hot. Keep hands away and let a grown-up do the cooking."
+  },
+  {
+   "day": 24,
+   "tip": "Never open the door to someone you don't know. Get a grown-up."
+  },
+  {
+   "day": 25,
+   "tip": "Online, never share your name, address or school without a grown-up's OK."
+  },
+  {
+   "day": 26,
+   "tip": "If something online makes you feel scared or yucky, tell a grown-up right away."
+  },
+  {
+   "day": 27,
+   "tip": "Your body belongs to you. If anyone makes you feel uncomfortable, tell a grown-up you trust."
+  },
+  {
+   "day": 28,
+   "tip": "Secrets that make you feel bad should never be kept. Tell a grown-up."
+  },
+  {
+   "day": 29,
+   "tip": "Use a buddy system on field trips and at the park."
+  },
+  {
+   "day": 30,
+   "tip": "Look before you go down the slide, and wait for the kid in front to get off."
+  },
+  {
+   "day": 31,
+   "tip": "On the swings, stay sitting down and walk far around kids who are swinging."
+  },
+  {
+   "day": 32,
+   "tip": "Play ball games away from the street. If the ball rolls out, get a grown-up."
+  },
+  {
+   "day": 33,
+   "tip": "Look both ways for cars when you get off the school bus, and stay where the driver can see you."
+  },
+  {
+   "day": 34,
+   "tip": "Wear bright colors or a light when walking or biking at dusk."
+  },
+  {
+   "day": 35,
+   "tip": "Thunderstorms: when thunder roars, go indoors!"
+  },
+  {
+   "day": 36,
+   "tip": "Stay away from fallen power lines and tell a grown-up."
+  },
+  {
+   "day": 37,
+   "tip": "Never play inside a refrigerator, trunk or anything that latches shut."
+  },
+  {
+   "day": 38,
+   "tip": "Window screens can't hold you. Stay away from open windows."
+  },
+  {
+   "day": 39,
+   "tip": "Plastic bags are not toys. Never put one over your head."
+  },
+  {
+   "day": 40,
+   "tip": "Ask before you pick and eat wild berries or mushrooms. Some are poison!"
+  },
+  {
+   "day": 41,
+   "tip": "Wear shoes on hot sidewalks and sandy beaches, and check for sharp things."
+  },
+  {
+   "day": 42,
+   "tip": "Bug bites and stings: tell a grown-up, especially if you feel swollen or itchy."
+  },
+  {
+   "day": 43,
+   "tip": "Drink water and take shade breaks when playing hard outside."
+  },
+  {
+   "day": 44,
+   "tip": "Never chase a ball into a parking lot. Parked cars can move."
+  },
+  {
+   "day": 45,
+   "tip": "Before you jump into water, a grown-up must check how deep it is."
+  },
+  {
+   "day": 46,
+   "tip": "Life jackets on boats and docks, every time."
+  },
+  {
+   "day": 47,
+   "tip": "At the beach, swim near the lifeguard and between the flags."
+  },
+  {
+   "day": 48,
+   "tip": "Pets need gentle hands: no pulling tails or ears."
+  },
+  {
+   "day": 49,
+   "tip": "Give dogs space when they have a toy or a bone. Let them enjoy it."
+  },
+  {
+   "day": 50,
+   "tip": "Wash your hands after petting animals, especially before snacks."
+  },
+  {
+   "day": 51,
+   "tip": "If a dog growls or shows its teeth, back away slowly and quietly."
+  },
+  {
+   "day": 52,
+   "tip": "Know your full name, your grown-up's name and your address."
+  },
+  {
+   "day": 53,
+   "tip": "If you get separated at a park, go to the meeting spot you planned."
+  },
+  {
+   "day": 54,
+   "tip": "Tell your grown-up where you are going and who you're with."
+  },
+  {
+   "day": 55,
+   "tip": "Scissors: carry them pointing down and walk, don't run."
+  },
+  {
+   "day": 56,
+   "tip": "Clean up toys so nobody trips on the stairs."
+  },
+  {
+   "day": 57,
+   "tip": "Never touch a grown-up's tools or sharp knives."
+  },
+  {
+   "day": 58,
+   "tip": "Ask before you plug anything in, and keep water away from plugs."
+  },
+  {
+   "day": 59,
+   "tip": "Brush your teeth two times a day, two minutes each time."
+  },
+  {
+   "day": 60,
+   "tip": "Get a good night's sleep so your body and brain stay strong."
+  }
+ ]
+}
