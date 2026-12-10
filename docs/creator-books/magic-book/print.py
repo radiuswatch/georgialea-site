@@ -18,7 +18,7 @@ back = ('<div style="position:absolute;inset:0;background:#1f6b3a;color:#fff">'
         f'<div style="position:absolute;left:.85in;right:.85in;bottom:.9in;display:flex;align-items:center;gap:.3in">'
         f'<img src="file://{H}/out/qr-store.png" style="width:1.1in;height:1.1in;border:.06in solid #fff;border-radius:.06in">'
         f'<div style="font:700 .17in/1.5 Nunito">More coloring books and the printable PDF:<br><span style="font:800 .26in Nunito;color:#ffd84a">{STORE}</span><br>'
-        'Watch the show on YouTube: <b>We love Dogs</b> (@Coloryourdog)</div></div>'
+        'Watch the show on YouTube: <b>Emma and Bailey</b> (@Coloryourdog)</div></div>'
         '<div style="position:absolute;right:.85in;top:.55in;font:800 .15in Nunito;letter-spacing:.14em">DOG LOVERS</div></div>')
 w('fedex-cover', head(8.75, 11.25) + f'<div class="pg">{front_panel(8.75, 11.25)}</div><div class="pg">{back}</div></body></html>')
 
@@ -56,7 +56,7 @@ backp = ('<div style="text-align:center"><div class="h" style="font-size:.3in">G
          f"<div style=\"font:800 .25in 'Baloo 2';color:#1f6b3a;margin:.14in 0\">{STORE}</div>"
          '<div style="border-top:.015in solid #cfe6d6;margin:.18in .2in"></div>'
          f'<img src="file://{H}/out/qr-youtube.png" style="width:1.05in;height:1.05in;margin:0 auto .08in;display:block">'
-         '<div class="t">Watch the show on YouTube<br><b>We love Dogs</b> · @Coloryourdog</div>'
+         '<div class="t">Watch the show on YouTube<br><b>Emma and Bailey</b> · @Coloryourdog</div>'
          '<div style="font:800 .12in Nunito;letter-spacing:.16em;margin-top:.3in;color:#1f6b3a">DOG LOVERS</div></div>')
 front = (f'<div style="position:absolute;inset:0;background:#a6e3b8 url(file://{H}/raw/301.png) 48% bottom/auto 6.3in no-repeat"></div>'
          '<div style="position:absolute;left:0;right:0;top:0;height:3.7in;background:linear-gradient(#1f6b3a 0%,#2e8a4c 72%,rgba(46,138,76,0))"></div>'

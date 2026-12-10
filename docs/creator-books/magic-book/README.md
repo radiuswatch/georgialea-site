@@ -29,3 +29,14 @@ Joseph sends. Episodes may go public only once the book is on Amazon (Emma & Bai
 - Contact: press@doglovers.space, a pipe forwarder through mail-relay/relay.php to the owner inbox.
 - The pitches and Atlanta media list are in Joseph's Drive doc "Magic Book – Atlanta Media Plan (private)", not in this repo.
 - When the paperback is live: add the Amazon link to the release and page, regenerate the PDF, remove the noindex.
+
+## Channel renamed "Emma and Bailey" (2026-12-10), store PDF waiting for the Amazon link
+- Joseph renamed the YouTube channel to "Emma and Bailey" (handle still @Coloryourdog). `build.py` and `print.py` now say
+  "Emma and Bailey"; `out/digital.html` and the three print files were updated and re-rendered.
+- **The KDP interior (`out/interior.html`/`interior.pdf`) was left as it is ("We love Dogs")** so the Amazon review isn't restarted.
+- `qr.py` remakes `out/qr-store.png` and `out/qr-youtube.png` (they had been lost); both scan correctly in the print files.
+- **Not uploaded yet (Joseph: hold until the Amazon link is ready).** Saved on the server in `site-backups/magicbook-pending/`:
+  `magicbook1-store-pdf-emma-and-bailey.pdf` (new store PDF), `fedex-cover.pdf`, `fedex-inside.pdf`, `brochure.pdf`, and a copy
+  of the current live store PDF (`1d241ee07e-2026-12-10-before-channel-name.pdf`).
+- When the Amazon link arrives: upload the new store PDF over `portal-data/creators/1d241ee07e.pdf` (same name), add the Amazon
+  button to `magicbook1`, update the press kit and captions.

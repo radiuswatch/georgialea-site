@@ -50,7 +50,7 @@ def design_pages(blank_backs):
 
 HOWTO = ('<div class="pg"><div class="c"><div style="font:800 .5in \'Baloo 2\'">How to color along</div>'
          '<ol style="font:600 .24in/1.6 Nunito;text-align:left;margin-top:.35in;max-width:6.2in">'
-         '<li>Watch an episode of <b>Emma &amp; Bailey</b> on YouTube (<b>We love Dogs</b>, @Coloryourdog).</li>'
+         '<li>Watch an episode of <b>Emma &amp; Bailey</b> on YouTube (<b>Emma and Bailey</b>, @Coloryourdog).</li>'
          '<li>When Emma says the page number, find that <b>Magic Page</b> in this book.</li>'
          '<li>Grab your crayons and color it with her!</li>'
          '<li>The story pages are yours to color any time.</li></ol>'
