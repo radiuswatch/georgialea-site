@@ -13,3 +13,6 @@ Render: `node shot.js <folder>` -> banner.png, watermark.png, cover-*.png. Uploa
 - `welcome.html` (1080x1080) = the pinned welcome post image; `ep1thumb.html` = Episode 1 thumbnail (frame 53 s of the final cut).
 - YouTube's API has no channel links, Posts-tab posts, pinning or Premieres: those are done in YouTube Studio.
 - Episode 1 final is vertical 720x1280 and 2:40, so YouTube files it as a Short, and Shorts can't be Premieres.
+- Horizontal Episode 1 for the Premiere (2026-12-10): final cut v4 (media 8eebbfbb) centered on a blurred, slightly darkened
+  copy of itself, 1920x1080, 30 fps, sound copied unchanged, 2:40. ffmpeg: scale+crop to 1920x1080, boxblur=40:2,
+  eq=brightness=-0.08, overlay the 1080-high original in the middle. Local review copy only (68 MB, not in git).
