@@ -1,0 +1,7 @@
+8a9,10
+> # Magic Book press kit (Joseph, 2026-12-10): noindex until the book is live on Amazon.
+> RewriteRule ^press(/|$) - [L]
+11c13
+<   <If "%{REQUEST_URI} !~ m#^/(watch|\.well-known)#">
+---
+>   <If "%{REQUEST_URI} !~ m#^/(watch|press|\.well-known)#">

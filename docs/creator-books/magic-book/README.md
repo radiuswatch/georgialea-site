@@ -22,3 +22,10 @@ Emma colors in each episode. 12 Magic Pages (101-112, the path home) + 12 story 
 Joseph submitted the paperback on KDP on 2026-12-08 (56-page interior, 17.38 in wrap cover). KDP review takes up to 72 hours.
 When it is live: add an "Order the printed book on Amazon" button to the Dog Lovers store item `magicbook1` with the Amazon link
 Joseph sends. Episodes may go public only once the book is on Amazon (Emma & Bailey rule).
+
+## Press kit (2026-12-10)
+- Live but hidden from Google (noindex): https://doglovers.space/press/ (index.html, release.html, the release PDF rendered from release.html with Playwright, and img/ with the cover, high-res cover, 4 sample pages and the trailer poster). Sources in `press/`.
+- doglovers.space `.htaccess` has a `press` exception next to `watch` (diff in `press/`; backup `site-backups/doglovers-space-htaccess-2026-12-10-before-press.txt`).
+- Contact: press@doglovers.space, a pipe forwarder through mail-relay/relay.php to the owner inbox.
+- The pitches and Atlanta media list are in Joseph's Drive doc "Magic Book – Atlanta Media Plan (private)", not in this repo.
+- When the paperback is live: add the Amazon link to the release and page, regenerate the PDF, remove the noindex.
