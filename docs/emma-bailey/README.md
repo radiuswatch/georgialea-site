@@ -790,3 +790,16 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   the trailer 0pzVn6G2eXA (+ old private copy 3tD3wwHqleE) and the "Emma & Bailey are on YouTube!" ad NqxISLX7BEI.
   Kept on the realistic-looking ones (YouTube requires it there): Jayden/Mango cat ad xHgTO48mhGU, Mom/Bailey ad 94djyeWBRfg,
   Dog Diving RReBiaYbDEg. Asked Joseph about those.
+
+## YouTube skills run on Episode 1 and the safety Shorts (Joseph 2026-12-10: "Do 1, 2, 3 and 4")
+- `/yt-viral`: the biggest breakouts in our niche are short **kids' safety songs** (15,227×, 92×, 50×, 31×, 16× their channels' usual views),
+  then holiday read-alouds and short animated dog stories.
+- **Episode 1 v2**: cold open = the broken bridge and Emma's "Uh-oh, the path stops here" (99.5–106.0 s of v1), then the whole episode.
+  Title "Can Emma Color Her Way Home? | Emma & Bailey Episode 1" (title.py 98 with the thumbnail), thumbnail `channel-brand/ep1thumb-lostpath.html`
+  ("LOST PATH!", frame 104.6 s, Higgsfield media 038ed40e). Uploaded PRIVATE via portal post 638494b2b2 (media 9e3d337d3d).
+  Use v2 for the Premiere after Amazon. The v1 private video yML-tn00zDY is left as it is (Joseph decides if it is deleted).
+  Rebuild: `ffmpeg -i v1.mp4 -filter_complex "[0:v]trim=99.5:106.0,...[v0];...concat"` (fade 0.25 s in, 0.3 s out on the cold open).
+- **Safety Shorts retitled**: all 60 now use `<the lesson> | Kids Safety Tip 🐾` (list in `shorts/safety/yt_titles.py`).
+  2 live ones changed with posts/edit `title`; 58 scheduled ones with schedule PATCH `fields.youtube_title`. Logged in creators.json (`yt_title`).
+  They are spoken tips, not songs, so the titles say "Tip", not "Song".
+- **Safety songs**: 3 drafts in `safety-songs/SONGS.md`, waiting for Joseph's OK and a "Go N credits".
