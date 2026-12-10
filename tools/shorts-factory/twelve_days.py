@@ -38,21 +38,25 @@ def verses(L, al, SD):
         if v['e'] is None: v['e'] = next((V[j]['s'] for j in range(k + 1, 12) if V[j]['s']), SD) - 0.3
     return V
 
+# Song pieces in order: (file tag, verses in it). Parts 2 and 3 were sung slower, so only 3 verses fit in 56 s; verses 8 and
+# 12 were made as separate 20 s clips (take0_x7.mp3, take0_x11.mp3). Each piece is cut after its last verse.
+PIECES = [('p0', [0, 1, 2, 3]), ('p1', [4, 5, 6]), ('x7', [7]), ('p2', [8, 9, 10]), ('x11', [11])]
 def check(S):
-    os.chdir(S['dir']); L = F.lines(S); rep = {'remake': [], 'parts': []}; picks = []
-    for k in range(PARTS):
-        Lk = L[16 * k:16 * (k + 1)]; scores, found = {}, {}
-        for t in sorted(x for x in os.listdir('.') if re.fullmatch(rf'take\d+_p{k}\.mp3', x)):
+    os.chdir(S['dir']); L = F.lines(S); rep = {'remake': [], 'pieces': []}; cuts = []
+    for tag, vs in PIECES:
+        Lk = [L[4 * v + j] for v in vs for j in range(4)]; scores, found, ends = {}, {}, {}
+        for t in sorted(x for x in os.listdir('.') if re.fullmatch(rf'take\d+_{tag}\.mp3', x)):
             WS = F.whisper(t); al = F.align(Lk, WS); hit = [a for a in al if a]
             inside = sum(1 for w in WS if any(a['s'] - 0.01 <= w['s'] <= a['e'] for a in hit)); extra = 1 - inside / max(1, len(WS))
             scores[t] = round(sum(a['score'] for a in hit) / len(Lk) * (len(hit) / len(Lk)) * (1 - extra), 3)
-            found[t] = [sum(1 for j in range(4) if al[4 * v + j]) for v in range(4)]
-        best = max(scores, key=scores.get); picks.append(best)
-        rep['parts'].append({'takes': scores, 'picked': best, 'lines_found_per_verse': found[best]})
-        if min(found[best]) < 3: rep['remake'].append(f'part {k + 1}: verses with lines missing {[4 * k + v + 1 for v, n in enumerate(found[best]) if n < 3]}')
-    # whole song = the 3 picked parts, 0.4 s apart, so Day 12 plays straight through
-    F.sh(*sum([['-i', p] for p in picks], []), '-filter_complex', ''.join(f'[{i}:a]aresample=48000,apad=pad_dur=0.4[p{i}];' for i in range(PARTS)) +
-         ''.join(f'[p{i}]' for i in range(PARTS)) + f'concat=n={PARTS}:v=0:a=1[a]', '-map', '[a]', '-c:a', 'libmp3lame', '-b:a', '192k', 'song.mp3')
+            found[t] = [sum(1 for j in range(4) if al[4 * i + j]) for i in range(len(vs))]; ends[t] = hit[-1]['e'] if hit else 0
+        best = max(scores, key=scores.get); end = min(F.dur(best), ends[best] + 1.2); cuts.append((best, end))
+        rep['pieces'].append({'tag': tag, 'takes': scores, 'picked': best, 'cut_at': round(end, 1), 'lines_found_per_verse': found[best]})
+        if min(found[best]) < 3: rep['remake'].append(f'{tag}: verses with lines missing {[vs[i] + 1 for i, n in enumerate(found[best]) if n < 3]}')
+    # whole song = the picked pieces, each cut after its last verse (short fade), 0.3 s apart
+    fc = ''.join(f'[{i}:a]atrim=0:{e:.2f},aresample=48000,afade=out:st={e - 0.6:.2f}:d=0.6,apad=pad_dur=0.3[p{i}];' for i, (t, e) in enumerate(cuts))
+    F.sh(*sum([['-i', t] for t, e in cuts], []), '-filter_complex', fc + ''.join(f'[p{i}]' for i in range(len(cuts))) + f'concat=n={len(cuts)}:v=0:a=1[a]',
+         '-map', '[a]', '-c:a', 'libmp3lame', '-b:a', '192k', 'song.mp3')
     if os.path.exists('align.json'): os.remove('align.json')
     rep['evie'] = []
     for i, e in enumerate(S['evie']):
