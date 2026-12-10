@@ -51,6 +51,7 @@ LESSONS below, so it cannot happen twice.
 - 2026-12-10: a take with ad-libs ("kids") scored as well as a clean one → extra sung words lower the score.
 - 2026-12-10: the song end card was cut 1.5 s short → audio is padded to full length.
 - 2026-12-10: automatic coloring gave people purple/green faces → color people from a full-color version of the drawing.
+- 2026-12-10: 14 Shorts on one day hit YouTube's daily upload limit (about 10) → post.py refuses more than 8 YouTube posts a day.
 
 ## House rules (built into the factory; never override)
 Made for kids · no AI label on animated videos · no prices · no income/weight/cure claims · original faces ·

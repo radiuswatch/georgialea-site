@@ -834,3 +834,14 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   Media 21adf3265e, 269d06f0be, 1e4dad528d, e1c829fd52, 4ef1c0125b (sizes checked on the server).
   Backup site-backups/creators-2026-12-10-before-remakes.json (cmp-verified).
 - Credits 669.13 -> 621.35 (47.78: 46 approved + 1 approved for the color fix; about 0.8 over, told Joseph).
+
+## YouTube daily upload limit: 8 Shorts moved (Joseph 2026-12-10: "Yes")
+- Dec 10 had 14 Shorts. 7 posted (06:00–13:00 ET); the 14:00 one failed with `youtube_channel_daily_limit` (about 10
+  uploads a day per channel, resets at midnight Pacific).
+- Moved with `move_to` (the poster cancels the old time at Upload-Post): helmet 469cb4c031 Dec 11 09:00, owl tree c11b465ae5
+  Dec 11 15:00, water safety f67b96e0ca Dec 12 09:00, Bundle Up 1378145b2c Dec 12 15:00, butterfly meadow 3a4d3e024b
+  Dec 13 09:00, lost in a store b311039e8b Dec 13 15:00, rowboat b4fef5ffd3 Dec 14 09:00, sun safety 2a8758fc6f Dec 14 15:00 (ET).
+- The re-approval first failed the portal check ("Turn on the AI label"): these older posts had `ai_label` off. Set
+  `ai_label` + `yt_no_ai` (no AI label shown on YouTube) and re-approved. Backup
+  site-backups/creators-2026-12-10-before-daily-limit-move.json (cmp-verified).
+- `tools/shorts-factory/post.py` now refuses to add posts to a day that would have more than 8 YouTube posts (`YT_DAY_MAX`).
