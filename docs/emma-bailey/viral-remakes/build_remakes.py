@@ -3,6 +3,7 @@
 # Inputs in ~/vr: t0/t3/t4.mp3 (picked song takes), e0/e1/e2.wav (Evie's last line), bark0..2.mp3 (one licensed
 # Epidemic download per song video), n0..n5.wav (story lines), s1..s6.png (story pictures), house.png (line drawing),
 # ~/ytad/trailer.mp4 (our own Emma & Bailey footage), ~/ytad/bed.mp3 (our own music bed), ~/vr/autocolor.py.
+# n4.wav is trimmed to start at 3.15 s (the voice mumbled before "Bailey tried").
 # Usage: python3 build_remakes.py song 0|1|2  |  story  |  house        Output: ~/vr/out/*.mp4
 import os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -42,7 +43,7 @@ SONGS = [
      'barks': [9.4, 15.75, 19.85, 23.85, 27.75]},
 ]
 STORY = ['One winter morning, Bailey woke up and saw something new. The whole yard was white!',
-         'Emma said, "First we bundle up. Hat, scarf, mittens and boots!" Bailey got his cozy red sweater.',
+         '"First we bundle up. Hat, scarf, mittens and boots!" Bailey got his cozy red sweater.',   # the voice dropped "Emma said"
          'Bailey jumped into the snow. Poof! It was cold and soft and tickly.',
          'Together they built a snow-dog, with a carrot for a nose. Bailey gave it a happy bark.',
          'Bailey tried to eat the snow. "No, Bailey," said Emma. "Snow isn\'t for eating. Let\'s go drink some water."',
