@@ -1,12 +1,12 @@
 # python3 autocolor.py PAGE.png OUTDIR [subject] -> OUTDIR/L_base.png, L0..L3.png (page colored in 4 stages, kid-crayon palette)
-import sys, numpy as np
+import os, sys, numpy as np
 from PIL import Image
 from scipy import ndimage
 src, out = sys.argv[1], sys.argv[2]
 SUBJ = len(sys.argv) > 3 and sys.argv[3] == 'subject'   # big shapes away from the page edges are the animal/snowman: cream, not grass
 g = np.array(Image.open(src).convert('L').resize((1200, 1608)))
 ink = g < 140
-ink_d = ndimage.binary_dilation(ink, iterations=1)
+ink_d = ndimage.binary_dilation(ink, iterations=int(os.environ.get("CLOSE", "1")))
 lab, n = ndimage.label(~ink_d)
 H, W = lab.shape
 sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
@@ -25,7 +25,7 @@ for r in order:
     i = r + 1; s = sizes[r]
     if s < 400: continue                      # tiny gaps stay white
     if i in top and cy[r] < H * 0.5: c, st = SKY, 0
-    elif SUBJ and s > W * H * 0.03 and i not in edge: c, st = CREAM, 1
+    elif SUBJ and s > W * H * float(os.environ.get("SUBJ_MIN", "0.03")) and i not in edge: c, st = CREAM, 1
     elif s > W * H * 0.03 and cy[r] > H * 0.45: c, st = GRASS, 1
     elif s > W * H * 0.03: c, st = (DIRT if cy[r] > H * 0.3 else GRASS), 1
     elif s > 15000: c, st = PAL[int(rng.integers(len(PAL)))], 2
