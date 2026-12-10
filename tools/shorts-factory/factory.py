@@ -60,7 +60,7 @@ def whisper(path, model=[]):
     seg, _ = model[0].transcribe(path, word_timestamps=True)
     return [{'w': norm(w.word), 's': w.start, 'e': w.end, 'raw': w.word.strip()} for s in seg for w in s.words if norm(w.word)]
 
-def align(L, WS):
+def align(L, WS, tol=0.06):
     """Find each line in the heard words, in order (repeated choruses land on the next repeat). Letter-level
     matching, so a slurred word ("paws" heard as "pods") still lines up. Returns per line: start, end, score, bark times."""
     pos, res = 0, []
@@ -69,10 +69,12 @@ def align(L, WS):
         for j in range(pos, min(len(WS), pos + 90)):
             for m in range(max(1, n - 2), n + 3):
                 if j + m > len(WS): break
-                best.append((SequenceMatcher(None, ''.join(w['w'] for w in WS[j:j + m]), want).ratio(), j, m))
+                sp = WS[j:j + m]; r = SequenceMatcher(None, ''.join(w['w'] for w in sp), want).ratio()
+                r += 0.03 * (sp[0]['w'] == ln['words'][0]) + 0.03 * (sp[-1]['w'] == ln['words'][-1])   # clean edges win over spans with extra words
+                best.append((min(1.0, r), j, m))
         if not best: res.append(None); continue
         top = max(b[0] for b in best)
-        sc, j, m = min((b for b in best if b[0] >= top - 0.06), key=lambda b: (b[1], -b[0]))
+        sc, j, m = min((b for b in best if b[0] >= top - tol), key=lambda b: (b[1], -b[0]))
         if sc < 0.45: res.append(None); continue
         span = WS[j:j + m]
         bk = [round(span[max(0, min(m, round(k * m / max(n, 1))) - 1)]['e'] + 0.05, 2) for k in ln['barks'] if k > 0]
@@ -110,7 +112,7 @@ def fetch(S, pairs):
 def trim_to(path, WS, want):
     """Cut mumbles before the first expected word and after the last one (the narrator sometimes adds a few)."""
     L = [{'words': [norm(w) for w in want.split() if norm(w)], 'barks': []}]
-    a = align(L, WS)[0]
+    a = align(L, WS, tol=0)[0]
     if not a: return None, 0
     s0 = max(0, a['s'] - 0.12); e0 = a['e'] + 0.35; D = dur(path); orig = path.replace('.wav', '-orig.wav')
     if s0 > 0.4 or D - e0 > 1.2:
@@ -123,8 +125,10 @@ def check(S):
     if S['kind'] == 'song':
         L = lines(S); takes = sorted(x for x in os.listdir('.') if re.fullmatch(r'take\d+\.mp3', x)); scores = {}
         for t in takes:
-            al = align(L, whisper(t)); found = [a['score'] for a in al if a]
-            scores[t] = round(sum(found) / len(L) * min(1, (len(found) + 0.0) / len(L)) if L else 0, 3)
+            WS = whisper(t); al = align(L, WS); found = [a for a in al if a]
+            inside = sum(1 for w in WS if any(a['s'] - 0.01 <= w['s'] <= a['e'] for a in found))
+            extra = 1 - inside / max(1, len(WS))      # words sung that are not in the approved lines ("kids", ad-libs)
+            scores[t] = round(sum(a['score'] for a in found) / max(1, len(L)) * (len(found) / max(1, len(L))) * (1 - extra), 3)
         best = max(scores, key=scores.get) if scores else None
         if best: subprocess.run(['cp', best, 'song.mp3'], check=True)
         rep.update(takes=scores, picked=best)
