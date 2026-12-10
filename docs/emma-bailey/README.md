@@ -811,4 +811,4 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - 3 sung tracks picked from 6 takes (ElevenLabs Music v2.5): song 1 = take t0, song 2 = t2, song 3 = t4. Evie's last lines: seed_audio preset 7a6845a2.
 - Bailey's bark: Epidemic Sound "Animals, Dog, Bark, Small 01" (one licensed download per video).
 - Videos built with `safety-songs/build_songs.py` over our own trailer footage (never trailer 100 s+, its end screen). No AI label.
-- Credits: 702.53 -> 669.33 (about 33 of the 36 approved).
+- Credits: 702.53 -> 669.13 (33.4 of the 36 approved). Finished videos: Higgsfield media e721ea4c (song 1), 73581ae7 (song 2), d84f7da6 (song 3). Not posted yet.
