@@ -762,3 +762,10 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - To do when the Magic Book is live on Amazon: edit these captions ("Printed copy coming soon on Amazon" -> the Amazon link).
 - Server note: cPanel uploads of ~6 MB kept resetting (curl and upload.mjs). Worked around with a one-shot PHP script in
   portal/ (random name) that copied the CDN file into portal-data/creators, checked size, deleted itself; md5 matched.
+
+## Channel layout (2026-12-10, Joseph: "Organize them on the channel so they are easy to get to")
+- Playlists (public): `PLIspYGX6NRWU` renamed "Emma & Bailey: Trailer & Episodes"; new `PLLJezY3O24-U` "Page of the Day: Color
+  Along with Emma & Bailey"; new `PLfgirreG8XfM` "Bailey's Safety Tips for Kids". Joseph's own "irs info" playlist left alone.
+- Home sections in order: Trailer & Episodes, Page of the Day, Safety Tips, Recent uploads. Trailer 0pzVn6G2eXA is the
+  channel trailer for visitors who aren't subscribed. All set through Upload-Post (playlists, channel/sections, PATCH channel)
+  with a temporary token-protected script in portal/, deleted afterwards. Shorts plan and 60-day list: `shorts/IDEAS.md`.

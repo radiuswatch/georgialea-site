@@ -6,7 +6,7 @@ Days 1-7 are week 1 (posted together on launch day). Day 8 onward: 2 a day. Mach
 ## Weekly rule
 1. Each week make the next 14 Shorts (7 days × 2) from this list. Narration is Evie (seed_audio, about 1.6-1.9 credits each); coloring and cards are free.
 2. Send all 14 to Joseph, numbered, before anything posts. Get "Go N credits" before making them.
-3. After approval schedule them: Page of the Day in the morning, Safety Tip in the afternoon, YouTube, **made for kids**, AI label on.
+3. After approval schedule them: Page of the Day in the morning, Safety Tip in the afternoon, YouTube, **made for kids** (Upload-Post `selfDeclaredMadeForKids`), AI label on, and set `yt_playlist`: Page of the Day → `PLLJezY3O24-U`, Safety Tip → `PLfgirreG8XfM`, episodes/trailer → `PLIspYGX6NRWU`.
 4. Mark used days in `ideas.json` (add "posted": date). When 10 days remain, write the next 60.
 5. No Emma & Bailey episodes go public until the Magic Book is on Amazon (Shorts are OK).
 
