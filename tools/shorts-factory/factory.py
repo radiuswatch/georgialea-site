@@ -132,6 +132,9 @@ def check(S):
         best = max(scores, key=scores.get) if scores else None
         if best: subprocess.run(['cp', best, 'song.mp3'], check=True)
         rep.update(takes=scores, picked=best)
+        ranked = sorted(scores.values(), reverse=True)
+        if len(ranked) > 1 and ranked[0] < 0.7 and ranked[0] - ranked[1] < 0.15:
+            rep['close_call'] = 'takes score close and low: build both (cp takeN.mp3 song.mp3) and let Joseph pick by ear'
         if not best or scores[best] < 0.6: rep['remake'].append('song (no take sings the words well enough)')
         if os.path.exists('evie.wav'):
             sc, cut = trim_to('evie.wav', whisper('evie.wav'), S['evie']); rep['evie'] = {'score': sc, 'trimmed_from': cut}
