@@ -38,6 +38,19 @@ Everything between the stops runs without asking.
 `up/*.mp4` files, save creators.json.new over creators.json, check the poster schedules them. Document in
 `docs/emma-bailey/README.md`, commit, push branch and main. Report credits before and after.
 
+## Proof everything before Joseph sees it (Joseph 2026-12-10)
+Never send a video that has not passed `check` and `qa` AND been looked at frame by frame (qa.jpg) by you.
+You cannot hear audio: words are checked by transcription, so when `check` reports a `close_call`, say so and send
+both versions. Every mistake found (by you or Joseph) becomes a new automatic check in factory.py plus a line in
+LESSONS below, so it cannot happen twice.
+
+## LESSONS (newest last)
+- 2026-12-10: two builds shared one folder and overwrote each other → each Short has its own folder.
+- 2026-12-10: narrator added mumbles before a line → `check` trims to the approved words.
+- 2026-12-10: a take with ad-libs ("kids") scored as well as a clean one → extra sung words lower the score.
+- 2026-12-10: the song end card was cut 1.5 s short → audio is padded to full length.
+- 2026-12-10: automatic coloring gave people purple/green faces → color people from a full-color version of the drawing.
+
 ## House rules (built into the factory; never override)
 Made for kids · no AI label on animated videos · no prices · no income/weight/cure claims · original faces ·
 never clone voices · never copy other companies' characters, lyrics, tunes or art (topics only) ·
