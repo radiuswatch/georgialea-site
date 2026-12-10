@@ -1,5 +1,5 @@
 # Emma & Bailey's 12 Days of Christmas (Joseph 2026-12-10: "Let's do Emma and Bailey 12 days of Christmas", "Go 61 credits").
-# One 12-verse song -> 12 Shorts: Day N = verse N over picture N; Day 12 = the whole song, pictures changing each verse.
+# One 12-verse song -> 12 Shorts: Day N = verse N over picture N.
 # Runs in the Higgsfield sandbox next to factory.py (it reuses its word timing, cards and checks).
 #   python3 twelve_days.py plan  SPEC   -> requests.json (2 song takes, 12 Evie lines, 12 pictures)
 #   python3 twelve_days.py check SPEC   -> picks the take that sings the most verses cleanly, finds every verse, trims Evie
@@ -79,15 +79,14 @@ def bg(pics, T, out):
 
 def build_day(S, N, L, al, V, SD):
     k = N - 1; top = S['top']
-    if N < 12:
-        a = max(0.0 if k == 0 else V[k - 1]['e'] + 0.15, V[k]['s'] - (1.0 if k == 0 else 0.45))
-        b = min(V[k + 1]['s'] - 0.15, V[k]['e'] + 0.8); pics = [(k, 0.0)]; idx = range(4 * k, 4 * k + 4); end = S['evie'][k]
-    else:
-        a, b = 0.0, SD; pics = [(0, 0.0)] + [(j, V[j]['s'] - 0.3) for j in range(1, 12)]; idx = range(48); end = 'Merry Christmas!'
+    # every day = its own verse (the whole joined song is over 3 minutes, too long for a Short)
+    a = max(0.0 if k == 0 else V[k - 1]['e'] + 0.15, V[k]['s'] - (1.0 if k == 0 else 0.45))
+    b = min(V[k + 1]['s'] - 0.15, V[k]['e'] + 0.8) if k < 11 else min(SD, V[k]['e'] + 0.8)
+    pics = [(k, 0.0)]; idx = range(4 * k, 4 * k + 4); end = S['evie'][k] if k < 11 else 'Merry Christmas!'
     SEG = b - a; ED = F.dur(f'e{k}.wav'); T = SEG + 0.4 + ED + 1.8
     F.sh('-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', 'song.mp3', '-af', f'afade=in:d=0.25,afade=out:st={SEG - 0.7:.2f}:d=0.7', f'w/seg{N}.wav')
     lay = []; F.card(f'w/plain{N}.png', top); lay.append((f'w/plain{N}.png', 0, T))
-    F.card(f'w/day{N}.png', top, title=f'DAY {N}' if N < 12 else 'ALL 12 DAYS!'); first = al[idx[0]]['s'] - a if al[idx[0]] else 1.5
+    F.card(f'w/day{N}.png', top, title=f'DAY {N}'); first = al[idx[0]]['s'] - a if al[idx[0]] else 1.5
     lay.append((f'w/day{N}.png', 0, max(1.2, min(first - 0.1, 2.5))))
     hit = [(i, al[i]) for i in idx if al[i]]
     for n, (i, x) in enumerate(hit):
