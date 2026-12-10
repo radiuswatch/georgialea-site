@@ -100,5 +100,9 @@
  "hashtags": "#shorts #christmassongs #kidssongs #emmaandbailey",
  "top": "12 DAYS OF CHRISTMAS",
  "first_date": "2026-12-14",
- "time": "19:00"
+ "time": "19:00",
+ "slow": {
+  "duration": 30,
+  "music_style": "Slow, gentle kids Christmas sing-along, 90 bpm, sleigh bells, glockenspiel, ukulele, soft drums. Bright young girl singer, slow and very clear, every word easy to understand, a short breath between lines. Sing the verse once, then a short happy instrumental ending. No extra words."
+ }
 }

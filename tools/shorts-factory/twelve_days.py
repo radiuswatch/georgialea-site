@@ -5,6 +5,7 @@
 #   python3 twelve_days.py check SPEC   -> picks the take that sings the most verses cleanly, finds every verse, trims Evie
 #   python3 twelve_days.py build SPEC [N ...] -> day01.mp4 .. day12.mp4
 #   python3 twelve_days.py qa    SPEC   -> qa-dayNN.jpg + qa.json
+#   Slow version (used): plan-slow -> one 30 s song per day; check-slow -> best take per day + words heard; build-slow [N ...]
 # Work folder ~/factory/twelve-days-of-christmas/: take0.mp3 take1.mp3, e0.wav..e11.wav, p0.png..p11.png, bark.mp3.
 import json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -78,14 +79,17 @@ def bg(pics, T, out):
         fc += f"{';' if fc else ''}[{last}][{n}:v]xfade=transition=fade:duration={XF}:offset={pics[n][1] - XF / 2:.2f}[x{n}]"; last = f'x{n}'
     F.sh(*ins, '-filter_complex', fc, '-map', f'[{last}]', '-t', f'{T:.2f}', '-c:v', 'libx264', '-crf', 18, '-preset', 'fast', '-pix_fmt', 'yuv420p', out)
 
-def build_day(S, N, L, al, V, SD):
+def build_day(S, N, L, al, V, SD, song='song.mp3', ab=None):
     k = N - 1; top = S['top']
     # every day = its own verse (the whole joined song is over 3 minutes, too long for a Short)
-    a = max(0.0 if k == 0 else V[k - 1]['e'] + 0.15, V[k]['s'] - (1.0 if k == 0 else 0.45))
-    b = min(V[k + 1]['s'] - 0.15, V[k]['e'] + 0.8) if k < 11 else min(SD, V[k]['e'] + 0.8)
+    if ab: a, b = ab
+    else:
+        a = max(0.0 if k == 0 else V[k - 1]['e'] + 0.15, V[k]['s'] - (1.0 if k == 0 else 0.45))
+        b = min(V[k + 1]['s'] - 0.15, V[k]['e'] + 0.8) if k < 11 else min(SD, V[k]['e'] + 0.8)
     pics = [(k, 0.0)]; idx = range(4 * k, 4 * k + 4); end = S['evie'][k] if k < 11 else 'Merry Christmas!'
     SEG = b - a; ED = F.dur(f'e{k}.wav'); T = SEG + 0.4 + ED + 1.8
-    F.sh('-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', 'song.mp3', '-af', f'afade=in:d=0.25,afade=out:st={SEG - 0.7:.2f}:d=0.7', f'w/seg{N}.wav')
+    FO = 1.2 if ab else 0.7
+    F.sh('-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', song, '-af', f'afade=in:d=0.25,afade=out:st={SEG - FO:.2f}:d={FO}', f'w/seg{N}.wav')
     lay = []; F.card(f'w/plain{N}.png', top); lay.append((f'w/plain{N}.png', 0, T))
     F.card(f'w/day{N}.png', top, title=f'DAY {N}'); first = al[idx[0]]['s'] - a if al[idx[0]] else 1.5
     lay.append((f'w/day{N}.png', 0, max(1.2, min(first - 0.1, 2.5))))
@@ -137,7 +141,46 @@ def qa(S):
         out.append({'day': N, 'length': round(T, 1), 'lufs': lufs[-1] if lufs else None, 'mb': round(os.path.getsize(p) / 1e6, 1), 'problems': probs})
     json.dump(out, open('qa.json', 'w'), indent=1); print(json.dumps(out))
 
+# ---- Slow version (Joseph 2026-12-10: "some aren't clear they seem to be rushed like the third day it cuts off at the end",
+# "If it has be a bit longer and slower that's ok", "Go 105 credits"). Four verses in 56 s were too fast (about 3 s a line) and
+# verse 3 ran straight into verse 4, so its last word was cut. Now every day is its own slower 30 s song (v{k:02d}_t{t}.mp3),
+# so each Short ends on its own last note and nothing is cut.
+def plan_slow(S):
+    A = []
+    for k in range(12):
+        txt = '\n'.join(re.sub(r'\s*\(woofs?!?\??\)\s*', '', x) for x in S['sung'][5 * k + 1:5 * k + 5])
+        A += [{'index': 100 + 10 * k + t, 'name': f'v{k:02d}_t{t}.mp3', 'params': {'model': 'elevenlabs_music_v2_5', 'duration': S['slow']['duration'],
+               'prompt': f"{S['slow']['music_style']} Lyrics, sung exactly:\n{txt}"}} for t in range(S['takes'])]
+    json.dump(A, open(f"{S['dir']}/requests-slow.json", 'w'), indent=1); print(json.dumps({'audio': len(A), 'ref': f"sandbox:~/factory/{S['slug']}/requests-slow.json"}))
+
+def check_slow(S):
+    os.chdir(S['dir']); L = F.lines(S); rep = []
+    for k in range(12):
+        Lk = L[4 * k:4 * k + 4]; best = None
+        for t in sorted(x for x in os.listdir('.') if re.fullmatch(rf'v{k:02d}_t\d+\.mp3', x)):
+            WS = F.whisper(t); al = F.align(Lk, WS); hit = [a for a in al if a]
+            inside = sum(1 for w in WS if any(a['s'] - 0.01 <= w['s'] <= a['e'] for a in hit)); extra = 1 - inside / max(1, len(WS))
+            sc = round(sum(a['score'] for a in hit) / 4 * (len(hit) / 4) * (1 - extra), 3)
+            r = {'day': k + 1, 'file': t, 'score': sc, 'found': len(hit), 'al': al, 'dur': round(F.dur(t), 2),
+                 'heard': ' '.join(w['raw'] for w in WS), 'secs_per_line': round((hit[-1]['e'] - hit[0]['s']) / 4, 2) if hit else None}
+            if not best or sc > best['score']: best = r
+        rep.append(best or {'day': k + 1, 'file': None, 'score': 0, 'found': 0})
+    json.dump(rep, open('check-slow.json', 'w'), indent=1)
+    print(json.dumps([{x: r.get(x) for x in ('day', 'file', 'score', 'found', 'secs_per_line', 'dur', 'heard')} for r in rep], indent=0))
+
+def build_slow(S, days):
+    os.chdir(S['dir']); os.makedirs('w', exist_ok=True); L = F.lines(S); C = {r['day']: r for r in json.load(open('check-slow.json'))}; out = []
+    for N in days:
+        r = C.get(N)
+        if not r or not r['file']: continue
+        al = [None] * len(L); al[4 * (N - 1):4 * N] = r['al']; hit = [x for x in r['al'] if x]
+        a = max(0.0, hit[0]['s'] - 1.0); b = min(r['dur'], hit[-1]['e'] + 2.5)     # let the last note ring, then fade
+        out.append(build_day(S, N, L, al, None, r['dur'], song=r['file'], ab=(a, b)))
+    old = {x['day']: x for x in json.load(open('build.json'))} if os.path.exists('build.json') else {}
+    old.update({x['day']: x for x in out}); json.dump(sorted(old.values(), key=lambda x: x['day']), open('build.json', 'w'), indent=1); print(json.dumps(out))
+
 if __name__ == '__main__':
     cmd, spec = sys.argv[1], sys.argv[2]; S = json.load(open(spec)); S['dir'] = f"{F.HOME}/factory/{S['slug']}"; os.makedirs(S['dir'], exist_ok=True)
-    {'plan': lambda: plan(S), 'check': lambda: check(S), 'qa': lambda: qa(S),
+    {'plan': lambda: plan(S), 'check': lambda: check(S), 'qa': lambda: qa(S), 'plan-slow': lambda: plan_slow(S), 'check-slow': lambda: check_slow(S),
+     'build-slow': lambda: build_slow(S, [int(x) for x in sys.argv[3:]] or list(range(1, 13))),
      'build': lambda: build(S, [int(x) for x in sys.argv[3:]] or list(range(1, 13)))}[cmd]()
