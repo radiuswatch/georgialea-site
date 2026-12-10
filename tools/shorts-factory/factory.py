@@ -204,7 +204,7 @@ def build_song(S):
     af = f'[0:a]aresample=48000,afade=out:st={SD - 1.5:.2f}:d=1.5[s];[1:a]aresample=48000,adelay={int((SD + 0.4) * 1000)}|{int((SD + 0.4) * 1000)},volume=1.6[e]'; mix = '[s][e]'
     for i, t in enumerate(barks):
         af += f';[{i + 2}:a]aresample=48000,volume=0.55,adelay={int(t * 1000)}|{int(t * 1000)}[k{i}]'; mix += f'[k{i}]'
-    af += f';{mix}amix=inputs={2 + len(barks)}:normalize=0,loudnorm=I=-16:TP=-1.5[a]'
+    af += f';{mix}amix=inputs={2 + len(barks)}:normalize=0,loudnorm=I=-16:TP=-1.5,apad[a]'   # apad: the end card keeps its full time
     sh(*ai, '-filter_complex', af, '-map', '[a]', '-t', f'{T:.2f}', '-c:a', 'pcm_s16le', 'w/a.wav'); mux('w/v.mp4', 'w/a.wav', 'out.mp4')
     return {'length': round(T, 1), 'lines_found': f'{len(hit)}/{len(L)}', 'missing': [l['text'] for l, a in zip(L, al) if not a],
             'cues': [(round(a['s'], 1), a['score'], l['card'] or l['text']) for l, a in hit], 'barks': barks}
