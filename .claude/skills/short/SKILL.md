@@ -52,6 +52,9 @@ LESSONS below, so it cannot happen twice.
 - 2026-12-10: the song end card was cut 1.5 s short → audio is padded to full length.
 - 2026-12-10: automatic coloring gave people purple/green faces → color people from a full-color version of the drawing.
 - 2026-12-10: 14 Shorts on one day hit YouTube's daily upload limit (about 10) → post.py refuses more than 8 YouTube posts a day.
+- 2026-12-10: the music model refuses any prompt that names an existing song ("…Twelve Days of Christmas melody") → never name a real song in a music prompt.
+- 2026-12-10: 4 verses squeezed into one 56 s song were rushed (about 3 s a line) and ran together, cutting the last word → one verse per 30 s song at 90 bpm (about 5 s a line).
+- 2026-12-10: the small speech checker missed misheard words ("Wag" heard as a bad word) → check sung words with the medium model before Joseph listens.
 
 ## House rules (built into the factory; never override)
 Made for kids · no AI label on animated videos · no prices · no income/weight/cure claims · original faces ·

@@ -845,3 +845,19 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   `ai_label` + `yt_no_ai` (no AI label shown on YouTube) and re-approved. Backup
   site-backups/creators-2026-12-10-before-daily-limit-move.json (cmp-verified).
 - `tools/shorts-factory/post.py` now refuses to add posts to a day that would have more than 8 YouTube posts (`YT_DAY_MAX`).
+
+## Christmas Shorts on TikTok + Instagram (Joseph 2026-12-10: "post the CHRISTMAS one to the dog and cat TikTok and instagram"; "All the Christmas Shorts", "Once a day")
+- 32 approved posts, Dec 10–25 at 19:00 ET, Dog Lovers + Cat Lovers, TikTok + Instagram (one Christmas Short a day, copied from the
+  YouTube Christmas posts with the YouTube-only lines removed and #shorts → #christmas). `ai_label` + `yt_no_ai`, type content.
+- Backup site-backups/creators-2026-12-10-before-xmas-tt-ig.json (cmp-verified).
+
+## Emma & Bailey's 12 Days of Christmas (Joseph 2026-12-10: "Let's do Emma and Bailey 12 days of Christmas", "Shorts", "Go 61 credits", "Go 3", "Go 1.5", "Go 105 credits")
+- Spec `tools/shorts-factory/specs/twelve-days-of-christmas.json`, builder `tools/shorts-factory/twelve_days.py`. 12 Shorts, one verse
+  each ("On the Nth day of Christmas, Bailey gave to me …"), Evie end line, Bailey bark before "Wag your tail" (one Epidemic download per video).
+- Pictures: 12, plus redone ones with Cleo + James from the Episode 6 pictures (Joseph: "use those images of her parents") and
+  Farmer Joe, his sheepdog and Sweetpooh in Day 10 ("Put farmer Joe and Sweetpooh in there also").
+- First version (3 songs of 3–4 verses) was rushed and Day 3's last word was cut (Joseph: "some aren't clear they seem to be rushed").
+  Remade as one slower 30 s song per day (`plan-slow` / `check-slow` / `build-slow`), 2 takes each, best take picked after a
+  word-by-word check with the medium speech model (`PICK` in twelve_days.py). Day 12 sang fine this way.
+- Credits: 621.35 -> 558.84 (first version) -> 454.20 (slow remake, 104.64 of 105).
+- To post after Joseph's OK: one a day Dec 14–25, 19:00 ET, YouTube (made for kids) + TikTok/Instagram/Facebook on Dog Lovers and Cat Lovers.
