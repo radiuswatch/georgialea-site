@@ -769,6 +769,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   deleted 2026-12-10 ("Rename or remove that IRS folder"); it held only a deleted video and a private one (4BR3gUTy9fo).
   Joseph then said "Make private": recreated as a PRIVATE playlist `PLeqZ1ctpllzQ` "irs info". 4BR3gUTy9fo could not be re-added
   (YouTube: not found / not available to this channel), so it is empty; he can add videos in Studio.
+  Then "Name it todo not IRS": renamed to "todo" (still private).
 - Home sections in order: Trailer & Episodes, Page of the Day, Safety Tips, Recent uploads. Trailer 0pzVn6G2eXA is the
   channel trailer for visitors who aren't subscribed. All set through Upload-Post (playlists, channel/sections, PATCH channel)
   with a temporary token-protected script in portal/, deleted afterwards. Shorts plan and 60-day list: `shorts/IDEAS.md`.
