@@ -876,3 +876,16 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   - Day 10 2026-12-23: media c70ac0caad; posts 548528c6de (dog yt), 29a06bcf7e (dog fb), af70c2ec56 (dog tt+ig), 19663e97fb (cat tt+ig)
   - Day 11 2026-12-24: media e2f91ed68a; posts df28bda945 (dog yt), 7bd3d00476 (dog fb), 56ac75bd2f (dog tt+ig), 2c5ad5debd (cat tt+ig)
   - Day 12 2026-12-25: media 179cab07f6; posts 426baf47f5 (dog yt), ed631e3732 (dog fb), de6f2d995d (dog tt+ig), 94dc40362c (cat tt+ig)
+
+## Trademark + party set (2026-12-10)
+- Party set (Joseph: "Go 9 credits make the party set"): 8 designs with gpt_image_2_6 (logo 3ee5011a, plate 762529d7,
+  cup wrap 4923e377 (crop the white below the strip before printing), balloon 61423b5e, stickers e2f27891 / 00962975 /
+  91b36d24 / 6748a916) + 4 product photos (f55f868b, b8b19c6b, 29af9f20, f2e141a8). Credits 454.20 -> 445.20.
+  Files in review/party-set/ (not in git). The napkins in the photos were invented by the model (no napkin design yet).
+- Trademark: USPTO search found no mark with both "Emma" and "Bailey". Joseph's choice: file BOTH "EMMA & BAILEY" and
+  "EMMA AND BAILEY" (standard characters), owner = Joseph as an individual, he files himself. Classes 16 (coloring books,
+  children's books, stickers, paper napkins, paper party decorations), 21 (paper plates and paper cups: housewares,
+  not 16), 28 (party balloons, party favors, plush toys), 41 (online videos; "Emma and Bailey" is in use since the
+  channel rename 2026-12-10). $350 per class per name = $2,800. Wording from the USPTO ID Manual (idm-tmng.uspto.gov,
+  API `/api/search/public?search-term=...`, needs a browser session: Playwright). Answer sheet: review/trademark/.
+- Next: Joseph files and sends the serial numbers; office-action replies due 3 months after any letter.
