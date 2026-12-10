@@ -95,10 +95,9 @@ def build_day(S, N, L, al, V, SD):
         F.card(f'w/l{N}_{i}.png', top, big=L[i]['text']); lay.append((f'w/l{N}_{i}.png', max(0, x['s'] - a - 0.15), min(nxt - 0.15, x['e'] - a + 1.5)))
     F.card(f'w/end{N}.png', top, end=end, foot=F.FOOT); lay.append((f'w/end{N}.png', SEG, T))
     bg([(p, max(0.0, s - a)) for p, s in pics], T, f'w/bg{N}.mp4'); F.overlay(f'w/bg{N}.mp4', lay, T, f'w/v{N}.mp4')
-    barks = [round(t - a, 2) for i in idx if al[i] for t in al[i]['barks'] if a <= t <= b] if os.path.exists('bark.mp3') else []
-    if os.path.exists('bark.mp3'):     # the (woof) sits before "Wag": one bark just before that line starts
-        barks = [round(al[i]['s'] - a - 0.45, 2) for i in idx if al[i] and L[i]['barks'] == [0]]
-    ai = ['-i', f'w/seg{N}.wav', '-i', f'e{k}.wav'] + sum([['-i', 'bark.mp3'] for _ in barks], [])
+    bk = f'bark{N:02d}.mp3'     # one licensed Epidemic download per video
+    barks = [round(al[i]['s'] - a - 0.45, 2) for i in idx if al[i] and L[i]['barks'] == [0]] if os.path.exists(bk) else []   # the (woof) sits before "Wag"
+    ai = ['-i', f'w/seg{N}.wav', '-i', f'e{k}.wav'] + sum([['-i', bk] for _ in barks], [])
     af = f'[0:a]aresample=48000[s];[1:a]aresample=48000,adelay={int((SEG + 0.4) * 1000)}|{int((SEG + 0.4) * 1000)},volume=1.6[e]'; mix = '[s][e]'
     for j, t in enumerate(barks):
         af += f';[{j + 2}:a]aresample=48000,volume=0.5,adelay={int(max(0, t) * 1000)}|{int(max(0, t) * 1000)}[k{j}]'; mix += f'[k{j}]'
