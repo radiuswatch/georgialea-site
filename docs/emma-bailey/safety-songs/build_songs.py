@@ -9,7 +9,7 @@ os.chdir(os.path.expanduser('~/songs')); os.makedirs('out', exist_ok=True); os.m
 F = '/usr/share/fonts/truetype/higgsfield/Montserrat-ExtraBold.ttf'
 f = lambda n: ImageFont.truetype(F, n); W, H = 1080, 1920; G = (30, 95, 40); Y = (253, 216, 53)
 TOP = "BAILEY'S SAFETY SONG"; FOOT = 'Subscribe: @Coloryourdog'
-POOL = [75, 64, 87, 93, 97, 33, 36, 68, 72, 84, 90, 95, 100, 40, 50, 58]
+POOL = [75, 64, 87, 93, 97, 33, 36, 68, 72, 84, 90, 95, 20, 40, 50, 58]   # never 100+: the trailer's own end screen
 SONGS = [
     {'take': 't0', 'evie': 'e0', 'slug': 'look-left-look-right',
      'chorus': ["Look left! Look right!", "Look left again, then we're all right!", "Walk, don't run, and cross together,", "Safe and sound in any weather!"],
