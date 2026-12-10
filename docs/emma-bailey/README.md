@@ -860,4 +860,19 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   Remade as one slower 30 s song per day (`plan-slow` / `check-slow` / `build-slow`), 2 takes each, best take picked after a
   word-by-word check with the medium speech model (`PICK` in twelve_days.py). Day 12 sang fine this way.
 - Credits: 621.35 -> 558.84 (first version) -> 454.20 (slow remake, 104.64 of 105).
-- To post after Joseph's OK: one a day Dec 14–25, 19:00 ET, YouTube (made for kids) + TikTok/Instagram/Facebook on Dog Lovers and Cat Lovers.
+- **Scheduled** (Joseph 2026-12-10: "Yes", then "Keep going"): one a day Dec 14–25. YouTube (made for kids, no playlist) and the
+  Dog Lovers Facebook Page at 19:00 ET; TikTok + Instagram on Dog Lovers and Cat Lovers at 19:30 ET (the Christmas TikTok/Instagram
+  posts already go at 19:00). Cat Lovers has no Facebook Page, so Facebook is Dog Lovers only. `ai_label` + `yt_no_ai` on all.
+  Backup site-backups/creators-2026-12-10-before-12days.json (cmp-verified). Media sizes checked on the server.
+  - Day 1 2026-12-14: media f8266da58b; posts 9daa90817e (dog yt), bc56490ee2 (dog fb), ddb17d956a (dog tt+ig), 73684b1f0c (cat tt+ig)
+  - Day 2 2026-12-15: media b6d331c6c6; posts 83607a5ef6 (dog yt), 4ffebf3b1c (dog fb), cd1e223860 (dog tt+ig), e614f6379a (cat tt+ig)
+  - Day 3 2026-12-16: media d6099b944e; posts a1b93146be (dog yt), 9b1902586e (dog fb), 4137850553 (dog tt+ig), efa6b6dbf3 (cat tt+ig)
+  - Day 4 2026-12-17: media 9f6b317e05; posts ff665965a1 (dog yt), 4b9d4f8e21 (dog fb), df67e5629f (dog tt+ig), 89744fe592 (cat tt+ig)
+  - Day 5 2026-12-18: media fd5a2fe57d; posts 8fbff0908f (dog yt), 002025aa6e (dog fb), 79e2fa2989 (dog tt+ig), c0c5e78a38 (cat tt+ig)
+  - Day 6 2026-12-19: media 6de2c6b8a1; posts 0c771fda44 (dog yt), 652225eb50 (dog fb), cd597e99e5 (dog tt+ig), b0bf231948 (cat tt+ig)
+  - Day 7 2026-12-20: media 1cb05b4446; posts 6dfca2c62b (dog yt), 2aa99cb65b (dog fb), f1cd0ea4b1 (dog tt+ig), 3010239839 (cat tt+ig)
+  - Day 8 2026-12-21: media 6f7ae843ef; posts ba8d32e268 (dog yt), a0ebb5053b (dog fb), 6d734a4501 (dog tt+ig), 15d0bdd874 (cat tt+ig)
+  - Day 9 2026-12-22: media 0783b483ce; posts 2c1fdfb748 (dog yt), d3e1906733 (dog fb), 89c5c23f98 (dog tt+ig), e383c4782e (cat tt+ig)
+  - Day 10 2026-12-23: media c70ac0caad; posts 548528c6de (dog yt), 29a06bcf7e (dog fb), af70c2ec56 (dog tt+ig), 19663e97fb (cat tt+ig)
+  - Day 11 2026-12-24: media e2f91ed68a; posts df28bda945 (dog yt), 7bd3d00476 (dog fb), 56ac75bd2f (dog tt+ig), 2c5ad5debd (cat tt+ig)
+  - Day 12 2026-12-25: media 179cab07f6; posts 426baf47f5 (dog yt), ed631e3732 (dog fb), de6f2d995d (dog tt+ig), 94dc40362c (cat tt+ig)
