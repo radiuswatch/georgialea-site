@@ -5,3 +5,11 @@ Banner (2560x1440, text in the 1546x423 middle strip), watermark (150x150 transp
   `bailey.png` = crop 400x400+390+1460 resized 300; `scene.jpg` = crop 1792x1500+0+900 resized 1280 wide;
   `page-bw.png` / `page-col.png` = Magic Page 12 plain and auto-colored (shorts autocolor layers L_base / L3).
 Render: `node shot.js <folder>` -> banner.png, watermark.png, cover-*.png. Upload by hand in YouTube Studio.
+
+## Seasonal banners, welcome post, Episode 1 thumbnail (Joseph 2026-12-10: "Do 1, 2, 4 and 7")
+- `banner-christmas.html` LIVE on the channel 2026-12-10 (Upload-Post /uploadposts/youtube/channel/banner with image_url;
+  our own site's bot check answers 406 to Upload-Post, so the image was hosted on Higgsfield, media 5500813e). Swap to
+  `banner-newyear` on Dec 26 and `banner-countdown` (Episode 1 Feb 5) on Jan 3, the same way.
+- `welcome.html` (1080x1080) = the pinned welcome post image; `ep1thumb.html` = Episode 1 thumbnail (frame 53 s of the final cut).
+- YouTube's API has no channel links, Posts-tab posts, pinning or Premieres: those are done in YouTube Studio.
+- Episode 1 final is vertical 720x1280 and 2:40, so YouTube files it as a Short, and Shorts can't be Premieres.
