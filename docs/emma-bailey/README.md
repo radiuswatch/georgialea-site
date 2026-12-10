@@ -778,3 +778,11 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   `site-backups/creator-poster-2026-12-10-before-yt-private.php`.
 - When the Magic Book is on Amazon: Studio > Content > Episode 1 > Visibility > Schedule > Set as Premiere, Fri Feb 5 2027
   7:00 PM ET; then add it to playlist PLIspYGX6NRWU. Not before (rule above).
+
+## No AI label on the animated Shorts (Joseph 2026-12-10: "they only want that for realistic movies, let's remove it")
+- YouTube's "altered or synthetic content" label is for realistic-looking video; cartoons don't need it. Removed from all 120
+  Emma & Bailey Shorts: portal posts got `yt_no_ai` (poster skips containsSyntheticMedia and is_ai_generated) and lost the
+  "AI-assisted art." / "AI-animated." caption lines; the 117 queued at Upload-Post were edited (PATCH /uploadposts/schedule,
+  fields only: a top-level `title` there is refused as a >100-char YouTube title); the posted ones were edited with
+  /uploadposts/posts/edit (containsSyntheticMedia false, new description). Poster backup
+  `site-backups/creator-poster-2026-12-10-before-yt-no-ai.php`. Realistic ads keep the label (default unchanged).

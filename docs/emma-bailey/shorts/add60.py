@@ -18,15 +18,15 @@ for fn in sorted(f for f in os.listdir(vd) if re.match(r's\d{3}-', f)):
         book = 'Get The Magic Book' if s['h1'].startswith(('Magic Page', 'Story page')) else 'Get the coloring book'
         title = s['h1'] if s['h1'].startswith('Magic Page') else f"{s['h1']}, {s['h2']}" if not s['h1'].startswith('Story') else f"The Magic Book, {s['h2']}"
         cap = (f"Page of the Day: {title} {em}\nWatch the page fill with color, then grab your crayons and color it with Emma and Bailey!\n"
-               f"{book}: www.doglovers.space\nAI-assisted art.\n#shorts {tag} #coloringforkids #emmaandbailey")
+               f"{book}: www.doglovers.space\n#shorts {tag} #coloringforkids #emmaandbailey")
         pl, tm = 'PLLJezY3O24-U', '12:00'
     else:
         tip = ' '.join(p[0] for p in s['tip_parts'][:-1])
-        cap = (f"Bailey's Safety Tip: {s['tip_title']} 🐾\n{tip}\nWatch together with a grown-up!\nSubscribe: youtube.com/@Coloryourdog\nAI-animated.\n#shorts #kidssafety #emmaandbailey #safetytips")
+        cap = (f"Bailey's Safety Tip: {s['tip_title']} 🐾\n{tip}\nWatch together with a grown-up!\nSubscribe: youtube.com/@Coloryourdog\n#shorts #kidssafety #emmaandbailey #safetytips")
         pl, tm = 'PLfgirreG8XfM', '17:00'
     pid = secrets.token_hex(5)
     C['posts'][pid] = {'id': pid, 'creator': 'doglovers', 'date': date, 'time': tm, 'platforms': ['yt'], 'type': 'content', 'caption': cap, 'media': [mid],
-        'ai_label': True, 'yt_playlist': pl, 'yt_kids': True, 'note': f'Emma & Bailey Shorts #{num:02d} ({fn}), made for kids.', 'status': 'approved', 'created': now,
+        'ai_label': False, 'yt_no_ai': True, 'yt_playlist': pl, 'yt_kids': True, 'note': f'Emma & Bailey Shorts #{num:02d} ({fn}), made for kids.', 'status': 'approved', 'created': now,
         'log': [{'at': now, 'what': 'created'}, {'at': now, 'what': 'approved (Joseph 2026-12-10: "Go 145 schedule each set after your checks")'}]}
     print(f'#{num}', date, tm, cap.split('\n')[0])
 json.dump(C, open(cf + '.new', 'w'), ensure_ascii=False, indent=4)
