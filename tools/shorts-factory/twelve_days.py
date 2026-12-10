@@ -11,10 +11,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import factory as F
 from PIL import Image
 
+PARTS = 3      # one 12-verse request failed (2026-12-10, too long): the song is made in 3 parts of 4 verses (take{t}_p{k}.mp3)
 def plan(S):
-    txt = '\n'.join((x[1:].strip() + ':') if x.startswith('#') else re.sub(r'\s*\(woofs?!?\??\)\s*', '', x) for x in S['sung'])
-    prompt = f"{S['music_style']} Lyrics, sung exactly:\n{txt}"
-    A = [{'index': t, 'params': {'model': 'elevenlabs_music_v2_5', 'duration': S['duration'], 'prompt': prompt}} for t in range(S['takes'])]
+    A = []
+    for k in range(PARTS):
+        part = S['sung'][k * 20:(k + 1) * 20]      # 5 entries per verse (label + 4 lines), 4 verses per part
+        txt = '\n'.join((x[1:].strip() + ':') if x.startswith('#') else re.sub(r'\s*\(woofs?!?\??\)\s*', '', x) for x in part)
+        prompt = f"{S['music_style']} Lyrics, sung exactly:\n{txt}"
+        A += [{'index': 10 * k + t, 'params': {'model': 'elevenlabs_music_v2_5', 'duration': round(S['duration'] / PARTS), 'prompt': prompt}} for t in range(S['takes'])]
     A += [{'index': 50 + i, 'params': {'model': 'seed_audio', 'voice_type': 'preset', 'voice_id': F.EVIE, 'prompt': e}} for i, e in enumerate(S['evie'])]
     I = [{'index': i, 'params': {'model': 'gpt_image_2_6', 'aspect_ratio': '9:16', 'prompt': F.PIC + p,
                                  'medias': [{'value': r, 'role': 'image_references'} for r in F.REFS]}} for i, p in enumerate(S['scenes'])]
@@ -35,15 +39,21 @@ def verses(L, al, SD):
     return V
 
 def check(S):
-    os.chdir(S['dir']); L = F.lines(S); rep = {'remake': []}; scores, found = {}, {}
-    for t in sorted(x for x in os.listdir('.') if re.fullmatch(r'take\d+\.mp3', x)):
-        WS = F.whisper(t); al = F.align(L, WS); hit = [a for a in al if a]
-        inside = sum(1 for w in WS if any(a['s'] - 0.01 <= w['s'] <= a['e'] for a in hit)); extra = 1 - inside / max(1, len(WS))
-        scores[t] = round(sum(a['score'] for a in hit) / len(L) * (len(hit) / len(L)) * (1 - extra), 3)
-        found[t] = [sum(1 for j in range(4) if al[4 * k + j]) for k in range(12)]
-    best = max(scores, key=scores.get); subprocess.run(['cp', best, 'song.mp3'], check=True)
-    rep.update(takes=scores, picked=best, lines_found_per_verse=found)
-    if min(found[best]) < 3: rep['remake'].append(f'song: verses with lines missing {[k + 1 for k, n in enumerate(found[best]) if n < 3]}')
+    os.chdir(S['dir']); L = F.lines(S); rep = {'remake': [], 'parts': []}; picks = []
+    for k in range(PARTS):
+        Lk = L[16 * k:16 * (k + 1)]; scores, found = {}, {}
+        for t in sorted(x for x in os.listdir('.') if re.fullmatch(rf'take\d+_p{k}\.mp3', x)):
+            WS = F.whisper(t); al = F.align(Lk, WS); hit = [a for a in al if a]
+            inside = sum(1 for w in WS if any(a['s'] - 0.01 <= w['s'] <= a['e'] for a in hit)); extra = 1 - inside / max(1, len(WS))
+            scores[t] = round(sum(a['score'] for a in hit) / len(Lk) * (len(hit) / len(Lk)) * (1 - extra), 3)
+            found[t] = [sum(1 for j in range(4) if al[4 * v + j]) for v in range(4)]
+        best = max(scores, key=scores.get); picks.append(best)
+        rep['parts'].append({'takes': scores, 'picked': best, 'lines_found_per_verse': found[best]})
+        if min(found[best]) < 3: rep['remake'].append(f'part {k + 1}: verses with lines missing {[4 * k + v + 1 for v, n in enumerate(found[best]) if n < 3]}')
+    # whole song = the 3 picked parts, 0.4 s apart, so Day 12 plays straight through
+    F.sh(*sum([['-i', p] for p in picks], []), '-filter_complex', ''.join(f'[{i}:a]aresample=48000,apad=pad_dur=0.4[p{i}];' for i in range(PARTS)) +
+         ''.join(f'[p{i}]' for i in range(PARTS)) + f'concat=n={PARTS}:v=0:a=1[a]', '-map', '[a]', '-c:a', 'libmp3lame', '-b:a', '192k', 'song.mp3')
+    if os.path.exists('align.json'): os.remove('align.json')
     rep['evie'] = []
     for i, e in enumerate(S['evie']):
         sc, cut = F.trim_to(f'e{i}.wav', F.whisper(f'e{i}.wav'), e); rep['evie'].append(sc)
