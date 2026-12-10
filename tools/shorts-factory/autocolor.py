@@ -1,3 +1,5 @@
+# python3 autocolor.py PAGE.png OUTDIR [subject]   (REF=colored.png: take each region's color from a full-color version of
+#   the same drawing, so people get natural skin colors; Shorts Factory 2026-12-10)
 # python3 autocolor.py PAGE.png OUTDIR [subject] -> OUTDIR/L_base.png, L0..L3.png (page colored in 4 stages, kid-crayon palette)
 import os, sys, numpy as np
 from PIL import Image
@@ -21,6 +23,14 @@ col = np.zeros((n + 1, 3), np.uint8) + 255
 stage = np.zeros(n + 1, int) - 1
 order = np.argsort(-sizes)
 rng = np.random.default_rng(7)
+REF = os.environ.get('REF')
+if REF:
+    ref = np.array(Image.open(REF).convert('RGB').resize((W, H)))
+    lum = ref.mean(2)
+def refcol(i):   # median of the colored version inside this region, ignoring its dark outline pixels
+    m = (lab == i) & (lum > 70) if REF else None
+    if m is None or m.sum() < 30: return None
+    return tuple(int(x) for x in np.median(ref[m], axis=0))
 for r in order:
     i = r + 1; s = sizes[r]
     if s < 400: continue                      # tiny gaps stay white
@@ -30,6 +40,7 @@ for r in order:
     elif s > W * H * 0.03: c, st = (DIRT if cy[r] > H * 0.3 else GRASS), 1
     elif s > 15000: c, st = PAL[int(rng.integers(len(PAL)))], 2
     else: c, st = PAL[int(rng.integers(len(PAL)))], 3
+    if REF: c = refcol(i) or c
     col[i] = c; stage[i] = st
 base = np.where(ink[..., None], 0, 255).astype(np.uint8).repeat(3, 2)
 Image.fromarray(base).save(f'{out}/L_base.png')

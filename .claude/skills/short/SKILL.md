@@ -26,7 +26,8 @@ Everything between the stops runs without asking.
 2. `python3 factory.py plan SPEC` → pass `{"ref": "<audio_ref>"}` to `generate_audio_batch` and `<image_ref>` to
    `generate_image_batch`. Songs: one Epidemic bark download (`download_sound_effect`, id in README) per video.
 3. `jobs_wait`, then `factory.py fetch SPEC take0.mp3=URL take1.mp3=URL evie.wav=URL bark.mp3=URL` (story:
-   `n0.wav..`, `p0.png..`; coloring: `p0.png`). Look at every picture yourself.
+   `n0.wav..`, `p0.png..`; coloring: `p0.png`, then one more gpt_image_2_6 with p0 as reference: "color in this exact
+   page", saved as `p0c.png`, so people get natural skin colors). Look at every picture yourself.
 4. `factory.py check SPEC` → it picks the best song take and trims mumbles. Anything in `remake` gets ONE paid
    remake inside the approved credits; if it fails again, tell Joseph.
 5. `factory.py build SPEC` (background, one Short per job is fine: each has its own folder), then `factory.py qa SPEC`

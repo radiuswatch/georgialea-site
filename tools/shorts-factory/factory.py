@@ -98,7 +98,8 @@ def plan(S):
     if S['kind'] == 'coloring':
         I.append({'index': 0, 'params': {'model': 'gpt_image_2_6', 'aspect_ratio': '3:4', 'prompt': LINEART + S['picture'],
                                          'medias': [{'value': r, 'role': 'image_references'} for r in REFS]}})
-    cost = sum(PRICE['music'] if r['params']['model'].startswith('eleven') else PRICE['voice'] for r in A) + PRICE['image'] * len(I)
+        # then, once p0 exists: one more image (0.75) = the same page colored in (fetch as p0c.png); people get natural skin colors
+    cost = sum(PRICE['music'] if r['params']['model'].startswith('eleven') else PRICE['voice'] for r in A) + PRICE['image'] * (len(I) + (S['kind'] == 'coloring'))
     json.dump({'audio': A, 'image': I, 'cost': round(cost, 2)}, open(f"{S['dir']}/requests.json", 'w'), indent=1)
     print(json.dumps({'slug': S['slug'], 'audio': len(A), 'image': len(I), 'cost': round(cost, 2),
                       'audio_ref': f"sandbox:~/factory/{S['slug']}/requests.json#/audio", 'image_ref': f"sandbox:~/factory/{S['slug']}/requests.json#/image"}))
@@ -234,7 +235,8 @@ def build_story(S):
 
 def build_coloring(S):
     os.makedirs('w/h', exist_ok=True)
-    subprocess.run(['python3', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'autocolor.py'), 'p0.png', 'w/h'], check=True)
+    env = dict(os.environ, **({'REF': 'p0c.png'} if os.path.exists('p0c.png') else {}))   # p0c.png = full-color version (natural skin colors)
+    subprocess.run(['python3', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'autocolor.py'), 'p0.png', 'w/h'], check=True, env=env)
     FPS, DUR = 24, 21.0; ST = [2.0, 5.0, 8.0, 11.0]; TT, TU = 14.0, 17.5; PW = 900; PH = int(PW * 1608 / 1200)
     Ls = [Image.open('w/h/L_base.png').convert('RGB')] + [Image.open(f'w/h/L{i}.png').convert('RGB') for i in range(4)]
     Ls = [x.resize((PW, PH), Image.LANCZOS) for x in Ls]
