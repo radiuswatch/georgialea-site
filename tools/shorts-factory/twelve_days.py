@@ -50,6 +50,7 @@ def check(S):
             inside = sum(1 for w in WS if any(a['s'] - 0.01 <= w['s'] <= a['e'] for a in hit)); extra = 1 - inside / max(1, len(WS))
             scores[t] = round(sum(a['score'] for a in hit) / len(Lk) * (len(hit) / len(Lk)) * (1 - extra), 3)
             found[t] = [sum(1 for j in range(4) if al[4 * i + j]) for i in range(len(vs))]; ends[t] = hit[-1]['e'] if hit else 0
+        if not scores: rep['remake'].append(f'{tag}: no take yet (days {[v + 1 for v in vs]} not built)'); continue
         best = max(scores, key=scores.get); end = min(F.dur(best), ends[best] + 1.2); cuts.append((best, end))
         rep['pieces'].append({'tag': tag, 'takes': scores, 'picked': best, 'cut_at': round(end, 1), 'lines_found_per_verse': found[best]})
         if min(found[best]) < 3: rep['remake'].append(f'{tag}: verses with lines missing {[vs[i] + 1 for i, n in enumerate(found[best]) if n < 3]}')
@@ -110,7 +111,8 @@ def build(S, days):
     os.chdir(S['dir']); os.makedirs('w', exist_ok=True); L = F.lines(S); SD = F.dur('song.mp3')
     al = json.load(open('align.json')) if os.path.exists('align.json') else F.align(L, F.whisper('song.mp3'))
     json.dump(al, open('align.json', 'w')); V = verses(L, al, SD)
-    r = [build_day(S, N, L, al, V, SD) for N in days]
+    made = {v for tag, vs in PIECES for v in vs if any(re.fullmatch(rf'take\d+_{tag}\.mp3', x) for x in os.listdir('.'))}
+    r = [build_day(S, N, L, al, V, SD) for N in days if N - 1 in made]
     old = {x['day']: x for x in json.load(open('build.json'))} if os.path.exists('build.json') else {}
     old.update({x['day']: x for x in r}); json.dump(sorted(old.values(), key=lambda x: x['day']), open('build.json', 'w'), indent=1); print(json.dumps(r))
 
