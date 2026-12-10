@@ -153,17 +153,20 @@ def plan_slow(S):
                'prompt': f"{S['slow']['music_style']} Lyrics, sung exactly:\n{txt}"}} for t in range(S['takes'])]
     json.dump(A, open(f"{S['dir']}/requests-slow.json", 'w'), indent=1); print(json.dumps({'audio': len(A), 'ref': f"sandbox:~/factory/{S['slug']}/requests-slow.json"}))
 
+PICK = {4: 'v03_t0.mp3', 9: 'v08_t0.mp3', 11: 'v10_t0.mp3', 12: 'v11_t0.mp3'}   # takes a closer listen heard word-perfect (2026-12-10)
 def check_slow(S):
     os.chdir(S['dir']); L = F.lines(S); rep = []
     for k in range(12):
-        Lk = L[4 * k:4 * k + 4]; best = None
+        Lk = L[4 * k:4 * k + 4]; takes = []
         for t in sorted(x for x in os.listdir('.') if re.fullmatch(rf'v{k:02d}_t\d+\.mp3', x)):
             WS = F.whisper(t); al = F.align(Lk, WS); hit = [a for a in al if a]
             inside = sum(1 for w in WS if any(a['s'] - 0.01 <= w['s'] <= a['e'] for a in hit)); extra = 1 - inside / max(1, len(WS))
             sc = round(sum(a['score'] for a in hit) / 4 * (len(hit) / 4) * (1 - extra), 3)
             r = {'day': k + 1, 'file': t, 'score': sc, 'found': len(hit), 'al': al, 'dur': round(F.dur(t), 2),
-                 'heard': ' '.join(w['raw'] for w in WS), 'secs_per_line': round((hit[-1]['e'] - hit[0]['s']) / 4, 2) if hit else None}
-            if not best or sc > best['score']: best = r
+                 'heard': ' '.join(w['raw'] for w in WS), 'secs_per_line': round((hit[-1]['e'] - hit[0]['s']) / 4, 2) if hit else None,
+                 'next': next((w['s'] for w in WS if hit and w['s'] > hit[-1]['e'] + 0.05), None)}   # singer starting over after the verse
+            takes.append(r)
+        best = next((r for r in takes if r['file'] == PICK.get(k + 1)), max(takes, key=lambda r: r['score'], default=None))
         rep.append(best or {'day': k + 1, 'file': None, 'score': 0, 'found': 0})
     json.dump(rep, open('check-slow.json', 'w'), indent=1)
     print(json.dumps([{x: r.get(x) for x in ('day', 'file', 'score', 'found', 'secs_per_line', 'dur', 'heard')} for r in rep], indent=0))
@@ -175,6 +178,7 @@ def build_slow(S, days):
         if not r or not r['file']: continue
         al = [None] * len(L); al[4 * (N - 1):4 * N] = r['al']; hit = [x for x in r['al'] if x]
         a = max(0.0, hit[0]['s'] - 1.0); b = min(r['dur'], hit[-1]['e'] + 2.5)     # let the last note ring, then fade
+        if r.get('next'): b = min(b, r['next'] - 0.25)                              # ...but stop before the singer starts over
         out.append(build_day(S, N, L, al, None, r['dur'], song=r['file'], ab=(a, b)))
     old = {x['day']: x for x in json.load(open('build.json'))} if os.path.exists('build.json') else {}
     old.update({x['day']: x for x in out}); json.dump(sorted(old.values(), key=lambda x: x['day']), open('build.json', 'w'), indent=1); print(json.dumps(out))
