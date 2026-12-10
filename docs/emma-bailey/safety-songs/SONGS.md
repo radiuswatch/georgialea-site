@@ -1,4 +1,4 @@
-# Bailey's Safety Songs (drafts for Joseph's OK)
+# Bailey's Safety Songs (words approved by Joseph 2026-12-10: "Songs approved")
 
 These come from the /yt-viral run on 2026-12-10. In our niche the biggest breakouts are short kids' safety songs
 ("Be Careful On The Bus" got 15,227× its channel's usual views; "SAY NO! Body Safety Song" 50×; "Where Did Baby Go?" 92×).
