@@ -765,7 +765,8 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 
 ## Channel layout (2026-12-10, Joseph: "Organize them on the channel so they are easy to get to")
 - Playlists (public): `PLIspYGX6NRWU` renamed "Emma & Bailey: Trailer & Episodes"; new `PLLJezY3O24-U` "Page of the Day: Color
-  Along with Emma & Bailey"; new `PLfgirreG8XfM` "Bailey's Safety Tips for Kids". Joseph's own "irs info" playlist left alone.
+  Along with Emma & Bailey"; new `PLfgirreG8XfM` "Bailey's Safety Tips for Kids". Joseph's own "irs info" playlist left alone at first;
+  deleted 2026-12-10 at his request ("Rename or remove that IRS folder"). It held only a deleted video and a private one (4BR3gUTy9fo, still on the channel).
 - Home sections in order: Trailer & Episodes, Page of the Day, Safety Tips, Recent uploads. Trailer 0pzVn6G2eXA is the
   channel trailer for visitors who aren't subscribed. All set through Upload-Post (playlists, channel/sections, PATCH channel)
   with a temporary token-protected script in portal/, deleted afterwards. Shorts plan and 60-day list: `shorts/IDEAS.md`.
