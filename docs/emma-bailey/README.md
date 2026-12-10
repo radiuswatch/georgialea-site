@@ -812,3 +812,5 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Bailey's bark: Epidemic Sound "Animals, Dog, Bark, Small 01" (one licensed download per video).
 - Videos built with `safety-songs/build_songs.py` over our own trailer footage (never trailer 100 s+, its end screen). No AI label.
 - Credits: 702.53 -> 669.13 (33.4 of the 36 approved). Finished videos: Higgsfield media e721ea4c (song 1), 73581ae7 (song 2), d84f7da6 (song 3). Not posted yet.
+- **Scheduled** (Joseph 2026-12-10: "Yes schedule them"): portal posts dd57140806 (Dec 11), 72537d2338 (Dec 12), ebafa9d149 (Dec 13),
+  all 18:30 ET, YouTube only, made for kids, Safety Tips playlist, titles "… | Kids Safety Song 🐾", `ai_label` + `yt_no_ai` (no YouTube AI label).
