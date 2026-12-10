@@ -786,3 +786,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   fields only: a top-level `title` there is refused as a >100-char YouTube title); the posted ones were edited with
   /uploadposts/posts/edit (containsSyntheticMedia false, new description). Poster backup
   `site-backups/creator-poster-2026-12-10-before-yt-no-ai.php`. Realistic ads keep the label (default unchanged).
+- Joseph 2026-12-10 "Yes all videos": label and AI line also removed from the animated videos: Episode 1 (private yML-tn00zDY),
+  the trailer 0pzVn6G2eXA (+ old private copy 3tD3wwHqleE) and the "Emma & Bailey are on YouTube!" ad NqxISLX7BEI.
+  Kept on the realistic-looking ones (YouTube requires it there): Jayden/Mango cat ad xHgTO48mhGU, Mom/Bailey ad 94djyeWBRfg,
+  Dog Diving RReBiaYbDEg. Asked Joseph about those.
