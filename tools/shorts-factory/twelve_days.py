@@ -108,7 +108,14 @@ def build_day(S, N, L, al, V, SD):
 
 def build(S, days):
     os.chdir(S['dir']); os.makedirs('w', exist_ok=True); L = F.lines(S); SD = F.dur('song.mp3')
-    al = json.load(open('align.json')) if os.path.exists('align.json') else F.align(L, F.whisper('song.mp3'))
+    if os.path.exists('align.json'): al = json.load(open('align.json'))
+    else:      # time the words piece by piece (one pass over the whole 3-minute song drifted near the end), then shift
+        al = [None] * len(L); off = 0.0
+        for pc in json.load(open('check.json'))['pieces']:
+            vs = dict(PIECES)[pc['tag']]; ids = [4 * v + j for v in vs for j in range(4)]
+            for i, x in zip(ids, F.align([L[i] for i in ids], F.whisper(pc['picked']))):
+                if x and x['s'] < pc['cut_at']: al[i] = {**x, 's': x['s'] + off, 'e': x['e'] + off, 'barks': [t + off for t in x['barks']]}
+            off += pc['cut_at'] + 0.3
     json.dump(al, open('align.json', 'w')); V = verses(L, al, SD)
     made = {v for tag, vs in PIECES for v in vs if any(re.fullmatch(rf'take\d+_{tag}\.mp3', x) for x in os.listdir('.'))}
     r = [build_day(S, N, L, al, V, SD) for N in days if N - 1 in made]
