@@ -827,5 +827,10 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   mumbling); line 5 trimmed automatically. House coloring colored from a full-color version (job c90e0c1a) so the family
   has natural skin colors (the random crayon colors gave purple faces).
 - Review copies (Higgsfield media): bus e925acfe, Bailey f1ccf1a8, Safe Paws A 2e397285 / B ef9617e3, snow story aabd6b59,
-  house 05ac105c. Sent to Joseph. NOT scheduled yet: plan Dec 14–18 18:30 ET, waiting for his yes and his Safe Paws pick.
+  house 05ac105c. Sent to Joseph. He picked Safe Paws **B** ("2").
+- **Scheduled** (Joseph 2026-12-10: "Yes schedule them") with `tools/shorts-factory/post.py`, 18:30 ET, YouTube only, made for kids,
+  `ai_label` + `yt_no_ai`: posts 73b878f628 bus (Dec 14), f6a537b60c Where Did Bailey Go (Dec 15), 9e0ad40bc0 Safe Paws B (Dec 16)
+  — Safety Tips playlist; aebcadc1b6 snow story (Dec 17) — Trailer & Episodes playlist; 9c86e13b64 house (Dec 18) — Page of the Day.
+  Media 21adf3265e, 269d06f0be, 1e4dad528d, e1c829fd52, 4ef1c0125b (sizes checked on the server).
+  Backup site-backups/creators-2026-12-10-before-remakes.json (cmp-verified).
 - Credits 669.13 -> 621.35 (47.78: 46 approved + 1 approved for the color fix; about 0.8 over, told Joseph).
