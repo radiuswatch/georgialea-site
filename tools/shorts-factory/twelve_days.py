@@ -1,0 +1,122 @@
+# Emma & Bailey's 12 Days of Christmas (Joseph 2026-12-10: "Let's do Emma and Bailey 12 days of Christmas", "Go 61 credits").
+# One 12-verse song -> 12 Shorts: Day N = verse N over picture N; Day 12 = the whole song, pictures changing each verse.
+# Runs in the Higgsfield sandbox next to factory.py (it reuses its word timing, cards and checks).
+#   python3 twelve_days.py plan  SPEC   -> requests.json (2 song takes, 12 Evie lines, 12 pictures)
+#   python3 twelve_days.py check SPEC   -> picks the take that sings the most verses cleanly, finds every verse, trims Evie
+#   python3 twelve_days.py build SPEC [N ...] -> day01.mp4 .. day12.mp4
+#   python3 twelve_days.py qa    SPEC   -> qa-dayNN.jpg + qa.json
+# Work folder ~/factory/twelve-days-of-christmas/: take0.mp3 take1.mp3, e0.wav..e11.wav, p0.png..p11.png, bark.mp3.
+import json, os, re, subprocess, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import factory as F
+from PIL import Image
+
+def plan(S):
+    txt = '\n'.join((x[1:].strip() + ':') if x.startswith('#') else re.sub(r'\s*\(woofs?!?\??\)\s*', '', x) for x in S['sung'])
+    prompt = f"{S['music_style']} Lyrics, sung exactly:\n{txt}"
+    A = [{'index': t, 'params': {'model': 'elevenlabs_music_v2_5', 'duration': S['duration'], 'prompt': prompt}} for t in range(S['takes'])]
+    A += [{'index': 50 + i, 'params': {'model': 'seed_audio', 'voice_type': 'preset', 'voice_id': F.EVIE, 'prompt': e}} for i, e in enumerate(S['evie'])]
+    I = [{'index': i, 'params': {'model': 'gpt_image_2_6', 'aspect_ratio': '9:16', 'prompt': F.PIC + p,
+                                 'medias': [{'value': r, 'role': 'image_references'} for r in F.REFS]}} for i, p in enumerate(S['scenes'])]
+    json.dump({'audio': A, 'image': I}, open(f"{S['dir']}/requests.json", 'w'), indent=1)
+    print(json.dumps({'audio': len(A), 'image': len(I), 'audio_ref': f"sandbox:~/factory/{S['slug']}/requests.json#/audio",
+                      'image_ref': f"sandbox:~/factory/{S['slug']}/requests.json#/image"}))
+
+def verses(L, al, SD):
+    """Start/end of each verse (4 lines each). A line the singer slurred is filled in from its neighbours."""
+    V = []
+    for k in range(12):
+        a = [al[4 * k + j] for j in range(4)]
+        s = next((x['s'] for x in a if x), None); e = next((x['e'] for x in reversed(a) if x), None)
+        V.append({'s': s, 'e': e, 'found': sum(1 for x in a if x)})
+    for k, v in enumerate(V):     # fill gaps
+        if v['s'] is None: v['s'] = V[k - 1]['e'] + 0.3 if k and V[k - 1]['e'] else 0
+        if v['e'] is None: v['e'] = next((V[j]['s'] for j in range(k + 1, 12) if V[j]['s']), SD) - 0.3
+    return V
+
+def check(S):
+    os.chdir(S['dir']); L = F.lines(S); rep = {'remake': []}; scores, found = {}, {}
+    for t in sorted(x for x in os.listdir('.') if re.fullmatch(r'take\d+\.mp3', x)):
+        WS = F.whisper(t); al = F.align(L, WS); hit = [a for a in al if a]
+        inside = sum(1 for w in WS if any(a['s'] - 0.01 <= w['s'] <= a['e'] for a in hit)); extra = 1 - inside / max(1, len(WS))
+        scores[t] = round(sum(a['score'] for a in hit) / len(L) * (len(hit) / len(L)) * (1 - extra), 3)
+        found[t] = [sum(1 for j in range(4) if al[4 * k + j]) for k in range(12)]
+    best = max(scores, key=scores.get); subprocess.run(['cp', best, 'song.mp3'], check=True)
+    rep.update(takes=scores, picked=best, lines_found_per_verse=found)
+    if min(found[best]) < 3: rep['remake'].append(f'song: verses with lines missing {[k + 1 for k, n in enumerate(found[best]) if n < 3]}')
+    rep['evie'] = []
+    for i, e in enumerate(S['evie']):
+        sc, cut = F.trim_to(f'e{i}.wav', F.whisper(f'e{i}.wav'), e); rep['evie'].append(sc)
+        if not sc or sc < 0.7: rep['remake'].append(f'e{i}')
+    json.dump(rep, open('check.json', 'w'), indent=1); print(json.dumps(rep))
+
+def bg(pics, T, out):
+    """Pictures with a slow zoom; pics = [(index, start)] in output time; crossfades between them."""
+    XF = 0.5; parts = []
+    for n, (i, s) in enumerate(pics):
+        e = pics[n + 1][1] if n + 1 < len(pics) else T; D = e - s + XF; fr = int(D * 30) + 1
+        F.sh('-i', f'p{i}.png', '-vf', f"scale=1620:-2,crop=1620:2880,zoompan=z='1+0.08*on/{fr}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={fr}:s=1080x1920:fps=30,setsar=1",
+             '-t', f'{D:.2f}', '-c:v', 'libx264', '-crf', 18, '-preset', 'fast', '-pix_fmt', 'yuv420p', f'w/bp{n}.mp4'); parts.append(f'w/bp{n}.mp4')
+    if len(parts) == 1: F.sh('-i', parts[0], '-t', f'{T:.2f}', '-c', 'copy', out); return
+    ins = sum([['-i', p] for p in parts], []); fc = ''; last = '0:v'
+    for n in range(1, len(parts)):
+        fc += f"{';' if fc else ''}[{last}][{n}:v]xfade=transition=fade:duration={XF}:offset={pics[n][1] - XF / 2:.2f}[x{n}]"; last = f'x{n}'
+    F.sh(*ins, '-filter_complex', fc, '-map', f'[{last}]', '-t', f'{T:.2f}', '-c:v', 'libx264', '-crf', 18, '-preset', 'fast', '-pix_fmt', 'yuv420p', out)
+
+def build_day(S, N, L, al, V, SD):
+    k = N - 1; top = S['top']
+    if N < 12:
+        a = max(0.0 if k == 0 else V[k - 1]['e'] + 0.15, V[k]['s'] - (1.0 if k == 0 else 0.45))
+        b = min(V[k + 1]['s'] - 0.15, V[k]['e'] + 0.8); pics = [(k, 0.0)]; idx = range(4 * k, 4 * k + 4); end = S['evie'][k]
+    else:
+        a, b = 0.0, SD; pics = [(0, 0.0)] + [(j, V[j]['s'] - 0.3) for j in range(1, 12)]; idx = range(48); end = 'Merry Christmas!'
+    SEG = b - a; ED = F.dur(f'e{k}.wav'); T = SEG + 0.4 + ED + 1.8
+    F.sh('-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', 'song.mp3', '-af', f'afade=in:d=0.25,afade=out:st={SEG - 0.7:.2f}:d=0.7', f'w/seg{N}.wav')
+    lay = []; F.card(f'w/plain{N}.png', top); lay.append((f'w/plain{N}.png', 0, T))
+    F.card(f'w/day{N}.png', top, title=f'DAY {N}' if N < 12 else 'ALL 12 DAYS!'); first = al[idx[0]]['s'] - a if al[idx[0]] else 1.5
+    lay.append((f'w/day{N}.png', 0, max(1.2, min(first - 0.1, 2.5))))
+    hit = [(i, al[i]) for i in idx if al[i]]
+    for n, (i, x) in enumerate(hit):
+        nxt = hit[n + 1][1]['s'] - a if n + 1 < len(hit) else SEG
+        F.card(f'w/l{N}_{i}.png', top, big=L[i]['text']); lay.append((f'w/l{N}_{i}.png', max(0, x['s'] - a - 0.15), min(nxt - 0.15, x['e'] - a + 1.5)))
+    F.card(f'w/end{N}.png', top, end=end, foot=F.FOOT); lay.append((f'w/end{N}.png', SEG, T))
+    bg([(p, max(0.0, s - a)) for p, s in pics], T, f'w/bg{N}.mp4'); F.overlay(f'w/bg{N}.mp4', lay, T, f'w/v{N}.mp4')
+    barks = [round(t - a, 2) for i in idx if al[i] for t in al[i]['barks'] if a <= t <= b] if os.path.exists('bark.mp3') else []
+    if os.path.exists('bark.mp3'):     # the (woof) sits before "Wag": one bark just before that line starts
+        barks = [round(al[i]['s'] - a - 0.45, 2) for i in idx if al[i] and L[i]['barks'] == [0]]
+    ai = ['-i', f'w/seg{N}.wav', '-i', f'e{k}.wav'] + sum([['-i', 'bark.mp3'] for _ in barks], [])
+    af = f'[0:a]aresample=48000[s];[1:a]aresample=48000,adelay={int((SEG + 0.4) * 1000)}|{int((SEG + 0.4) * 1000)},volume=1.6[e]'; mix = '[s][e]'
+    for j, t in enumerate(barks):
+        af += f';[{j + 2}:a]aresample=48000,volume=0.5,adelay={int(max(0, t) * 1000)}|{int(max(0, t) * 1000)}[k{j}]'; mix += f'[k{j}]'
+    af += f';{mix}amix=inputs={2 + len(barks)}:normalize=0,loudnorm=I=-16:TP=-1.5,apad[a]'
+    F.sh(*ai, '-filter_complex', af, '-map', '[a]', '-t', f'{T:.2f}', '-c:a', 'pcm_s16le', f'w/a{N}.wav'); F.mux(f'w/v{N}.mp4', f'w/a{N}.wav', f'day{N:02d}.mp4')
+    return {'day': N, 'from': round(a, 1), 'to': round(b, 1), 'length': round(T, 1), 'lines_found': f'{len(hit)}/{len(idx)}',
+            'missing': [L[i]['text'] for i in idx if not al[i]], 'barks': barks}
+
+def build(S, days):
+    os.chdir(S['dir']); os.makedirs('w', exist_ok=True); L = F.lines(S); SD = F.dur('song.mp3')
+    al = json.load(open('align.json')) if os.path.exists('align.json') else F.align(L, F.whisper('song.mp3'))
+    json.dump(al, open('align.json', 'w')); V = verses(L, al, SD)
+    r = [build_day(S, N, L, al, V, SD) for N in days]
+    old = {x['day']: x for x in json.load(open('build.json'))} if os.path.exists('build.json') else {}
+    old.update({x['day']: x for x in r}); json.dump(sorted(old.values(), key=lambda x: x['day']), open('build.json', 'w'), indent=1); print(json.dumps(r))
+
+def qa(S):
+    os.chdir(S['dir']); out = []
+    for N in range(1, 13):
+        p = f'day{N:02d}.mp4'
+        if not os.path.exists(p): continue
+        T = F.dur(p); sheet = Image.new('RGB', (4 * 270, 2 * 480), 'white')
+        for i in range(8):
+            F.sh('-ss', f'{T * (i + 0.5) / 8:.2f}', '-i', p, '-frames:v', 1, '-vf', 'scale=270:480', f'w/q{i}.jpg'); sheet.paste(Image.open(f'w/q{i}.jpg'), ((i % 4) * 270, (i // 4) * 480))
+        sheet.save(f'qa-day{N:02d}.jpg', quality=70)
+        lo = subprocess.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; lufs = re.findall(r'I:\s+(-?[\d.]+) LUFS', lo)
+        b = {x['day']: x for x in json.load(open('build.json'))}.get(N, {})
+        probs = [m for m, bad in [('longer than 3 minutes', T > 180), ('too quiet/loud', not lufs or abs(float(lufs[-1]) + 16) > 2), ('song lines missing', bool(b.get('missing')))] if bad]
+        out.append({'day': N, 'length': round(T, 1), 'lufs': lufs[-1] if lufs else None, 'mb': round(os.path.getsize(p) / 1e6, 1), 'problems': probs})
+    json.dump(out, open('qa.json', 'w'), indent=1); print(json.dumps(out))
+
+if __name__ == '__main__':
+    cmd, spec = sys.argv[1], sys.argv[2]; S = json.load(open(spec)); S['dir'] = f"{F.HOME}/factory/{S['slug']}"; os.makedirs(S['dir'], exist_ok=True)
+    {'plan': lambda: plan(S), 'check': lambda: check(S), 'qa': lambda: qa(S),
+     'build': lambda: build(S, [int(x) for x in sys.argv[3:]] or list(range(1, 13)))}[cmd]()
