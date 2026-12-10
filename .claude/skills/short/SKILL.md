@@ -1,0 +1,44 @@
+---
+name: short
+description: >-
+  Emma & Bailey Shorts Factory: make kids' Shorts (safety song, read-aloud story, coloring time-lapse)
+  from one line, with only three stops for Joseph (words, credits, schedule). Use for "/short ...",
+  "make a Short about ...", "make a song/story/coloring video", or a batch of Emma & Bailey Shorts.
+---
+
+# /short — Emma & Bailey Shorts Factory
+
+Tools: `tools/shorts-factory/` (`factory.py` runs in the Higgsfield sandbox, `post.py` runs here).
+Specs (one JSON per Short) live in `tools/shorts-factory/specs/`. Read `tools/shorts-factory/README.md` once.
+
+## The three stops (Joseph's rule: he answers before you continue)
+1. **Words.** Write the spec (kind `song` | `story` | `coloring`): title, YouTube title, description, the sung lines
+   or story lines, Evie's last line. Show Joseph the words only, in plain text. STOP until he approves.
+2. **Credits.** Run `plan`, give the cost it prints (songs about 11, a 6-picture story about 6, coloring 0.75)
+   and the balance. STOP until "Go N credits".
+3. **Schedule.** After building and checking, send the videos and ask the dates in one question. STOP until yes.
+
+Everything between the stops runs without asking.
+
+## Between stops 2 and 3
+1. Commit + push the spec, then in the sandbox fetch `factory.py`, `autocolor.py` and the spec from
+   raw.githubusercontent.com at that commit into `~/factory/bin/`.
+2. `python3 factory.py plan SPEC` → pass `{"ref": "<audio_ref>"}` to `generate_audio_batch` and `<image_ref>` to
+   `generate_image_batch`. Songs: one Epidemic bark download (`download_sound_effect`, id in README) per video.
+3. `jobs_wait`, then `factory.py fetch SPEC take0.mp3=URL take1.mp3=URL evie.wav=URL bark.mp3=URL` (story:
+   `n0.wav..`, `p0.png..`; coloring: `p0.png`). Look at every picture yourself.
+4. `factory.py check SPEC` → it picks the best song take and trims mumbles. Anything in `remake` gets ONE paid
+   remake inside the approved credits; if it fails again, tell Joseph.
+5. `factory.py build SPEC` (background, one Short per job is fine: each has its own folder), then `factory.py qa SPEC`
+   and look at `qa.jpg`. Fix anything in `problems`.
+6. Upload `out.mp4` (media_upload + PUT + media_confirm), download it into `review/` here, send with SendUserFile.
+
+## After stop 3
+`post.py creators.json "<his words>" spec=video ...` → back up creators.json to site-backups (cmp), upload the
+`up/*.mp4` files, save creators.json.new over creators.json, check the poster schedules them. Document in
+`docs/emma-bailey/README.md`, commit, push branch and main. Report credits before and after.
+
+## House rules (built into the factory; never override)
+Made for kids · no AI label on animated videos · no prices · no income/weight/cure claims · original faces ·
+never clone voices · never copy other companies' characters, lyrics, tunes or art (topics only) ·
+no Emma & Bailey episodes public until the Magic Book is on Amazon (Shorts are fine).

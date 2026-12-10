@@ -1,0 +1,50 @@
+{
+ "slug": "safe-paws-or-oops-paws",
+ "kind": "song",
+ "title": "Safe Paws or Oops Paws?",
+ "yt_title": "Safe Paws or Oops Paws? | Kids Safety Song 🐾",
+ "date": "2026-12-16",
+ "seed": 1,
+ "duration": 40,
+ "description": "A sing-along safety game! Shout SAFE PAWS or OOPS PAWS before Bailey does.",
+ "sung": [
+  "# Chorus",
+  "Safe paws or oops paws? (woof)",
+  "Shout it out, you know the cause!",
+  "# Game",
+  "Holding hands to cross the street?",
+  {
+   "say": "Safe paws! (woof)",
+   "card": "SAFE PAWS!",
+   "color": "green"
+  },
+  "Climbing up the kitchen seat?",
+  {
+   "say": "Oops paws! (woof)",
+   "card": "OOPS PAWS!",
+   "color": "orange"
+  },
+  "Helmet on before you ride?",
+  {
+   "say": "Safe paws! (woof)",
+   "card": "SAFE PAWS!",
+   "color": "green"
+  },
+  "Running off to play outside, alone?",
+  {
+   "say": "Oops paws! (woof)",
+   "card": "OOPS PAWS!",
+   "color": "orange"
+  },
+  "# Chorus",
+  "Safe paws or oops paws? (woof)",
+  "Shout it out, you know the cause!",
+  "# Chorus",
+  "Safe paws or oops paws? (woof)",
+  "Shout it out, you know the cause!"
+ ],
+ "evie": "Safe paws keep everyone happy!",
+ "playlist": "PLfgirreG8XfM",
+ "time": "18:30",
+ "hashtags": "#shorts #kidssafety #kidssongs #emmaandbailey"
+}
