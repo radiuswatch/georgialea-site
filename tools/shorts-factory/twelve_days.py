@@ -88,8 +88,10 @@ def build_day(S, N, L, al, V, SD, song='song.mp3', ab=None):
         b = min(V[k + 1]['s'] - 0.15, V[k]['e'] + 0.8) if k < 11 else min(SD, V[k]['e'] + 0.8)
     pics = [(k, 0.0)]; idx = range(4 * k, 4 * k + 4); end = S['evie'][k] if k < 11 else 'Merry Christmas!'
     SEG = b - a; ED = F.dur(f'e{k}.wav'); T = SEG + 0.4 + ED + 1.8
-    FO = 1.2 if ab else 0.7
-    F.sh('-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', song, '-af', f'afade=in:d=0.25,afade=out:st={SEG - FO:.2f}:d={FO}', f'w/seg{N}.wav')
+    FS = SEG - 0.7
+    if ab:      # slow version: the fade starts only after the last sung word, never on it
+        last = max(al[i]['e'] for i in range(4 * k, 4 * k + 4) if al[i]) - a; FS = min(SEG - 0.3, max(SEG - 1.2, last + 0.15))
+    F.sh('-ss', f'{a:.2f}', '-to', f'{b:.2f}', '-i', song, '-af', f'afade=in:d=0.25,afade=out:st={FS:.2f}:d={SEG - FS:.2f}', f'w/seg{N}.wav')
     lay = []; F.card(f'w/plain{N}.png', top); lay.append((f'w/plain{N}.png', 0, T))
     F.card(f'w/day{N}.png', top, title=f'DAY {N}'); first = al[idx[0]]['s'] - a if al[idx[0]] else 1.5
     lay.append((f'w/day{N}.png', 0, max(1.2, min(first - 0.1, 2.5))))
