@@ -57,8 +57,9 @@ for k in map(int, sys.argv[1:] or ['0', '1', '2']):
     for rep in range(2):
         for line in s['chorus']:
             fw = [norm(x) for x in line.split()[:2]]
-            for j in range(pos, len(WS) - 1):
-                if [WS[j]['w'], WS[j + 1]['w']] == fw: events.append((WS[j]['s'], line)); pos = j + 1; break
+            hit = next((j for j in range(pos, len(WS) - 1) if [WS[j]['w'], WS[j + 1]['w']] == fw), None)
+            if hit is None: hit = next((j for j in range(pos, len(WS)) if WS[j]['w'] == fw[0]), None)   # misheard 2nd word ("telling his")
+            if hit is not None: events.append((WS[hit]['s'], line)); pos = hit + 1
     # each card stays until the next card, or 1.0 s after the line's last word for the last line of a chorus
     cards = []
     for i, (t, line) in enumerate(events):
