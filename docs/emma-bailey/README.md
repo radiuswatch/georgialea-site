@@ -895,3 +895,9 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Sat 2026-12-12 10:00 ET: doglovers yt 3ab7aa1b11 (not made for kids: it talks to parents), fb 8e82ba7059, tt+ig 4ddfb5bdfc;
   catlovers tt+ig ae6495213e. Animated: ai_label + yt_no_ai. Caption has #ad, the Amazon link and the store link.
   Backup site-backups/creators-2026-12-11-before-parent-ad.json.
+
+## Parent ad v6: "On Amazon now + print it instantly" (2026-12-11)
+- 15 s Emma clip (seedance_2_5 omni_reference, job eae7290b-43e2-4d6a-9cc5-29e86a359e6c, US Emma voice, pitch median ~308 Hz)
+  + 10 s end card ("The Magic Book / Now on Amazon!", doglovers.space, Episode 1 Fri Feb 5 7 PM ET) with narrator (job 652cb35e).
+- Final: Higgsfield media 981656a1-3624-4e88-b224-f3d3c1ab90f4, 720x1280, 25.14 s, -14.9 LUFS. Words checked with whisper.
+- Credits 445.20 → 339.30 (105 video + 0.9 audio). Not scheduled yet: waiting for Joseph.
