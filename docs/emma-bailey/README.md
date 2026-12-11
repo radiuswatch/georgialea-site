@@ -900,4 +900,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - 15 s Emma clip (seedance_2_5 omni_reference, job eae7290b-43e2-4d6a-9cc5-29e86a359e6c, US Emma voice, pitch median ~308 Hz)
   + 10 s end card ("The Magic Book / Now on Amazon!", doglovers.space, Episode 1 Fri Feb 5 7 PM ET) with narrator (job 652cb35e).
 - Final: Higgsfield media 981656a1-3624-4e88-b224-f3d3c1ab90f4, 720x1280, 25.14 s, -14.9 LUFS. Words checked with whisper.
-- Credits 445.20 → 339.30 (105 video + 0.9 audio). Not scheduled yet: waiting for Joseph.
+- Credits 445.20 → 339.30 (105 video + 0.9 audio).
+- Posted everywhere (Joseph: "Yes"), Sat 2026-12-13 10:00 ET: portal media 53941651b0; doglovers yt 233341746a (not made for kids),
+  fb b54ef0bef9, tt+ig 3d86234498; catlovers tt+ig 81fca85d9a. ai_label + yt_no_ai, #ad, Amazon + store links, no price.
+  Backup site-backups/creators-2026-12-11-before-parent-ad-v6.json. YouTube posts on Dec 13: 6.
