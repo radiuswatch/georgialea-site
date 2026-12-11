@@ -959,3 +959,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   r2 b82d3d4e (Boy + Cleo, 20 s; voices Cleo 3d43696d, Boy 91378b7c; looks 3a74cdd7, 44bcd612), r3 4b036a8c (intro to
   Deacon Hooper + group closing, 15 s; the middle is cut for Deacon Hooper's clip). Deacon Hooper's clip (~105) waits for
   Alvin's words.
+- Deacon Hooper (Go 350, Joseph: "Don't rush it"): Alvin's words (Proverbs 3:5-6 KJV read from his Bible, then his
+  encouragement; "assurance", "worries" per Joseph). Voice: seed_audio element e1983240 → line 46d8f93d (32 s), trimmed to
+  15.1 s ref 660db91f (Seedance needs 2-30 s refs). Clips d1 f63f8284 (15 s verse), d2 17a974bb (20 s), d3 0eab2f1a (15 s).
+  The first verse recording 43623fce was falsely flagged; retry 3b6087d2 not used. Build: ~/retire/fin.py → retire_full.mp4.
