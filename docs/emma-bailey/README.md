@@ -904,3 +904,15 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Posted everywhere (Joseph: "Yes"), Sat 2026-12-13 10:00 ET: portal media 53941651b0; doglovers yt 233341746a (not made for kids),
   fb b54ef0bef9, tt+ig 3d86234498; catlovers tt+ig 81fca85d9a. ai_label + yt_no_ai, #ad, Amazon + store links, no price.
   Backup site-backups/creators-2026-12-11-before-parent-ad-v6.json. YouTube posts on Dec 13: 6.
+
+## "Who is your God?" call-and-response (Joseph 2026-12-11)
+- Remake of a TikTok call-and-response Joseph sent: Emma asks/answers in her own voice, Bailey barks after every answer, same
+  words as the reference, "Who is your God?" title on screen, kitchen set (seedream job 44a49b9d, book + box on the counter).
+- Clips (seedance_2_5 omni_reference 15 s, 720p): 4cbefaa1, 1a4e31f9 (clip 2 remake: first try 9c8cca7c had two Baileys),
+  f7e5f03c, 37f4b2f2; closing note "Remember, your God loves you! So go out and be the best version of yourself today!"
+  67548e58 (8 s). Spare first try with other words: 224becbb. Sandbox ~/godvid/prod (build.py, final.sh, build_yt2.sh).
+- The reference audio is a copyrighted song: it is NEVER put in our files. TikTok/IG file has no sound on the song part
+  (Emma's moves re-timed to the song's beats); Joseph adds the song in the app ("Use this sound"). YouTube file = Emma's
+  own voice + note + parent ad v6. Private preview with the song underneath is for checking only, never posted.
+- Finals (Higgsfield media): TikTok/IG c79d452f (71.8 s), YouTube 9f3c9c98 (84.2 s, -14 LUFS), preview c2f11ac3.
+- Credits: 445.20 → 339.30 (v6) → top-up → 1234.30 → 651.80 (105 + 2 kitchen + 420 + 105 remake + 56 note ≈ 688).
