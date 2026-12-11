@@ -963,3 +963,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   encouragement; "assurance", "worries" per Joseph). Voice: seed_audio element e1983240 → line 46d8f93d (32 s), trimmed to
   15.1 s ref 660db91f (Seedance needs 2-30 s refs). Clips d1 f63f8284 (15 s verse), d2 17a974bb (20 s), d3 0eab2f1a (15 s).
   The first verse recording 43623fce was falsely flagged; retry 3b6087d2 not used. Build: ~/retire/fin.py → retire_full.mp4.
+- d1 f63f8284 was falsely flagged (refunded); the KJV wording was flagged twice, so the retry dbbf9ebd reads the verse in
+  modern words ("with all your heart ... direct your paths"). Possible issue: the last word may sound like "deride".
+- DRAFT sent (2:26, family only): Higgsfield media af0e678c; tribute 121.7 s + ad v6; song at 0.13 under the tribute only,
+  voices +5 dB; tribute about -14 LUFS, ad -14.9. Credits: 878.05 → 525 → 350.45 (voice lines) → 0.45.
