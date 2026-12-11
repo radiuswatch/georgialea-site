@@ -980,8 +980,8 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Third retiree **Annetta** (Jr's sister-in-law), option A: she is in everyone's lines. Emma says "three amazing ladies:
   Brenda, Lisa and Annetta"; Cleo and Boy say "Brenda, Lisa, Annetta"; the closing is "Happy retirement, Brenda, Lisa and
   Annetta!"; the title is "Happy Retirement, Brenda, Lisa & Annetta!".
-- Deacon Hooper opens: "To my beautiful wife Brenda, and the best sister-in-law I could ever ask for, Lisa and Annetta:
-  in this new chapter, ..." (Joseph's final wording). The verse is redone so he says "direct".
+- Deacon Hooper opens: "To my beautiful wife Brenda, and the best sister-in-law I could ever ask for, Lisa, and her
+  wonderful sister Annetta: in this new chapter, ..." (Joseph's wording). The verse is redone so he says "direct".
 - Boy: "Hi family! It's me, Boy, Emma's dad, and this is my wife, Cleo."
 - Jr speaks to Lisa, then to "Annetta, my one-of-a-kind sister-in-law" (two clips).
 - Remake about 1,020 credits: Emma 280, Boy and Cleo 140, intro and closing 105, Deacon 245, Jr design and voice about 6,
