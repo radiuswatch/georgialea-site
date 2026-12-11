@@ -61,3 +61,6 @@ Joseph sends. Episodes may go public only once the book is on Amazon (Emma & Bai
   `magicbook-pending/copytest.pdf` (copy of fedex-inside.pdf) can be deleted.
 - Waiting for Joseph's OK: the YouTube/Facebook caption edit of the "on YouTube" ad (TikTok and
   Instagram can't be edited after posting).
+- Joseph 2026-12-11 "Make this yellow button a Amazon buy button": the countdown's yellow button (`creator-store.php`
+  `st_countdown()` `$buy`) is now "📦 Buy the book on Amazon" -> https://www.amazon.com/dp/B0HVMP346W, on the Dog Lovers
+  and Cat Lovers stores. Backup `site-backups/creator-store-2026-12-11-before-amazon-button.php`.
