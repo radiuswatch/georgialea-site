@@ -916,3 +916,13 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   own voice + note + parent ad v6. Private preview with the song underneath is for checking only, never posted.
 - Finals (Higgsfield media): TikTok/IG c79d452f (71.8 s), YouTube 9f3c9c98 (84.2 s, -14 LUFS), preview c2f11ac3.
 - Credits: 445.20 → 339.30 (v6) → top-up → 1234.30 → 651.80 (105 + 2 kitchen + 420 + 105 remake + 56 note ≈ 688).
+
+## Deacon Alvin (Joseph 2026-12-11)
+- New recurring church character for later episodes, made from the Sunday School invite still of Alvin (Joseph's
+  brother-in-law, who agreed to it). Joseph confirmed with "Go 4".
+- **PICKED: C**, sheet = Higgsfield job 9f2b87d5-90cf-48ef-bef8-9c2ce79224b9 (gpt_image_2_6, 1.25 credits each, 3 made).
+  Others: A 74a1c23e, B fc5ffe70. Source still: job 7248dbca (invite). Use C as the image reference in every scene.
+- Look: bald head, gray eyebrows, neat gray mustache, big warm smile, tall older gentleman; ivory-cream three-piece suit,
+  white shirt, burgundy tie and pocket square, small plain gold cross lapel pin, brown shoes, black Bible.
+- Voice: NOT the cloned "Alvin Hooper" voice unless Joseph says Alvin agreed to that too; use a stock voice.
+- Never show a real church's name or sign.
