@@ -927,6 +927,9 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   finish3.sh (Emma's note at the end; TikTok file keeps only barks/footsteps between answers, no voice on answers, no song).
 - Finals (Higgsfield media): A = V11 9c63beed (47 s), preview V10 e832e9ba; B (adds the closing-verse dance) = V13
   53dd6890 (71.8 s), preview V12 9c8806ce. Previews have the song and are private.
+- Joseph picked version A (V10) as best but said timing was still a bit off. Fix (free): build5.py re-times each answer
+  on the mouth's real first frame (found frame by frame; answers 2 and 4 had started ~1 s early) plus a second sync point
+  on the word "is", speeds kept 0.70-1.35. Final A = V15 f4969cda (TikTok/IG, 47.1 s), preview V14 dbc4f720.
 - Credits: 651.80 → 455 (3 walk clips + dance) → +1000 top-up → 1196.80 → 3.75 (Deacon Alvin) → 315 (gesture clips) → 878.05.
 
 ## Deacon Alvin (Joseph 2026-12-11)
