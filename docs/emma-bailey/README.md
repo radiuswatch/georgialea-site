@@ -948,6 +948,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Never show a real church's name or sign.
 
 ## Retirement tribute: Brenda & Lisa (Joseph 2026-12-11, for the party on Sat 2026-12-12)
+- **Rule (Joseph 2026-12-11): "Always give me the full script"**: after every script change, show the whole script, not only the changed line.
 - Family-only video: Emma's heartfelt speech → Joseph's song (his clip IMG_6553, soft, looped) + Bailey's barks → Boy
   (James's nickname) introduces himself and Cleo, each gives a word of encouragement → Emma: "let's hear a word of
   encouragement from Deacon Hooper" → Deacon Hooper (Alvin's look C + "Alvin Hooper" voice; his words come from Alvin) →
