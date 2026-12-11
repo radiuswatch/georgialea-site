@@ -976,3 +976,11 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   - Jr has given his OK. His photo only guides the likeness; the character is not a look-alike.
   - Jr's voice is his real voice if Joseph can get a recording; otherwise a stock voice Joseph picks.
   - Waiting on: Jr's photo, his voice, a credit top-up (about 390 needed; balance 0.45), and Joseph's OK on Jr's lines.
+- Third retiree **Annetta** (Jr's sister-in-law), option A: she is in everyone's lines. Emma says "three amazing ladies:
+  Brenda, Lisa and Annetta"; Cleo and Boy say "Brenda, Lisa, Annetta"; the closing is "Happy retirement, Brenda, Lisa and
+  Annetta!"; the title is "Happy Retirement, Brenda, Lisa & Annetta!".
+- Deacon Hooper opens: "To my beautiful wife Brenda, the best sister-in-law I could ever ask for, Lisa, and my dear
+  sister-in-law Annetta: in this new chapter, ...". The verse is redone so he says "direct".
+- Jr speaks to Lisa, then to "Annetta, my one-of-a-kind sister-in-law" (two clips).
+- Remake about 1,020 credits: Emma 280, Boy and Cleo 140, intro and closing 105, Deacon 245, Jr design and voice about 6,
+  Jr 245. Waiting on Jr's photo, his voice (if available) and a top-up.
