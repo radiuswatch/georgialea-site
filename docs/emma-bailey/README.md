@@ -889,3 +889,9 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   channel rename 2026-12-10). $350 per class per name = $2,800. Wording from the USPTO ID Manual (idm-tmng.uspto.gov,
   API `/api/search/public?search-term=...`, needs a browser session: Playwright). Answer sheet: review/trademark/.
 - Next: Joseph files and sends the serial numbers; office-action replies due 3 months after any letter.
+
+## Parent ad v5 posted everywhere (Joseph 2026-12-11: "We can post the Emma as talking to parents every were")
+- Video: Higgsfield media 53b7149a (34 s; no price; end card Feb 5 + www.doglovers.space). Portal media b66f798092.
+- Sat 2026-12-12 10:00 ET: doglovers yt 3ab7aa1b11 (not made for kids: it talks to parents), fb 8e82ba7059, tt+ig 4ddfb5bdfc;
+  catlovers tt+ig ae6495213e. Animated: ai_label + yt_no_ai. Caption has #ad, the Amazon link and the store link.
+  Backup site-backups/creators-2026-12-11-before-parent-ad.json.
