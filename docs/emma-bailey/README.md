@@ -916,6 +916,18 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   own voice + note + parent ad v6. Private preview with the song underneath is for checking only, never posted.
 - Finals (Higgsfield media): TikTok/IG c79d452f (71.8 s), YouTube 9f3c9c98 (84.2 s, -14 LUFS), preview c2f11ac3.
 - Credits: 445.20 → 339.30 (v6) → top-up → 1234.30 → 651.80 (105 + 2 kitchen + 420 + 105 remake + 56 note ≈ 688).
+- Joseph: Emma only ANSWERS (never sings the questions or the verse), and like the lady in the sample she is busy at the
+  counter (back to the lens, crayon box / Magic Book) during each question, then hurries to the lens to answer, using the
+  lady's hand movements: hand on chest on "My God", then chain breaker = crossed wrists pulled apart, way maker = palms sweep
+  out, mountain mover = arms push up, miracle worker = hands up waving, strong tower = flex + roof over head, all-powerful =
+  fists then arms wide. Answers 5-6 she stays up front clapping/dancing.
+- Clips: g1 12366834, g2 a87f277e, g3 265536cf (15 s each, prompts p2.json g1-g3); dance 28e24562 (20 s, no audio, closing
+  verse, mouth closed). Earlier no-gesture walk clips w1-w3 (a3382084, cacffadd, eb45c8a6) are spares.
+- Edit: sandbox ~/godvid/prod/build4.py (answer word spans mapped onto the song's answer spans, speed 0.83-1.23) +
+  finish3.sh (Emma's note at the end; TikTok file keeps only barks/footsteps between answers, no voice on answers, no song).
+- Finals (Higgsfield media): A = V11 9c63beed (47 s), preview V10 e832e9ba; B (adds the closing-verse dance) = V13
+  53dd6890 (71.8 s), preview V12 9c8806ce. Previews have the song and are private.
+- Credits: 651.80 → 455 (3 walk clips + dance) → +1000 top-up → 1196.80 → 3.75 (Deacon Alvin) → 315 (gesture clips) → 878.05.
 
 ## Deacon Alvin (Joseph 2026-12-11)
 - New recurring church character for later episodes, made from the Sunday School invite still of Alvin (Joseph's
