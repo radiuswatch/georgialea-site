@@ -1005,3 +1005,4 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   - Joseph's beach intro 68badd79. Voice line 00898fd7 is in his own voice.
   - Prompts: sandbox ~/retire/p.json (keys ending in 2, b or c) and ~/retire/intro/intro.json.
 - **Jr: about 252 more** (design about 4, voice about 2-3, two clips 245). Waiting on his photo.
+- Draft 2 (2026-12-11): beach intro remade with Joseph's cream shirt (job c5cad310, ref image aa7a246f; the first intro 68badd79 was shirtless and is not used). Full draft media b8bbcf3a, 2:57 incl. Amazon ad, −13.5 LUFS, only still spot = Jr placeholder card. Credits 1088.65 → 948.65. Open: Emma's "Annetta" in n1a may sound like "Etina" (free splice from n1b offered); Jr's photo/voice pending (~252).
