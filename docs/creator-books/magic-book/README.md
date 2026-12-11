@@ -64,3 +64,6 @@ Joseph sends. Episodes may go public only once the book is on Amazon (Emma & Bai
 - Joseph 2026-12-11 "Make this yellow button a Amazon buy button": the countdown's yellow button (`creator-store.php`
   `st_countdown()` `$buy`) is now "📦 Buy the book on Amazon" -> https://www.amazon.com/dp/B0HVMP346W, on the Dog Lovers
   and Cat Lovers stores. Backup `site-backups/creator-store-2026-12-11-before-amazon-button.php`.
+
+- Caption edit done (Joseph 2026-12-11 "Go captions"): YouTube NqxISLX7BEI description and Facebook 1797884824841663 message now say
+  "The printed book is now on Amazon: amazon.com/dp/B0HVMP346W" (both 200, success). One-shot script removed itself. TikTok/Instagram can't be edited.
