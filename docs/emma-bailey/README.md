@@ -996,3 +996,12 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   - Prompt: sandbox ~/retire/intro/intro.json.
   - Cost: voice line about 2, plus one 20 s clip (140).
   - Show an "AI-generated" label, as on Joseph's other realistic videos.
+- **Remake, Go 912** (2026-12-11; balance 2,000.45 after Joseph's top-up). Clips:
+  - Emma: r1a2 3f5c9c47 and r1b2 c8c0f4e1
+  - Boy and Cleo: r2b fc88b936
+  - Emma's intro to Deacon Hooper + closing: r3b 54beda3f
+  - Deacon Hooper: verse d1c a50a7294 (asks for a clear "direct"); new opening d2c e81ab27f. Then the old d2 from 6.88 s
+    ("Don't lean on your own understanding...") and the old d3 are reused.
+  - Joseph's beach intro 68badd79. Voice line 00898fd7 is in his own voice.
+  - Prompts: sandbox ~/retire/p.json (keys ending in 2, b or c) and ~/retire/intro/intro.json.
+- **Jr: about 252 more** (design about 4, voice about 2-3, two clips 245). Waiting on his photo.
