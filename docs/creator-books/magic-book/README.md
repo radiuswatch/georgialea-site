@@ -46,3 +46,4 @@ Joseph sends. Episodes may go public only once the book is on Amazon (Emma & Bai
   **ASIN B0HVMP346W**. Status went In review -> **Publishing** (not live yet). Link once live:
   https://www.amazon.com/dp/B0HVMP346W. Launch steps: see "When the Amazon link arrives" above + docs/emma-bailey/README.md.
 - The cover says "Emma & Bailey": once it is on sale, the "EMMA & BAILEY" trademark can claim class 16 as in use (1(a)).
+- Joseph 2026-12-11: "Keep February 5th at 7 PM": Episode 1 (HamaVLm6LVQ) premieres Fri 2027-02-05 7:00 PM ET, set in YouTube Studio after the book is live.
