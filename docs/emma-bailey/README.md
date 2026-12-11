@@ -967,3 +967,12 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   modern words ("with all your heart ... direct your paths"). Possible issue: the last word may sound like "deride".
 - DRAFT sent (2:26, family only): Higgsfield media af0e678c; tribute 121.7 s + ad v6; song at 0.13 under the tribute only,
   voices +5 dB; tribute about -14 LUFS, ad -14.9. Credits: 878.05 → 525 → 350.45 (voice lines) → 0.45.
+- Joseph's changes to the draft (2026-12-11):
+  - The verse still says "deride", so it must be redone to say "direct".
+  - Deacon Hooper's message (Alvin) now starts "To my beautiful wife Brenda, and the best sister-in-law I could ever ask
+    for, Lisa: ...". Brenda is Alvin's wife.
+  - New character **Jr**, Lisa's husband, with words of encouragement for Lisa. He goes after Deacon Hooper and before the
+    closing.
+  - Jr has given his OK. His photo only guides the likeness; the character is not a look-alike.
+  - Jr's voice is his real voice if Joseph can get a recording; otherwise a stock voice Joseph picks.
+  - Waiting on: Jr's photo, his voice, a credit top-up (about 390 needed; balance 0.45), and Joseph's OK on Jr's lines.
