@@ -946,3 +946,15 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   voice e1983240-c03a-4962-b39e-f3e3b5b98b4a, ONLY for Deacon Alvin (never for James or anyone else). Speech via
   generate_audio seed_audio, voice_type element; in Seedance scenes pass it as the audio reference.
 - Never show a real church's name or sign.
+
+## Retirement tribute: Brenda & Lisa (Joseph 2026-12-11, for the party on Sat 2026-12-12)
+- Family-only video: Emma's heartfelt speech → Joseph's song (his clip IMG_6553, soft, looped) + Bailey's barks → Boy
+  (James's nickname) introduces himself and Cleo, each gives a word of encouragement → Emma: "let's hear a word of
+  encouragement from Deacon Hooper" → Deacon Hooper (Alvin's look C + "Alvin Hooper" voice; his words come from Alvin) →
+  everyone: "Happy retirement, Brenda and Lisa! We love you!" → Amazon parent ad v6. Names: Brenda first, no "Miss".
+- The song is only in this family copy; never in a public post.
+- Clips (Go 525: 878.05 → 353.05), sandbox ~/retire (mk.py → p.json r1a/r1b/r2/r3; kitchen decorated, no writing in the
+  set; title "Happy Retirement, Brenda & Lisa!" added in the edit): r1a 4194acb1, r1b 722348a2 (Emma speech, 20 s each),
+  r2 b82d3d4e (Boy + Cleo, 20 s; voices Cleo 3d43696d, Boy 91378b7c; looks 3a74cdd7, 44bcd612), r3 4b036a8c (intro to
+  Deacon Hooper + group closing, 15 s; the middle is cut for Deacon Hooper's clip). Deacon Hooper's clip (~105) waits for
+  Alvin's words.
