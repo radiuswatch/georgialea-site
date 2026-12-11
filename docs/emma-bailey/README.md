@@ -924,5 +924,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   Others: A 74a1c23e, B fc5ffe70. Source still: job 7248dbca (invite). Use C as the image reference in every scene.
 - Look: bald head, gray eyebrows, neat gray mustache, big warm smile, tall older gentleman; ivory-cream three-piece suit,
   white shirt, burgundy tie and pocket square, small plain gold cross lapel pin, brown shoes, black Bible.
-- Voice: NOT the cloned "Alvin Hooper" voice unless Joseph says Alvin agreed to that too; use a stock voice.
+- Voice (Joseph 2026-12-11: "We will use the same voice that Alvin use in his video exactly"): the custom "Alvin Hooper"
+  voice e1983240-c03a-4962-b39e-f3e3b5b98b4a, ONLY for Deacon Alvin (never for James or anyone else). Speech via
+  generate_audio seed_audio, voice_type element; in Seedance scenes pass it as the audio reference.
 - Never show a real church's name or sign.
