@@ -40,3 +40,9 @@ Joseph sends. Episodes may go public only once the book is on Amazon (Emma & Bai
   of the current live store PDF (`1d241ee07e-2026-12-10-before-channel-name.pdf`).
 - When the Amazon link arrives: upload the new store PDF over `portal-data/creators/1d241ee07e.pdf` (same name), add the Amazon
   button to `magicbook1`, update the press kit and captions.
+
+## KDP status (2026-12-11)
+- Paperback "Emma & Bailey: The Magic Book: Coloring Book for Kids ..." by Dog Lovers, series "emma & bailey", $9.99,
+  **ASIN B0HVMP346W**. Status went In review -> **Publishing** (not live yet). Link once live:
+  https://www.amazon.com/dp/B0HVMP346W. Launch steps: see "When the Amazon link arrives" above + docs/emma-bailey/README.md.
+- The cover says "Emma & Bailey": once it is on sale, the "EMMA & BAILEY" trademark can claim class 16 as in use (1(a)).
