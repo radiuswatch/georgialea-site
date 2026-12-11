@@ -952,7 +952,8 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   (James's nickname) introduces himself and Cleo, each gives a word of encouragement → Emma: "let's hear a word of
   encouragement from Deacon Hooper" → Deacon Hooper (Alvin's look C + "Alvin Hooper" voice; his words come from Alvin) →
   everyone: "Happy retirement, Brenda and Lisa! We love you!" → Amazon parent ad v6. Names: Brenda first, no "Miss".
-- The song is only in this family copy; never in a public post.
+- The song is only in this family copy; never in a public post. Joseph: the song plays softly through the WHOLE tribute
+  (from Emma's first word to the group closing), not under the Amazon ad.
 - Clips (Go 525: 878.05 → 353.05), sandbox ~/retire (mk.py → p.json r1a/r1b/r2/r3; kitchen decorated, no writing in the
   set; title "Happy Retirement, Brenda & Lisa!" added in the edit): r1a 4194acb1, r1b 722348a2 (Emma speech, 20 s each),
   r2 b82d3d4e (Boy + Cleo, 20 s; voices Cleo 3d43696d, Boy 91378b7c; looks 3a74cdd7, 44bcd612), r3 4b036a8c (intro to
