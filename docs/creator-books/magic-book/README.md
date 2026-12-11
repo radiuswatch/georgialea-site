@@ -56,6 +56,8 @@ Joseph sends. Episodes may go public only once the book is on Amazon (Emma & Bai
   `press-release-pdf-2026-12-11-before-amazon.pdf`. The .htaccess `press` exception stays (comment is just outdated).
 - Server-side copy of big files: cPanel API 2 `Fileman::fileop op=copy` (sourcefiles/destfiles full paths) copies and
   overwrites on the server, no upload needed.
-- Waiting for Joseph's OK: new store PDF (copy `site-backups/magicbook-pending/magicbook1-store-pdf-emma-and-bailey.pdf`
-  over `portal-data/creators/1d241ee07e.pdf`) and the YouTube/Facebook caption edit of the "on YouTube" ad (TikTok and
+- New store PDF live 2026-12-11: `magicbook1-store-pdf-emma-and-bailey.pdf` copied over `portal-data/creators/1d241ee07e.pdf`
+  (12,389,430 bytes; old copy in `magicbook-pending/1d241ee07e-2026-12-10-before-channel-name.pdf`). A leftover test file
+  `magicbook-pending/copytest.pdf` (copy of fedex-inside.pdf) can be deleted.
+- Waiting for Joseph's OK: the YouTube/Facebook caption edit of the "on YouTube" ad (TikTok and
   Instagram can't be edited after posting).
