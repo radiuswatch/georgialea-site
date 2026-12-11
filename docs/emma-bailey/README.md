@@ -930,6 +930,9 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Joseph picked version A (V10) as best but said timing was still a bit off. Fix (free): build5.py re-times each answer
   on the mouth's real first frame (found frame by frame; answers 2 and 4 had started ~1 s early) plus a second sync point
   on the word "is", speeds kept 0.70-1.35. Final A = V15 f4969cda (TikTok/IG, 47.1 s), preview V14 dbc4f720.
+  Full version ("put it all together", 71.7 s): A answers + Emma's note (+8.5 dB, -13.8 LUFS) + Amazon parent ad v6
+  (0.5 s crossfade). Post V17 6f1184bd (TikTok/IG, add the song in the app over the first 39 s only);
+  private check copy with song V16 77641614. 0 freezes.
 - Credits: 651.80 → 455 (3 walk clips + dance) → +1000 top-up → 1196.80 → 3.75 (Deacon Alvin) → 315 (gesture clips) → 878.05.
 
 ## Deacon Alvin (Joseph 2026-12-11)
