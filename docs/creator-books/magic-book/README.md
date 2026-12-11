@@ -47,3 +47,15 @@ Joseph sends. Episodes may go public only once the book is on Amazon (Emma & Bai
   https://www.amazon.com/dp/B0HVMP346W. Launch steps: see "When the Amazon link arrives" above + docs/emma-bailey/README.md.
 - The cover says "Emma & Bailey": once it is on sale, the "EMMA & BAILEY" trademark can claim class 16 as in use (1(a)).
 - Joseph 2026-12-11: "Keep February 5th at 7 PM": Episode 1 (HamaVLm6LVQ) premieres Fri 2027-02-05 7:00 PM ET, set in YouTube Studio after the book is live.
+
+## Launch on Amazon (2026-12-11, KDP email "Your paperback book has been published!")
+- Store: `magicbook1` has `amazon` = https://www.amazon.com/dp/B0HVMP346W ("Order the printed book on Amazon" button is
+  live). Backup `site-backups/creator-store-2026-12-11-before-amazon.json`.
+- Press kit: noindex removed, Amazon link on index.html + release.html, release PDF re-rendered (Playwright, base href to the
+  live press/ for images). Backups `site-backups/press-index|press-release-2026-12-11-before-amazon.html`,
+  `press-release-pdf-2026-12-11-before-amazon.pdf`. The .htaccess `press` exception stays (comment is just outdated).
+- Server-side copy of big files: cPanel API 2 `Fileman::fileop op=copy` (sourcefiles/destfiles full paths) copies and
+  overwrites on the server, no upload needed.
+- Waiting for Joseph's OK: new store PDF (copy `site-backups/magicbook-pending/magicbook1-store-pdf-emma-and-bailey.pdf`
+  over `portal-data/creators/1d241ee07e.pdf`) and the YouTube/Facebook caption edit of the "on YouTube" ad (TikTok and
+  Instagram can't be edited after posting).
