@@ -986,3 +986,13 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Jr speaks to Lisa, then to "Annetta, my one-of-a-kind sister-in-law" (two clips).
 - Remake about 1,020 credits: Emma 280, Boy and Cleo 140, intro and closing 105, Deacon 245, Jr design and voice about 6,
   Jr 245. Waiting on Jr's photo, his voice (if available) and a top-up.
+- **Beach intro** (Joseph 2026-12-11: "script looks good"): Joseph on the beach, ready to make, waiting on credits.
+  - Words: "Hello Brenda, Lisa and Annetta! I really planned on being there, but as you can see... I'm in paradise! ...
+    Enough about me. This is for you, lovely ladies... Action!"
+  - On "Action!" he snaps his fingers, and a sparkle swirl transition opens on Emma's kitchen.
+  - Made from Joseph's own face and voice (his consent of 2026-12-01). Voice element 1ff96fce-1a90-489c-a363-ce57c44544f3.
+  - Face and beach still from ~/beach/fixed.mp4 (his ClipNow beach ad): media 79d9c1ac. Do not reuse the ad's words or
+    screens.
+  - Prompt: sandbox ~/retire/intro/intro.json.
+  - Cost: voice line about 2, plus one 20 s clip (140).
+  - Show an "AI-generated" label, as on Joseph's other realistic videos.
