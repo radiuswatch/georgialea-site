@@ -1028,3 +1028,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   Facebook copy of each upcoming one (115 posts, Dec 12 - Jan 31): same video, date, time and caption, `ai_label` on, status
   approved so the portal agent schedules it. Backup site-backups/creators-2026-12-12-before-emma-facebook.json (cmp-verified).
 - From now on, new Emma & Bailey posts go to YouTube and the Dog Lovers Facebook Page (plus TikTok/Instagram where noted).
+- YouTube version (Joseph 2026-12-12 "Go 15"): same scenes, original instrumental (elevenlabs_music_v2_5, take f484b03f) instead
+  of the song, Emma names each scene (seed_audio from sample 59ad5db9, job 19a84909: "My God breaks chains / makes a way / moves
+  mountains / works miracles / is my strong tower / is all-powerful / And He walks with me every day"), Epidemic bark at 41.9 s,
+  then Emma's note + Amazon ad. Media 93294d45, 75.8 s. Safe to post on YouTube and Facebook. Credits 642.65 -> 627.65.
