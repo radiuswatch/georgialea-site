@@ -1021,3 +1021,10 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Song is cut at 43.1 s, before the TikTok jingle in the source clip. POST copy has no song (add it in the app, keep ~first 43 s); PREVIEW copy has the song, never post it.
 - Cost: Go 308; about 302 used (944.90 -> 642.65).
 - Checked: one Emma, one Bailey, one Jesus per scene, no text, no freezes, Emma's note audible.
+
+## Emma & Bailey Shorts now also on the Dog Lovers Facebook Page (2026-12-12)
+- Joseph: "add Emma Facebook to the postings if we haven't been doing it" / "Use the Dog Lovers Facebook page".
+- The daily Shorts (days 1-60), the safety songs and the Shorts Factory posts were YouTube-only. `shorts/add_fb.py` added a
+  Facebook copy of each upcoming one (115 posts, Dec 12 - Jan 31): same video, date, time and caption, `ai_label` on, status
+  approved so the portal agent schedules it. Backup site-backups/creators-2026-12-12-before-emma-facebook.json (cmp-verified).
+- From now on, new Emma & Bailey posts go to YouTube and the Dog Lovers Facebook Page (plus TikTok/Instagram where noted).
