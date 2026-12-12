@@ -1014,3 +1014,10 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Balloon side 1: Emma and Bailey with "Emma and Bailey" below (Joseph: the word "and", not "&"). Side 2: Cleo, James, Farmer Joe (old look 8c1c47dc), Sweetpooh, each name below, names must never touch.
 - Items print on many colors: transparent backgrounds, white outline around each character, white names with navy outline; printer note asks for a white underbase.
 - Package: Higgsfield file 418734cf (ZIP: 2 balloon sides, 3 in die-cut sticker + cut line, 9 in and 7 in plates, cone hat template, PRINTER-NOTES.txt, PROOF-SHEET.pdf). Build script lived in the Higgsfield sandbox (~/party/build.py).
+
+## "Who is your God?" — walking with Jesus (2026-12-12)
+- Fully animated remake: Emma and Bailey walk beside Jesus through 7 scenes, one per lyric (chain breaker / way maker / mountain mover / miracle worker / strong tower / all-powerful / breaks chains), then Emma's note, then the Amazon parent ad. 75.8 s.
+- Jesus: new animated character (cream robe, brown sash, long brown hair, beard), same style as Emma and Bailey.
+- Song is cut at 43.1 s, before the TikTok jingle in the source clip. POST copy has no song (add it in the app, keep ~first 43 s); PREVIEW copy has the song, never post it.
+- Cost: Go 308; about 302 used (944.90 -> 642.65).
+- Checked: one Emma, one Bailey, one Jesus per scene, no text, no freezes, Emma's note audible.
