@@ -1032,3 +1032,6 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   of the song, Emma names each scene (seed_audio from sample 59ad5db9, job 19a84909: "My God breaks chains / makes a way / moves
   mountains / works miracles / is my strong tower / is all-powerful / And He walks with me every day"), Epidemic bark at 41.9 s,
   then Emma's note + Amazon ad. Media 93294d45, 75.8 s. Safe to post on YouTube and Facebook. Credits 642.65 -> 627.65.
+- **Scheduled** (Joseph 2026-12-12: "Schedule the YouTube version for Sunday at 10 AM"): Sun 2026-12-13 10:00 ET, portal media
+  3e351d30a9; doglovers yt 0e701eaa97 (not made for kids: ends with the parent ad), fb 0c8267e952. `ai_label` + `yt_no_ai`, #ad,
+  Amazon + store links, no price. Same slot as Parent ad v6. Backup site-backups/creators-2026-12-12-before-jesus-walk-yt.json.
