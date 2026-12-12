@@ -946,6 +946,8 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   voice e1983240-c03a-4962-b39e-f3e3b5b98b4a, ONLY for Deacon Alvin (never for James or anyone else). Speech via
   generate_audio seed_audio, voice_type element; in Seedance scenes pass it as the audio reference.
 - Never show a real church's name or sign.
+- Younger look (Joseph 2026-12-12, Go 3.75): about 10-15 years younger, darker brows, little gray, same suit and Bible.
+  Choices A bb358e65, B ddc528ba, C baba9366 (gpt_image_2_6, ref C 9f2b87d5). Credits 627.65 -> 623.90. Waiting for Joseph's pick.
 
 ## Retirement tribute: Brenda & Lisa (Joseph 2026-12-11, for the party on Sat 2026-12-12)
 - **Rule (Joseph 2026-12-11): "Always give me the full script"**: after every script change, show the whole script, not only the changed line.
