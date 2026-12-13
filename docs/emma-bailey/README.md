@@ -1091,3 +1091,6 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - On screen: "Celebrating another year of life for my Mommy! THANK GOD! 🙏" and the AI-generated label. Then two barks and the Amazon parent ad v6. 79.4 s.
 - POST copy has no song (add it in the TikTok/Instagram app); PREVIEW has the song, never posted, no YouTube or Facebook.
 - Credits 551.30 -> 179.05 (372.25 of Go 380).
+- **Birthday video scheduled** (Joseph 2026-12-13: "Schedule it for all platforms as soon as possible today"): portal media b2e31b08db
+  (POST copy, no song). Sun 2026-12-13 10:30 ET: yt 04d18ad8f7, fb caed2ab351, tt+ig 1c083cd23e. Caption credits @twiinn.5x, #ad
+  #AIgenerated, ai_label. Backup site-backups/creators-2026-12-13-before-birthday.json.
