@@ -1082,3 +1082,12 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   list (CSV) · N parents" → portal/free-list.php?code=BAILEYXMAS (signed-in staff only, else 404). Columns: email, claimed (ET),
   source, book, code, downloaded. Only claims with news=true, no test claim, one row per email, formula guard on cells. Claims
   themselves live in portal-data/creator-sales.json (private). Marketing emails need an unsubscribe link + mailing address.
+
+## Birthday remake: "Jesus woke you up on your birthday" (Joseph 2026-12-13, Go 380)
+- Copies the moves and camera from Joseph's sample TikTok by @twiinn.5x (motion reference only; our characters, faces and bedroom). Caption credits "@twiinn.5x".
+- Cast: Emma = white-cap dancer, Sweetpooh = pink-hood dancer, Cleo = mom in bed, Boy = dad in bed, Bailey jumping on the bed barking.
+- 4 seedance_2_5 clips (14+15+14+10 s) with the sample cut into 4 motion segments; bedroom picture job 55d7ed81.
+- The AI added mumbled vocals, so all clip sound was replaced with library barks and cheers; only Emma's closing line ("Happy birthday, Mommy! Jesus woke you up today!") is kept from clip 4.
+- On screen: "Celebrating another year of life for my Mommy! THANK GOD! 🙏" and the AI-generated label. Then two barks and the Amazon parent ad v6. 79.4 s.
+- POST copy has no song (add it in the TikTok/Instagram app); PREVIEW has the song, never posted, no YouTube or Facebook.
+- Credits 551.30 -> 179.05 (372.25 of Go 380).
