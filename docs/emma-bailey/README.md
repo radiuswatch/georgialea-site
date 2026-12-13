@@ -1053,3 +1053,8 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   f362ab0f = line 1 + last line). Emma skipped "Print it at home tonight" in the clip; the code card says it. Build: sandbox
   ~/xmasfree/build.sh (clip → cover/page flips + code card with lines 2-3 → clip end → end card), AI-generated + #ad label.
 - Admin creator cards now have a "Store visitors" tile next to Sales. Joseph: show all visitors, so it counts all time (since tracking began Dec 2) via st_report(days since 2026-12-02). Tapping the tile opens Creators → Store (the Store tracker).
+- **Free-book ad scheduled** (Joseph 2026-12-13: "Yes keep everything as is posting time is good"; keep free with no purchase,
+  keep the PREVIEW-marked sample pages): portal media ccf1309748 (23.2 s). Sun 2026-12-13: yt 0322dc3508 and fb 6716541794 at
+  19:00 ET (link appplanetusa.com/doglovers/free/?src=yt|fb), tt+ig b950bb7dd2 at 19:30 ET ("Link in bio"; 19:00 already has
+  the daily Christmas Short there). #ad #AIgenerated, ai_label. Backup site-backups/creators-2026-12-13-before-xmas-free-ad.json.
+  Ad credits 623.90 -> 551.30. The download PDF has no watermark (only store sample pages carry PREVIEW).
