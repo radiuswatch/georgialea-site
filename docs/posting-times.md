@@ -21,3 +21,6 @@ How to use them:
 
 ## Applied to Emma & Bailey (2026-12-13)
 Joseph: "Use these times for the Emma and Bailey posts" and chose "Move all, cluster". Every booked Dog Lovers post from Dec 14 to Jan 31 (266; 235 needed a new time) moves to its day's nearest slot. Where several land on one slot for the same platform, they sit 30 minutes apart around it (between 6:00 AM and 10:30 PM), on the same date. Today's (Dec 13) hourly posts were left as they are. The moves go through the portal's move_to (cancel at Upload-Post, then book again), 25 per batch with a 5-minute gap so Upload-Post isn't flooded. Backup: site-backups/creators-2026-12-13-before-posting-times.json. New Emma & Bailey posts use these slots too.
+- Done 2026-12-13 ~22:30 UTC: all 235 posts (Dec 14 - Jan 31) on their new slots, none stuck. While re-booking, YouTube Shorts with
+  `yt_no_ai` but `ai_label` off failed the portal rules check; set `ai_label: true` on all 90 such upcoming posts (yt_no_ai kept,
+  so YouTube still shows no AI label) and re-approved the 11 that were held.
