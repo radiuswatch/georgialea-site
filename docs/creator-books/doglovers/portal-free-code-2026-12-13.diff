@@ -1,0 +1,124 @@
+--- a/creator-store.php
++++ b/creator-store.php
+@@ -195,7 +195,7 @@
+   // real sales (Stripe, delivered) in the same days; store sales carry their item id, older ones are matched by product name
+   $items = st_data()['items'];
+   foreach (cs_sales()['sales'] as $x) {
+-    if (substr((string)$x['date'], 0, 10) < $from) continue;
++    if (substr((string)$x['date'], 0, 10) < $from || !empty($x['free'])) continue;   // free-code claims are not sales (2026-12-13)
+     $iid = (string)($x['item'] ?? ''); if ($iid === '') foreach ($items as $id => $it) if ($it['creator'] === $x['creator'] && $it['name'] === $x['product']) { $iid = $id; break; }
+     $c = $x['creator']; $r['stores'][$c]['sales'] = ($r['stores'][$c]['sales'] ?? 0) + 1; $r['stores'][$c]['revenue'] = ($r['stores'][$c]['revenue'] ?? 0) + (float)$x['amount'];
+     if ($iid !== '') { $r['items'][$iid]['sales'] = ($r['items'][$iid]['sales'] ?? 0) + 1; $r['items'][$iid]['revenue'] = ($r['items'][$iid]['revenue'] ?? 0) + (float)$x['amount']; }
+--- a/creator-shop.php
++++ b/creator-shop.php
+@@ -496,7 +496,7 @@
+ 
+ /** Sales numbers for the Creators dashboard. */
+ function cs_stats(string $cid): array {
+-  $all = array_filter(cs_sales()['sales'], fn($x) => $x['creator'] === $cid); $wk = time() - 7 * 86400;
++  $all = array_filter(cs_sales()['sales'], fn($x) => $x['creator'] === $cid && empty($x['free'])); $wk = time() - 7 * 86400;   // free-code claims are not sales (2026-12-13)
+   $by = []; foreach ($all as $x) { $k = (string)($x['product'] ?? '?'); $by[$k] = ['n' => ($by[$k]['n'] ?? 0) + 1, 'amt' => ($by[$k]['amt'] ?? 0) + (float)($x['amount'] ?? 0)]; }
+   uasort($by, fn($a, $b) => $b['n'] <=> $a['n']);
+   return ['count' => count($all), 'total' => array_sum(array_column($all, 'amount')), 'week' => count(array_filter($all, fn($x) => strtotime($x['date']) >= $wk)),
+@@ -554,6 +554,7 @@
+ <?= $photo ? '<img class="av" src="/creator-photo/' . h($cid) . '.jpg" alt="' . h($c['name']) . '" width="116" height="116">' : '<div class="mono" aria-hidden="true">' . h($c['name'][0]) . '</div>' ?>
+ <h1><?= h($c['name']) ?></h1><p class="usp"><?= h($c['usp']) ?></p><p class="bio"><?= h($L['bio']) ?></p><span class="ai">AI-generated digital creator</span>
+ <?php require_once __DIR__ . '/creator-store.php'; if (st_items($cid)): ?><a class="storebtn" href="/<?= h($cid) ?>/store/">🛍️ Visit my store</a><?php endif; /* store button up top, centered, green (Joseph, 2026-12-02) */ ?>
++<?php require_once __DIR__ . '/creator-free.php'; if ($fx = cf_active($cid)): ?><a class="storebtn" href="/<?= h($cid) ?>/free/?src=links" style="background:linear-gradient(180deg,#ff7a7a,#e53935);color:#fff">🎁 Free Christmas book until <?= h(date('M j', strtotime($fx['until']))) ?></a><?php endif; /* free-code offer (Joseph, 2026-12-13) */ ?>
+ <?php if (!empty($L['shop'])): ?><section class="card"><h2><?= h($L['shop']['title']) ?></h2><p class="bio" style="margin:0 0 14px"><?= h($L['shop']['text']) ?></p><a class="btn" href="<?= h($L['shop']['url']) ?>" rel="noopener"><?= h($L['shop']['btn']) ?></a></section><?php endif; ?>
+ <?php require_once __DIR__ . '/creator-store.php'; $mine = st_items($cid); $more = array_filter(st_items(), fn($it) => $it['creator'] !== $cid);
+ if ($mine): ?><section class="card"><h2>My store</h2><?php foreach (array_slice($mine, 0, 4, true) as $it): ?>
+--- a/creators.php
++++ b/creators.php
+@@ -334,11 +334,17 @@
+               . ' · new posts are re-checked every hour, older ones every 3 hours; videos posted outside the portal (TikTok and Instagram) count too</p>'; })()
+         . '<div class="stats pstats cr-stats"><div class="stat"><span>IG followers</span>' . $num('ig_f') . '</div><div class="stat"><span>TikTok followers</span>' . $num('tt_f') . '</div>'
+         . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid);   // sales on every creator card (Joseph, 2026-12-02)
+-            return '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
++            static $vr = null; if ($vr === null) { require_once __DIR__ . '/creator-store.php'; $vr = st_report(7); }   // store visitors tile (Joseph, 2026-12-13)
++            $sv = $vr['stores'][$cid] ?? [];
++            return '<div class="stat"><span>Store visitors</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">last 7 days · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></div>'
++              . '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
+               . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
+         . '</div>'
+         . (function () use ($cid) { $s = cs_stats($cid); if (!$s['by']) return '<p class="hint" style="margin-top:6px">Sales by product: <span class="muted">no sales yet.</span></p>';
+             return '<p class="hint" style="margin-top:6px">Sales by product: ' . implode(' · ', array_map(fn($k, $v) => h($k) . ' <b>×' . $v['n'] . '</b> (' . h(money($v['amt'])) . ')', array_keys($s['by']), $s['by'])) . '</p>'; })()
++        . (function () use ($cid) { $f = array_filter(cs_sales()['sales'], fn($x) => $x['creator'] === $cid && !empty($x['free'])); if (!$f) return '';   // free-code claims (2026-12-13)
++            $by = []; foreach ($f as $x) { $k = $x['free']; $by[$k]['n'] = ($by[$k]['n'] ?? 0) + 1; $by[$k]['news'] = ($by[$k]['news'] ?? 0) + (empty($x['news']) ? 0 : 1); $s = $x['src'] ?: 'direct'; $by[$k]['src'][$s] = ($by[$k]['src'][$s] ?? 0) + 1; }
++            return '<p class="hint" style="margin-top:2px">🎁 Free claims: ' . implode(' · ', array_map(fn($k, $v) => h($k) . ' <b>' . $v['n'] . '</b> (' . $v['news'] . ' want news; ' . h(implode(', ', array_map(fn($a, $b) => "$a $b", array_keys($v['src']), $v['src']))) . ')', array_keys($by), $by)) . '</p>'; })()
+         . '<p class="hint">Next 7 days: <b>' . $ready . '</b> approved/scheduled · <b>' . $drafts . '</b> draft(s). '
+         . 'Product: ' . (!empty($c['product_name']) ? h($c['product_name']) . ' ' . h($c['product_price'] ?? '') . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid); return ' · <b>' . $s['count'] . '</b> sold (' . h(money($s['total'])) . ', ' . $s['week'] . ' this week)'; })() : '<span class="muted">none</span>') . '. '
+         . 'Link page: <a href="https://appplanetusa.com/' . h($cid) . '/" target="_blank" rel="noopener">appplanetusa.com/' . h($cid) . '</a>. '
+--- /dev/null
++++ b/creator-free.php
+@@ -0,0 +1,70 @@
++<?php
++/** Free-book codes (Joseph, 2026-12-13): a code shown only in Emma & Bailey posts makes one book free until a set date.
++ *  The claim is recorded like a sale (amount 0, 'free' => code, 'src' => where they came from) and the buyer gets the same
++ *  one-time download email. One claim per email per code; claiming again sends a fresh link. Free claims never count as sales. */
++require_once __DIR__ . '/creator-store.php';
++
++const CF_CODES = [
++  'BAILEYXMAS' => ['creator' => 'doglovers', 'item' => 'doglovers41', 'until' => '2026-12-25 23:59:59 America/New_York'],
++];
++
++function cf_code(string $code, string $cid): ?array {
++  $code = strtoupper(trim($code)); $x = CF_CODES[$code] ?? null;
++  if (!$x || $x['creator'] !== $cid || time() > strtotime($x['until'])) return null;
++  return $x + ['code' => $code];
++}
++function cf_active(string $cid): ?array { foreach (CF_CODES as $k => $x) if ($x['creator'] === $cid && time() <= strtotime($x['until'])) return $x + ['code' => $k]; return null; }
++
++/** Record the claim and email the one-time link. Returns [ok, message]. */
++function cf_claim(string $cid, array $p): array {
++  if (trim((string)($p['website'] ?? '')) !== '') return [false, 'Please try again.'];   // honeypot
++  $x = cf_code((string)($p['code'] ?? ''), $cid); if (!$x) return [false, 'That code wasn\'t found or has ended. Check the spelling and try again.'];
++  if (empty($p['adult'])) return [false, 'Please confirm you are a parent, guardian or adult (18+).'];
++  $email = norm_email((string)($p['email'] ?? '')); if (!filter_var($email, FILTER_VALIDATE_EMAIL)) return [false, 'Please enter a valid email address.'];
++  $c = cs_creator($cid); $it = st_data()['items'][$x['item']] ?? null;
++  if (!$c || !$it || ($it['creator'] ?? '') !== $cid || empty($it['file'])) return [false, 'This free book isn\'t available right now. Please try again later.'];
++  foreach (cs_sales()['sales'] as $sid => $s) if (($s['free'] ?? '') === $x['code'] && ($s['email'] ?? '') === $email) {
++    cs_resend($sid); return [true, 'You already claimed this book, so we just emailed you a fresh download link. Check your inbox (and spam folder).']; }
++  $src = preg_replace('/[^a-z0-9_-]/', '', strtolower((string)($p['src'] ?? ''))); $src = substr($src, 0, 20);
++  $sid = 'FREE-' . strtoupper(bin2hex(random_bytes(6)));
++  $sale = store_update('creator-sales', function (&$d) use ($sid, $cid, $it, $email, $x, $src, $p) {
++    $d['sales'] = $d['sales'] ?? [];
++    $d['sales'][$sid] = ['id' => $sid, 'ref' => 'CRP-' . $cid . '-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 8)), 'creator' => $cid, 'product' => $it['name'], 'file' => $it['file'],
++      'amount' => 0, 'email' => $email, 'date' => date('c'), 'item' => $it['id'], 'token' => bin2hex(random_bytes(16)),
++      'free' => $x['code'], 'src' => $src, 'news' => !empty($p['news']),
++      'expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false];
++    return $d['sales'][$sid];
++  });
++  $ok = cs_email_link($sale, $c);
++  if ($ok) store_update('creator-sales', function (&$d) use ($sid) { $d['sales'][$sid]['emailed'] = true; });
++  return $ok ? [true, 'Merry Christmas! Your free book is on its way. Check your inbox (and spam folder) for the download link.']
++             : [false, 'We saved your claim but the email didn\'t send. Please reply to any of our emails or try again in a few minutes.'];
++}
++
++/** /<creator>/free/ : the claim page. */
++function cf_page(string $cid): void {
++  $c = cs_creator($cid); $L = CS_PAGES[$cid] ?? null; if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
++  $act = cf_active($cid); $it = $act ? (st_data()['items'][$act['item']] ?? null) : null;
++  $msg = ''; $good = false;
++  if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') { require_once __DIR__ . '/ratelimit.php'; form_rate_guard('free-claim', 8); [$good, $msg] = cf_claim($cid, $_POST); }
++  $url = CS_SITE . "/$cid/free/"; $src = (string)($_GET['src'] ?? $_POST['src'] ?? '');
++  st_head(($it ? 'Free: ' . $it['name'] : 'Free coloring book') . ' | ' . $c['name'],
++    $it ? 'Parents: claim ' . $it['name'] . ' free with the code from our Emma & Bailey posts. A printable PDF you can print at home.' : 'Free coloring book codes from ' . $c['name'] . '.',
++    $url, $L['accent'], $L['bg'], $it ? CS_SITE . st_img_url('i', $it['id']) : '', cs_wall($cid));
++  if (!$act || !$it) { echo '<header class="top"><h1>This free offer has ended</h1><p class="lead">Thank you for being part of the Emma &amp; Bailey family! Our books are in the store.</p></header><p style="text-align:center"><a class="btn" href="/' . h($cid) . '/store/" style="max-width:320px;margin:0 auto">Visit the store</a></p>'; st_foot(); return; }
++  $until = date('F j', strtotime($act['until']));
++  echo '<header class="top"><p class="ai">🎁 Free until ' . h($until) . '</p><h1>' . h($it['name']) . ', free!</h1>'
++    . '<p class="lead">A gift from Emma &amp; Bailey. Enter the code from our posts and your email, and we\'ll send you the printable PDF.</p></header>'
++    . '<div style="text-align:center;margin:10px 0 18px"><img src="' . h(st_img_url('i', $it['id'])) . '" alt="' . h($it['name']) . ' cover" style="width:220px;max-width:70%;border-radius:14px;box-shadow:0 10px 40px #0006"></div>';
++  if ($good) { echo '<p class="msg" style="max-width:520px;margin:0 auto 16px;text-align:center">' . h($msg) . '</p><p style="text-align:center"><a class="btn" href="/' . h($cid) . '/store/" style="max-width:320px;margin:0 auto">See more books</a></p>'; st_foot(); return; }
++  echo '<form class="f" method="post">' . ($msg ? '<p class="msg bad">' . h($msg) . '</p>' : '')
++    . '<label>Code<input name="code" maxlength="20" required autocapitalize="characters" value="' . h($_POST['code'] ?? '') . '" placeholder="Code from our post"></label>'
++    . '<label>Your email<input type="email" name="email" maxlength="120" required value="' . h($_POST['email'] ?? '') . '"></label>'
++    . '<input type="hidden" name="src" value="' . h(substr(preg_replace('/[^a-z0-9_-]/i', '', $src), 0, 20)) . '">'
++    . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
++    . '<label class="ck"><input type="checkbox" name="adult" value="1" required><span>I am a parent, guardian or adult (18+).</span></label>'
++    . '<label class="ck"><input type="checkbox" name="news" value="1"><span>Email me about new Emma &amp; Bailey books and episodes (optional, unsubscribe anytime).</span></label>'
++    . '<button class="btn" type="submit" style="margin-top:16px">Send my free book</button>'
++    . '<p class="small">One free copy per email. Downloadable PDF only: nothing is printed or shipped. ' . h($c['name']) . ' is an AI-generated digital creator from App Planet USA.</p></form>';
++  st_foot();
++}

@@ -1039,3 +1039,17 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - **Scheduled** (Joseph 2026-12-12: "Schedule the YouTube version for Sunday at 10 AM"): Sun 2026-12-13 10:00 ET, portal media
   3e351d30a9; doglovers yt 0e701eaa97 (not made for kids: ends with the parent ad), fb 0c8267e952. `ai_label` + `yt_no_ai`, #ad,
   Amazon + store links, no price. Same slot as Parent ad v6. Backup site-backups/creators-2026-12-12-before-jesus-walk-yt.json.
+
+## Free Christmas book code (Joseph 2026-12-13: "1. Village, 2. 25th, 3. ok go 110")
+- Code **BAILEYXMAS** makes A Dog's Christmas Village (doglovers41) free until Dec 25, 11:59 PM ET, at
+  appplanetusa.com/doglovers/free/ (`portal/creator-free.php`, `CF_CODES`; page `doglovers/free/index.php`).
+- Claim = code + email + "parent/guardian/adult 18+" box (+ optional news opt-in). Saved in creator-sales.json as amount 0 with
+  `free`, `src` (from `?src=`), `news`; same one-time download email. One per email (a repeat claim gets a fresh link).
+  Free claims never count as sales (cs_stats, st_report skip them); the Dog Lovers admin card shows "🎁 Free claims".
+- Dog Lovers link page has a red "🎁 Free Christmas book until Dec 25" button (`?src=links`); it disappears after the date.
+- Test claim by Joseph's own email (src "test") on 2026-12-13.
+- Note: the Village book is labeled "for Adults"; the ad speaks to parents.
+- Ad (Go 110): Emma lines seed_audio aa28bc18 (22 s); on-camera clip seedance 96cb6ede (10 s, ref Emma+Bailey a2b3646d, audio
+  f362ab0f = line 1 + last line). Emma skipped "Print it at home tonight" in the clip; the code card says it. Build: sandbox
+  ~/xmasfree/build.sh (clip → cover/page flips + code card with lines 2-3 → clip end → end card), AI-generated + #ad label.
+- Admin creator cards now have a "Store visitors" tile (last 7 days, from st_report) next to Sales.
