@@ -1066,3 +1066,6 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   reads "🔑 Sign in" (was "Sign in · My orders"). Dog Lovers and Cat Lovers stores have a round 🛒 next to it with a red count of
   items in the cart; tapping it jumps to the Checkout bar (empty cart: scrolls to the books). Diff
   docs/creator-books/doglovers/portal-store-cart-icon-2026-12-13.diff; backup site-backups/creator-store.php-2026-12-13-before-cart-icon.txt.
+- **Store cards** (Joseph 2026-12-13: "a gap in the Christmas pups description and price, make it uniform"): the buy form no longer
+  uses margin-top:auto (it pushed the price button to the card bottom to match the taller Magic Book card); it now sits 12px under
+  the list on every book and poster card. Backup site-backups/creator-store.php-2026-12-13-before-card-gap.txt.
