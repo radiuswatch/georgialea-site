@@ -1,0 +1,72 @@
+--- a/portal/fundraiser-lib.php
++++ b/portal/fundraiser-lib.php
+@@ -21,6 +21,15 @@
+ function fr_get(string $code): ?array { return fr_data()['list'][$code] ?? null; }
+ function fr_code_ok(string $c): string { $c = strtoupper(trim($c)); return preg_match('/^[A-Z0-9]{4,16}$/', $c) ? $c : ''; }
+ function fr_today(): string { return date('Y-m-d'); }
++/** Where a sign-up came from (?src=eb on doglovers.space/fundraiser, Joseph 2026-12-13: "I would like to track it on the admin card"). */
++function fr_src($v): string { return substr(preg_replace('/[^a-z0-9_-]/', '', strtolower((string)$v)), 0, 20); }
++/** Sign-up page visitors (same private daily count as the free book, key FUNDRAISER in free-stats.json) and sign-ups by source. */
++function fr_stats(): array {
++  $j = json_decode((string)@file_get_contents(pd_dir() . '/free-stats.json'), true) ?: []; $v = $j['FUNDRAISER'] ?? [];
++  $o = ['views' => (int)($v['v'] ?? 0), 'visitors' => array_sum(array_map('count', $v['days'] ?? [])), 'vsrc' => $v['src'] ?? [], 'signups' => 0, 'ssrc' => [], 'live' => 0];
++  foreach (fr_data()['list'] as $f) { $o['signups']++; $s = ($f['src'] ?? '') !== '' ? $f['src'] : 'direct'; $o['ssrc'][$s] = ($o['ssrc'][$s] ?? 0) + 1; if (fr_running($f)) $o['live']++; }
++  return $o;
++}
+ /** Is this fundraiser taking sales right now? */
+ function fr_running(?array $f): bool { return $f && ($f['status'] ?? '') === 'live' && fr_today() >= ($f['start'] ?? '9') && fr_today() <= ($f['end'] ?? ''); }
+ function fr_link(array $f): string { return CS_SITE . '/fundraiser/?f=' . rawurlencode($f['code']); }
+@@ -100,7 +109,7 @@
+   }
+   $base = substr(preg_replace('/[^A-Z0-9]/', '', strtoupper($org)), 0, 10); if (strlen($base) < 3) $base = 'FUND';
+   $f = ['org' => $org, 'kind' => $kind, 'city' => $city, 'contact' => $who, 'email' => $em, 'phone' => clean($p['phone'] ?? '', 30), 'goal' => $goal,
+-    'days' => $days, 'end_pick' => $end, 'pay_to' => $pay, 'about' => clean($p['about'] ?? '', 400),
++    'days' => $days, 'end_pick' => $end, 'pay_to' => $pay, 'about' => clean($p['about'] ?? '', 400), 'src' => fr_src($p['src'] ?? ''),
+     'status' => 'pending', 'start' => '', 'end' => '', 'token' => new_id(16), 'created' => date('c'), 'payouts' => [], 'log' => [['at' => date('c'), 'what' => 'signed up']]];
+   $code = store_update('fundraisers', function (&$d) use ($f, $base) {
+     $d['list'] = $d['list'] ?? [];
+@@ -164,6 +173,7 @@
+     st_foot(); return;
+   }
+   $err = ''; $done = false;
++  if ($start && ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' && is_file(__DIR__ . '/creator-free.php')) { require_once __DIR__ . '/creator-free.php'; cf_visit('FUNDRAISER', fr_src($_GET['src'] ?? '')); }
+   if ($start && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+     require_once __DIR__ . '/ratelimit.php'; form_rate_guard('fr-signup', 6);
+     [$ok, $r] = fr_signup($_POST); if ($ok) { header('Location: /portal/fundraiser.php?t=' . $r . '&new=1', true, 303); return; } $err = $r;
+@@ -177,7 +187,7 @@
+     . 'Nothing is paid on books bought on Amazon or anywhere else. Supporters who arrive through your link won\'t see the Amazon button, so they buy in the store.</p>';   // 2026-12-09
+   if (!$start) { echo '<p style="text-align:center"><a class="btn" href="/fundraiser/start/" style="max-width:320px;margin:0 auto">Start a fundraiser</a></p>'; st_foot(); return; }
+   $min = date('Y-m-d', strtotime('+3 days')); $max = date('Y-m-d', strtotime('+' . FR_MAX_DAYS . ' days'));
+-  echo '<form class="f" method="post">' . ($err ? '<p class="msg bad">' . h($err) . '</p>' : '')
++  echo '<form class="f" method="post"><input type="hidden" name="src" value="' . h(fr_src($_POST['src'] ?? $_GET['src'] ?? '')) . '">' . ($err ? '<p class="msg bad">' . h($err) . '</p>' : '')
+     . '<label>Group name<input name="org" maxlength="80" required value="' . h($_POST['org'] ?? '') . '" placeholder="Lincoln Elementary PTA"></label>'
+     . '<label>Type of group<select name="kind">' . implode('', array_map(fn($k, $v) => '<option value="' . $k . '"' . (($_POST['kind'] ?? '') === $k ? ' selected' : '') . '>' . h($v) . '</option>', array_keys(FR_KINDS), FR_KINDS)) . '</select></label>'
+     . '<label>City and state<input name="city" maxlength="60" value="' . h($_POST['city'] ?? '') . '" placeholder="Atlanta, GA"></label>'
+--- a/portal/creators.php
++++ b/portal/creators.php
+@@ -341,6 +341,10 @@
+               foreach (cf_report($cid) as $k => $r) $fr .= '<a class="stat" href="admin.php?tab=creators&v=free" title="Open the free-book traffic" style="display:block;color:inherit;text-decoration:none"><span>🎁 Free book · ' . h($k) . ' ›</span><b>' . number_format($r['claims']) . '</b><small style="display:block;opacity:.75;font-size:12px">claimed · '
+                 . number_format($r['visitors']) . ' visitors · ' . number_format($r['dl']) . ' downloaded · ' . number_format($r['news']) . ' want news · '
+                 . (time() > strtotime($r['until']) ? 'ended ' : 'until ') . h(cf_day(strtotime($r['until']), 'M j')) . '</small></a>'; }
++            if ($cid === 'doglovers' && is_file(__DIR__ . '/fundraiser-lib.php')) { require_once __DIR__ . '/fundraiser-lib.php'; $q = fr_stats(); $nm = ['eb' => 'Emma & Bailey ad', 'direct' => 'direct'];   // fundraiser tile (Joseph, 2026-12-13)
++              arsort($q['vsrc']); $src = implode(', ', array_map(fn($k, $n) => h($nm[$k] ?? $k) . ' ' . $n, array_keys($q['vsrc']), $q['vsrc']));
++              $fr .= '<a class="stat" href="admin.php?tab=creators&v=store#fund" title="Open the fundraisers" style="display:block;color:inherit;text-decoration:none"><span>🎒 Fundraiser sign-ups ›</span><b>' . number_format($q['signups']) . '</b><small style="display:block;opacity:.75;font-size:12px">'
++                . number_format($q['ssrc']['eb'] ?? 0) . ' from the Emma & Bailey ad · ' . number_format($q['live']) . ' running · ' . number_format($q['visitors']) . ' sign-up page visitors' . ($src !== '' ? ' (' . $src . ')' : '') . '</small></a>'; }
+             return $fr . '<a class="stat" href="admin.php?tab=creators&v=store" title="Open the store stats" style="display:block;color:inherit;text-decoration:none"><span>Store visitors ›</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">all time (since Dec 2) · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></a>'
+               . '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
+               . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
+--- a/doglovers-space/.htaccess
++++ b/doglovers-space/.htaccess
+@@ -8,9 +8,11 @@
+ RewriteRule ^watch(/|$) - [L]
+ # Magic Book press kit (Joseph, 2026-12-10): noindex until the book is live on Amazon.
+ RewriteRule ^press(/|$) - [L]
++# Fundraiser sign-up (Joseph, 2026-12-13): the Emma & Bailey ad's link; src=eb counts it on the Dog Lovers admin card. 302 so it can change later.
++RewriteRule ^fundraiser/?$ https://appplanetusa.com/fundraiser/start/?src=eb [R=302,L]
+ RewriteRule ^ https://appplanetusa.com/doglovers/store/ [R=301,L]
+ <IfModule mod_headers.c>
+-  <If "%{REQUEST_URI} !~ m#^/(watch|press|\.well-known)#">
++  <If "%{REQUEST_URI} !~ m#^/(watch|press|fundraiser|\.well-known)#">
+     Header always set Cache-Control "max-age=86400"
+   </If>
+ </IfModule>
