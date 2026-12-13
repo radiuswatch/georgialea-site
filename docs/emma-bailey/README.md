@@ -1077,3 +1077,4 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   "🎁 Free book ›" tile opens admin.php?tab=creators&v=free (cf_admin_view): visitors, page views, claims (+ per 100 visitors),
   downloaded, want news; a "Where they came from" table (source: visitors, claims; YouTube, Facebook, Store checkout box, Link page
   button, Direct / TikTok / Instagram bio) and a day-by-day table. Days and the end date use US Eastern time (cf_day).
+  Fix: "free" had to be added to the allowed view names in cr_view (else it fell back to the Creators home).
