@@ -1,7 +1,7 @@
 # Posting times for future projects
 
 Joseph, 2026-12-13: "Log these times for our future project posting times." Source: a TikTok explainer, "The Best Time To Post", that Joseph sent.
-Use these as the default slots when scheduling new posts. We read them as Eastern time (America/New_York, the portal's UP_TZ).
+Use these as the default slots when scheduling new posts. Joseph confirmed: Eastern time (EST, America/New_York, the portal's UP_TZ).
 
 | Day | Slot 1 | Slot 2 | Slot 3 | Why (from the video) |
 |---|---|---|---|---|
