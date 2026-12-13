@@ -61,6 +61,10 @@ Never touch business cards (`/card/`), customer data or server data.
 - **Where things are made:** store page titles and descriptions come from `st_store_page()` → `st_head()` in
   `portal/creator-store.php`. Image addresses come from `st_img_url()` / `st_prev_urls()` in the same file. The link-in-bio
   pages come from `portal/creator-shop.php`.
+- **Descriptions:** `cs_desc()` in `portal/creator-shop.php` (2026-12-13) trims a description to whole sentences
+  (max 158) for the store, personalized, fundraiser, affiliate and link-in-bio pages, so Google never shows one cut mid-word.
+  The personalized pages carry Product data; `/fundraiser/start/` has its own description and H1. Change log:
+  `docs/creator-books/doglovers/portal-seo-2026-12-13.diff`.
 - **Rules:** no prices in ads (store pages may show prices). Keep the "#ad" and AI labels wherever they are.
 
 ## Other sites (checked 2026-12-09)

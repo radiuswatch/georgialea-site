@@ -1,0 +1,92 @@
+--- a/creator-store.php
++++ b/creator-store.php
+@@ -644,7 +644,7 @@
+ function st_head(string $title, string $desc, string $url, string $a, string $bg, string $img = '', string $wall = ''): void {
+   header('Content-Type: text/html; charset=utf-8');
+   echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . h($title) . '</title>'
+-    . '<meta name="description" content="' . h(cut($desc, 158)) . '"><link rel="canonical" href="' . h($url) . '"><meta property="og:type" content="website"><meta property="og:title" content="' . h($title) . '">'
++    . '<meta name="description" content="' . h(cs_desc($desc, 158)) . '"><link rel="canonical" href="' . h($url) . '"><meta property="og:type" content="website"><meta property="og:title" content="' . h($title) . '">'
+     . '<meta property="og:description" content="' . h(cut($desc, 200)) . '"><meta property="og:url" content="' . h($url) . '">' . ($img ? '<meta property="og:image" content="' . h($img) . '"><link rel="icon" href="' . h($img) . '">' : '')
+     . '<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="' . h($bg) . '">'
+     . '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,800;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><style>'
+@@ -827,8 +827,8 @@
+   $mine = st_items($cid); $others = in_array($cid, ST_SOLO, true) ? [] : array_filter(st_items(), fn($it) => $it['creator'] !== $cid); $ads = st_live_listings($cid);   // only listings that paid for this store
+   $photo = !empty($c['photo']) ? CS_SITE . '/creator-photo/' . $cid . '.jpg' : '';
+   $ogimg = ($k = array_key_first($mine)) && !empty($mine[$k]['cover']) ? CS_SITE . st_img_url('i', $k) : $photo;
+-  $seo = ['doglovers' => ['Dog Coloring Books & Printable Pages for Kids and Adults | Dog Lovers', 'Printable dog coloring books for kids and adults: Christmas pups, breed mandalas, Emma & Bailey and more. Instant PDF download, print at home.'],
+-          'catlovers' => ['Cat Coloring Books & Printable Pages for Kids and Adults | Cat Lovers', 'Printable cat coloring books for kids and adults: Christmas kittens, magical cats, stained glass and more. Instant PDF download, print at home.']][$cid] ?? null;   // SEO titles (2026-12-09)
++  $seo = ['doglovers' => ['Printable Dog Coloring Books for Kids & Adults | Dog Lovers', 'Printable dog coloring books for kids and adults: Christmas pups, breed mandalas, Emma & Bailey and more. Instant PDF download, print at home.'],
++          'catlovers' => ['Printable Cat Coloring Books for Kids & Adults | Cat Lovers', 'Printable cat coloring books for kids and adults: Christmas kittens, magical cats, stained glass and more. Instant PDF download, print at home.']][$cid] ?? null;   // SEO titles (2026-12-09)
+   st_head($seo[0] ?? (cs_owner(['id' => $cid] + $c) . 'Store · Books & Guides'), $seo[1] ?? (cs_owner(['id' => $cid] + $c) . 'books and guides: ' . implode(', ', array_column($mine, 'name')) . ($others ? '. Plus new releases from our other creators.' : '.')), $url, $L['accent'], $L['bg'], $ogimg, cs_wall($cid));   // bone wallpaper on Dog Lovers (2026-12-03)
+   $ld = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => cs_owner(['id' => $cid] + $c) . 'Store', 'url' => $url, 'itemListElement' => []];
+   $n = 0; foreach ($mine as $it) if (st_sellable($it)) $ld['itemListElement'][] = ['@type' => 'ListItem', 'position' => ++$n, 'item' => ['@type' => 'Product', 'name' => $it['name'], 'url' => $url . '#' . $it['id'],
+@@ -968,7 +968,11 @@
+   }
+   $price = money(st_cents($it['price']) / 100); $url = CS_SITE . "/$cid/personalized/"; $pet = cs_pet($cid); $Pet = ucfirst($pet);   // dog or cat (2026-12-03)
+   $books = array_filter(st_items($cid), fn($b) => empty($b['pers']) && !in_array('posters', (array)($b['cats'] ?? []), true) && in_array('coloring', (array)($b['cats'] ?? []), true));
+-  st_head('Personalized ' . $Pet . ' Coloring Book from Your Photos | ' . $c['name'], 'Send your photos; we turn them into coloring pages, add our ' . $pet . ' designs and put your photo and name on the cover. For birthdays, holidays and school. Downloadable PDF, ' . $price . '.', $url, $L['accent'], $L['bg'], CS_SITE . st_img_url('i', $it['id']), cs_wall($cid));
++  st_head('Personalized ' . $Pet . ' Coloring Book from Your Photos | ' . $c['name'], 'Send photos of your child and ' . $pet . ' and we make a ' . $pet . ' coloring book with your photo and name on the cover. A PDF for birthdays and holidays.', $url, $L['accent'], $L['bg'], CS_SITE . st_img_url('i', $it['id']), cs_wall($cid));
++  echo '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => 'Personalized ' . $Pet . ' Coloring Book (PDF)',   // Product data (SEO, 2026-12-13)
++    'description' => 'A coloring book made from your photos: your child and ' . $pet . ' as coloring pages, plus our ' . $pet . ' designs, with your photo and name on the cover. Downloadable PDF.',
++    'image' => CS_SITE . st_img_url('i', $it['id']), 'url' => $url, 'brand' => ['@type' => 'Brand', 'name' => $c['name']],
++    'offers' => ['@type' => 'Offer', 'price' => number_format(st_cents($it['price']) / 100, 2, '.', ''), 'priceCurrency' => 'USD', 'availability' => 'https://schema.org/InStock', 'url' => $url]], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) . '</script>';
+   echo '<header class="top"><h1>Your own ' . $pet . ' coloring book</h1><p class="lead">Send us photos of your child and your ' . $pet . '. We turn them into coloring pages, add our ' . $pet . ' designs, and put your photo and name on the cover. Perfect for birthdays, holidays and school.</p>'
+     . '<a class="signin" href="/portal/my-orders.php?c=' . h($cid) . '">🔑 Sign in · My orders</a></header>';
+   echo '<div class="pfwrap"><div class="pvw"><div class="mock" id="mk"><div class="rb"><span id="mkB">Happy Birthday!</span></div><div class="nm" id="mkN">Emma\'s</div><div class="sb">' . $Pet . ' Coloring Book</div><div class="cd ph" id="mkP">Your photo<br>goes here</div><div class="cd ar" id="mkA"></div><div class="pp" style="left:26px;transform:rotate(-4deg)"></div><div class="pp" style="left:119px;transform:rotate(2deg)"></div><div class="pp" style="left:212px;transform:rotate(-3deg)"></div><div class="fr" id="mkF"></div></div>'
+--- a/creator-shop.php
++++ b/creator-shop.php
+@@ -503,6 +503,12 @@
+     'week_total' => array_sum(array_column(array_filter($all, fn($x) => strtotime($x['date']) >= $wk), 'amount')), 'by' => $by];   // per product (Admin cards, 2026-12-02)
+ }
+ 
++/** Search description: whole sentences up to $n characters, never cut mid-sentence (SEO, 2026-12-13). */
++function cs_desc(string $d, int $n = 158): string {
++  $d = trim(preg_replace('/\s+/u', ' ', $d)); if (mb_strlen($d) <= $n) return $d;
++  if (preg_match('/^.*[.!?](?=\s|$)/su', mb_substr($d, 0, $n), $m) && mb_strlen($m[0]) >= 70) return $m[0];
++  return cut($d, $n);
++}
+ /** The public link-in-bio page. */
+ function cs_page(string $cid): void {
+   $c = cs_creator($cid); $L = CS_PAGES[$cid] ?? null;
+@@ -521,7 +527,7 @@
+   header('Content-Type: text/html; charset=utf-8');
+   $a = $L['accent']; $bg = $L['bg'];
+   ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+-<title><?= h($title) ?></title><meta name="description" content="<?= h(cut($desc, 158)) ?>"><link rel="canonical" href="<?= h($url) ?>">
++<title><?= h($title) ?></title><meta name="description" content="<?= h(cs_desc($desc, 158)) ?>"><link rel="canonical" href="<?= h($url) ?>">
+ <meta property="og:type" content="profile"><meta property="og:title" content="<?= h($c['name'] . ' · ' . $c['usp']) ?>"><meta property="og:description" content="<?= h($L['bio']) ?>"><meta property="og:url" content="<?= h($url) ?>">
+ <?php if ($photo): ?><meta property="og:image" content="<?= h($photo) ?>"><link rel="icon" href="<?= h($photo) ?>"><link rel="apple-touch-icon" href="<?= h($photo) ?>"><?php endif; ?>
+ <meta name="twitter:card" content="summary"><meta name="theme-color" content="<?= h($bg) ?>">
+--- a/fundraiser-lib.php
++++ b/fundraiser-lib.php
+@@ -168,8 +168,8 @@
+     require_once __DIR__ . '/ratelimit.php'; form_rate_guard('fr-signup', 6);
+     [$ok, $r] = fr_signup($_POST); if ($ok) { header('Location: /portal/fundraiser.php?t=' . $r . '&new=1', true, 303); return; } $err = $r;
+   }
+-  st_head($start ? 'Start a Coloring Book Fundraiser · Free' : 'Coloring Book Fundraisers for Schools, Teams and Clubs', 'Raise money with Dog Lovers and Cat Lovers coloring books. Your group keeps 50% of every sale. Free to sign up, you choose how long it runs.', CS_SITE . '/fundraiser/' . ($start ? 'start/' : ''), $a, $bg, CS_SITE . st_img_url('i', 'magicbook1'));   // share picture (SEO, 2026-12-09)
+-  echo '<header class="top"><p class="ai">Free to sign up</p><h1>Coloring book fundraisers</h1><p class="lead">For schools, PTAs, teams, clubs, churches and animal rescues. Share one link with families. <b>Your group keeps 50% of every sale</b> while your fundraiser runs.</p></header>';
++  st_head($start ? 'Start a Coloring Book Fundraiser · Free' : 'Coloring Book Fundraisers for Schools, Teams and Clubs', $start ? 'Sign up your school, team, club or church in two minutes. Pick your goal and dates, share one link, and your group keeps 50% of every sale.' : 'Raise money with Dog Lovers and Cat Lovers coloring books. Your group keeps 50% of every sale. Free to sign up, you choose how long it runs.', CS_SITE . '/fundraiser/' . ($start ? 'start/' : ''), $a, $bg, CS_SITE . st_img_url('i', 'magicbook1'));   // share picture (SEO, 2026-12-09)
++  echo '<header class="top"><p class="ai">Free to sign up</p><h1>' . ($start ? 'Start your coloring book fundraiser' : 'Coloring book fundraisers') . '</h1><p class="lead">For schools, PTAs, teams, clubs, churches and animal rescues. Share one link with families. <b>Your group keeps 50% of every sale</b> while your fundraiser runs.</p></header>';
+   echo '<ol class="steps" style="max-width:620px;margin:22px auto"><li><b>Sign up below.</b> It\'s free. Pick your goal and how long it runs, from 1 week to 3 months.</li><li><b>We approve it</b>, usually within one business day, and email you your share link.</li>'
+     . '<li><b>Share the link</b> with families and supporters. They shop the Dog Lovers and Cat Lovers stores: coloring books for kids and adults, posters and personalized books.</li>'
+     . '<li><b>Watch it grow.</b> Your private page shows every sale and your 50%. When it ends, we send your group its share.</li></ol>'
+--- a/privacy.html
++++ b/privacy.html
+@@ -8,6 +8,7 @@
+ <link rel="canonical" href="https://appplanetusa.com/privacy.html">
+ <meta property="og:type" content="website"><meta property="og:title" content="Privacy Policy | App Planet USA"><meta property="og:url" content="https://appplanetusa.com/privacy.html">
+ <meta property="og:description" content="How App Planet USA collects, uses and protects your information.">
++<meta property="og:image" content="https://appplanetusa.com/assets/og-appplanetusa.jpg"><meta name="twitter:card" content="summary_large_image">
+ <meta name="theme-color" content="#0b0d0b">
+ <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Privacy Policy","url":"https://appplanetusa.com/privacy.html","publisher":{"@type":"Organization","name":"App Planet USA","url":"https://appplanetusa.com/","email":"info@georgialea.com"}}</script>
+ <style>
+--- a/terms.html
++++ b/terms.html
+@@ -8,6 +8,7 @@
+ <link rel="canonical" href="https://appplanetusa.com/terms.html">
+ <meta property="og:type" content="website"><meta property="og:title" content="Terms of Service | App Planet USA"><meta property="og:url" content="https://appplanetusa.com/terms.html">
+ <meta property="og:description" content="The terms for using App Planet USA's services and digital products.">
++<meta property="og:image" content="https://appplanetusa.com/assets/og-appplanetusa.jpg"><meta name="twitter:card" content="summary_large_image">
+ <meta name="theme-color" content="#0b0d0b">
+ <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Terms of Service","url":"https://appplanetusa.com/terms.html","publisher":{"@type":"Organization","name":"App Planet USA","url":"https://appplanetusa.com/","email":"info@georgialea.com"}}</script>
+ <style>
