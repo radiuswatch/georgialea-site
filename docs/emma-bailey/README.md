@@ -1094,3 +1094,8 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - **Birthday video scheduled** (Joseph 2026-12-13: "Schedule it for all platforms as soon as possible today"): portal media b2e31b08db
   (POST copy, no song). Sun 2026-12-13 10:30 ET: yt 04d18ad8f7, fb caed2ab351, tt+ig 1c083cd23e. Caption credits @twiinn.5x, #ad
   #AIgenerated, ai_label. Backup site-backups/creators-2026-12-13-before-birthday.json.
+- Birthday posts: the first send timed out (33 MB file); the portal video b2e31b08db was swapped for an 11 MB copy (same look) and the
+  agent's retry (same request key, no double post) went through at 10:51 ET: all three "Sent to post now".
+- TikTok content-gap ideas (Joseph 2026-12-13 screenshots): coloring video, coloring inspiration, mom videos, little things that make
+  me happy, enjoying life moments / me enjoying my life, be positive..., you love being loved euphoria, consistency is key, outfit
+  ideas (Bailey's outfits), photos with text; "must buy" goes in every caption with the Amazon ad. Waiting for Joseph's pick.
