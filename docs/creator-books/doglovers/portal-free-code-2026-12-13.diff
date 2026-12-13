@@ -122,3 +122,17 @@
 +    . '<p class="small">One free copy per email. Downloadable PDF only: nothing is printed or shipped. ' . h($c['name']) . ' is an AI-generated digital creator from App Planet USA.</p></form>';
 +  st_foot();
 +}
+--- a/creators.php
++++ b/creators.php
+@@ -334,9 +334,9 @@
+               . ' · new posts are re-checked every hour, older ones every 3 hours; videos posted outside the portal (TikTok and Instagram) count too</p>'; })()
+         . '<div class="stats pstats cr-stats"><div class="stat"><span>IG followers</span>' . $num('ig_f') . '</div><div class="stat"><span>TikTok followers</span>' . $num('tt_f') . '</div>'
+         . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid);   // sales on every creator card (Joseph, 2026-12-02)
+-            static $vr = null; if ($vr === null) { require_once __DIR__ . '/creator-store.php'; $vr = st_report(7); }   // store visitors tile (Joseph, 2026-12-13)
++            static $vr = null; if ($vr === null) { require_once __DIR__ . '/creator-store.php'; $vr = st_report((int)floor((time() - strtotime('2026-12-02')) / 86400) + 1); }   // store visitors tile (Joseph, 2026-12-13)
+             $sv = $vr['stores'][$cid] ?? [];
+-            return '<div class="stat"><span>Store visitors</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">last 7 days · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></div>'
++            return '<div class="stat"><span>Store visitors</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">all time (since Dec 2) · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></div>'
+               . '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
+               . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
+         . '</div>'

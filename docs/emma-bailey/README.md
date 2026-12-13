@@ -1052,4 +1052,4 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Ad (Go 110): Emma lines seed_audio aa28bc18 (22 s); on-camera clip seedance 96cb6ede (10 s, ref Emma+Bailey a2b3646d, audio
   f362ab0f = line 1 + last line). Emma skipped "Print it at home tonight" in the clip; the code card says it. Build: sandbox
   ~/xmasfree/build.sh (clip → cover/page flips + code card with lines 2-3 → clip end → end card), AI-generated + #ad label.
-- Admin creator cards now have a "Store visitors" tile (last 7 days, from st_report) next to Sales.
+- Admin creator cards now have a "Store visitors" tile next to Sales. Joseph: show all visitors, so it counts all time (since tracking began Dec 2) via st_report(days since 2026-12-02).
