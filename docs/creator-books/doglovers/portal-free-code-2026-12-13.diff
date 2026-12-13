@@ -147,3 +147,72 @@
                . '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
                . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
          . '</div>'
+--- a/creator-free.php
++++ b/creator-free.php
+@@ -41,6 +41,31 @@
+              : [false, 'We saved your claim but the email didn\'t send. Please reply to any of our emails or try again in a few minutes.'];
+ }
+ 
++/** Free page visits (Joseph, 2026-12-13: "track the free book data on the dashboard card"). Same privacy as the store tracker:
++ *  no cookies, a visitor = a daily hash. Data: portal-data/free-stats.json {code: {v, days: {day: {hash: 1}}, src: {source: n}}} */
++function cf_stats_file(): string { return pd_dir() . '/free-stats.json'; }
++function cf_visit(string $code, string $src): void {
++  require_once __DIR__ . '/traffic.php';
++  $ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400); if ($ua === '' || tr_is_bot($ua)) return;
++  $day = gmdate('Y-m-d'); $who = substr(hash('sha256', $day . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $ua . '|' . tr_salt(st_stats_dir())), 0, 16);
++  $h = @fopen(cf_stats_file(), 'c+'); if (!$h) return; flock($h, LOCK_EX);
++  $j = json_decode(stream_get_contents($h) ?: '{}', true); if (!is_array($j)) $j = [];
++  $x = &$j[$code]; $x['v'] = ($x['v'] ?? 0) + 1;
++  if (empty($x['days'][$day][$who]) && count($x['days'][$day] ?? []) < 50000) { $x['days'][$day][$who] = 1; $s = $src !== '' ? $src : 'direct'; $x['src'][$s] = ($x['src'][$s] ?? 0) + 1; }
++  unset($x); ftruncate($h, 0); rewind($h); fwrite($h, json_encode($j, JSON_UNESCAPED_SLASHES)); fflush($h); flock($h, LOCK_UN); fclose($h);
++}
++/** Per code for this creator: visitors, page views, claims, downloaded, news opt-ins, sources. The test claim (src "test") is left out. */
++function cf_report(string $cid): array {
++  $j = json_decode((string)@file_get_contents(cf_stats_file()), true) ?: []; $o = [];
++  foreach (CF_CODES as $k => $c) { if ($c['creator'] !== $cid) continue;
++    $v = $j[$k] ?? []; $o[$k] = ['until' => $c['until'], 'views' => (int)($v['v'] ?? 0), 'visitors' => array_sum(array_map('count', $v['days'] ?? [])),
++      'vsrc' => $v['src'] ?? [], 'claims' => 0, 'dl' => 0, 'news' => 0, 'csrc' => []]; }
++  foreach (cs_sales()['sales'] as $x) { $k = $x['free'] ?? ''; if ($k === '' || !isset($o[$k]) || ($x['src'] ?? '') === 'test') continue;
++    $o[$k]['claims']++; $o[$k]['dl'] += cs_downloaded($x) ? 1 : 0; $o[$k]['news'] += empty($x['news']) ? 0 : 1;
++    $s = ($x['src'] ?? '') ?: 'direct'; $o[$k]['csrc'][$s] = ($o[$k]['csrc'][$s] ?? 0) + 1; }
++  return $o;
++}
++
+ /** /<creator>/free/ : the claim page. */
+ function cf_page(string $cid): void {
+   $c = cs_creator($cid); $L = CS_PAGES[$cid] ?? null; if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
+@@ -48,6 +73,7 @@
+   $msg = ''; $good = false;
+   if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') { require_once __DIR__ . '/ratelimit.php'; form_rate_guard('free-claim', 8); [$good, $msg] = cf_claim($cid, $_POST); }
+   $url = CS_SITE . "/$cid/free/"; $src = (string)($_GET['src'] ?? $_POST['src'] ?? '');
++  if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' && $act) cf_visit($act['code'], substr(preg_replace('/[^a-z0-9_-]/', '', strtolower($src)), 0, 20));
+   st_head(($it ? 'Free: ' . $it['name'] : 'Free coloring book') . ' | ' . $c['name'],
+     $it ? 'Parents: claim ' . $it['name'] . ' free with the code from our Emma & Bailey posts. A printable PDF you can print at home.' : 'Free coloring book codes from ' . $c['name'] . '.',
+     $url, $L['accent'], $L['bg'], $it ? CS_SITE . st_img_url('i', $it['id']) : '', cs_wall($cid));
+--- a/creators.php
++++ b/creators.php
+@@ -336,15 +336,20 @@
+         . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid);   // sales on every creator card (Joseph, 2026-12-02)
+             static $vr = null; if ($vr === null) { require_once __DIR__ . '/creator-store.php'; $vr = st_report((int)floor((time() - strtotime('2026-12-02')) / 86400) + 1); }   // store visitors tile (Joseph, 2026-12-13)
+             $sv = $vr['stores'][$cid] ?? [];
+-            return '<a class="stat" href="admin.php?tab=creators&v=store" title="Open the store stats" style="display:block;color:inherit;text-decoration:none"><span>Store visitors ›</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">all time (since Dec 2) · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></a>'
++            $fr = ''; if (is_file(__DIR__ . '/creator-free.php')) { require_once __DIR__ . '/creator-free.php';   // free-book tile (Joseph, 2026-12-13)
++              foreach (cf_report($cid) as $k => $r) $fr .= '<div class="stat"><span>🎁 Free book · ' . h($k) . '</span><b>' . number_format($r['claims']) . '</b><small style="display:block;opacity:.75;font-size:12px">claimed · '
++                . number_format($r['visitors']) . ' visitors · ' . number_format($r['dl']) . ' downloaded · ' . number_format($r['news']) . ' want news · '
++                . (time() > strtotime($r['until']) ? 'ended ' : 'until ') . h(date('M j', strtotime($r['until']))) . '</small></div>'; }
++            return $fr . '<a class="stat" href="admin.php?tab=creators&v=store" title="Open the store stats" style="display:block;color:inherit;text-decoration:none"><span>Store visitors ›</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">all time (since Dec 2) · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></a>'
+               . '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
+               . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
+         . '</div>'
+         . (function () use ($cid) { $s = cs_stats($cid); if (!$s['by']) return '<p class="hint" style="margin-top:6px">Sales by product: <span class="muted">no sales yet.</span></p>';
+             return '<p class="hint" style="margin-top:6px">Sales by product: ' . implode(' · ', array_map(fn($k, $v) => h($k) . ' <b>×' . $v['n'] . '</b> (' . h(money($v['amt'])) . ')', array_keys($s['by']), $s['by'])) . '</p>'; })()
+-        . (function () use ($cid) { $f = array_filter(cs_sales()['sales'], fn($x) => $x['creator'] === $cid && !empty($x['free'])); if (!$f) return '';   // free-code claims (2026-12-13)
+-            $by = []; foreach ($f as $x) { $k = $x['free']; $by[$k]['n'] = ($by[$k]['n'] ?? 0) + 1; $by[$k]['news'] = ($by[$k]['news'] ?? 0) + (empty($x['news']) ? 0 : 1); $s = $x['src'] ?: 'direct'; $by[$k]['src'][$s] = ($by[$k]['src'][$s] ?? 0) + 1; }
+-            return '<p class="hint" style="margin-top:2px">🎁 Free claims: ' . implode(' · ', array_map(fn($k, $v) => h($k) . ' <b>' . $v['n'] . '</b> (' . $v['news'] . ' want news; ' . h(implode(', ', array_map(fn($a, $b) => "$a $b", array_keys($v['src']), $v['src']))) . ')', array_keys($by), $by)) . '</p>'; })()
++        . (function () use ($cid) { if (!is_file(__DIR__ . '/creator-free.php')) return ''; require_once __DIR__ . '/creator-free.php'; $o = '';   // free-code sources (2026-12-13)
++            $l = fn($a) => $a ? h(implode(', ', array_map(fn($k, $v) => "$k $v", array_keys($a), $a))) : 'none yet';
++            foreach (cf_report($cid) as $k => $r) $o .= '<p class="hint" style="margin-top:2px">🎁 ' . h($k) . ': ' . number_format($r['views']) . ' page views. Visitors from: ' . $l($r['vsrc']) . '. Claims from: ' . $l($r['csrc']) . '.</p>';
++            return $o; })()
+         . '<p class="hint">Next 7 days: <b>' . $ready . '</b> approved/scheduled · <b>' . $drafts . '</b> draft(s). '
+         . 'Product: ' . (!empty($c['product_name']) ? h($c['product_name']) . ' ' . h($c['product_price'] ?? '') . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid); return ' · <b>' . $s['count'] . '</b> sold (' . h(money($s['total'])) . ', ' . $s['week'] . ' this week)'; })() : '<span class="muted">none</span>') . '. '
+         . 'Link page: <a href="https://appplanetusa.com/' . h($cid) . '/" target="_blank" rel="noopener">appplanetusa.com/' . h($cid) . '</a>. '

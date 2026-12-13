@@ -1058,3 +1058,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   19:00 ET (link appplanetusa.com/doglovers/free/?src=yt|fb), tt+ig b950bb7dd2 at 19:30 ET ("Link in bio"; 19:00 already has
   the daily Christmas Short there). #ad #AIgenerated, ai_label. Backup site-backups/creators-2026-12-13-before-xmas-free-ad.json.
   Ad credits 623.90 -> 551.30. The download PDF has no watermark (only store sample pages carry PREVIEW).
+- **Free-book tile** (Joseph 2026-12-13: "track the free book data on the dashboard card"): Dog Lovers card shows "🎁 Free book ·
+  BAILEYXMAS": claims (big number), visitors to /doglovers/free/, downloaded, want news, end date; below it a line with page views,
+  where visitors came from and where claims came from. Visits are counted server-side in cf_visit() (no cookies, daily hash,
+  bots skipped) into portal-data/free-stats.json; claims come from creator-sales.json. Joseph's test claim (src "test") is left out.
