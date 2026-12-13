@@ -1,0 +1,12 @@
+--- a/portal/creator-replies.php
++++ b/portal/creator-replies.php
+@@ -442,6 +442,9 @@
+   }
+   if ($rows) store_update('creators', function (&$d) use ($rows) {
+     foreach ($rows as $cid => $row) { if (!isset($d['creators'][$cid])) continue;
++      foreach (['tt_f' => 'tt_likes', 'ig_f' => null] as $fk => $lk) if ((int)($row[$fk] ?? 0) === 0) {   // a 0 follower reading after a real count is a glitch: keep the last real count (Joseph, 2026-12-13)
++        foreach (array_reverse($d['creators'][$cid]['stats'] ?? []) as $old) if ((int)($old[$fk] ?? 0) > 0) {
++          $row[$fk] = (int)$old[$fk]; if ($lk) $row[$lk] = max((int)($row[$lk] ?? 0), (int)($old[$lk] ?? 0)); $row[$fk . '_kept'] = true; break; } }
+       $s = array_values(array_filter($d['creators'][$cid]['stats'] ?? [], fn($x) => $x['week'] !== $row['week'])); $s[] = $row;
+       $d['creators'][$cid]['stats'] = array_slice($s, -60); }
+   });
