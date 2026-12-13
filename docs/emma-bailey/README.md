@@ -1062,3 +1062,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   BAILEYXMAS": claims (big number), visitors to /doglovers/free/, downloaded, want news, end date; below it a line with page views,
   where visitors came from and where claims came from. Visits are counted server-side in cf_visit() (no cookies, daily hash,
   bots skipped) into portal-data/free-stats.json; claims come from creator-sales.json. Joseph's test claim (src "test") is left out.
+- **Store header** (Joseph 2026-12-13: "make the sign button smaller and add the shopping cart icon"): Sign in button is smaller and
+  reads "🔑 Sign in" (was "Sign in · My orders"). Dog Lovers and Cat Lovers stores have a round 🛒 next to it with a red count of
+  items in the cart; tapping it jumps to the Checkout bar (empty cart: scrolls to the books). Diff
+  docs/creator-books/doglovers/portal-store-cart-icon-2026-12-13.diff; backup site-backups/creator-store.php-2026-12-13-before-cart-icon.txt.
