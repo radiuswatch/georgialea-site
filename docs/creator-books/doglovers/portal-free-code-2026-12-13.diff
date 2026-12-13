@@ -136,3 +136,14 @@
                . '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
                . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
          . '</div>'
+--- a/creators.php
++++ b/creators.php
+@@ -336,7 +336,7 @@
+         . (function () use ($cid) { require_once __DIR__ . '/creator-shop.php'; $s = cs_stats($cid);   // sales on every creator card (Joseph, 2026-12-02)
+             static $vr = null; if ($vr === null) { require_once __DIR__ . '/creator-store.php'; $vr = st_report((int)floor((time() - strtotime('2026-12-02')) / 86400) + 1); }   // store visitors tile (Joseph, 2026-12-13)
+             $sv = $vr['stores'][$cid] ?? [];
+-            return '<div class="stat"><span>Store visitors</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">all time (since Dec 2) · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></div>'
++            return '<a class="stat" href="admin.php?tab=creators&v=store" title="Open the store stats" style="display:block;color:inherit;text-decoration:none"><span>Store visitors ›</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">all time (since Dec 2) · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></a>'
+               . '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
+               . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
+         . '</div>'
