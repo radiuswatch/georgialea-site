@@ -1069,3 +1069,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - **Store cards** (Joseph 2026-12-13: "a gap in the Christmas pups description and price, make it uniform"): the buy form no longer
   uses margin-top:auto (it pushed the price button to the card bottom to match the taller Magic Book card); it now sits 12px under
   the list on every book and poster card. Backup site-backups/creator-store.php-2026-12-13-before-card-gap.txt.
+- **Free code typed at checkout** (Joseph 2026-12-13 test: the store's "Have a code?" box said BAILEYXMAS "wasn't found"): the
+  ?check= answer in creator-buy.php now recognises free-book codes (cf_code) and returns {free: /doglovers/free/?code=…&src=store};
+  the box shows "🎁 That's our free A Dog's Christmas Village code! Taking you to claim it…" and opens the claim page with the
+  code filled in (creator-free.php reads ?code=). Visits from there show as source "store" on the free-book tile.
