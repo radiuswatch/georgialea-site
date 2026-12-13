@@ -346,3 +346,39 @@
    $f = fn($a, $extra = '') => '<form method="post" action="admin.php" class="inline"' . $extra . '>' . csrf_field() . '<input type="hidden" name="a" value="' . $a . '">';
    $hid = fn($k, $val) => '<input type="hidden" name="' . $k . '" value="' . h($val) . '">';
    $img = fn($mid) => isset($D['media'][$mid]) ? 'creator-file.php?id=' . h($mid) . '&view=1' : '';
+--- a/creator-free.php
++++ b/creator-free.php
+@@ -90,6 +90,8 @@
+       . '<div class="stat"><span>Claims</span><b>' . $n($cl) . '</b><small style="display:block;opacity:.75;font-size:12px">' . ($vis ? number_format(100 * $cl / $vis, 1) . ' per 100 visitors' : '—') . '</small></div>'
+       . '<div class="stat"><span>Downloaded</span><b>' . $n($dl) . '</b><small style="display:block;opacity:.75;font-size:12px">' . ($cl ? round(100 * $dl / $cl) . '% of claims' : '—') . '</small></div>'
+       . '<div class="stat"><span>Want news</span><b>' . $n($nw) . '</b><small style="display:block;opacity:.75;font-size:12px">parents on your list</small></div></div>';
++    $o .= '<p style="margin:10px 0 0"><a class="pill" href="free-list.php?code=' . rawurlencode($code) . '">⬇️ Download news list (CSV) · ' . $n($nw) . ' parent' . ($nw === 1 ? '' : 's') . '</a></p>'
++      . '<p class="hint">Only parents who ticked "Send me news". Upload it to your email service (Mailchimp, Kit, MailerLite); every marketing email needs an unsubscribe link and your mailing address.</p>';
+     arsort($byS);
+     $o .= '<p class="hint" style="margin-top:14px"><b>Where they came from</b></p><div style="overflow-x:auto"><table class="split salestbl"><thead><tr><th>Source</th><th>Visitors</th><th>Claims</th></tr></thead><tbody>';
+     if (!$byS) $o .= '<tr><td colspan="3" class="muted">No visits yet. The ad posts tonight.</td></tr>';
+--- /dev/null
++++ b/free-list.php
+@@ -0,0 +1,22 @@
++<?php
++// Download the free-book "news" list as CSV (Joseph, 2026-12-13: "Yes add the download button"). Signed-in staff only.
++// Only parents who ticked "Send me news" are included; the test claim (src "test") is left out. Emails are never shown on a page.
++require_once __DIR__ . '/lib.php';
++start_session();
++if (!me() || !is_staff_email(me())) { http_response_code(404); exit('Not found'); }
++session_write_close();
++require_once __DIR__ . '/creator-free.php';
++$code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($_GET['code'] ?? '')));
++if (!isset(CF_CODES[$code])) { http_response_code(404); exit('Not found'); }
++$cell = fn($v) => preg_match('/^[=+\-@\t\r]/', (string)$v) ? "'" . $v : (string)$v;   // spreadsheet formula guard
++header('Content-Type: text/csv; charset=utf-8'); header('X-Content-Type-Options: nosniff'); header('Cache-Control: no-store');
++header('Content-Disposition: attachment; filename="free-book-news-list-' . $code . '-' . cf_day(time()) . '.csv"');
++$out = fopen('php://output', 'w'); fwrite($out, "\xEF\xBB\xBF");
++fputcsv($out, ['email', 'claimed (ET)', 'source', 'book', 'code', 'downloaded']);
++$seen = [];
++foreach (cs_sales()['sales'] as $x) {
++  if (($x['free'] ?? '') !== $code || empty($x['news']) || ($x['src'] ?? '') === 'test') continue;
++  $e = strtolower(trim((string)($x['email'] ?? ''))); if ($e === '' || isset($seen[$e])) continue; $seen[$e] = 1;
++  fputcsv($out, array_map($cell, [$e, cf_day(strtotime((string)$x['date']), 'Y-m-d H:i'), ($x['src'] ?? '') ?: 'direct', $x['product'] ?? '', $code, cs_downloaded($x) ? 'yes' : 'no']));
++}
++fclose($out);

@@ -1078,3 +1078,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   downloaded, want news; a "Where they came from" table (source: visitors, claims; YouTube, Facebook, Store checkout box, Link page
   button, Direct / TikTok / Instagram bio) and a day-by-day table. Days and the end date use US Eastern time (cf_day).
   Fix: "free" had to be added to the allowed view names in cr_view (else it fell back to the Creators home).
+- **News list download** (Joseph 2026-12-13: "Yes add the download button"): the free-book traffic page has "⬇️ Download news
+  list (CSV) · N parents" → portal/free-list.php?code=BAILEYXMAS (signed-in staff only, else 404). Columns: email, claimed (ET),
+  source, book, code, downloaded. Only claims with news=true, no test claim, one row per email, formula guard on cells. Claims
+  themselves live in portal-data/creator-sales.json (private). Marketing emails need an unsubscribe link + mailing address.
