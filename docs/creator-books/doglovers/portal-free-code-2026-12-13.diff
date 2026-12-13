@@ -253,3 +253,85 @@
      . '<label>Your email<input type="email" name="email" maxlength="120" required value="' . h($_POST['email'] ?? '') . '"></label>'
      . '<input type="hidden" name="src" value="' . h(substr(preg_replace('/[^a-z0-9_-]/i', '', $src), 0, 20)) . '">'
      . '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+--- a/creator-free.php
++++ b/creator-free.php
+@@ -43,11 +43,13 @@
+ 
+ /** Free page visits (Joseph, 2026-12-13: "track the free book data on the dashboard card"). Same privacy as the store tracker:
+  *  no cookies, a visitor = a daily hash. Data: portal-data/free-stats.json {code: {v, days: {day: {hash: 1}}, src: {source: n}}} */
++/** Day and date labels in US Eastern time (the offer ends 11:59 PM ET). */
++function cf_day(int $t, string $f = 'Y-m-d'): string { return (new DateTime('@' . $t))->setTimezone(new DateTimeZone('America/New_York'))->format($f); }
+ function cf_stats_file(): string { return pd_dir() . '/free-stats.json'; }
+ function cf_visit(string $code, string $src): void {
+   require_once __DIR__ . '/traffic.php';
+   $ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400); if ($ua === '' || tr_is_bot($ua)) return;
+-  $day = gmdate('Y-m-d'); $who = substr(hash('sha256', $day . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $ua . '|' . tr_salt(st_stats_dir())), 0, 16);
++  $day = cf_day(time()); $who = substr(hash('sha256', $day . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $ua . '|' . tr_salt(st_stats_dir())), 0, 16);
+   $h = @fopen(cf_stats_file(), 'c+'); if (!$h) return; flock($h, LOCK_EX);
+   $j = json_decode(stream_get_contents($h) ?: '{}', true); if (!is_array($j)) $j = [];
+   $x = &$j[$code]; $x['v'] = ($x['v'] ?? 0) + 1;
+@@ -66,6 +68,42 @@
+   return $o;
+ }
+ 
++/** Admin page behind the free-book tile (Joseph, 2026-12-13: "I want to see traffic when I tap free book button on card"). */
++function cf_admin_view(): void {
++  require_once __DIR__ . '/traffic.php'; $j = json_decode((string)@file_get_contents(cf_stats_file()), true) ?: []; $n = fn($v) => number_format((float)$v);
++  $lab = fn($k) => $k === 'store' ? 'Store checkout box' : ($k === 'links' ? 'Link page button' : ($k === 'direct' ? 'Direct / TikTok / Instagram bio' : (TR_SOURCES[$k] ?? ($k === 'yt' ? 'YouTube' : ($k === 'fb' ? 'Facebook' : ucfirst($k))))));
++  $o = '';
++  foreach (CF_CODES as $code => $c) {
++    $v = $j[$code] ?? []; $days = []; $byS = [];
++    foreach (($v['days'] ?? []) as $d => $u) $days[$d]['v'] = count($u);
++    foreach (($v['src'] ?? []) as $k => $x) $byS[$k]['v'] = $x;
++    $cl = 0; $dl = 0; $nw = 0;
++    foreach (cs_sales()['sales'] as $x) { if (($x['free'] ?? '') !== $code || ($x['src'] ?? '') === 'test') continue;
++      $cl++; $dl += cs_downloaded($x) ? 1 : 0; $nw += empty($x['news']) ? 0 : 1;
++      $d = cf_day(strtotime((string)$x['date'])); $days[$d]['c'] = ($days[$d]['c'] ?? 0) + 1;
++      $k = ($x['src'] ?? '') ?: 'direct'; $byS[$k]['c'] = ($byS[$k]['c'] ?? 0) + 1; }
++    $vis = array_sum(array_map(fn($x) => $x['v'] ?? 0, $days)); $it = st_data()['items'][$c['item']] ?? [];
++    $o .= '<section class="q"><h3>🎁 Free book: ' . h($it['name'] ?? $c['item']) . ' <small>· code ' . h($code) . ' · ' . (time() > strtotime($c['until']) ? 'ended ' : 'free until ') . h(cf_day(strtotime($c['until']), 'M j')) . ' · <a href="/' . h($c['creator']) . '/free/" target="_blank">open the page</a></small></h3>'
++      . '<p class="hint">Visitors to the free page are counted once a day, with no cookies (same as the store tracker). Claims are parents who entered the code and email; downloaded = they opened the emailed link. Your test claim is left out.</p>'
++      . '<div class="stats pstats cr-stats">'
++      . '<div class="stat"><span>Visitors</span><b>' . $n($vis) . '</b><small style="display:block;opacity:.75;font-size:12px">' . $n($v['v'] ?? 0) . ' page views</small></div>'
++      . '<div class="stat"><span>Claims</span><b>' . $n($cl) . '</b><small style="display:block;opacity:.75;font-size:12px">' . ($vis ? number_format(100 * $cl / $vis, 1) . ' per 100 visitors' : '—') . '</small></div>'
++      . '<div class="stat"><span>Downloaded</span><b>' . $n($dl) . '</b><small style="display:block;opacity:.75;font-size:12px">' . ($cl ? round(100 * $dl / $cl) . '% of claims' : '—') . '</small></div>'
++      . '<div class="stat"><span>Want news</span><b>' . $n($nw) . '</b><small style="display:block;opacity:.75;font-size:12px">parents on your list</small></div></div>';
++    arsort($byS);
++    $o .= '<p class="hint" style="margin-top:14px"><b>Where they came from</b></p><div style="overflow-x:auto"><table class="split salestbl"><thead><tr><th>Source</th><th>Visitors</th><th>Claims</th></tr></thead><tbody>';
++    if (!$byS) $o .= '<tr><td colspan="3" class="muted">No visits yet. The ad posts tonight.</td></tr>';
++    uasort($byS, fn($a, $b) => (($b['v'] ?? 0) + ($b['c'] ?? 0)) <=> (($a['v'] ?? 0) + ($a['c'] ?? 0)));
++    foreach ($byS as $k => $x) $o .= '<tr><td>' . h($lab($k)) . '</td><td>' . $n($x['v'] ?? 0) . '</td><td>' . $n($x['c'] ?? 0) . '</td></tr>';
++    $o .= '</tbody></table></div>';
++    $from = $days ? min(array_keys($days)) : cf_day(time()); $to = min(cf_day(time()), cf_day(strtotime($c['until'])));
++    $o .= '<p class="hint" style="margin-top:14px"><b>Day by day</b></p><div style="overflow-x:auto"><table class="split salestbl"><thead><tr><th>Day</th><th>Visitors</th><th>Claims</th></tr></thead><tbody>';
++    for ($t = strtotime($to . ' 12:00 UTC'); $t >= strtotime($from . ' 12:00 UTC'); $t -= 86400) { $d = gmdate('Y-m-d', $t); $o .= '<tr><td>' . h(gmdate('D M j', $t)) . '</td><td>' . $n($days[$d]['v'] ?? 0) . '</td><td>' . $n($days[$d]['c'] ?? 0) . '</td></tr>'; }
++    $o .= '</tbody></table></div></section>';
++  }
++  echo $o ?: '<p class="hint">No free-book codes yet.</p>';
++}
++
+ /** /<creator>/free/ : the claim page. */
+ function cf_page(string $cid): void {
+   $c = cs_creator($cid); $L = CS_PAGES[$cid] ?? null; if (!$c || !$L) { http_response_code(404); echo 'Not found'; return; }
+--- a/creators.php
++++ b/creators.php
+@@ -300,6 +300,7 @@
+     echo '<a href="admin.php?tab=creators&v=' . $k . '"' . ($v === $k ? ' class="on"' : '') . '>' . h($t) . '</a>';
+   echo '<a href="admin.php?tab=creators&v=post" class="add">+ New Post</a></nav>';
+ 
++  if ($v === 'free') { require_once __DIR__ . '/creator-free.php'; cf_admin_view(); return; }   // free-book traffic (2026-12-13)
+   if ($v === 'store') { require_once __DIR__ . '/creator-store.php'; st_admin_view(); return; }   // creator stores + $19.99/month listings (2026-12-02)
+   if ($v === 'home') {
+     echo '<p class="hint">All three start the same way: promoting <b>ClipNow</b> as "ClipNow\'s AI creator", using it on their own videos. Never income claims.</p>'
+@@ -337,9 +338,9 @@
+             static $vr = null; if ($vr === null) { require_once __DIR__ . '/creator-store.php'; $vr = st_report((int)floor((time() - strtotime('2026-12-02')) / 86400) + 1); }   // store visitors tile (Joseph, 2026-12-13)
+             $sv = $vr['stores'][$cid] ?? [];
+             $fr = ''; if (is_file(__DIR__ . '/creator-free.php')) { require_once __DIR__ . '/creator-free.php';   // free-book tile (Joseph, 2026-12-13)
+-              foreach (cf_report($cid) as $k => $r) $fr .= '<div class="stat"><span>🎁 Free book · ' . h($k) . '</span><b>' . number_format($r['claims']) . '</b><small style="display:block;opacity:.75;font-size:12px">claimed · '
++              foreach (cf_report($cid) as $k => $r) $fr .= '<a class="stat" href="admin.php?tab=creators&v=free" title="Open the free-book traffic" style="display:block;color:inherit;text-decoration:none"><span>🎁 Free book · ' . h($k) . ' ›</span><b>' . number_format($r['claims']) . '</b><small style="display:block;opacity:.75;font-size:12px">claimed · '
+                 . number_format($r['visitors']) . ' visitors · ' . number_format($r['dl']) . ' downloaded · ' . number_format($r['news']) . ' want news · '
+-                . (time() > strtotime($r['until']) ? 'ended ' : 'until ') . h(date('M j', strtotime($r['until']))) . '</small></div>'; }
++                . (time() > strtotime($r['until']) ? 'ended ' : 'until ') . h(cf_day(strtotime($r['until']), 'M j')) . '</small></a>'; }
+             return $fr . '<a class="stat" href="admin.php?tab=creators&v=store" title="Open the store stats" style="display:block;color:inherit;text-decoration:none"><span>Store visitors ›</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">all time (since Dec 2) · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></a>'
+               . '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
+               . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()

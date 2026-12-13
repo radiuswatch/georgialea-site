@@ -1073,3 +1073,7 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   ?check= answer in creator-buy.php now recognises free-book codes (cf_code) and returns {free: /doglovers/free/?code=…&src=store};
   the box shows "🎁 That's our free A Dog's Christmas Village code! Taking you to claim it…" and opens the claim page with the
   code filled in (creator-free.php reads ?code=). Visits from there show as source "store" on the free-book tile.
+- **Free-book traffic page** (Joseph 2026-12-13: "I want to see traffic when I tap free book button on card"): tapping the
+  "🎁 Free book ›" tile opens admin.php?tab=creators&v=free (cf_admin_view): visitors, page views, claims (+ per 100 visitors),
+  downloaded, want news; a "Where they came from" table (source: visitors, claims; YouTube, Facebook, Store checkout box, Link page
+  button, Direct / TikTok / Instagram bio) and a day-by-day table. Days and the end date use US Eastern time (cf_day).
