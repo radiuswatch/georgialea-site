@@ -1099,3 +1099,9 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - TikTok content-gap ideas (Joseph 2026-12-13 screenshots): coloring video, coloring inspiration, mom videos, little things that make
   me happy, enjoying life moments / me enjoying my life, be positive..., you love being loved euphoria, consistency is key, outfit
   ideas (Bailey's outfits), photos with text; "must buy" goes in every caption with the Amazon ad. Waiting for Joseph's pick.
+
+### Content-gap Shorts (2026-12-13): held for manual posting
+- Joseph asked whether the videos can be attached to the TikTok Creator Search Insights topics. They can't: TikTok links a video to a topic only when it is posted from that topic's Post button in the app. Upload-Post can't do it.
+- Joseph: "if not don't post them I'll do it manually". The 8 approved posts (g1, g10, g2, g8 on fb and tt+ig, 11:40-14:40 ET) were set to draft before booking. Backup: site-backups/creators-2026-12-13-before-unpost-content-gap.json.
+- All 10 videos (g1-g10, each ending with the Amazon ad v6) and captions.txt were sent to Joseph to post himself. g4's crayon-box blur widened to y 640-1200, 2.35-5.4 s.
+- Credits 679.05 -> 175.05 (six 12 s animated clips at 84 each).
