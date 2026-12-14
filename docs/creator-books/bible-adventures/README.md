@@ -13,3 +13,10 @@ Joseph 2026-12-14: "Let's create a Christian coloring book that has Emma and Bai
 - In the Dog Lovers store since 2026-12-14: item bible1, $9.99, library #343 (media 64b5986963), released 2026-12-14
   (release.py upload; previews: cover, title page, manger page 17, Eden, Abraham). Credits 46.35 -> 7.60 (31 images).
 - Still possible: KDP paperback (needs a wrap cover built from out/cover.png).
+
+## KDP paperback (2026-12-14, Joseph: "Make the Bible book a KDP paperback")
+- `pdfimages -png out/digital.pdf out/pg/p` then `python3 kdp.py && node kdp-render.cjs` -> `out/kdp/interior.pdf`
+  (66 pages, 8.5 x 11, no bleed: title, copyright, belongs-to, 30 stories with blank backs, "Great job!" page) and
+  `out/kdp/cover.pdf` (wrap 17.3986 x 11.25 in, spine 0.1486 in, no spine text; back keeps the lower right clear for the barcode).
+- Listing text: `kdp-listing.txt` (series Emma & Bailey book 2, $9.99). Files sent to Joseph to upload on KDP; no credits used.
+- When it is live: add the Amazon link to store item bible1.
