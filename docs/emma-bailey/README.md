@@ -1151,3 +1151,7 @@ Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of
   (every line, every scene, every on-screen word, every planned visual). If a beat did not come out, fix it or tell
   Joseph plainly before sending; never drop it quietly.
 - Do not add things that were not in the approved script (extra titles, name tags, changed words) without asking first.
+
+## Lip-sync check v2 (2026-12-14)
+- `docs/emma-bailey/tools/xsync.py` is the exact check: it lines up each talking clip's own sound waveform with the finished video (must be within 0.04 s). Use it instead of synccheck.py when music plays under the voices (whisper word matching gets confused by music).
+- Cause found in the Aunt Eva build: each segment's audio was ~0.009 s longer than its 30 fps picture, and the concat filter padded the picture with a frame to match, so voices drifted later (0.1 to 0.2 s by the end). Fix: cut each segment's audio (as WAV) to exactly frames/30, join pictures with the concat demuxer `-c copy` (frame-exact), and mux the separately built soundtrack.
