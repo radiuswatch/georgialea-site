@@ -20,3 +20,10 @@ Joseph 2026-12-14: "Let's create a Christian coloring book that has Emma and Bai
   `out/kdp/cover.pdf` (wrap 17.3986 x 11.25 in, spine 0.1486 in, no spine text; back keeps the lower right clear for the barcode).
 - Listing text: `kdp-listing.txt` (series Emma & Bailey book 2, $9.99). Files sent to Joseph to upload on KDP; no credits used.
 - When it is live: add the Amazon link to store item bible1.
+
+## Ad (2026-12-14, Joseph "Go 2")
+- Emma's lines: seed_audio with her sample 59ad5db9 (job 12422109), 27.3 s. Bark: Epidemic Sound "Labradoodle, Bark Twice 02"
+  (Higgsfield media 3e269b56). Music: the content-gap Shorts bed. Pages, color-in and end card built in `ad/` (frames.py, build.sh).
+- 28.6 s ad + Amazon parent ad v6 = 53.7 s, -17.5 LUFS, #ad and AI-generated labels. Verse card: Matthew 19:14 (KJV, as in the book).
+- Manger color-in: autocolor.py gave Emma a green face; recolored by hand (skin.py + fixes): Emma (186,132,96), Mary, Joseph,
+  Baby Jesus skin tones, Bailey cream with a pink tongue. Joseph: "Emma face is green", then "a bit lighter".
