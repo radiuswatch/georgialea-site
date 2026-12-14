@@ -1155,3 +1155,8 @@ Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of
 ## Lip-sync check v2 (2026-12-14)
 - `docs/emma-bailey/tools/xsync.py` is the exact check: it lines up each talking clip's own sound waveform with the finished video (must be within 0.04 s). Use it instead of synccheck.py when music plays under the voices (whisper word matching gets confused by music).
 - Cause found in the Aunt Eva build: each segment's audio was ~0.009 s longer than its 30 fps picture, and the concat filter padded the picture with a frame to match, so voices drifted later (0.1 to 0.2 s by the end). Fix: cut each segment's audio (as WAV) to exactly frames/30, join pictures with the concat demuxer `-c copy` (frame-exact), and mux the separately built soundtrack.
+- Aunt Eva v2 (2026-12-14), sent to Joseph (review/eva/aunt-eva-birthday-v2.mp4, Higgsfield media deec1d0d-c5a1-42ba-9940-08cf1d8f18f1, 3:13):
+  cheer (e1b-e4b, song loud) -> close-ups cu1b (EMMA on back, 05e43385) + cu2 (f6ad87b3), their own sound muted because they carried stray talking from the motion reference; song parts 29-43 s and 43-53 s -> end-zone cutaway, Emma -> card-stunt cutaway, Sweetpooh -> ribbon-board cutaway, Cleo & Boy -> Joe -> Deacon -> group -> Amazon ad v6. Name tags kept (Joseph: "Keep").
+  Known: in cu1b Emma wears navy long sleeves under her jersey (from the cardigan in the motion reference); Joseph chose to keep the dance.
+  Checks: xsync.py PASS (all talking clips 0.005 s), no freezes, -16.2 LUFS, close-up voice track silent.
+  Sandbox scripts: ~/eva/fixa.py (exact soundtrack) and ~/eva/fixv.py (frame-exact picture join, resumable).
