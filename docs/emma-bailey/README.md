@@ -1115,3 +1115,11 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 - Joseph: "Slow her lines down she's going to fast". The speaking part was slowed to 88% (video setpts + atempo, so the lips stay in sync); it now runs 13.6 s and the whole ad is 44.3 s. The posts were held as drafts during the fix, then pointed at new portal media bc8800d134 and approved again (Higgsfield media c6a2e13e). Free.
 - Joseph: "Words and mouth are out of sync". The lips follow the clip's own generated audio, which drifts up to 0.2 s from the separate voice file. Rebuilt using the clip's own audio (still Emma's voice, made from her sample), slowed 88% together with the video (Higgsfield media be5d0b6c, portal media 2bdfcfc99c). The 3 posts were already booked with the out-of-sync version, so they were cancelled through move_to and approved again: fb + ig today at 14:10 ET, yt Dec 17 at 13:10. Free.
 - Lesson: for lip-synced Seedance clips, use the clip's own audio track, not the reference voice file.
+
+## Rule (Joseph 2026-12-14): check before spending
+"You have to check all these things before we spend any unnecessary credits." Before any batch of clips:
+1. Every reference must already show the final look (outfits included). A character's normal reference pulls their usual
+   clothes back in, so for a costume change, cut each character out of the approved scene picture and use only that cutout.
+2. Make ONE short test clip first, check every character's face and outfit in frames from start to end, then run the rest.
+3. After each clip: outfits stay the same the whole way through (no switching), one puppy, text readable, words right (whisper).
+Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of game gear; 476 to redo).
