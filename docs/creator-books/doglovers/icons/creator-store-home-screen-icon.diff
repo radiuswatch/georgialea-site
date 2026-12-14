@@ -1,6 +1,6 @@
 --- a/creator-store.php
 +++ b/creator-store.php
-@@ -687,7 +687,11 @@
+@@ -687,7 +687,13 @@
    header('Content-Type: text/html; charset=utf-8');
    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . h($title) . '</title>'
      . '<meta name="description" content="' . h(cs_desc($desc, 158)) . '"><link rel="canonical" href="' . h($url) . '"><meta property="og:type" content="website"><meta property="og:title" content="' . h($title) . '">'
@@ -8,7 +8,9 @@
 +    . '<meta property="og:description" content="' . h(cut($desc, 200)) . '"><meta property="og:url" content="' . h($url) . '">' . ($img ? '<meta property="og:image" content="' . h($img) . '">' : '')
 +    . (function () use ($url, $img) {   // home screen icon per creator: icons/<creator>-180/192/512.png (Joseph, 2026-12-14)
 +        $c = preg_match('#/([a-z0-9_-]+)/store/#', $url, $m) ? $m[1] : ''; $f = dirname(__DIR__) . '/icons/' . $c . '-180.png';
-+        if ($c !== '' && is_file($f)) { $u = 'https://appplanetusa.com/icons/' . $c; return '<link rel="apple-touch-icon" href="' . $u . '-180.png"><link rel="icon" type="image/png" sizes="192x192" href="' . $u . '-192.png"><link rel="icon" type="image/png" sizes="512x512" href="' . $u . '-512.png">'; }
++        if ($c !== '' && is_file($f)) { $u = 'https://appplanetusa.com/icons/' . $c; $v = '?v=' . filemtime($f); $nm = function_exists('cr_data') ? (cr_data()['creators'][$c]['name'] ?? '') : '';
++          return '<link rel="apple-touch-icon" sizes="180x180" href="' . $u . '-180.png' . $v . '"><link rel="icon" type="image/png" sizes="192x192" href="' . $u . '-192.png' . $v . '"><link rel="icon" type="image/png" sizes="512x512" href="' . $u . '-512.png' . $v . '">'
++            . ($nm !== '' ? '<meta name="apple-mobile-web-app-title" content="' . h($nm) . '"><meta name="application-name" content="' . h($nm) . '">' : ''); }
 +        return $img ? '<link rel="icon" href="' . h($img) . '">' : ''; })()
      . '<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="' . h($bg) . '">'
      . '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,800;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><style>'
