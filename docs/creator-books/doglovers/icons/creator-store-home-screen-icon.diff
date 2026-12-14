@@ -1,0 +1,15 @@
+--- a/creator-store.php
++++ b/creator-store.php
+@@ -687,7 +687,11 @@
+   header('Content-Type: text/html; charset=utf-8');
+   echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . h($title) . '</title>'
+     . '<meta name="description" content="' . h(cs_desc($desc, 158)) . '"><link rel="canonical" href="' . h($url) . '"><meta property="og:type" content="website"><meta property="og:title" content="' . h($title) . '">'
+-    . '<meta property="og:description" content="' . h(cut($desc, 200)) . '"><meta property="og:url" content="' . h($url) . '">' . ($img ? '<meta property="og:image" content="' . h($img) . '"><link rel="icon" href="' . h($img) . '">' : '')
++    . '<meta property="og:description" content="' . h(cut($desc, 200)) . '"><meta property="og:url" content="' . h($url) . '">' . ($img ? '<meta property="og:image" content="' . h($img) . '">' : '')
++    . (function () use ($url, $img) {   // home screen icon per creator: icons/<creator>-180/192/512.png (Joseph, 2026-12-14)
++        $c = preg_match('#/([a-z0-9_-]+)/store/#', $url, $m) ? $m[1] : ''; $f = dirname(__DIR__) . '/icons/' . $c . '-180.png';
++        if ($c !== '' && is_file($f)) { $u = 'https://appplanetusa.com/icons/' . $c; return '<link rel="apple-touch-icon" href="' . $u . '-180.png"><link rel="icon" type="image/png" sizes="192x192" href="' . $u . '-192.png"><link rel="icon" type="image/png" sizes="512x512" href="' . $u . '-512.png">'; }
++        return $img ? '<link rel="icon" href="' . h($img) . '">' : ''; })()
+     . '<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="' . h($bg) . '">'
+     . '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,800;1,700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet"><style>'
+     . '*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,system-ui,sans-serif;color:#f6efe9;background:' . $wall . 'radial-gradient(120% 50% at 50% 0%,' . $a . '33,' . $bg . ' 60%) ' . $bg . ';-webkit-font-smoothing:antialiased}'
