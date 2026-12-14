@@ -1123,3 +1123,14 @@ public, not made for kids, AI label on, store link in the description (YouTube h
 2. Make ONE short test clip first, check every character's face and outfit in frames from start to end, then run the rest.
 3. After each clip: outfits stay the same the whole way through (no switching), one puppy, text readable, words right (whisper).
 Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of game gear; 476 to redo).
+
+## Aunt Eva birthday video (Joseph 2026-12-14, family only, song inside)
+- Detroit football stadium (no team logos), whole cast in blue game-day jerseys; Bailey's jersey reads HAPPY BIRTHDAY EVA.
+  Stadium picture 1e2ef621 (gpt_image_2_6). Game-gear cutouts from it, used as the ONLY character refs in remakes:
+  Emma ad636609, Sweetpooh a322ff89, Cleo df2eaae3, Boy aa1ee5bd, Farmer Joe 40e3ad80, Deacon Alvin 9934e6c0.
+- Voice lines (seed_audio): Emma c42e44e0, Sweetpooh 2c31d0a6, Cleo eed75bc2, Boy 3d37a6f9, Joe 45cbac20 (Mark ref 284698ce),
+  Deacon 6ba37ac3 (Alvin Hooper element). Clips used: dance e1b 174e337a, e2 f0b0e46e, e3b 78ea0b4e, e4b 1ba5ea4a (motion refs
+  8d1d1015, ab0fb49c, 3d403b90, c3177c7a); wishes Emma 74a10c68, Sweetpooh 6867b423 (scoreboard trimmed), Cleo a8efd096,
+  Boy a9152cbf, Joe 8ef9ac92, Deacon 295d0d59, group b20a9cc9. Build: sandbox ~/eva/build.py + ov.py (titles, name tags).
+- Final 2:41 (136 s + ad v6), -16.6 LUFS, Higgsfield media 2cae0224. Credits 2004.40 -> 490.20 (first pass 1050 incl. 5
+  clips out of game gear, then remakes 476 + 70; one false flag refunded).
