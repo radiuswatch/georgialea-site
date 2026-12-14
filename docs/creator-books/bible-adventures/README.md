@@ -30,3 +30,4 @@ Joseph 2026-12-14: "Let's create a Christian coloring book that has Emma and Bai
 - Scheduled 2026-12-14 (Joseph "Yes schedule it" / "Everywhere but TikTok"): portal media d3322ee600; posts 7315911321 (Facebook)
   and 87e464f0ca (Instagram) Mon Dec 14 9:00 PM ET, 39bc8ecfac (YouTube) Thu Dec 17 8:30 PM ET (YouTube already had 8 on Dec 14-16).
   Backup: site-backups/creators-2026-12-14-before-bible-ad.json. TikTok: Joseph posts it himself.
+- KDP (2026-12-14): Joseph is filling in the listing; series "emma & bailey" book #2 (main content); free KDP ISBN 9798152503050, imprint Independently published.
