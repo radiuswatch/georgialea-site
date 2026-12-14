@@ -15,7 +15,7 @@ Joseph 2026-12-14: "Let's create a Christian coloring book that has Emma and Bai
 - Still possible: KDP paperback (needs a wrap cover built from out/cover.png).
 
 ## KDP paperback (2026-12-14, Joseph: "Make the Bible book a KDP paperback")
-- `pdfimages -png out/digital.pdf out/pg/p` then `python3 kdp.py && node kdp-render.cjs` -> `out/kdp/interior.pdf`
+- `pdfimages -png out/digital.pdf out/pg/p` and save `out/cover.png` as `out/cover.jpg` (quality 90, keeps cover.pdf about 3 MB), then `python3 kdp.py && node kdp-render.cjs` -> `out/kdp/interior.pdf`
   (66 pages, 8.5 x 11, no bleed: title, copyright, belongs-to, 30 stories with blank backs, "Great job!" page) and
   `out/kdp/cover.pdf` (wrap 17.3986 x 11.25 in, spine 0.1486 in, no spine text; back keeps the lower right clear for the barcode).
 - Listing text: `kdp-listing.txt` (series Emma & Bailey book 2, $9.99). Files sent to Joseph to upload on KDP; no credits used.

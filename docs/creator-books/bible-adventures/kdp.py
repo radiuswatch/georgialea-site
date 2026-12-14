@@ -55,7 +55,7 @@ def cover():
             f'<div style="position:absolute;left:.75in;bottom:.5in;font:600 .13in Nunito;opacity:.9">{e(STORE)}</div></div>')
     spine = f'<div style="position:absolute;left:8.625in;top:0;width:{SPINE}in;height:11.25in;background:#ffd84a"></div>'
     front = (f'<div style="position:absolute;left:{8.625 + SPINE}in;top:0;width:8.625in;height:11.25in;overflow:hidden;'
-             f'background:url(file://{H}/out/cover.png) center/cover no-repeat"></div>')
+             f'background:url(file://{H}/out/cover.jpg) center/cover no-repeat"></div>')
     return head(CW, 11.25) + f'<div class="pg">{back}{spine}{front}</div></body></html>'
 
 def listing():
