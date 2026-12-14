@@ -1134,3 +1134,13 @@ Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of
   Boy a9152cbf, Joe 8ef9ac92, Deacon 295d0d59, group b20a9cc9. Build: sandbox ~/eva/build.py + ov.py (titles, name tags).
 - Final 2:41 (136 s + ad v6), -16.6 LUFS, Higgsfield media 2cae0224. Credits 2004.40 -> 490.20 (first pass 1050 incl. 5
   clips out of game gear, then remakes 476 + 70; one false flag refunded).
+
+## Rule (Joseph 2026-12-14): always check lip sync
+"Mouth and words not in sync during the talking parts ... make this a thing to check always."
+- Cause found: AI clips have audio ~0.07 s shorter than video. Joining clips with the concat demuxer (`-c copy`) and then
+  mixing (amix) squeezes out those gaps, so voices drift earlier with every clip (Aunt Eva v1: 0.25 s early by clip 5,
+  0.6 s by clip 10). This is what caused the earlier out-of-sync videos too.
+- Fix in every build: pad each segment's audio to its exact video length (`apad,atrim=0:<frames/fps>`, `-t` the same) and
+  join with the concat FILTER (re-encode), never `-c copy` concat for clips with speech.
+- Check before sending: run `docs/emma-bailey/tools/synccheck.py FINAL.mp4 <all clips> <talking clips>`; every talking clip
+  must be within 0.1 s. Never send a video that fails.
