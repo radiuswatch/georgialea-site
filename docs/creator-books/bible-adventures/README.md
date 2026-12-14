@@ -27,3 +27,6 @@ Joseph 2026-12-14: "Let's create a Christian coloring book that has Emma and Bai
 - 28.6 s ad + Amazon parent ad v6 = 53.7 s, -17.5 LUFS, #ad and AI-generated labels. Verse card: Matthew 19:14 (KJV, as in the book).
 - Manger color-in: autocolor.py gave Emma a green face; recolored by hand (skin.py + fixes): Emma (186,132,96), Mary, Joseph,
   Baby Jesus skin tones, Bailey cream with a pink tongue. Joseph: "Emma face is green", then "a bit lighter".
+- Scheduled 2026-12-14 (Joseph "Yes schedule it" / "Everywhere but TikTok"): portal media d3322ee600; posts 7315911321 (Facebook)
+  and 87e464f0ca (Instagram) Mon Dec 14 9:00 PM ET, 39bc8ecfac (YouTube) Thu Dec 17 8:30 PM ET (YouTube already had 8 on Dec 14-16).
+  Backup: site-backups/creators-2026-12-14-before-bible-ad.json. TikTok: Joseph posts it himself.
