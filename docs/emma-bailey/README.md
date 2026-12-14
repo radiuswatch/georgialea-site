@@ -1144,3 +1144,10 @@ Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of
   join with the concat FILTER (re-encode), never `-c copy` concat for clips with speech.
 - Check before sending: run `docs/emma-bailey/tools/synccheck.py FINAL.mp4 <all clips> <talking clips>`; every talking clip
   must be within 0.1 s. Never send a video that fails.
+
+## Rule (Joseph 2026-12-14): stick to the approved script
+"When you give me a script and I approve it please stick to it."
+- Before sending any video, go through the approved script beat by beat and tick off each one in the finished cut
+  (every line, every scene, every on-screen word, every planned visual). If a beat did not come out, fix it or tell
+  Joseph plainly before sending; never drop it quietly.
+- Do not add things that were not in the approved script (extra titles, name tags, changed words) without asking first.
