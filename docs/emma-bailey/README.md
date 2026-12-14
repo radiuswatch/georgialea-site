@@ -1160,3 +1160,8 @@ Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of
   Known: in cu1b Emma wears navy long sleeves under her jersey (from the cardigan in the motion reference); Joseph chose to keep the dance.
   Checks: xsync.py PASS (all talking clips 0.005 s), no freezes, -16.2 LUFS, close-up voice track silent.
   Sandbox scripts: ~/eva/fixa.py (exact soundtrack) and ~/eva/fixv.py (frame-exact picture join, resumable).
+- Aunt Eva v3 (2026-12-14), sent to Joseph (review/eva/aunt-eva-birthday-v3.mp4, Higgsfield media 9ee69884-f2fa-4a89-a86e-460526f35e71, 3:11):
+  Joseph: close-ups showed the girls mouthing words with no sound, the cut into them was abrupt, and Deacon Alvin should be a bit faster.
+  Close-ups remade with closed-mouth smiles, short sleeves, EMMA 7 on her back, no audio (cu2b c94f2ccc, Go 70; cu1c aea55dfa, Go 98); a quick dip-to-black fade (0.35 s each side) into the close-ups; Deacon w6 at 1.12x (picture and voice sped together, w6f.mp4).
+  Lesson: a motion-reference video also passes its lip movement through; say "mouths closed, never mouth words, copy only body movement" and turn audio off for dance-only clips.
+  Checks: xsync PASS (0.005 s on all talking clips incl. sped Deacon), no freezes, -16.2 LUFS. Credits 52.45. Script: ~/eva/build3.py (resumable).
