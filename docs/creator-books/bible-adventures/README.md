@@ -33,3 +33,4 @@ Joseph 2026-12-14: "Let's create a Christian coloring book that has Emma and Bai
 - KDP (2026-12-14): Joseph is filling in the listing; series "emma & bailey" book #2 (main content); free KDP ISBN 9798152503050, imprint Independently published.
 - Joseph published the paperback on KDP 2026-12-14 (in review, up to 72 hours). When live: add the Amazon link to store item bible1 and the Author Central page.
 - Amazon Author Page URL (Joseph 2026-12-15, Author Central): amazon.com/author/emmaandbailey (Amazon says it goes live shortly). Use it as the "All Emma & Bailey books on Amazon" link once it loads.
+- Amazon (2026-12-15): paperback live at https://www.amazon.com/dp/B0HW4CCG2Q. Store item bible1 `amazon` set ("Order the printed book on Amazon" button live, checked on the phone view). Backup site-backups/creator-store-2026-12-15-before-bible-amazon.json.
