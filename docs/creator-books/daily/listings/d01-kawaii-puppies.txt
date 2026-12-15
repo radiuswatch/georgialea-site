@@ -27,3 +27,4 @@ PRINT: free KDP ISBN; black & white interior, white paper; 8.5 x 11 in; no bleed
 Manuscript: interior.pdf (66 pages). Cover: cover.pdf (spine 0.1486 in, no spine text).
 PRICE: $9.99. Territories: all. Expanded Distribution: OFF.
 KDP paperback ISBN: 9798152867879 (free KDP ISBN, imprint Independently published, assigned 2026-12-15)
+Series: none (removed from the "emma & bailey" series on 2026-12-15; that series is only for books starring Emma and Bailey)

@@ -40,3 +40,5 @@ Kawaii Puppies, My First Puppies, Bible Adventures; Zentangle Dogs has its listi
 |---|---|---|
 | Emma & Bailey's Bible Adventures | 9798152503050 | 2026-12-14 (published, amazon.com/dp/B0HW4CCG2Q) |
 | Kawaii Puppies | 9798152867879 | 2026-12-15 |
+
+KDP series rule (2026-12-15): the "emma & bailey" series holds only books starring Emma and Bailey (Magic Book, Bible Adventures). Dog Lovers books such as Kawaii Puppies stay out of it. KDP limits new paperback titles per week; the limit resets Sunday 00:00 UTC (Saturday 7 PM ET).
