@@ -25,3 +25,12 @@ OMAD = ONE meal a day (never a no-food fast), safety page first. Every book in t
 Solomon is NOT a doctor or naturopath (no credentials). Remedies are traditional comfort practices for minor complaints only;
 every herb/remedy lists who should avoid it, interactions and when to see a doctor; never cure/treat/detox claims.
 His face is original (Joseph's "Tyson Beckford" reference was used only as a type, never as a likeness).
+
+## KDP files for every new book (Joseph, 2026-12-15)
+"When a new book is created go ahead then and build the files for kdp so it will be done ahead of time" and "Make a folder for
+all kdp ready books". Every new book (daily run, one-off like Bible Adventures, Emma & Bailey) gets its KDP `interior.pdf`,
+full-wrap `cover.pdf` and `listing.txt` built the same day and uploaded to the Google Drive folder **KDP Ready Books**
+(`1Bg-kuEzB7GkN4JY8sFHMLvjyr6XIyEv9`), one subfolder per book. See `daily/RUNBOOK.md` step 9. For an older daily book whose
+files are gone, rebuild with `python3 daily/kdp_only.py NN dog <workdir>` (it needs the page art in `<workdir>/raw/`).
+Already in the folder: Cozy Paws, Dog Breed Mandalas, Golden Hearts, Puppy Playtime, Dogs Doing Human Things (zips),
+Kawaii Puppies, My First Puppies, Bible Adventures; Zentangle Dogs has its listing only (interior 10.3 MB, cover 9.8 MB are too big for the connector).

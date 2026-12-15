@@ -65,6 +65,15 @@ Redos come out of the same 3390. Allow at most 4 page redos a day. If a day woul
    - the store links;
    - the credits used today and in total.
 
-   Send him the two front covers and the poster picture. Remind him that the KDP files are ready whenever he wants to publish on Amazon.
+   Send him the two front covers and the poster picture.
+9. **KDP package, same day** (Joseph, 2026-12-15: "When a new book is created go ahead then and build the files for kdp so it will
+   be done ahead of time"). Step 5 already built them; they only live in the scratch folder, so deliver them before the session ends:
+   - For each book, check `interior.pdf` (66 pages, 8.5x11) and `cover.pdf` (full wrap, spine = pages x 0.002252 in) with `pdfinfo`,
+     and look at a page and the cover.
+   - Upload them to Joseph's Google Drive folder **KDP Ready Books** (folder id `1Bg-kuEzB7GkN4JY8sFHMLvjyr6XIyEv9`,
+     made 2026-12-15): one subfolder per book named after the title, holding `interior.pdf`, `cover.pdf` and `listing.txt`.
+     The Drive connector takes at most about 7.5 MB per file; if a file is bigger, say so and ask Joseph before shrinking it.
+     The folder is shared (reader) with the Gmail address Joseph uses for KDP, so new files show up there by themselves.
+   - Say in the report that the KDP files are in the KDP Ready Books folder.
 
 The rules still apply: AI-generated art is labeled in the books, PDFs are download only, there are no income or health claims, and there are no prices inside the art.
