@@ -876,6 +876,12 @@ public, not made for kids, AI label on, store link in the description (YouTube h
   - Day 10 2026-12-23: media c70ac0caad; posts 548528c6de (dog yt), 29a06bcf7e (dog fb), af70c2ec56 (dog tt+ig), 19663e97fb (cat tt+ig)
   - Day 11 2026-12-24: media e2f91ed68a; posts df28bda945 (dog yt), 7bd3d00476 (dog fb), 56ac75bd2f (dog tt+ig), 2c5ad5debd (cat tt+ig)
   - Day 12 2026-12-25: media 179cab07f6; posts 426baf47f5 (dog yt), ed631e3732 (dog fb), de6f2d995d (dog tt+ig), 94dc40362c (cat tt+ig)
+- **Playlist** (Joseph 2026-12-16: "We need to create a playlist for the 12 days of Christmas on YouTube"): public
+  "Emma & Bailey's 12 Days of Christmas" `PLCCDO9jbTgEI` (https://www.youtube.com/playlist?list=PLCCDO9jbTgEI), made with a
+  one-shot token script in portal/ that deleted itself. The 12 YouTube posts were already booked at Upload-Post, so `yt_playlist`
+  (send-time only) can't help; new post field `yt_playlist_add` makes the posting agent add the video once it is posted
+  (`up_pl_add` in creator-poster.php, diff `portal-playlist-add.diff`; marks `yt_pl_done`, 5 tries). All 12 posts tagged.
+  Backups: site-backups/creator-poster-2026-12-16-before-playlist-add.php, creators-2026-12-16-before-12days-playlist.json.
 
 ## Trademark + party set (2026-12-10)
 - Party set (Joseph: "Go 9 credits make the party set"): 8 designs with gpt_image_2_6 (logo 3ee5011a, plate 762529d7,

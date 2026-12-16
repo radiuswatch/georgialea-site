@@ -1,0 +1,40 @@
+--- a/creator-poster.php
++++ b/creator-poster.php
+@@ -151,6 +151,23 @@
+   });
+ }
+ 
++/** Add a posted YouTube video to a playlist after it goes live (2026-12-16, Joseph: "create a playlist for the 12 days of Christmas").
++ *  For posts already booked at Upload-Post (yt_playlist only works when sending): set 'yt_playlist_add' => playlist id on the post.
++ *  Marks 'yt_pl_done' once added; gives up after 5 tries. */
++function up_pl_add(array $cfg, array $p): void {
++  $pl = (string)($p['yt_playlist_add'] ?? ''); $u = (string)($p['urls']['youtube'] ?? '');
++  if ($pl === '' || !empty($p['yt_pl_done']) || !preg_match('~(?:v=|youtu\.be/|shorts/)([A-Za-z0-9_-]{11})~', $u, $m)) return;
++  [$st, $j] = up_http('POST', '/uploadposts/youtube/playlists/' . rawurlencode($pl) . '/items', $cfg['key'], [], [], ['user' => up_profile($cfg, $p['creator']), 'video_id' => $m[1]]);
++  $ok = $st >= 200 && $st < 300; $n = (int)($p['yt_pl_tries'] ?? 0) + 1;
++  store_update('creators', function (&$d) use ($p, $ok, $n, $st) {
++    if (!isset($d['posts'][$p['id']])) return;
++    $d['posts'][$p['id']]['yt_pl_tries'] = $n;
++    if ($ok || $n >= 5) $d['posts'][$p['id']]['yt_pl_done'] = $ok ? date('c') : 'gave up (' . $st . ')';
++    $d['posts'][$p['id']]['log'][] = ['at' => date('c'), 'what' => 'Agent: ' . ($ok ? 'added to playlist ' : 'could not add to playlist (' . $st . ') ') . ($p['yt_playlist_add'] ?? '')];
++  });
++  up_log(($ok ? 'Added to playlist: ' : 'Playlist add failed (' . $st . '): ') . $p['creator'] . ' ' . $p['id']);
++}
++
+ /** One run of the agent. $max = most posts sent per run. Returns a one-line summary. */
+ function up_tick(int $max = 6): string {
+   $cfg = up_cfg(); if ($cfg['key'] === '' || empty($cfg['on'])) return 'Posting agent is off.';
+@@ -180,10 +197,12 @@
+         up_log('Timeout, will retry (' . $p['creator'] . ' ' . $p['id'] . ')');
+       }
+       else { up_set($p['id'], ['status' => 'problem', 'agent_msg' => $r['msg']], 'approved'); up_log('Problem: ' . $r['msg'] . ' (' . $p['creator'] . ' ' . $p['id'] . ')'); $probs++; }
++    } elseif ($p['status'] === 'posted' && !empty($p['yt_playlist_add']) && empty($p['yt_pl_done'])) { up_pl_add($cfg, $p);
+     } elseif ($p['status'] === 'scheduled' && !empty($p['up_at']) && $now > $t + 60) {
+       $r = up_result($cfg, $p);
+       if ($r === null) { if ($now > $t + 24 * 3600) { up_set($p['id'], ['status' => 'problem', 'agent_msg' => 'Still not published a day after its time. Check Upload-Post.'], 'scheduled'); $probs++; } continue; }
+-      if ($r['done']) { up_set($p['id'], ['status' => 'posted', 'urls' => $r['urls'], 'url' => reset($r['urls']) ?: '', 'agent_msg' => 'Posted'], 'scheduled'); up_log('Posted: ' . $p['creator'] . ' ' . $p['id']); $done++; }
++      if ($r['done']) { up_set($p['id'], ['status' => 'posted', 'urls' => $r['urls'], 'url' => reset($r['urls']) ?: '', 'agent_msg' => 'Posted'], 'scheduled'); up_log('Posted: ' . $p['creator'] . ' ' . $p['id']); $done++;
++        $p['status'] = 'posted'; $p['urls'] = $r['urls']; up_pl_add($cfg, $p); }
+       else { up_set($p['id'], ['status' => 'problem', 'urls' => $r['urls'], 'agent_msg' => $r['msg']], 'scheduled'); up_log('Problem: ' . $r['msg'] . ' (' . $p['creator'] . ' ' . $p['id'] . ')'); $probs++; }
+     }
+   }
