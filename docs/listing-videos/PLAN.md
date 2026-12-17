@@ -104,3 +104,8 @@ and elegant very high end".
   - Switch stored in listing-videos.json `settings.approve`. Code: lv_tick / lv_deliver / lv_admin_post / lv_admin_view in
     portal/listing-video.php; admin.php (lv_ actions, tab, `play` route for staff-only video streaming); lib.php admin_tabs.
   - Backups: site-backups/{listing-video,admin,lib}.php.2026-12-17-before-home-tours.
+- **Contact form + rounded design (2026-12-17):** "Contact us" (footer, delivery page, link-not-found page) opens a pop-up form
+  (name, email, optional phone, topic, message, hidden spam trap). It posts `a=contact` to /listing-video/ and emails the owner
+  with Reply-To set to the agent; the delivery page also sends the listing address. No email address is shown on the pages
+  anymore. Buttons are pill-shaped, and cards, boxes and fields have rounded corners. Price line under the hero buttons is gold;
+  both hero buttons are gold. Backup: site-backups/listing-video.php.2026-12-17-before-contact-round.
