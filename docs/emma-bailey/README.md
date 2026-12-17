@@ -1197,6 +1197,8 @@ Emma on camera telling kids the tip, mouth synced to her real voice. Twice a wee
   with ref a2b3646d, Emma front medium close, mouth closed, Bailey beside her. (3) **Higgsfield Intone** 720p 9:16,
   character_images = that picture, audio_references = the line; prompt = one continuous medium shot + Bailey's action.
   (4) Mouth strips at word and pause times (open on words, closed in pauses), scale to 1080x1920, loudnorm -16.
+  (5) Add the banner + end tag with `shorts/talking-tips/tag.py` (Joseph 2026-12-17): yellow "BAILEY'S SAFETY TIP" banner,
+  title box for the first 3 s, closing line + "Subscribe: @Coloryourdog" for the last 3.2 s, same look as the other tips.
 - **Cost:** Intone is priced by the line's length: 13.5 s line = 112, 14 s = 119 credits (about 8 per second of speech).
   Keep lines to about 25 words (about 10 s) for about 100 credits a tip.
 - **First two (Go 205 + Go 42):** dog tip (Bailey sniffs Emma's hand, back pat; job 1716dda5, Higgsfield media dce247e6) and
@@ -1212,3 +1214,6 @@ Emma on camera telling kids the tip, mouth synced to her real voice. Twice a wee
   likely the one-shot script that ran up_tick twice, and the 10:00 Page of the Day also failed. Duplicates were left for Joseph to remove.
   Re-approved the tips for 2026-12-18 03:15 / 03:30 ET (after the midnight Pacific reset). Backup
   site-backups/creators.json-2026-12-17-before-tips-yt-retry.json. Lesson: never run up_tick twice in a row.
+- Tagged versions (Joseph: "We need to add the intro ending tag same as the ... tips"): portal media 3fc5bf1303 (dog) /
+  15fb7ca255 (ice), Higgsfield c76ddc50 / c2f8954c; the two YouTube posts now use them (backup
+  site-backups/creators.json-2026-12-17-before-tagged-tips.json). Facebook/Instagram/TikTok had already posted the plain versions.
