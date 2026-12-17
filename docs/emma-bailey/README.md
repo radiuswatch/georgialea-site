@@ -1224,3 +1224,6 @@ Emma on camera telling kids the tip, mouth synced to her real voice. Twice a wee
   Higgsfield 72b36442 / 1c208afc; added to creators.json `media` (a post whose media id is not in `media` fails with "No photo or
   video file found") and the YouTube posts re-approved for Dec 18 03:15 / 03:30 ET. Backup
   site-backups/creators.json-2026-12-17-before-final-tips.json. Future talking tips: reuse a matching Evie ending, never pay for one.
+- Joseph chose "Repost final on all": final versions added as new posts on Dec 17, dog a21ea02c0d (fb) + 86fd80dfc1 (tt/ig)
+  13:30 ET, ice 58a04ecdda (fb) + 858df3136c (tt/ig) 14:00 ET. The plain morning posts stay up unless Joseph deletes them.
+  Backup site-backups/creators.json-2026-12-17-before-final-tips-repost.json.
