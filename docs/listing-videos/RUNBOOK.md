@@ -1,0 +1,49 @@
+# Listing video tours: automatic builder
+
+Joseph (2026-12-17): "Yes automate it but I still have to approve them".
+A scheduled task runs this every hour in the main session (new sessions can't carry the credit connector). Be quiet when
+there is nothing to do. Nothing reaches the agent until Joseph presses **Approve and send** in admin → Home Tours
+(approvals switch on, the default). If he sends a tour back, the order returns here with his note.
+
+**Credits:** spend only inside Joseph's standing OK per order (see the bottom of this file). Never for unpaid orders. If an
+order needs more than the OK (redos included), stop on that order and ask Joseph.
+
+## Steps (helper: `docs/listing-videos/tours.py`)
+1. `python3 docs/listing-videos/tours.py pending`. No lines: reply only "No tour orders." and stop.
+2. For each order (oldest first), work in `$SCRATCH/tours/<oid>/` (scratchpad, never the repo: photos are customer data).
+   If `files_ready` is false, skip it this run (the server's 5-minute check writes the private photo copies).
+   1. `tours.py fetch <oid> DIR` gets the photos, music, headshot/logo, `job.json` (what tour.py reads) and `clips.json`.
+   2. Look at every photo. Not a real-estate photo, or not family-friendly: stop on that order and tell Joseph.
+      Read the agent's notes (in the fetch line) and any `redo_note`.
+   3. **Clips (5 credits each):** upload each photo (media_upload → curl PUT from this container → media_confirm). Fill
+      `clips.json`: the media id, and for each photo one camera move that fits the room ("slow smooth push in toward the
+      fireplace", "slow pan left across the kitchen island", exteriors "slow drone-style push in toward the front door, slight
+      rise"). Send all requests with `generate_video_batch` (`grok_video_v15_lite`, 720p, 5 s, 16:9, start_image only),
+      `jobs_wait`, and download each to `DIR/clips/c<N>.mp4`.
+   4. Check every clip (stills at 1 s, 2.5 s and 4.5 s): walls bending, objects appearing/vanishing/melting, a changed room,
+      people or text = redo that clip once with a gentler move ("very slow push in"). Still bad: make a free still-photo
+      move instead: `ffmpeg -loop 1 -i photo-N.jpg -vf "scale=2560:-2,zoompan=z='1+0.0008*on':d=150:s=1280x720:fps=30"
+      -t 5 -pix_fmt yuv420p clips/cN.mp4`.
+   5. `tours.py build DIR`: makes the phone + wide tours (and for member kit orders the MLS version, the Just Listed / Open
+      House / Just Sold clips and the QR code) and prints a check line per file. Every line must say OK.
+   6. Watch both tours (stills every few seconds): address, price and facts spelled as the agent typed them, room names on
+      the right rooms, agent card right, music present (unless "none"), trial orders show the SAMPLE watermark.
+   7. `tours.py upload <oid> DIR`. Within about 5 minutes the server moves the order to "Final check" and emails Joseph
+      "Approve: video tour of …". He approves or sends it back in admin → Home Tours.
+   8. Keep `DIR` until the order is delivered (a redo reuses the good clips and only remakes what his note asks for);
+      delete it after delivery.
+3. Report to Joseph in one short line per order: address, photos, credits used (balance before → after), "waiting for your OK".
+
+## Redo (Joseph sent it back)
+`pending` shows `redo: true` and his `redo_note`. Reuse `DIR/clips` if they are still there (else fetch again and remake the
+clips, which costs credits again). Fix what the note says, then build and upload as above. The server keeps the rejected
+files as `rejected-<time>-phone/wide.mp4`.
+
+## Rules
+- Customers only ever see "App Planet USA" / "our video studio": no tool or model names in titles, file names, metadata or
+  emails (tours.py checks the files). Never email agents yourself; the server does it after Joseph approves.
+- Photos, clips and tours never go in the repo, on Drive, or anywhere public.
+- If the credit balance is under 60, make nothing and tell Joseph (the promise is 48 hours, 24 for plan members).
+
+## Joseph's standing OK
+(not set yet: until he sets one, ask "Go N" for each order and wait)

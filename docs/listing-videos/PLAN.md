@@ -198,3 +198,15 @@ Joseph: "Put the Darius ad on the home page". appplanetusa.com/index.html (live 
 "For Real Estate Agents / Every listing, in motion.", four points (phone + wide, music + Save to Photos, plan kit, from $29 ·
 single $69) and buttons Order a Home Tour (/listing-video/) and See a Finished Tour (?demo=1). Backup:
 site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update this section too.
+
+## Automatic builder (Joseph 2026-12-17: "Yes automate it but I still have to approve them")
+- Runbook: `docs/listing-videos/RUNBOOK.md`; helper `tours.py` (pending / fetch / build / upload). Hourly scheduled task
+  "Home tour builder" in the main session. It builds paid orders and uploads them; the server then puts them in "Final check"
+  and emails Joseph to approve. Nothing reaches the agent until he presses Approve and send (admin → Home Tours).
+- Builds run in this container (ffmpeg here); title font bundled at `docs/listing-videos/fonts/Montserrat-ExtraBold.ttf` (OFL).
+- tour.py now also handles the order choices: `style: full` (fills the phone, sides cropped), music "none" (silent track),
+  the agent's own music file, and photos without a room name (no room tab).
+- Library music downloads use curl: the site firewall answers Python and bare browser names with 406.
+- Tested 2026-12-17 with stand-in clips (no credits): plan order (full screen, no music, kit + QR) and a regular order
+  (blurred edges, library song): all files OK (High, yuv420p, no encoder or tool tags).
+- Credits: about 5 per photo (40-60 per tour). Standing per-order OK still to be set by Joseph; until then the task asks "Go N".

@@ -3,6 +3,7 @@
 # order.json: {"slug": "123-maple-ln", "address": "...", "city": "...", "price": "...", "facts": "4 Beds | 3 Baths | 2,850 Sq Ft",
 #              "agent": {"name": "...", "brokerage": "...", "phone": "..."}, "music": "music.mp3",
 #              "clips": [["clips/c0.mp4", "Welcome Home"], ...], "sample": true, "watermark": true}
+#              "style": "blur" (blurred edges, default) or "full" (fills the phone); "music": "" = no music (silent track)
 # watermark (trial codes, Joseph 2026-12-17): "SAMPLE · NOT FOR USE" fades in and out across the whole video, again and again,
 # so a free trial can't be used for real.
 # Brand rule (Joseph 2026-12-17): output shows App Planet USA only; all file metadata is stripped (no tool/model/encoder tags).
@@ -20,7 +21,8 @@ import json, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
 O = json.load(open(sys.argv[1])); SLUG = O['slug']; T = 'tmp_' + SLUG; os.makedirs(T, exist_ok=True)
-FB = '/usr/share/fonts/truetype/higgsfield/Montserrat-ExtraBold.ttf'
+FB = next(p for p in (os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonts/Montserrat-ExtraBold.ttf'),
+                      '/usr/share/fonts/truetype/higgsfield/Montserrat-ExtraBold.ttf') if os.path.isfile(p))
 FR = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
 F = lambda f, s: ImageFont.truetype(f, s)
 GOLD, NAVY = (226, 184, 92), (16, 28, 52)
@@ -74,9 +76,10 @@ def label(w, h, text, path, phone=False, kind=None):
     ft = F(FB, 58 if phone else 50); tw = d.textlength(text, font=ft)
     if phone: x, y = (w - tw) / 2, 1430
     else: x, y = 70, h - 150
-    d.rounded_rectangle((x - 30, y - 18, x + tw + 30, y + 78), radius=14, fill=(16, 28, 52, 200))
-    d.rectangle((x - 30, y + 74, x + tw + 30, y + 80), fill=GOLD + (255,))
-    d.text((x, y), text, font=ft, fill=(255, 255, 255, 255))
+    if text.strip():   # no room name given: no room tab
+        d.rounded_rectangle((x - 30, y - 18, x + tw + 30, y + 78), radius=14, fill=(16, 28, 52, 200))
+        d.rectangle((x - 30, y + 74, x + tw + 30, y + 80), fill=GOLD + (255,))
+        d.text((x, y), text, font=ft, fill=(255, 255, 255, 255))
     if phone:   # address band on top, on a dark strip so it reads over the blurred background
         d.rectangle((0, 270, w, 450), fill=(16, 28, 52, 215)); d.rectangle((0, 450, w, 456), fill=GOLD + (255,))
         f2 = F(FB, 54); a = O['address']; aw = d.textlength(a, font=f2)
@@ -174,7 +177,9 @@ def build(w, h, phone, variant='main'):
     for k, (src, room) in clips:
         label(w, h, room, f'{T}/lab{k}-{tag}.png', phone, variant if soc else None)
         out = f'{T}/s{k}-{tag}.mp4'
-        if phone:   # blurred fill behind the wide clip, room label + address band over it
+        if phone and O.get('style') == 'full':   # full screen: fill the phone, sides of the room cropped
+            vf = (f"[0:v]trim=0:{CLIP},setpts=PTS-STARTPTS,scale=-2:1920,crop=1080:1920,fps=30[v];[v][1:v]overlay=0:0,format=yuv420p")
+        elif phone:   # blurred fill behind the wide clip, room label + address band over it
             vf = (f"[0:v]trim=0:{CLIP},setpts=PTS-STARTPTS,scale=1080:-2,split[a][b];"
                   f"[a]scale=-2:1920,crop=1080:1920,boxblur=30:3,eq=brightness=-0.15[bg];"
                   f"[bg][b]overlay=0:(H-h)/2[v];[v][1:v]overlay=0:0,fps=30,format=yuv420p")
@@ -205,7 +210,8 @@ def build(w, h, phone, variant='main'):
         run('ffmpeg', '-y', '-v', 'error', '-loop', '1', '-t', '6', '-i', f'{T}/wm-{tag}.png', '-vf',
             'fps=30,format=rgba,fade=t=in:st=1.5:d=0.5:alpha=1,fade=t=out:st=4:d=0.5:alpha=1', '-c:v', 'png', f'{T}/wm-{tag}.mov')
         fc.append(f'[{prev}][{len(seq) + 1}:v]overlay=0:0:shortest=1,format=yuv420p[wm]'); vout = 'wm'
-    args += ['-i', O['music']] + (['-stream_loop', '-1', '-i', f'{T}/wm-{tag}.mov'] if O.get('watermark') else []) + ['-filter_complex',
+    # music: our track, the agent's own file, or none (silent track so every player still shows sound controls)
+    args += (['-i', O['music']] if O.get('music') else ['-f', 'lavfi', '-t', f'{total + 1:.2f}', '-i', 'anullsrc=r=48000:cl=stereo']) + (['-stream_loop', '-1', '-i', f'{T}/wm-{tag}.mov'] if O.get('watermark') else []) + ['-filter_complex',
              ';'.join(fc) + f';[{len(seq)}:a]atrim=0:{total:.2f},afade=t=in:d=1,afade=t=out:st={total - 2.5:.2f}:d=2.5,loudnorm=I=-16[a]',
              '-map', f'[{vout}]', '-map', '[a]', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level:v', '4.1', '-c:a', 'aac', '-b:a', '160k',
              '-bsf:v', 'filter_units=remove_types=6', '-metadata:s:v', 'encoder=', '-metadata:s:a', 'encoder=',   # no encoder info in the file
