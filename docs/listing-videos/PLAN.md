@@ -163,3 +163,20 @@ and elegant very high end".
 - First line reworded (Joseph, Go 75, used 66.8): "Agents, from starter homes to million-dollar estates, every listing
   deserves more than still photos." New driveway clip at 1.1x; captions in Inter SemiBold 56 with a soft shadow
   (scratchpad mkcap.py style). Final ad 38.1 s. Waiting for approval before it goes on the home page.
+
+## Monthly plans (live 2026-12-17)
+Joseph approved: keep pay-per-tour ($69 one, $39 each for 3+) and add **Starter $99/mo (3 tours), Pro $179/mo (6, "Most popular"),
+Team $349/mo (15, shared by the team)**. Extra tours $29 for members; unused tours roll over for one month; cancel anytime in My Tours.
+Hero now says "From $29 per listing" (Joseph: "The price gets as low as $29").
+- Code (live only, portal/listing-video.php): LV_PLANS, LV_EXTRA, lv_join (Stripe subscription, client_reference_id LVS-<member>,
+  metadata kind listing_video_member), lv_member_paid / _sub / _renewed / _cancel / _tick. stripe-events.php routes LVS- and
+  kind listing_video_member (subscription changes, invoice.paid renewals).
+- Each member gets a member pack (packs[].member). Renewal: left = tours + min(left, tours). At 0 left, the member page sells an
+  extra tour ($29, one-time checkout, order.extra). Member orders carry kit=true, 24-hour promise, optional headshot/logo
+  (kept for next listings), and a public tour page ?t=<pub> for the QR code.
+- order.json now has kit, headshot, logo, tour_url, hours. **Still to build in tour.py:** branded titles with headshot/logo,
+  unbranded MLS version, 3 social clips (Just Listed / Open House / Just Sold), QR code PNG. Until then make them by hand.
+- The Darius ad is on the page (#watch, listing-video/sample/darius-ad.mp4 + .jpg). Big binary uploads: use tools/cpanel/upload.mjs
+  directly (cp_save's check compares through the text API and reports FAILED for binaries).
+- Test portal for the owner: a test member (test=true, Pro, 5 of 6 left) with one finished demo tour; sign in at My Tours with his
+  email. Test members are left out of the admin's monthly revenue.
