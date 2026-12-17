@@ -117,3 +117,8 @@ and elegant very high end".
   listing: cover photo (first listing photo, served through the order's private link `&f=cover`), status, date, music, and
   Watch / Phone version / Wide version buttons when ready. Unpaid checkouts are left out. "My Tours" is in the header of every
   tour page, and the order-received and tour-ready emails link to it. Backup: listing-video.php.2026-12-17-before-my-tours.
+- **iPad/iPhone fix (2026-12-17):** Joseph's iPad showed a crossed-out play button on every video. Cause: the final join step in
+  tour.py let the output become H.264 "High 4:4:4" (yuv444p), which Apple devices can't play (Chrome can, so desktop checks
+  passed). Fixed tour.py (final encode forces `-pix_fmt yuv420p -profile:v high -level:v 4.1`), re-encoded hero.mp4 and both
+  sample tours the same way, and added `?v=2` to their links so devices drop cached copies.
+  **Rule: every video we deliver must be High profile, yuv420p. Check with ffprobe before upload; desktop Chrome is not proof.**

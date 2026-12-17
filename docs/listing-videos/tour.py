@@ -87,7 +87,7 @@ def build(w, h, phone):
     for s in seq: args += ['-i', s]
     args += ['-i', O['music'], '-filter_complex',
              ';'.join(fc) + f';[{len(seq)}:a]atrim=0:{total:.2f},afade=t=in:d=1,afade=t=out:st={total - 2.5:.2f}:d=2.5,loudnorm=I=-16[a]',
-             '-map', f'[{prev}]', '-map', '[a]', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-c:a', 'aac', '-b:a', '160k',
+             '-map', f'[{prev}]', '-map', '[a]', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level:v', '4.1', '-c:a', 'aac', '-b:a', '160k',
              '-bsf:v', 'filter_units=remove_types=6', '-metadata:s:v', 'encoder=', '-metadata:s:a', 'encoder=',   # no encoder info in the file
              '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact',
              '-metadata', f"title={O['address']} video tour", '-metadata', 'comment=App Planet USA', '-movflags', '+faststart',
