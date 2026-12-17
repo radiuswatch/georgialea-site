@@ -1171,3 +1171,12 @@ Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of
   Close-ups remade with closed-mouth smiles, short sleeves, EMMA 7 on her back, no audio (cu2b c94f2ccc, Go 70; cu1c aea55dfa, Go 98); a quick dip-to-black fade (0.35 s each side) into the close-ups; Deacon w6 at 1.12x (picture and voice sped together, w6f.mp4).
   Lesson: a motion-reference video also passes its lip movement through; say "mouths closed, never mouth words, copy only body movement" and turn audio off for dance-only clips.
   Checks: xsync PASS (0.005 s on all talking clips incl. sped Deacon), no freezes, -16.2 LUFS. Credits 52.45. Script: ~/eva/build3.py (resumable).
+
+## Free book + fundraiser ads on YouTube, highly visible (Joseph 2026-12-17)
+- "Let's add the free book and the fundraiser ads to YouTube post them both now in a place that they are highly visible".
+- Free book ad was already on YouTube since 2026-12-13 (post 0322dc3508, https://www.youtube.com/watch?v=2M6SZC_w97I): not reposted.
+- Fundraiser YouTube post 078052076d moved from 2026-12-17 14:00 to 00:18 ET with `move_to`, and the agent was run right away with a
+  one-shot token script (up_tick twice; script deleted itself). Backup site-backups/creators-2026-12-17-before-fundraiser-now.json.
+- Playlist + first home section "Free Christmas Book + Fundraisers": blocked on 2026-12-17 05:15Z by Upload-Post's shared YouTube
+  management quota (`youtube_shared_budget_exhausted`, resets 08:00Z, midnight Pacific). Reminder set for 08:12Z to create it.
+- Note: the posting agent's cron runs hourly at :17, not every 5 minutes.
