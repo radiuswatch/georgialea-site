@@ -182,6 +182,8 @@ Hero now says "From $29 per listing" (Joseph: "The price gets as low as $29").
   3. Upload into portal-data/listing-videos/<order id>/ as tour-phone.mp4, tour-wide.mp4, tour-mls.mp4, tour-listed.mp4,
      tour-open.mp4, tour-sold.mp4 and qr.png (upload.mjs with UPDIR). lv_tick holds delivery of a kit order until all are there.
   The order page then shows a "Member kit / Ready to share" section with the 3 clips, the MLS download and the QR code.
+- Every video on the order page has a "Save to Photos / Share" button (2026-12-17): on phones/iPads it loads the video and opens
+  the share sheet (Save Video, Instagram, Messages...); if iOS needs a second tap it says "Ready: tap to save"; computers download.
 - The Darius ad is on the page (#watch, listing-video/sample/darius-ad.mp4 + .jpg). Big binary uploads: use tools/cpanel/upload.mjs
   directly (cp_save's check compares through the text API and reports FAILED for binaries).
 - Test portal for the owner: a test member (test=true, Pro, 5 of 6 left) with one finished demo tour (kit files included, sample branding); sign in at My Tours with his
