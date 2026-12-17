@@ -54,3 +54,14 @@ for each plan (not paid).
 - Joseph: one real $1 sign-up, then cancel it from the club page (refund it in Stripe if wanted).
 - January pack "Snow Pups" (Dec 26 to 30, needs a Go), then the launch plan on Jan 2.
 - Member discount (20% off store books) is in the plan but not built yet: it needs a change to the store checkout.
+
+## January 2027: Snow Pups (uploaded 2026-12-17)
+- portal-data/club/: 2027-01.pdf (13 pages: cover + 12), 2027-01-name.jpg, 2027-01-cert.jpg, 2027-01.json (copy in this folder).
+- Pages: First Snowfall, Bundle Up!, Our Snow-Dog, Catch the Snowball!, Sled Ride, Snow Angels, Ice Skating,
+  Paw Print Trail, Feeding the Birds, Cocoa by the Fire, Bedtime Story, Happy New Year!
+- GPT Image 2.6, 3:4 high, Emma & Bailey reference a2b3646d. Pages 10 and 11 were redone in pajamas (indoor scenes:
+  say "NO hat, NO scarf, NO coat" or Emma keeps her winter gear). About 17.5 credits in all.
+- Layout: art scaled 2.382x at (227,149) on a 2550x3300 1-bit page, threshold 150; caption + "Snow Pups · N" below.
+- Text placement per pack: name {text,y,size,w}; cert {line1,y1,y,y2,y3,w}. `w` = max text width (fraction of page),
+  so names stay inside the art's border. Check a short and a long name (e.g. "Alexandria") before uploading.
+- 2026-12-17 fix: plan radio buttons were 390px wide and made /doglovers/club/ scroll sideways on phones.

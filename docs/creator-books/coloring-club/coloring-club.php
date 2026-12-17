@@ -204,8 +204,9 @@ function club_page_jpg(string $m, string $kind, string $name): string {
     ? [[(string)($cfg['line1'] ?? 'Junior Colorist'), (float)($cfg['y1'] ?? 0.30), 0.060], [$name, (float)($cfg['y'] ?? 0.47), 0.095], [date('F Y', strtotime($m . '-01')) . ' · ' . $pk['title'], (float)($cfg['y2'] ?? 0.60), 0.034], ['Emma & Bailey Coloring Club', (float)($cfg['y3'] ?? 0.88), 0.030]]
     : [[str_replace('{name}', $name, (string)($cfg['text'] ?? "{name}'s Coloring Pages")), (float)($cfg['y'] ?? 0.10), (float)($cfg['size'] ?? 0.065)], [empty($art) ? $pk['title'] : '', 0.17, 0.034]];
   if (empty($art)) { imagesetthickness($im, 8); imagerectangle($im, 60, 60, $W - 61, $H - 61, $ink); }
+  $mw = min(0.84, max(0.3, (float)($cfg['w'] ?? 0.84)));
   foreach ($lines as [$txt, $y, $sz]) { if ($txt === '' || $font === '') continue; $size = $sz * $H * 0.75;
-    do { $b = imagettfbbox($size, 0, $font, $txt); $tw = $b[2] - $b[0]; if ($tw <= $W * 0.84) break; $size *= 0.92; } while ($size > 12);
+    do { $b = imagettfbbox($size, 0, $font, $txt); $tw = $b[2] - $b[0]; if ($tw <= $W * $mw) break; $size *= 0.92; } while ($size > 12);
     imagettftext($im, $size, 0, (int)(($W - $tw) / 2), (int)($y * $H + $size / 2), $ink, $font, $txt); }
   ob_start(); imagejpeg($im, null, 88); imagedestroy($im); return (string)ob_get_clean();
 }
@@ -278,7 +279,7 @@ function club_page(): void {
     $samples .= '<img src="' . h(st_img_url('i', $it['id'])) . '" alt="' . h($it['name']) . '" loading="lazy">'; if (++$n >= 4) break; }
   echo '<style>.cl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;max-width:900px;margin:18px auto}.cl-box{background:#ffffff12;border:1px solid #ffffff24;border-radius:16px;padding:16px}'
     . '.cl-box b{display:block;font-size:17px;margin-bottom:4px}.cl-box p{margin:0;opacity:.85;font-size:14.5px;line-height:1.45}.cl-s{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px auto}.cl-s img{width:150px;max-width:44%;border-radius:12px;box-shadow:0 8px 26px #0007}'
-    . '.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0 14px}.plan{display:block;cursor:pointer}.plan input{position:absolute;opacity:0}.plan span{display:block;padding:14px;border-radius:14px;border:2px solid #ffffff2e;text-align:center;font-size:16px}'
+    . '.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:8px 0 14px}.plan{display:block;cursor:pointer;position:relative}.plan input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}.plan span{display:block;padding:14px;border-radius:14px;border:2px solid #ffffff2e;text-align:center;font-size:16px}'
     . '.plan i{display:block;font-style:normal;font-weight:800;font-size:19px;margin-top:4px}.plan small{display:block;opacity:.75;font-size:12.5px;margin-top:4px}.plan em{display:inline-block;margin-top:6px;font-style:normal;font-size:12.5px;font-weight:800;color:#1a1426;background:#ffd84a;border-radius:999px;padding:3px 10px}'
     . '.plan input:checked+span{border-color:#3BD97F;background:#3BD97F22}.plan input:focus-visible+span{outline:2px solid #3BD97F}.kidrow[hidden]{display:none}.msg.bad{color:#ff6b6b}</style>';
   echo '<header class="top"><p class="ai">🖍️ For parents and guardians</p><h1>The Emma &amp; Bailey Coloring Club</h1><p class="lead">A new printable coloring pack every month, starring Emma and Bailey, with a page that has your child\'s name on it.'
