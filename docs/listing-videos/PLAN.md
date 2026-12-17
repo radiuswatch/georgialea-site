@@ -157,3 +157,6 @@ and elegant very high end".
 - Caught in QA: the first talking clip repeated "dollar listing, more than still photos" after the line ended. Cut it.
   **Rule: always transcribe each talking clip on its own; a clip can add words after the script ends.**
 - After approval: add it to the listing-video home page.
+- Ending remade (Go 145, used 117.8): new confident voice lines + two new lip-synced closing clips, played at 1.1x
+  (rest of the ad at 1.2x). **Lesson: the lip-sync model re-times the voice (slower, sometimes extra words), so
+  never speed its clips past about 1.2x (sounds robotic). If a line is too slow, re-record it, don't speed it.**
