@@ -109,3 +109,11 @@ and elegant very high end".
   with Reply-To set to the agent; the delivery page also sends the listing address. No email address is shown on the pages
   anymore. Buttons are pill-shaped, and cards, boxes and fields have rounded corners. Price line under the hero buttons is gold;
   both hero buttons are gold. Backup: site-backups/listing-video.php.2026-12-17-before-contact-round.
+- **My Tours: each agent's own portal (2026-12-17, Joseph: "give each customer a portal that they can track all listing that
+  they order are housed"):** /listing-video/?account. No password: the agent enters their email and gets a one-time sign-in link
+  (30 minutes; only sent if that email has tours; the page says the same thing either way). Signed in = a 30-day cookie
+  (`lv_acct`, HMAC-signed with `settings.secret` in listing-videos.json, path /listing-video/, HttpOnly, Secure).
+  The page shows counts (ordered / ready / in progress / prepaid left), any pack with a "Send a listing" button, and a card per
+  listing: cover photo (first listing photo, served through the order's private link `&f=cover`), status, date, music, and
+  Watch / Phone version / Wide version buttons when ready. Unpaid checkouts are left out. "My Tours" is in the header of every
+  tour page, and the order-received and tour-ready emails link to it. Backup: listing-video.php.2026-12-17-before-my-tours.
