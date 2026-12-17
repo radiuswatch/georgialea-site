@@ -140,3 +140,4 @@ and elegant very high end".
 - One tour $69.99 (`LV_ONE = 6999`), 3 or more $39.99 each (`LV_EACH = 3999`; 3 = $119.97). Hero line "From $39.99 per listing".
 - Earlier the same day: $79.99 / $49.99; before that $99 / $49.
 - Backup: site-backups/listing-video.php.2026-12-17-before-price-6999. Checked live on a phone: no old prices left.
+- Same day, whole dollars (Joseph: "use regular numbers"): $69 one (`LV_ONE = 6900`), $39 each for 3+ (`LV_EACH = 3900`; 3 = $117). Backup listing-video.php.2026-12-17-before-price-6900.
