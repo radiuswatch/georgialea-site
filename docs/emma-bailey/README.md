@@ -1207,3 +1207,8 @@ Emma on camera telling kids the tip, mouth synced to her real voice. Twice a wee
   dog bff50de8eb 11:30 ET, ice bea849f085 11:45 ET. To stay under YouTube's daily limit, Day 4 ff665965a1 and the Bible ad
   39bc8ecfac moved from Dec 17 20:30 to Dec 18 08:30 / 09:00. Ice posted 10:45 ET on Facebook, Instagram and TikTok.
   Backup site-backups/creators.json-2026-12-17-before-tips-yt-now.json.
+- Both YouTube tips failed at 12:00 ET ("no activity for over 1 hour"): the channel had hit YouTube's daily limit. The 4 overnight
+  posts (fundraiser, Day 3, Loose Dog, Safe Paws) each went up TWICE between 03:13 and 03:29 ET, which is 8 uploads. That was most
+  likely the one-shot script that ran up_tick twice, and the 10:00 Page of the Day also failed. Duplicates were left for Joseph to remove.
+  Re-approved the tips for 2026-12-18 03:15 / 03:30 ET (after the midnight Pacific reset). Backup
+  site-backups/creators.json-2026-12-17-before-tips-yt-retry.json. Lesson: never run up_tick twice in a row.
