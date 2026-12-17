@@ -43,8 +43,9 @@ Kawaii Puppies, My First Puppies, Bible Adventures; Zentangle Dogs has its listi
 
 KDP series rule (2026-12-15): the "emma & bailey" series holds only books starring Emma and Bailey (Magic Book, Bible Adventures). Dog Lovers books such as Kawaii Puppies stay out of it. KDP limits new paperback titles per week; the limit resets Sunday 00:00 UTC (Saturday 7 PM ET).
 
-### Creator links page: newest book only (Joseph 2026-12-17)
-portal/creator-shop.php (live only): the "My store" list of up to 4 books plus "New from ..." line was replaced by one
-card, "My newest book" (newest by release date, pins ignored), with a big cover and "See all N books in my store ›".
-Tapping it opens /<creator>/store/?src=links. Applies to every creator's links page. Backup:
-site-backups/creator-shop.php-2026-12-17-before-newest-book.php
+### Stores: other creators show only their newest book (Joseph 2026-12-17)
+"Not the dog lovers book just the other creators." portal/creator-store.php (live only), section "More from our creators":
+one card per other creator, their newest book (posters only if they have no book), tapping it opens
+/<creator>/store/?src=<this store>; button "Visit store ›". The store's own books are unchanged. Applies to every store.
+Dog Lovers store: about 25 cards became 5. The links page (/doglovers/) was briefly changed to "newest book only" and
+put back the same day. Backup: site-backups/creator-store.php-2026-12-17-before-newest-per-creator.php
