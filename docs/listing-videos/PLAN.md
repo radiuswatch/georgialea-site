@@ -174,9 +174,15 @@ Hero now says "From $29 per listing" (Joseph: "The price gets as low as $29").
 - Each member gets a member pack (packs[].member). Renewal: left = tours + min(left, tours). At 0 left, the member page sells an
   extra tour ($29, one-time checkout, order.extra). Member orders carry kit=true, 24-hour promise, optional headshot/logo
   (kept for next listings), and a public tour page ?t=<pub> for the QR code.
-- order.json now has kit, headshot, logo, tour_url, hours. **Still to build in tour.py:** branded titles with headshot/logo,
-  unbranded MLS version, 3 social clips (Just Listed / Open House / Just Sold), QR code PNG. Until then make them by hand.
+- Member kit (built 2026-12-17). For an order with kit=true the builder runs:
+  1. `tour.py order.json` (headshot.jpg / logo.jpg beside it if sent). Makes the branded phone + wide tours (round headshot with a
+     gold ring, logo on a white plate), plus `-mls` (wide, no agent/logo/company; ends "Thank you for watching" + address) and
+     three 19 s phone clips `-listed`, `-open` (uses order.open_house, else "Contact me for showing times"), `-sold` (no price).
+  2. `qr.py order.json` makes `<slug>-qr.png` pointing at order.tour_url (the public ?t= page). Check it decodes.
+  3. Upload into portal-data/listing-videos/<order id>/ as tour-phone.mp4, tour-wide.mp4, tour-mls.mp4, tour-listed.mp4,
+     tour-open.mp4, tour-sold.mp4 and qr.png (upload.mjs with UPDIR). lv_tick holds delivery of a kit order until all are there.
+  The order page then shows a "Member kit / Ready to share" section with the 3 clips, the MLS download and the QR code.
 - The Darius ad is on the page (#watch, listing-video/sample/darius-ad.mp4 + .jpg). Big binary uploads: use tools/cpanel/upload.mjs
   directly (cp_save's check compares through the text API and reports FAILED for binaries).
-- Test portal for the owner: a test member (test=true, Pro, 5 of 6 left) with one finished demo tour; sign in at My Tours with his
+- Test portal for the owner: a test member (test=true, Pro, 5 of 6 left) with one finished demo tour (kit files included, sample branding); sign in at My Tours with his
   email. Test members are left out of the admin's monthly revenue.
