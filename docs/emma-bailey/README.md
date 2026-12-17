@@ -1217,3 +1217,10 @@ Emma on camera telling kids the tip, mouth synced to her real voice. Twice a wee
 - Tagged versions (Joseph: "We need to add the intro ending tag same as the ... tips"): portal media 3fc5bf1303 (dog) /
   15fb7ca255 (ice), Higgsfield c76ddc50 / c2f8954c; the two YouTube posts now use them (backup
   site-backups/creators.json-2026-12-17-before-tagged-tips.json). Facebook/Instagram/TikTok had already posted the plain versions.
+- Joseph: "It did[n't] add the speaking part that's at the end of all tips" / "We already have it why we can't just add it without
+  paying": Evie's closing line reused for free from our own tips (frozen ponds "Safe and smart, just like Emma and Bailey!" for
+  ice; loose dogs "Calm and safe, just like Emma and Bailey!" for dog, end card text changed to match). It plays 0.5 s after Emma's
+  last word over the end card, with the last frame held. Final portal media 40b734da0e (dog, 19.4 s) / 829979886b (ice, 21.0 s),
+  Higgsfield 72b36442 / 1c208afc; added to creators.json `media` (a post whose media id is not in `media` fails with "No photo or
+  video file found") and the YouTube posts re-approved for Dec 18 03:15 / 03:30 ET. Backup
+  site-backups/creators.json-2026-12-17-before-final-tips.json. Future talking tips: reuse a matching Evie ending, never pay for one.

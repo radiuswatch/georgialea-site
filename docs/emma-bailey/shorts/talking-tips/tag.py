@@ -1,6 +1,10 @@
 # Banner + end tag for talking Emma Safety Tips (Joseph 2026-12-17: "add the intro ending tag same as the ... tips").
 # Same look as shorts/safety/lib.py: yellow "BAILEY'S SAFETY TIP" banner the whole time, a white title box for the
 # first 3 s, and for the last 3.2 s the closing line plus the "Subscribe: @Coloryourdog" tag. Runs in the Higgsfield sandbox.
+# Evie's closing line (free, reused): cut it from an existing safety tip that ends with the same words, e.g. the
+# frozen-ponds tip from 11.4 s ("Safe and smart, just like Emma and Bailey") or loose-dogs from 12.1 s ("Calm and safe ...").
+# Play it 0.5 s after Emma's last word (find it with whisper word timestamps), freeze the last frame (tpad clone) so
+# the video ends 0.9 s after Evie, and show the end card from Emma's last word. See README 'Talking Emma Safety Tips'.
 # Usage: python3 tag.py   (edit TIPS), then the ffmpeg line printed for each tip.
 from PIL import Image, ImageDraw, ImageFont
 F='/usr/share/fonts/truetype/higgsfield/Montserrat-ExtraBold.ttf'
@@ -26,7 +30,7 @@ def card(name,top,big=None,foot=None):
     d.text((W-330,H-60),'AI-animated',font=f(30),fill=(255,255,255))
     im.save(name+'.png')
 T="BAILEY'S SAFETY TIP"; FT='Subscribe: @Coloryourdog'
-TIPS=[('dog','Meeting a new dog','Kind and careful, just like Emma & Bailey!'),
+TIPS=[('dog','Meeting a new dog','Calm and safe, just like Emma & Bailey!'),
       ('ice','Stay off frozen ponds','Safe and smart, just like Emma & Bailey!')]
 for k,title,end in TIPS:
     card(k+'_in',T,title); card(k+'_mid',T); card(k+'_end',T,end,FT)
