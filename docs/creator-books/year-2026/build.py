@@ -44,7 +44,9 @@ def page(n):
     art = lineart(f'raw/p{n}.png', W - 2 * M, cap_top - (M + 190) - 50)
     pg.paste(art, ((W - art.width) // 2, M + 190 + (cap_top - 50 - (M + 190) - art.height) // 2))
     for i, t in enumerate(cl): center(d, cap_top + i * 84, t, fc)
-    if n == 30: center(d, 548, 'HAPPY 2027!', font(FB, 150), fill=255, stroke_width=8, stroke_fill=0)   # inside the empty banner
+    if n == 30:   # inside the empty banner (Joseph: "HAPPY NEW YEAR 2027")
+        center(d, 490, 'HAPPY NEW YEAR', font(FB, 100), fill=255, stroke_width=7, stroke_fill=0)
+        center(d, 602, '2027!', font(FB, 100), fill=255, stroke_width=7, stroke_fill=0)
     center(d, H - M - 40, str(n), font(FR, 46))
     return pg
 
@@ -101,7 +103,7 @@ def cover():
     f = font(FB, 66); t = 'Special New Year 2027 Edition'; tw = d.textlength(t, font=f)
     d.rounded_rectangle(((W - tw) / 2 - 50, 820, (W + tw) / 2 + 50, 940), radius=60, fill=(214, 40, 90), outline=(255, 255, 255), width=6)
     center(d, 840, t, f, fill=(255, 255, 255))
-    t = 'A COLORING BOOK'; f = font(FB, 80)
+    t = 'AMAZING 2026 COLORING BOOK'; f = font(FB, 80)   # Joseph: "add the amazing 2026 at the footer of the book cover"
     center(d, H - 210, t, f, fill=(255, 255, 255), stroke_width=7, stroke_fill=ink)
     return im
 
