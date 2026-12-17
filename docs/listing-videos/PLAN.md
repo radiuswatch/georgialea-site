@@ -135,3 +135,8 @@ and elegant very high end".
   "SAMPLE · NOT FOR USE" mark (dark band + diagonal repeats) that is on screen 3 s (0.5 s fade in, 2 s, 0.5 s fade out), hidden
   3 s, repeating to the end. Delivery email, order page, My Tours and the admin list all say "Free trial". Codes live in
   listing-videos.json `codes`. Backup: listing-video.php.2026-12-17-before-trial-codes.
+
+## Price change (Joseph, 2026-12-17, second change)
+- One tour $69.99 (`LV_ONE = 6999`), 3 or more $39.99 each (`LV_EACH = 3999`; 3 = $119.97). Hero line "From $39.99 per listing".
+- Earlier the same day: $79.99 / $49.99; before that $99 / $49.
+- Backup: site-backups/listing-video.php.2026-12-17-before-price-6999. Checked live on a phone: no old prices left.
