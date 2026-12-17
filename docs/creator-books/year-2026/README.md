@@ -7,7 +7,7 @@ Joseph 2026-12-17: "Let's do a special edition 2027 new years coloring book high
   robot half marathon in Beijing (Apr 19, 50:26), BepiColombo at Mercury (Nov 21), Winter Games Milano-Cortina (Feb),
   48-team World Cup, Spain 1-0 Argentina a.e.t. (July 19, MetLife), Venezuela first WBC (Mar 17), Knicks title after 53 years,
   youngest F1 champion at 20, America 250 (July 4). Page 6 caption kept general (no "record" claim).
-- Credits: 1745.95 -> about 1707.20 (31 images x 1.25).
+- Credits: 1745.95 -> 1707.20 (31 images x 1.25 = 38.75).
 - Layout: `build.py` (Higgsfield sandbox ~/y2026): 2550x3300, 1-bit pages with title, balanced caption and page number;
   title page, "This book belongs to", "My best memory of 2026 / My wish for 2027" page; "HAPPY 2027!" outline letters in page 30's banner.
   Store PDF `out/digital.pdf` (34 pages: color cover + 33; gitignored; Higgsfield file 3d3b4f41-...).
