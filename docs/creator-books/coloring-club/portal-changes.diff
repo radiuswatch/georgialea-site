@@ -1,0 +1,61 @@
+--- portal/stripe-events.php (before)
++++ portal/stripe-events.php
+@@ -20,7 +20,7 @@
+   if (preg_match('/-REV$/', $ref) || preg_match('/^(CR|WR|BR)-/', $ref)) return 'Revisions';
+   if (preg_match('/-TAP$/', $ref) || preg_match('/^(TC|TAP)-/', $ref)) return 'Tap cards';
+   $map = ['MK-' => 'Marketing & banners', 'TEAM-' => 'Team cards', 'PW-' => 'Partner websites', 'PM-' => 'Partner marketing', 'PC-' => 'Partner cards',
+-    'CRP-' => 'Creator products', 'LST-' => 'Store listings', 'PS-' => 'Partner licenses', 'PR-' => 'Partner memberships', 'XP-' => 'Extra pages', 'HM-' => 'Hosting', 'HY-' => 'Hosting'];
++    'CRP-' => 'Creator products', 'LST-' => 'Store listings', 'CLB-' => 'Coloring Club', 'PS-' => 'Partner licenses', 'PR-' => 'Partner memberships', 'XP-' => 'Extra pages', 'HM-' => 'Hosting', 'HY-' => 'Hosting'];
+   foreach ($map as $p => $cat) if (strpos($ref, $p) === 0) return $cat;
+   if (strpos($ref, 'AP-') === 0) {
+     foreach ((store_read('data')['clients'] ?? []) as $c) foreach (($c['orders'] ?? []) as $o) if (($o['id'] ?? '') === $ref) return ($o['type'] ?? '') === 'website' ? 'Websites' : 'Cards';
+@@ -72,6 +72,11 @@
+   if (str_starts_with($type, 'customer.subscription.') && (($o['metadata']['kind'] ?? '') === 'store_listing')) { require_once __DIR__ . '/creator-store.php'; return st_listing_sub($o); }
+   if ($type === 'invoice.paid' && ($o['billing_reason'] ?? '') === 'subscription_cycle' && (($o['parent']['subscription_details']['metadata']['kind'] ?? $o['subscription_details']['metadata']['kind'] ?? '') === 'store_listing')) { require_once __DIR__ . '/creator-store.php'; return st_listing_renewed($o); }   // Paid Ads tab: payments per listing
+ 
++  // ---- Emma & Bailey Coloring Club (2026-12-17, coloring-club.php)
++  if ($type === 'checkout.session.completed' && str_starts_with((string)($o['client_reference_id'] ?? ''), 'CLB-')) { require_once __DIR__ . '/coloring-club.php'; return club_paid($o) ? 'club member active' : 'club: no change'; }
++  if (str_starts_with($type, 'customer.subscription.') && (($o['metadata']['kind'] ?? '') === 'coloring_club')) { require_once __DIR__ . '/coloring-club.php'; return club_sub($o); }
++  if ($type === 'invoice.paid' && ($o['billing_reason'] ?? '') === 'subscription_cycle' && (($o['parent']['subscription_details']['metadata']['kind'] ?? $o['subscription_details']['metadata']['kind'] ?? '') === 'coloring_club')) { require_once __DIR__ . '/coloring-club.php'; return club_renewed($o); }
++
+   // ---- Is this about a partner membership?
+   $isMembershipInvoice = function (array $inv): bool {
+     foreach (($inv['lines']['data'] ?? []) as $l) {
+--- portal/creator-shop.php (before)
++++ portal/creator-shop.php
+@@ -491,6 +491,7 @@
+   $gn = 0; foreach (cs_sales()['sales'] as $x) if (!empty($x['gift']) && (empty($x['emailed']) || empty($x['payer_emailed'])) && cs_gift_due($x) && ($gc = cs_creator($x['creator']))) { cs_gift_mails($x, $gc); $gn++; }   // gifts due today (2026-12-06)
+   $st = ($pn ? " · personalized books sent: $pn" : '') . ($gn ? " · gifts sent: $gn" : '');
+   try { require_once __DIR__ . '/creator-store.php'; $st .= ' · ' . st_sweep(); } catch (Throwable $e) { $st = ' · store: ' . $e->getMessage(); }   // store listings (2026-12-02)
++  if (is_file(__DIR__ . '/coloring-club.php')) { try { require_once __DIR__ . '/coloring-club.php'; $st .= ' · ' . club_tick(); } catch (Throwable $e) { $st .= ' · club: ' . $e->getMessage(); } }   // Coloring Club packs (2026-12-17)
+   return "creator sales delivered: $n" . $st;
+ }
+ 
+--- portal/creator-store.php (before)
++++ portal/creator-store.php
+@@ -899,6 +899,7 @@
+   echo st_countdown($cid, $mine);   // series premiere countdown (2026-12-04)
+   // Glowing banner for the personalized book (Joseph, 2026-12-03), only on stores that offer one (CS_PAGES 'pers').
+   if (!empty($L['pers']) && isset($mine[$L['pers']])) echo '<a class="persban" href="/' . h($cid) . '/personalized/"><span class="pi" aria-hidden="true">🎁</span><span class="pt"><b>NEW: Your own personalized coloring book</b><small>Send us your photos. We turn them into coloring pages and put your photo and name on the cover. Birthdays, holidays, school. Downloadable PDF only, ' . h(money(st_cents($mine[$L['pers']]['price']) / 100)) . '.</small></span><span class="pg">Make yours →</span></a>';
++  if ($cid === 'doglovers' && is_file(__DIR__ . '/coloring-club.php')) { require_once __DIR__ . '/coloring-club.php'; echo club_banner(); }   // Coloring Club (2026-12-17): from Jan 2, or ?club=1 to preview
+   // Green panel + yellow frame to match the trailer box (Joseph, 2026-12-07: "put the cat lovers video ... on a green box also so the look matches").
+   if ($V = ST_VIDEO[$cid] ?? null) echo '<div style="max-width:1040px;margin:16px auto 6px;border-radius:20px;padding:18px 20px;background:linear-gradient(135deg,#1f6b3a,#2e8a4c 60%,#3aa35c);color:#fff;box-shadow:0 14px 40px #0006;box-sizing:border-box"><p style="margin:0 0 10px;font-weight:700;text-align:center">🎬 Watch the ad</p><video controls playsinline preload="metadata" poster="' . h($V[1]) . '" style="display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#000;border:3px solid #ffd84a;box-sizing:border-box;box-shadow:0 10px 30px #0007" aria-label="' . h($V[2]) . '"><source src="' . h($V[0]) . '" type="video/mp4"></video><p class="small" style="text-align:center;color:#fff;opacity:.9;margin:10px 0 0">AI-generated ad. Downloadable PDF only, nothing printed or shipped.</p></div>';
+   echo af_code_box($cid);   // "Have a code?" step before Stripe (2026-12-08)
+--- portal/creators.php (before)
++++ portal/creators.php
+@@ -301,6 +301,7 @@
+   echo '<a href="admin.php?tab=creators&v=post" class="add">+ New Post</a></nav>';
+ 
+   if ($v === 'storestats') { require_once __DIR__ . '/creator-store.php'; echo st_store_html(preg_replace('/[^a-z0-9_-]/', '', (string)($_GET['c'] ?? ''))); return; }   // one store's visitors (2026-12-14)
++  if ($v === 'club') { require_once __DIR__ . '/coloring-club.php'; club_admin_view(); return; }   // Coloring Club (2026-12-17)
+   if ($v === 'free') { require_once __DIR__ . '/creator-free.php'; cf_admin_view(); return; }   // free-book traffic (2026-12-13)
+   if ($v === 'store') { require_once __DIR__ . '/creator-store.php'; st_admin_view(); return; }   // creator stores + $19.99/month listings (2026-12-02)
+   if ($v === 'home') {
+@@ -346,6 +347,7 @@
+               arsort($q['vsrc']); $src = implode(', ', array_map(fn($k, $n) => h($nm[$k] ?? $k) . ' ' . $n, array_keys($q['vsrc']), $q['vsrc']));
+               $fr .= '<a class="stat" href="admin.php?tab=creators&v=store#fund" title="Open the fundraisers" style="display:block;color:inherit;text-decoration:none"><span>🎒 Fundraiser sign-ups ›</span><b>' . number_format($q['signups']) . '</b><small style="display:block;opacity:.75;font-size:12px">'
+                 . number_format($q['ssrc']['eb'] ?? 0) . ' from the Emma & Bailey ad · ' . number_format($q['live']) . ' running · ' . number_format($q['visitors']) . ' sign-up page visitors' . ($src !== '' ? ' (' . $src . ')' : '') . '</small></a>'; }
++            if ($cid === 'doglovers' && is_file(__DIR__ . '/coloring-club.php')) { require_once __DIR__ . '/coloring-club.php'; $fr = club_tile() . $fr; }   // Coloring Club tile (2026-12-17)
+             return $fr . '<a class="stat" href="admin.php?tab=creators&v=storestats&c=' . h($cid) . '" title="Open this store\'s visitors" style="display:block;color:inherit;text-decoration:none"><span>Store visitors ›</span><b>' . number_format((int)($sv['visitors'] ?? 0)) . '</b><small style="display:block;opacity:.75;font-size:12px">all time (since Dec 2) · ' . number_format((int)($sv['views'] ?? 0)) . ' page views</small></a>'
+               . '<div class="stat"><span>Sales</span><b>' . $s['count'] . '</b><small style="display:block;opacity:.75;font-size:12px">' . $s['week'] . ' this week</small></div>'
+               . '<div class="stat"><span>Sales revenue</span><b>' . h(money($s['total'])) . '</b><small style="display:block;opacity:.75;font-size:12px">' . h(money($s['week_total'])) . ' this week</small></div>'; })()
