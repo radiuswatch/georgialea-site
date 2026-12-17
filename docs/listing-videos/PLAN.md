@@ -160,3 +160,6 @@ and elegant very high end".
 - Ending remade (Go 145, used 117.8): new confident voice lines + two new lip-synced closing clips, played at 1.1x
   (rest of the ad at 1.2x). **Lesson: the lip-sync model re-times the voice (slower, sometimes extra words), so
   never speed its clips past about 1.2x (sounds robotic). If a line is too slow, re-record it, don't speed it.**
+- First line reworded (Joseph, Go 75, used 66.8): "Agents, from starter homes to million-dollar estates, every listing
+  deserves more than still photos." New driveway clip at 1.1x; captions in Inter SemiBold 56 with a soft shadow
+  (scratchpad mkcap.py style). Final ad 38.1 s. Waiting for approval before it goes on the home page.
