@@ -191,3 +191,10 @@ Hero now says "From $29 per listing" (Joseph: "The price gets as low as $29").
   directly (cp_save's check compares through the text API and reports FAILED for binaries).
 - Test portal for the owner: a test member (test=true, Pro, 5 of 6 left) with one finished demo tour (kit files included, sample branding); sign in at My Tours with his
   email. Test members are left out of the admin's monthly revenue.
+
+## On the App Planet USA home page (2026-12-17)
+Joseph: "Put the Darius ad on the home page". appplanetusa.com/index.html (live only) has a "Home Tours" menu link and a
+`#home-tours` section after Website Design: the Darius ad (listing-video/sample/darius-ad.mp4 + .jpg poster) in a phone frame,
+"For Real Estate Agents / Every listing, in motion.", four points (phone + wide, music + Save to Photos, plan kit, from $29 ·
+single $69) and buttons Order a Home Tour (/listing-video/) and See a Finished Tour (?demo=1). Backup:
+site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update this section too.
