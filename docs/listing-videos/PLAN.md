@@ -44,6 +44,7 @@ Customers never see Higgsfield or any AI tool or model name, anywhere:
 - One 5 s clip at 720p: 5 credits (quoted today). 10 photos = about 50 credits per tour, plus redos.
 - Ken Burns fallback and assembly: free (done on our side).
 - The sample will give the real number including redos; set prices so each order clears cost with margin.
+- **Sample result (2026-12-17):** 8 photos, 8 clips, no redos needed = 40 credits for the clips. Assembly (titles, music, both sizes) is free. 40.3 s tour, wide 50 MB + phone 23 MB. Files checked: no tool names or encoder tags.
 
 ## Getting realtors (the part that is not passive)
 - The sample tour as an ad (no prices, no income claims, #ad).
