@@ -1,0 +1,18 @@
+[
+ {
+  "index": 100,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Bright, colorful children's book cover illustration in the same 3D animated style as the reference picture: the little girl Emma and her small fluffy dog Bailey exactly as in the reference (same face, hair and dog), Emma in a party outfit with a party hat and Bailey in a party hat, celebrating New Year's under fireworks. Around them in a joyful collage: the Moon with a little space capsule, a rocket, a soccer ball, a birthday cake with candles and stars-and-stripes bunting, a snowy mountain with a skier, a friendly running robot, the planet Mercury. Leave the top third as clear deep blue night sky with soft sparkles and no objects so a title can be added later. No text, no letters, no numbers, no logos anywhere. Vertical 3:4."
+  }
+ }
+]

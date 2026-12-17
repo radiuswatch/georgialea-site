@@ -33,7 +33,7 @@ full-wrap `cover.pdf` and `listing.txt` built the same day and uploaded to the G
 (`1Bg-kuEzB7GkN4JY8sFHMLvjyr6XIyEv9`), one subfolder per book. See `daily/RUNBOOK.md` step 9. For an older daily book whose
 files are gone, rebuild with `python3 daily/kdp_only.py NN dog <workdir>` (it needs the page art in `<workdir>/raw/`).
 Already in the folder: Cozy Paws, Dog Breed Mandalas, Golden Hearts, Puppy Playtime, Dogs Doing Human Things (zips),
-Kawaii Puppies, My First Puppies, Bible Adventures; Zentangle Dogs has its listing only (interior 10.3 MB, cover 9.8 MB are too big for the connector).
+Kawaii Puppies, My First Puppies, Bible Adventures, Amazing 2026; Zentangle Dogs has its listing only (interior 10.3 MB, cover 9.8 MB are too big for the connector).
 
 ### KDP ISBNs (free KDP ISBN, imprint Independently published)
 | Book | ISBN | Date |

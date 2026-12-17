@@ -1,0 +1,482 @@
+[
+ {
+  "index": 1,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma in a T-shirt and Bailey on a grassy hill at night wave up at a small space capsule flying around a big round Moon with craters, stars all around."
+  }
+ },
+ {
+  "index": 2,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Inside a cozy space capsule window view: the big cratered Moon close by and a small round Earth far away; Emma in a simple space suit with the helmet off floats happily, Bailey floats in a tiny space suit beside her."
+  }
+ },
+ {
+  "index": 3,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A space capsule floating on ocean waves under three big round parachutes lying on the water, a rescue boat nearby; Emma in a life vest waves from the boat and Bailey wears a little dog life vest."
+  }
+ },
+ {
+  "index": 4,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A big space telescope with a round mirror tube and flat solar panels floating in space among swirly spiral galaxies and stars; Emma and Bailey look at it through a small telescope on a balcony at night."
+  }
+ },
+ {
+  "index": 5,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma wearing special eclipse glasses looks up at the sky where a round dark Moon covers the Sun with a glowing ring of rays; Bailey sits beside her looking up; a small Spanish village with tile roofs below."
+  }
+ },
+ {
+  "index": 6,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A tall rocket lifting off from a launch pad with big puffy smoke clouds; Emma watches from a safe viewing area with binoculars and Bailey covers his ears with his paws."
+  }
+ },
+ {
+  "index": 7,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A friendly cartoon humanoid robot runner with simple round head jogging on a city race course with balloons and cheering cartoon people; Emma in running clothes and Bailey run happily beside it."
+  }
+ },
+ {
+  "index": 8,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A spacecraft with long solar panels circling the small cratered planet Mercury, a big sun at the edge of the page; Emma and Bailey ride along on a tiny pretend rocket waving."
+  }
+ },
+ {
+  "index": 9,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma skiing down a snowy slope in a ski suit, helmet and goggles, with Italian mountain peaks and a little church tower village below; Bailey bounds through the snow in a knit sweater."
+  }
+ },
+ {
+  "index": 10,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma ice skating gracefully on a frozen rink with mountains behind, Bailey sliding happily in a little bobsled with a scarf flying."
+  }
+ },
+ {
+  "index": 11,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma on a snowboard flying off a snowy jump in a puffy jacket and helmet, Bailey cheering from the snow with his ears flapping, pine trees and mountains."
+  }
+ },
+ {
+  "index": 12,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma in a plain soccer jersey and shorts kicking a soccer ball across a big stadium field, Bailey chasing the ball, a goal net and crowd stands behind."
+  }
+ },
+ {
+  "index": 13,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A happy crowd of cartoon kids and grown-ups in stadium seats waving many different plain flags (simple stripes and shapes) and scarves; Emma and Bailey in the front row, Bailey with a little scarf."
+  }
+ },
+ {
+  "index": 14,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma and two cartoon friends kick a soccer ball together in a park; in the background a big city skyline, a maple leaf tree and a cactus with a sombrero-shaped hat on a fence post; Bailey jumps for the ball."
+  }
+ },
+ {
+  "index": 15,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Confetti raining down on a soccer field; Emma holds up a big shiny generic trophy cup with Bailey on her shoulders, fireworks in the sky."
+  }
+ },
+ {
+  "index": 16,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma swinging a baseball bat at home plate in a plain uniform and cap, the ball flying, Bailey catching a ball in his mouth in the outfield, stadium lights."
+  }
+ },
+ {
+  "index": 17,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A ticker tape parade down a street between tall city buildings with paper confetti floating everywhere; Emma rides on a parade float spinning a basketball on her finger, Bailey with a basketball, cheering cartoon crowds."
+  }
+ },
+ {
+  "index": 18,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma serving a tennis ball on a tennis court with a net, a small Eiffel-tower-like tower far in the background, Bailey holding a tennis ball in his mouth."
+  }
+ },
+ {
+  "index": 19,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma in a plain racing suit and helmet driving a small cartoon race car past a waving checkered flag, Bailey in goggles in a sidecar, race track curves."
+  }
+ },
+ {
+  "index": 20,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Big fireworks bursting over a small town with a town hall, flags on houses, Emma holding a sparkly star wand and Bailey in a little bandana watching from a blanket."
+  }
+ },
+ {
+  "index": 21,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A giant layered birthday cake covered in many small candles with stars and stripes decorations; Emma blowing at the candles and Bailey in a party hat beside her, balloons."
+  }
+ },
+ {
+  "index": 22,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A marching band of cartoon kids with drums, trumpets and tubas marching down a street; Emma leads with a baton and Bailey marches proudly with a tiny drum."
+  }
+ },
+ {
+  "index": 23,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A family picnic on a checkered blanket in a park with sandwiches, watermelon slices and lemonade, a big tree; Emma plays catch and Bailey jumps for a flying disc."
+  }
+ },
+ {
+  "index": 24,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma in a sun hat drinking water from a bottle under a shady tree, running through a lawn sprinkler arc, Bailey splashing in a small kiddie pool."
+  }
+ },
+ {
+  "index": 25,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma with gardening gloves planting a small tree seedling with a shovel and watering can on a hillside with rows of little new trees, Bailey digging happily beside her, birds flying."
+  }
+ },
+ {
+  "index": 26,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A circle of six happy cartoon kids from around the world holding hands around a big globe, Emma among them and Bailey sitting in front wagging."
+  }
+ },
+ {
+  "index": 27,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma at a desk with a laptop and a small friendly cartoon robot helper pointing at a drawing of a dog on the screen, books and crayons on the desk, Bailey asleep under the desk."
+  }
+ },
+ {
+  "index": 28,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma and Bailey sitting on a rug looking at a big open scrapbook full of drawings: a rocket, a moon, a soccer ball, a birthday cake, fireworks and a snowflake; pencils and stickers around."
+  }
+ },
+ {
+  "index": 29,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: A big round clock about to strike midnight, fireworks out the window, Emma in party clothes with a noisemaker and Bailey with a party hat, streamers and balloons."
+  }
+ },
+ {
+  "index": 30,
+  "params": {
+   "model": "gpt_image_2_6",
+   "aspect_ratio": "3:4",
+   "quality": "high",
+   "use_case": "illustration",
+   "medias": [
+    {
+     "value": "a2b3646d-cc84-4657-8706-e22c3d91ee4c",
+     "role": "image"
+    }
+   ],
+   "prompt": "Black and white coloring book page for kids, clean bold uniform black outlines on pure white, no shading, no gray, no fill, no hatching, large simple shapes kids can color, whole scene framed with white margin, portrait page. Include the little girl Emma and her small fluffy dog Bailey exactly as in the reference picture (same face, hair and dog), drawn as line art. Joyful, kind, kid-friendly. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people; astronauts and athletes have plain suits with no names, flags on patches only as plain shapes. No text, no letters, no words, no numbers, no logos, no brand or team symbols. Scene: Emma and Bailey waving under a big banner shape (blank, no letters) with stars and confetti, a rising sun over hills behind them, flowers growing."
+  }
+ }
+]
