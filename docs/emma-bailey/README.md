@@ -1180,3 +1180,12 @@ Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of
 - Playlist + first home section "Free Christmas Book + Fundraisers": blocked on 2026-12-17 05:15Z by Upload-Post's shared YouTube
   management quota (`youtube_shared_budget_exhausted`, resets 08:00Z, midnight Pacific). Reminder set for 08:12Z to create it.
 - Note: the posting agent's cron runs hourly at :17, not every 5 minutes.
+- 2026-12-17 08:12Z: the 00:18 ET fundraiser upload had failed: "YouTube's daily upload limit for Upload-Post's Google Cloud project
+  has been reached" (Upload-Post's shared quota, resets 08:00Z). Same error hit three Dog Lovers YouTube posts on the evening of Dec 16:
+  12 Days Day 3 (a1b93146be), 9c73efabc9, 9e0ad40bc0. All four re-approved for 03:15-03:27 ET and sent (backup
+  site-backups/creators-2026-12-17-before-yt-retry.json). Posted: fundraiser https://www.youtube.com/watch?v=37RDWeCAEPU,
+  Day 3 https://www.youtube.com/watch?v=pK20UTr_tvM (auto-added to the 12 Days playlist), safety tip https://www.youtube.com/watch?v=Gm7lVVN9paQ.
+- Playlist "Free Christmas Book + Fundraisers" `PLanecARgquhs` (https://www.youtube.com/playlist?list=PLanecARgquhs), public, made the
+  FIRST home section (singlePlaylist, position 0; the others: Trailer & Episodes, Page of the Day, Safety Tips, Recent uploads).
+  Holds the fundraiser ad and the free book ad. **After Dec 25** (BAILEYXMAS ends): remove the free book video or the section.
+- Risk: evening YouTube posts can fail when Upload-Post's shared daily quota runs out; check for "daily upload limit" problems each morning.
