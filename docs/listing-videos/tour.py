@@ -11,6 +11,8 @@
 #   <slug>-tour-listed.mp4  phone, about 15 s: JUST LISTED opener, 3 rooms, the agent's branded end card
 #   <slug>-tour-open.mp4    phone, OPEN HOUSE ("open_house": "Sat 1-4 PM" in order.json, else "Contact me for showing times")
 #   <slug>-tour-sold.mp4    phone, JUST SOLD
+#   Each of the three carries its own hanging yard sign (Just Listed gold / Open House green / Sold red, with a rider: "Listed by",
+#   the showing time, "Sold by") on the opener and on every room, and uses different rooms (first three / middle three / outside + last two).
 # and the main phone + wide tours get the headshot (closing card) and logo (opening and closing cards).
 # The QR code is made by qr.py (needs segno, which this sandbox can't install): python3 qr.py order.json
 # Upload names in the order folder: tour-phone/wide/mls/listed/open/sold.mp4 and qr.png (the site waits for all of them).
@@ -66,7 +68,7 @@ def card(w, h, lines, path, bg=NAVY, head=None, logo=None):
     im.save(path)
 
 
-def label(w, h, text, path, phone=False):
+def label(w, h, text, path, phone=False, kind=None):
     """Transparent overlay with the room name (lower left, or centered under the video on phone)."""
     im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     ft = F(FB, 58 if phone else 50); tw = d.textlength(text, font=ft)
@@ -81,6 +83,11 @@ def label(w, h, text, path, phone=False):
         d.text(((w - aw) / 2, 300), a, font=f2, fill=(255, 255, 255, 255))
         f3 = F(FR, 44); b = f"{O['price']}  |  {O['facts']}"; bw = d.textlength(b, font=f3)
         d.text(((w - bw) / 2, 380), b, font=f3, fill=GOLD + (255,))
+        if kind:   # the stage sign hangs above the address band; Sold drops the price
+            if kind == 'sold':
+                d.rectangle((0, 370, w, 449), fill=(16, 28, 52, 215)); b = O['facts']; bw = d.textlength(b, font=f3)
+                d.text(((w - bw) / 2, 380), b, font=f3, fill=GOLD + (255,))
+            sign(im, kind, w / 2, 24, 560)
     im.save(path)
 
 
@@ -103,6 +110,35 @@ def watermark(w, h, path):
 def phone_like(w, h): return h > w
 
 
+# Joseph 2026-12-17: "Each stage should have a sign that shows what it's for" - a yard sign stays on screen through the whole clip.
+SIGN = {'listed': ('JUST LISTED', GOLD, NAVY), 'open': ('OPEN HOUSE', (28, 112, 72), (255, 255, 255)), 'sold': ('SOLD', (180, 28, 38), (255, 255, 255))}
+
+
+def sign(im, kind, cx, y, sw=620):
+    """Hanging real-estate yard sign: arm, two chains, the coloured panel and a white rider (agent / showing time)."""
+    d = ImageDraw.Draw(im); k = sw / 620; txt, bg, fg = SIGN[kind]; a = O['agent']['name']
+    rider = {'listed': 'Listed by ' + a, 'open': O.get('open_house') or 'Call for showing times', 'sold': 'Sold by ' + a}[kind]
+    cream, ink = (246, 241, 230, 255), (16, 28, 52, 255)
+    x0, x1 = cx - sw / 2, cx + sw / 2
+    d.rounded_rectangle((x0 - 40 * k, y, x1 + 40 * k, y + 14 * k), radius=int(6 * k), fill=cream)          # arm
+    for xx in (x0 + 70 * k, x1 - 70 * k):                                                                   # chains
+        for i in range(3): d.ellipse((xx - 5 * k, y + (16 + i * 7) * k, xx + 5 * k, y + (24 + i * 7) * k), outline=cream, width=max(2, int(3 * k)))
+    py = y + 38 * k; ph = 132 * k
+    d.rounded_rectangle((x0, py, x1, py + ph), radius=int(12 * k), fill=cream)
+    d.rounded_rectangle((x0 + 8 * k, py + 8 * k, x1 - 8 * k, py + ph - 8 * k), radius=int(8 * k), fill=bg + (255,))
+    ft = F(FB, int(84 * k))
+    while d.textlength(txt, font=ft) > sw * .86: ft = F(FB, ft.size - 4)
+    d.text((cx - d.textlength(txt, font=ft) / 2, py + (ph - ft.size * 1.2) / 2), txt, font=ft, fill=fg + (255,))
+    ry = py + ph + 8 * k; rh = 58 * k
+    for xx in (x0 + 70 * k, x1 - 70 * k): d.line((xx, py + ph, xx, ry), fill=cream, width=max(2, int(3 * k)))
+    fr = F(FB, int(34 * k))
+    while d.textlength(rider, font=fr) > sw * .8: fr = F(FB, fr.size - 2)
+    rw = max(d.textlength(rider, font=fr) + 60 * k, sw * .6)
+    d.rounded_rectangle((cx - rw / 2, ry, cx + rw / 2, ry + rh), radius=int(8 * k), fill=cream)
+    d.text((cx - d.textlength(rider, font=fr) / 2, ry + (rh - fr.size * 1.2) / 2), rider, font=fr, fill=ink)
+    return ry + rh
+
+
 SOCIAL = {'listed': ('JUST LISTED', None), 'open': ('OPEN HOUSE', 'open_house'), 'sold': ('JUST SOLD', None)}
 
 
@@ -120,6 +156,8 @@ def build(w, h, phone, variant='main'):
                     (O['address'], FB, 86 if not phone else 92, W), (O['city'], FR, 48, G),
                     (O['price'], FB, 72, GOLD), (O['facts'], FR, 44, W)]
     card(w, h, lines_in, f'{T}/in-{tag}.png', logo=None if mls else LOGO)
+    if soc:   # the big sign on the opening card too
+        im = Image.open(f'{T}/in-{tag}.png').convert('RGBA'); sign(im, variant, w / 2, 150, 760); im.convert('RGB').save(f'{T}/in-{tag}.png')
     a = O['agent']
     if mls:   # MLS rules: no agent, brokerage, logo or company name
         card(w, h, [('Thank you for watching', FR, 46, G), (O['address'], FB, 80, W), (O['city'], FR, 48, G),
@@ -130,10 +168,11 @@ def build(w, h, phone, variant='main'):
                     ('Video tour by App Planet USA', FR, 32, (170, 180, 205)),
                     ('Motion is computer-generated from listing photos', FR, 26, L)], f'{T}/out-{tag}.png', head=HEAD, logo=LOGO)
     clips = list(enumerate(O['clips']))
-    if soc:   # three rooms: the opening shot, one from the middle, the last
-        n = len(clips); clips = [clips[i] for i in sorted({0, n // 2, n - 1})]
+    if soc:   # three different rooms per stage so the clips don't look alike
+        n = len(clips); pick = {'listed': [0, 1, 2], 'open': [n // 2 - 1, n // 2, n // 2 + 1], 'sold': [0, n - 2, n - 1]}[variant]
+        clips = [clips[i] for i in sorted({min(max(i, 0), n - 1) for i in pick})]
     for k, (src, room) in clips:
-        label(w, h, room, f'{T}/lab{k}-{tag}.png', phone)
+        label(w, h, room, f'{T}/lab{k}-{tag}.png', phone, variant if soc else None)
         out = f'{T}/s{k}-{tag}.mp4'
         if phone:   # blurred fill behind the wide clip, room label + address band over it
             vf = (f"[0:v]trim=0:{CLIP},setpts=PTS-STARTPTS,scale=1080:-2,split[a][b];"
