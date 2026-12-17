@@ -141,3 +141,4 @@ and elegant very high end".
 - Earlier the same day: $79.99 / $49.99; before that $99 / $49.
 - Backup: site-backups/listing-video.php.2026-12-17-before-price-6999. Checked live on a phone: no old prices left.
 - Same day, whole dollars (Joseph: "use regular numbers"): $69 one (`LV_ONE = 6900`), $39 each for 3+ (`LV_EACH = 3900`; 3 = $117). Backup listing-video.php.2026-12-17-before-price-6900.
+- Same day: all numbers on the tour pages use regular full-height digits (CSS `font-variant-numeric:lining-nums`; the serif font defaults to old-style digits). Backup listing-video.php.2026-12-17-before-lining-nums.
