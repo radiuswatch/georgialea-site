@@ -1189,3 +1189,17 @@ Aunt Eva video: first pass missed this (Emma wish, Cleo wish, dance 1/3/4 out of
   FIRST home section (singlePlaylist, position 0; the others: Trailer & Episodes, Page of the Day, Safety Tips, Recent uploads).
   Holds the fundraiser ad and the free book ad. **After Dec 25** (BAILEYXMAS ends): remove the free book video or the section.
 - Risk: evening YouTube posts can fail when Upload-Post's shared daily quota runs out; check for "daily upload limit" problems each morning.
+
+## Talking Emma Safety Tips (Joseph 2026-12-17: "Make two a week 720p let's start now")
+Emma on camera telling kids the tip, mouth synced to her real voice. Twice a week, 720p. Words approved first, then "Go N".
+- **Recipe:** (1) seed_audio line from Emma's sample 59ad5db9 ("Speak in the voice of @Audio 1: a happy, warm American little
+  girl…"); check words with whisper medium, trim leading silence (take 1 had 5.4 s), mp3. (2) gpt_image_2_6 9:16 start picture
+  with ref a2b3646d, Emma front medium close, mouth closed, Bailey beside her. (3) **Higgsfield Intone** 720p 9:16,
+  character_images = that picture, audio_references = the line; prompt = one continuous medium shot + Bailey's action.
+  (4) Mouth strips at word and pause times (open on words, closed in pauses), scale to 1080x1920, loudnorm -16.
+- **Cost:** Intone is priced by the line's length: 13.5 s line = 112, 14 s = 119 credits (about 8 per second of speech).
+  Keep lines to about 25 words (about 10 s) for about 100 credits a tip.
+- **First two (Go 205 + Go 42):** dog tip (Bailey sniffs Emma's hand, back pat; job 1716dda5, Higgsfield media dce247e6) and
+  frozen pond (Bailey steps toward the ice, Emma's mitten up, he sits; job b9edf741, media 2c8ebefc). Lip sync checked.
+  Portal media 4e1a5f2fbb / a3cbd673c8. Posted Dec 17 10:15 / 10:45 ET on fb + tt/ig; YouTube Dec 18 08:30 / 09:00 ET (Dec 17
+  already had 9 YouTube posts), made for kids, Safety Tips playlist. Captions have no AI label line; ai_label + yt_no_ai set.
