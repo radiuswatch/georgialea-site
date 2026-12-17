@@ -142,3 +142,8 @@ and elegant very high end".
 - Backup: site-backups/listing-video.php.2026-12-17-before-price-6999. Checked live on a phone: no old prices left.
 - Same day, whole dollars (Joseph: "use regular numbers"): $69 one (`LV_ONE = 6900`), $39 each for 3+ (`LV_EACH = 3900`; 3 = $117). Backup listing-video.php.2026-12-17-before-price-6900.
 - Same day: all numbers on the tour pages use regular full-height digits (CSS `font-variant-numeric:lining-nums`; the serif font defaults to old-style digits). Backup listing-video.php.2026-12-17-before-lining-nums.
+
+## Low-credit alert (Joseph, 2026-12-17)
+- Scheduled task "Tour credits low alert" (trig_011YRLomcmDgLfN5TbrBF9wD), daily 12:47 PM ET, runs in the main session.
+- Checks the credit balance; under 300 credits (about 5 tours at ~60 credits each) it emails Joseph and says so in chat.
+- It runs in the main session because new sessions can't carry the credit and email connectors. If that session ends, recreate it.
