@@ -86,3 +86,21 @@ and elegant very high end".
   music (about 8.72 credits per 60 s track).
 - Still to do: generate + upload the 30 tracks; tour.py options for `style=full`, `music=none/own/<key>`; the hourly
   builder task (runbook like personalized-auto); admin tile; then remove noindex and link it.
+
+## 2026-12-17 (later): music library, demo, approvals
+- **Music library (Go 262, credits 1657.20 → 1395.60):** 30 of our own 60 s instrumental tracks, 3 in each of the 10 categories,
+  at `public_html/appplanetusa/listing-video/music/<key>.mp3` (keys as in LV_MUSIC). Checked: all different, no singing or words,
+  loudness-matched (-16 LUFS), file tags stripped. We own these outright, so they can go in any number of tours (the library tracks
+  we used before could not). A track only shows on the form when its file is on the server.
+- **Demo for agents:** `/listing-video/?demo=1` shows the exact private delivery page an agent gets, with the sample tour and
+  download buttons. Linked from the landing page ("See a finished tour" in the hero, "See a finished delivery" under the sample).
+  The sample tours now use our own track "New Chapter" (piano-2).
+- **Approvals (Joseph: "I would like to get a notification to approve the finished tours I should be able to turn this on and off
+  in my admin portal tab named Home Tours"):** new admin tab **Home Tours** (admin.php?tab=homes, badge = tours waiting).
+  - With approvals ON (the default) a finished tour goes to status `review`, Joseph gets an "Approve: video tour of …" email,
+    and the agent sees "final quality check" on their page. In the tab he watches both versions and presses **Approve and send
+    to agent**, or **Send back for a redo** with a note (the files are kept as `rejected-<time>-*.mp4`, status goes back to `paid`).
+  - With approvals OFF, finished tours are emailed to the agent automatically (the old way).
+  - Switch stored in listing-videos.json `settings.approve`. Code: lv_tick / lv_deliver / lv_admin_post / lv_admin_view in
+    portal/listing-video.php; admin.php (lv_ actions, tab, `play` route for staff-only video streaming); lib.php admin_tabs.
+  - Backups: site-backups/{listing-video,admin,lib}.php.2026-12-17-before-home-tours.
