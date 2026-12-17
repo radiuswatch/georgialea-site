@@ -6,6 +6,14 @@
 # watermark (trial codes, Joseph 2026-12-17): "SAMPLE · NOT FOR USE" fades in and out across the whole video, again and again,
 # so a free trial can't be used for real.
 # Brand rule (Joseph 2026-12-17): output shows App Planet USA only; all file metadata is stripped (no tool/model/encoder tags).
+# Member kit (monthly plans, 2026-12-17): with "kit": true, plus optional "headshot" / "logo" image paths, this also makes
+#   <slug>-tour-mls.mp4     wide, unbranded (no agent, brokerage, logo or company name) for listing sites
+#   <slug>-tour-listed.mp4  phone, about 15 s: JUST LISTED opener, 3 rooms, the agent's branded end card
+#   <slug>-tour-open.mp4    phone, OPEN HOUSE ("open_house": "Sat 1-4 PM" in order.json, else "Contact me for showing times")
+#   <slug>-tour-sold.mp4    phone, JUST SOLD
+# and the main phone + wide tours get the headshot (closing card) and logo (opening and closing cards).
+# The QR code is made by qr.py (needs segno, which this sandbox can't install): python3 qr.py order.json
+# Upload names in the order folder: tour-phone/wide/mls/listed/open/sold.mp4 and qr.png (the site waits for all of them).
 import json, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
@@ -21,15 +29,40 @@ XF = 0.5            # crossfade
 def run(*a): subprocess.run(a, check=True, capture_output=True)
 
 
-def card(w, h, lines, path, bg=NAVY):
-    """Full-frame title card: lines = [(text, font, size, color)]."""
+KIT = bool(O.get('kit'))
+HEAD = O.get('headshot') if KIT and O.get('headshot') and os.path.isfile(O['headshot']) else None
+LOGO = O.get('logo') if KIT and O.get('logo') and os.path.isfile(O['logo']) else None
+
+
+def head_img(im, path, size, cx, y):
+    """Round headshot with a gold ring; returns the bottom y."""
+    src = Image.open(path).convert('RGB'); s = min(src.size)
+    src = src.crop(((src.width - s) // 2, max(0, (src.height - s) // 4), (src.width - s) // 2 + s, max(0, (src.height - s) // 4) + s)).resize((size, size), Image.LANCZOS)
+    m = Image.new('L', (size, size), 0); ImageDraw.Draw(m).ellipse((0, 0, size - 1, size - 1), fill=255)
+    ImageDraw.Draw(im).ellipse((cx - size / 2 - 7, y - 7, cx + size / 2 + 7, y + size + 7), fill=GOLD)
+    im.paste(src, (int(cx - size / 2), int(y)), m); return y + size
+
+
+def logo_img(im, path, maxw, maxh, cx, y):
+    """Logo on a small white plate (logos arrive as JPG on white); returns the bottom y."""
+    src = Image.open(path).convert('RGBA'); bg = Image.new('RGBA', src.size, (255, 255, 255, 255)); bg.alpha_composite(src); src = bg.convert('RGB')
+    sc = min(maxw / src.width, maxh / src.height); src = src.resize((max(1, int(src.width * sc)), max(1, int(src.height * sc))), Image.LANCZOS)
+    p = 18; ImageDraw.Draw(im).rounded_rectangle((cx - src.width / 2 - p, y - p, cx + src.width / 2 + p, y + src.height + p), radius=14, fill=(255, 255, 255))
+    im.paste(src, (int(cx - src.width / 2), int(y))); return y + src.height + p
+
+
+def card(w, h, lines, path, bg=NAVY, head=None, logo=None):
+    """Full-frame title card: lines = [(text, font, size, color)]; optional round headshot above, logo below."""
     im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im)
-    total = sum(s * 1.35 for _, _, s, _ in lines); y = (h - total) / 2
+    hs = int(min(w, h) * .24); lh = int(min(w, h) * .10)
+    total = sum(s * 1.35 for _, _, s, _ in lines) + (hs + 44 if head else 0) + (lh + 70 if logo else 0); y = (h - total) / 2
+    if head: y = head_img(im, head, hs, w / 2, y) + 44
     for t, f, s, c in lines:
         ft = F(f, s)
         while d.textlength(t, font=ft) > w * .88: ft = F(f, ft.size - 4)
         d.text(((w - d.textlength(t, font=ft)) / 2, y), t, font=ft, fill=c); y += s * 1.35
     d.rectangle((w / 2 - 90, y + 10, w / 2 + 90, y + 16), fill=GOLD)
+    if logo: logo_img(im, logo, min(w, h) * .34, lh, w / 2, y + 60)
     im.save(path)
 
 
@@ -70,18 +103,36 @@ def watermark(w, h, path):
 def phone_like(w, h): return h > w
 
 
-def build(w, h, phone):
-    tag = 'phone' if phone else 'wide'; parts = []
-    lines_in = [(('SAMPLE TOUR' if O.get('sample') else 'NOW SHOWING'), FB, 40 if not phone else 52, GOLD),
-                (O['address'], FB, 86 if not phone else 92, (255, 255, 255)), (O['city'], FR, 48, (220, 226, 240)),
-                (O['price'], FB, 72, GOLD), (O['facts'], FR, 44, (255, 255, 255))]
-    card(w, h, lines_in, f'{T}/in-{tag}.png')
+SOCIAL = {'listed': ('JUST LISTED', None), 'open': ('OPEN HOUSE', 'open_house'), 'sold': ('JUST SOLD', None)}
+
+
+def build(w, h, phone, variant='main'):
+    """variant: 'main' (phone / wide tour), 'mls' (wide, unbranded) or a SOCIAL key (phone, about 15 s)."""
+    tag = variant if variant != 'main' else ('phone' if phone else 'wide'); parts = []
+    mls, soc = variant == 'mls', SOCIAL.get(variant)
+    W, G, L = (255, 255, 255), (220, 226, 240), (140, 150, 175)
+    if soc:
+        extra = [(O.get('open_house') or 'Contact me for showing times', FB, 54, W)] if variant == 'open' else []
+        lines_in = [(soc[0], FB, 120, GOLD)] + extra + [(O['address'], FB, 86, W), (O['city'], FR, 48, G)] + \
+                   ([(O['facts'], FR, 44, W)] if variant == 'sold' else [(O['price'], FB, 72, GOLD), (O['facts'], FR, 44, W)])
+    else:
+        lines_in = [(('SAMPLE TOUR' if O.get('sample') else 'NOW SHOWING'), FB, 40 if not phone else 52, GOLD),
+                    (O['address'], FB, 86 if not phone else 92, W), (O['city'], FR, 48, G),
+                    (O['price'], FB, 72, GOLD), (O['facts'], FR, 44, W)]
+    card(w, h, lines_in, f'{T}/in-{tag}.png', logo=None if mls else LOGO)
     a = O['agent']
-    card(w, h, [('Schedule a private showing', FR, 46, (220, 226, 240)), (a['name'], FB, 84, (255, 255, 255)),
-                (a['brokerage'], FR, 50, (220, 226, 240)), (a['phone'], FB, 72, GOLD),
-                ('Video tour by App Planet USA', FR, 32, (170, 180, 205)),
-                ('Motion is computer-generated from listing photos', FR, 26, (140, 150, 175))], f'{T}/out-{tag}.png')
-    for k, (src, room) in enumerate(O['clips']):
+    if mls:   # MLS rules: no agent, brokerage, logo or company name
+        card(w, h, [('Thank you for watching', FR, 46, G), (O['address'], FB, 80, W), (O['city'], FR, 48, G),
+                    ('Motion is computer-generated from listing photos', FR, 26, L)], f'{T}/out-{tag}.png')
+    else:
+        card(w, h, [('Schedule a private showing', FR, 46, G), (a['name'], FB, 84, W),
+                    (a['brokerage'], FR, 50, G), (a['phone'], FB, 72, GOLD),
+                    ('Video tour by App Planet USA', FR, 32, (170, 180, 205)),
+                    ('Motion is computer-generated from listing photos', FR, 26, L)], f'{T}/out-{tag}.png', head=HEAD, logo=LOGO)
+    clips = list(enumerate(O['clips']))
+    if soc:   # three rooms: the opening shot, one from the middle, the last
+        n = len(clips); clips = [clips[i] for i in sorted({0, n // 2, n - 1})]
+    for k, (src, room) in clips:
         label(w, h, room, f'{T}/lab{k}-{tag}.png', phone)
         out = f'{T}/s{k}-{tag}.mp4'
         if phone:   # blurred fill behind the wide clip, room label + address band over it
@@ -93,11 +144,12 @@ def build(w, h, phone):
         run('ffmpeg', '-y', '-v', 'error', '-i', src, '-i', f'{T}/lab{k}-{tag}.png', '-filter_complex', vf, '-an',
             '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', out)
         parts.append(out)
-    for nm, dur in (('in', 3.5), ('out', 4.5)):
+    DIN = 3.0 if soc else 3.5
+    for nm, dur in (('in', DIN), ('out', 4.5)):
         run('ffmpeg', '-y', '-v', 'error', '-loop', '1', '-t', str(dur), '-i', f'{T}/{nm}-{tag}.png', '-vf', 'fps=30,format=yuv420p',
             '-c:v', 'libx264', '-crf', '18', f'{T}/{nm}-{tag}.mp4')
     seq = [f'{T}/in-{tag}.mp4'] + parts + [f'{T}/out-{tag}.mp4']
-    durs = [3.5] + [CLIP] * len(parts) + [4.5]
+    durs = [DIN] + [CLIP] * len(parts) + [4.5]
     # crossfade chain
     fc, prev, off = [], '0:v', 0
     for i in range(1, len(seq)):
@@ -134,3 +186,6 @@ def build(w, h, phone):
 
 build(1920, 1080, False)
 build(1080, 1920, True)
+if KIT:
+    build(1920, 1080, False, 'mls')
+    for v in SOCIAL: build(1080, 1920, True, v)
