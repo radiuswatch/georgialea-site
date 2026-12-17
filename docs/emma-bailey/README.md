@@ -1203,3 +1203,7 @@ Emma on camera telling kids the tip, mouth synced to her real voice. Twice a wee
   frozen pond (Bailey steps toward the ice, Emma's mitten up, he sits; job b9edf741, media 2c8ebefc). Lip sync checked.
   Portal media 4e1a5f2fbb / a3cbd673c8. Posted Dec 17 10:15 / 10:45 ET on fb + tt/ig; YouTube Dec 18 08:30 / 09:00 ET (Dec 17
   already had 9 YouTube posts), made for kids, Safety Tips playlist. Captions have no AI label line; ai_label + yt_no_ai set.
+- 2026-12-17 (Joseph: "Not now post both on YouTube and all platforms ASAP"): YouTube posts moved with `move_to` to today,
+  dog bff50de8eb 11:30 ET, ice bea849f085 11:45 ET. To stay under YouTube's daily limit, Day 4 ff665965a1 and the Bible ad
+  39bc8ecfac moved from Dec 17 20:30 to Dec 18 08:30 / 09:00. Ice posted 10:45 ET on Facebook, Instagram and TikTok.
+  Backup site-backups/creators.json-2026-12-17-before-tips-yt-now.json.
