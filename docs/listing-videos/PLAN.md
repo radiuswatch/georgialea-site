@@ -147,3 +147,13 @@ and elegant very high end".
 - Scheduled task "Tour credits low alert" (trig_011YRLomcmDgLfN5TbrBF9wD), daily 12:47 PM ET, runs in the main session.
 - Checks the credit balance; under 300 credits (about 5 tours at ~60 credits each) it emails Joseph and says so in chat.
 - It runs in the main session because new sessions can't carry the credit and email connectors. If that session ends, recreate it.
+
+## Darius listing-tour ad (2026-12-17, waiting for Joseph's approval)
+- 44.8 s, 9:16. Darius (AI spokesperson, blue suit) in front of a luxury home → walks in with an iPad → real recording
+  of our order form on an iPad (no order placed) → sample tour on the TV → "To all agents, it's just that simple.
+  Let's get your listing in motion." → end card (appplanetusa.com/listing-video, from $39).
+- Voice: Darius's voice from his App Planet card ad. Talking clips are lip-synced; checked with
+  `tools/video-qa/lipsync_check.py` and a whisper transcript of the finished ad.
+- Caught in QA: the first talking clip repeated "dollar listing, more than still photos" after the line ended. Cut it.
+  **Rule: always transcribe each talking clip on its own; a clip can add words after the script ends.**
+- After approval: add it to the listing-video home page.
