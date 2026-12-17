@@ -122,3 +122,6 @@ and elegant very high end".
   passed). Fixed tour.py (final encode forces `-pix_fmt yuv420p -profile:v high -level:v 4.1`), re-encoded hero.mp4 and both
   sample tours the same way, and added `?v=2` to their links so devices drop cached copies.
   **Rule: every video we deliver must be High profile, yuv420p. Check with ffprobe before upload; desktop Chrome is not proof.**
+- **Price change (Joseph, 2026-12-17: "Update the price to $79.99 for one and $49.99 3 or more"):** LV_ONE 7999, LV_EACH 4999.
+  Landing hero "From $49.99 per listing", price cards, order form total (3 tours = $149.97) and Stripe checkout all read these.
+  Earlier prices were $99 / $49. Backup: listing-video.php.2026-12-17-before-price-7999.
