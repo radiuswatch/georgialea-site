@@ -42,3 +42,9 @@ Kawaii Puppies, My First Puppies, Bible Adventures; Zentangle Dogs has its listi
 | Kawaii Puppies | 9798152867879 | 2026-12-15 |
 
 KDP series rule (2026-12-15): the "emma & bailey" series holds only books starring Emma and Bailey (Magic Book, Bible Adventures). Dog Lovers books such as Kawaii Puppies stay out of it. KDP limits new paperback titles per week; the limit resets Sunday 00:00 UTC (Saturday 7 PM ET).
+
+### Creator links page: newest book only (Joseph 2026-12-17)
+portal/creator-shop.php (live only): the "My store" list of up to 4 books plus "New from ..." line was replaced by one
+card, "My newest book" (newest by release date, pins ignored), with a big cover and "See all N books in my store ›".
+Tapping it opens /<creator>/store/?src=links. Applies to every creator's links page. Backup:
+site-backups/creator-shop.php-2026-12-17-before-newest-book.php
