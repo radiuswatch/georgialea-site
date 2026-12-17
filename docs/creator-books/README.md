@@ -49,3 +49,9 @@ one card per other creator, their newest book (posters only if they have no book
 /<creator>/store/?src=<this store>; button "Visit store ›". The store's own books are unchanged. Applies to every store.
 Dog Lovers store: about 25 cards became 5. The links page (/doglovers/) was briefly changed to "newest book only" and
 put back the same day. Backup: site-backups/creator-store.php-2026-12-17-before-newest-per-creator.php
+
+### Dog Lovers store follow buttons (Joseph 2026-12-17)
+"Add the buttons for the other social media on the dog store I only see Facebook" -> `ST_SOCIAL['doglovers']` in live
+portal/creator-store.php now has Facebook, Instagram (@mydoglovers220), TikTok (@dog.lovers476) and YouTube (@Coloryourdog,
+new red 'yt' look). "Make them uniform in size" -> every follow button is 158px wide, centered (2 per row on a phone, no
+sideways scroll). Backups: site-backups/creator-store.php-2026-12-17-before-dog-social.php and -before-uniform-buttons.php.
