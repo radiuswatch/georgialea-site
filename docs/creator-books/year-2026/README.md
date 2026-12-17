@@ -14,4 +14,4 @@ Joseph 2026-12-17: "Let's do a special edition 2027 new years coloring book high
 - KDP: `pdfimages -png out/digital.pdf out/pg/p`, cover.jpg from p-000, then `python3 kdp.py && node kdp-render.cjs`
   -> interior.pdf (68 pages, 8.5 x 11, no bleed) and cover.pdf (wrap 17.4031 x 11.25 in, spine 0.1531 in, no spine text).
   Listing: `kdp-listing.txt` (series Emma & Bailey book 3, $9.99 suggested). Uploaded to Drive "KDP Ready Books" / "Emma & Bailey's Amazing 2026".
-- Store listing in the Dog Lovers store: waiting on Joseph's price.
+- In the Dog Lovers store since 2026-12-17 (Joseph "$9.99"): item year2026, $9.99, library #349 (media 60d68d7c0c), via `weekly/release.py upload year-2026/store.json`; previews: cover, title page, Moon (p1), robot run (p7), eclipse (p5). Checked live on the phone view. When the paperback is live: add its Amazon link to item year2026.
