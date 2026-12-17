@@ -60,3 +60,29 @@ Customers never see Higgsfield or any AI tool or model name, anywhere:
 ## Sample (Joseph approved making one)
 Demo home (fictional, made for the sample, not a real listing), 8 rooms, phone + wide versions, built exactly the way
 orders will be built, branded App Planet USA only.
+
+## Order page (built 2026-12-17)
+Joseph: "Build the page allow the agent to choose the music file and choose if they want the shadow version", prices
+"$99 three listings or more $49 each", "Make the sounds library expansive in categories", "Make this landing page beautiful
+and elegant very high end".
+- Live (not linked anywhere, `noindex` until the builder runs on its own): https://appplanetusa.com/listing-video/
+  Server files (App Planet USA is live-only, not in this repo): `portal/listing-video.php` (page, checkout, orders, delivery),
+  `listing-video/index.php`, `listing-video/sample/` (hero loop, posters, the two sample tours), `listing-video/music/<key>.mp3`.
+  Hooks: `stripe-events.php` (client_reference_id `LVT-<order>`), `creator-shop.php` cs_sweep → `lv_tick()`.
+  Backups: site-backups/stripe-events.php.2026-12-17-before-listing-video, creator-shop.php.2026-12-17-before-listing-video.
+- Own design (not the store look): navy / ivory / gold, Cormorant Garamond + Manrope, hero video loop, sample phone + wide,
+  steps, features, pricing cards, order form, FAQ. Checked on iPhone 13 and desktop; no tool names anywhere in the page.
+- Form: 1 tour $99 or a pack of 3-20 at $49 each (first listing now, the rest from a private pack page, no new payment);
+  6-12 photos in tour order with optional room names; listing facts; music from the library by category (play buttons),
+  the agent's own file (rights checkbox) or none; phone style `blur` ("Blurred edges", the shadow version) or `full`
+  (full screen, sides cropped); agent name/phone/brokerage; photo-rights and computer-generated-motion checkboxes.
+- Stripe: one-time payment, tax code txcd_10302000 (required by Managed Payments, same as our other digital products).
+- Data: portal-data/listing-videos.json {orders, packs}; portal-data/listing-videos/<order>/ photo-N.jpg, music.<ext>,
+  order.json (what the builder reads). The builder drops tour-phone.mp4 + tour-wide.mp4 there; lv_tick emails the agent
+  their order page, which streams/downloads the files from our server named `<street>-tour-phone.mp4`. Unpaid orders'
+  photos are deleted after 4 days. While an order is open each photo/music file has a private .b64 copy for the builder.
+- Music library: 10 categories x 3 tracks (keys in LV_MUSIC). A track shows on the page once its mp3 is uploaded.
+  Library sound-effect downloads may be used in only one video each, so the page's tracks must be our own generated
+  music (about 8.72 credits per 60 s track).
+- Still to do: generate + upload the 30 tracks; tour.py options for `style=full`, `music=none/own/<key>`; the hourly
+  builder task (runbook like personalized-auto); admin tile; then remove noindex and link it.
