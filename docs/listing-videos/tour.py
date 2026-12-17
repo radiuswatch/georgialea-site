@@ -2,7 +2,9 @@
 #   python3 tour.py order.json  ->  <slug>-tour-wide.mp4 (1920x1080) and <slug>-tour-phone.mp4 (1080x1920)
 # order.json: {"slug": "123-maple-ln", "address": "...", "city": "...", "price": "...", "facts": "4 Beds | 3 Baths | 2,850 Sq Ft",
 #              "agent": {"name": "...", "brokerage": "...", "phone": "..."}, "music": "music.mp3",
-#              "clips": [["clips/c0.mp4", "Welcome Home"], ...], "sample": true}
+#              "clips": [["clips/c0.mp4", "Welcome Home"], ...], "sample": true, "watermark": true}
+# watermark (trial codes, Joseph 2026-12-17): "SAMPLE · NOT FOR USE" fades in and out across the whole video, again and again,
+# so a free trial can't be used for real.
 # Brand rule (Joseph 2026-12-17): output shows App Planet USA only; all file metadata is stripped (no tool/model/encoder tags).
 import json, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
@@ -49,6 +51,25 @@ def label(w, h, text, path, phone=False):
     im.save(path)
 
 
+def watermark(w, h, path):
+    """Transparent full-frame overlay: a solid band across the middle plus repeated diagonal text."""
+    im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    big = F(FB, 120 if not phone_like(w, h) else 110); txt = 'SAMPLE \u00b7 NOT FOR USE'
+    t = Image.new('RGBA', (w * 2, h * 2), (0, 0, 0, 0)); td = ImageDraw.Draw(t); sm = F(FB, 64); step = int(sm.size * 3.2)
+    for row, y in enumerate(range(0, h * 2, step)):
+        td.text(((row % 2) * 260 - 200, y), ('   ' + txt) * 8, font=sm, fill=(255, 255, 255, 70))
+    t = t.rotate(30, resample=Image.BICUBIC); im.alpha_composite(t.crop((w // 2, h // 2, w // 2 + w, h // 2 + h)))
+    tw = d.textlength(txt, font=big)
+    while tw > w * .9: big = F(FB, big.size - 6); tw = d.textlength(txt, font=big)
+    y = h / 2 - big.size * .75
+    d.rectangle((0, y - 30, w, y + big.size * 1.5 + 30), fill=(16, 28, 52, 170))
+    d.text(((w - tw) / 2, y), txt, font=big, fill=(255, 255, 255, 235))
+    im.save(path)
+
+
+def phone_like(w, h): return h > w
+
+
 def build(w, h, phone):
     tag = 'phone' if phone else 'wide'; parts = []
     lines_in = [(('SAMPLE TOUR' if O.get('sample') else 'NOW SHOWING'), FB, 40 if not phone else 52, GOLD),
@@ -85,9 +106,17 @@ def build(w, h, phone):
     total = sum(durs) - XF * (len(seq) - 1)
     args = ['ffmpeg', '-y', '-v', 'error']
     for s in seq: args += ['-i', s]
-    args += ['-i', O['music'], '-filter_complex',
+    vout = prev
+    if O.get('watermark'):   # trial: SAMPLE · NOT FOR USE over every frame
+        # Joseph 2026-12-17: "Make the watermark fade in and out not stay on screen". A 6 s cycle (with alpha) that repeats; first version was
+        # Then "Make it 3 seconds": on screen 3 s each time (fade in 0.5 s, full 2 s, fade out 0.5 s), hidden 3 s, repeat.
+        watermark(w, h, f'{T}/wm-{tag}.png')
+        run('ffmpeg', '-y', '-v', 'error', '-loop', '1', '-t', '6', '-i', f'{T}/wm-{tag}.png', '-vf',
+            'fps=30,format=rgba,fade=t=in:st=1.5:d=0.5:alpha=1,fade=t=out:st=4:d=0.5:alpha=1', '-c:v', 'png', f'{T}/wm-{tag}.mov')
+        fc.append(f'[{prev}][{len(seq) + 1}:v]overlay=0:0:shortest=1,format=yuv420p[wm]'); vout = 'wm'
+    args += ['-i', O['music']] + (['-stream_loop', '-1', '-i', f'{T}/wm-{tag}.mov'] if O.get('watermark') else []) + ['-filter_complex',
              ';'.join(fc) + f';[{len(seq)}:a]atrim=0:{total:.2f},afade=t=in:d=1,afade=t=out:st={total - 2.5:.2f}:d=2.5,loudnorm=I=-16[a]',
-             '-map', f'[{prev}]', '-map', '[a]', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level:v', '4.1', '-c:a', 'aac', '-b:a', '160k',
+             '-map', f'[{vout}]', '-map', '[a]', '-c:v', 'libx264', '-crf', '22', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-level:v', '4.1', '-c:a', 'aac', '-b:a', '160k',
              '-bsf:v', 'filter_units=remove_types=6', '-metadata:s:v', 'encoder=', '-metadata:s:a', 'encoder=',   # no encoder info in the file
              '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:v', '+bitexact', '-flags:a', '+bitexact',
              '-metadata', f"title={O['address']} video tour", '-metadata', 'comment=App Planet USA', '-movflags', '+faststart',

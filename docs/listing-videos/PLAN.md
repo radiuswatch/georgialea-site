@@ -125,3 +125,13 @@ and elegant very high end".
 - **Price change (Joseph, 2026-12-17: "Update the price to $79.99 for one and $49.99 3 or more"):** LV_ONE 7999, LV_EACH 4999.
   Landing hero "From $49.99 per listing", price cards, order form total (3 tours = $149.97) and Stripe checkout all read these.
   Earlier prices were $99 / $49. Backup: listing-video.php.2026-12-17-before-price-7999.
+- **Trial codes (Joseph, 2026-12-17: "Add a test code generator to the home tour page so I can give a agent to try once but it has
+  sample over the screen that says not for use sample"; then "Make the watermark fade in and out not stay on screen"; "Make it 3
+  seconds"):** Home Tours tab → **Trial codes**: "Make a trial code" (optional note: who it's for) → code like `HT-7K3M9Q` with a
+  **Copy link** button (`/listing-video/?trial=CODE#order`) and **Turn off**. The link opens the order form in trial mode (no
+  prices, no payment, email + listing + photos + music, button "Start my free trial"). Rules: each code works once; each email gets
+  one trial ever. The order is created as paid with `trial: CODE`; the agent gets "Free trial received" and Joseph gets "Trial tour
+  started". order.json gets `sample: true, watermark: true`; tour.py then shows "SAMPLE TOUR" on the opening card and a
+  "SAMPLE · NOT FOR USE" mark (dark band + diagonal repeats) that is on screen 3 s (0.5 s fade in, 2 s, 0.5 s fade out), hidden
+  3 s, repeating to the end. Delivery email, order page, My Tours and the admin list all say "Free trial". Codes live in
+  listing-videos.json `codes`. Backup: listing-video.php.2026-12-17-before-trial-codes.
