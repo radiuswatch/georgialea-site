@@ -9,7 +9,7 @@ Joseph 2026-12-17: "Let's do a special edition 2027 new years coloring book high
   youngest F1 champion at 20, America 250 (July 4). Page 6 caption kept general (no "record" claim).
 - Credits: 1745.95 -> 1707.20 (31 images x 1.25 = 38.75).
 - Layout: `build.py` (Higgsfield sandbox ~/y2026): 2550x3300, 1-bit pages with title, balanced caption and page number;
-  title page, "This book belongs to", "My best memory of 2026 / My wish for 2027" page; "HAPPY NEW YEAR 2027!" outline letters in page 30's banner (Joseph asked for "Happy New Year 2027"); cover footer "AMAZING 2026 COLORING BOOK" (Joseph 2026-12-17).
+  title page, "This book belongs to", "My best memory of 2026 / My wish for 2027" page; "HAPPY NEW YEAR 2027!" outline letters in page 30's banner (Joseph asked for "Happy New Year 2027"); cover footer "AMAZING 2026 COLORING BOOK" in gold (Joseph 2026-12-17).
   Store PDF `out/digital.pdf` (34 pages: color cover + 33; gitignored; Higgsfield file 3d3b4f41-...).
 - KDP: `pdfimages -png out/digital.pdf out/pg/p`, cover.jpg from p-000, then `python3 kdp.py && node kdp-render.cjs`
   -> interior.pdf (68 pages, 8.5 x 11, no bleed) and cover.pdf (wrap 17.4031 x 11.25 in, spine 0.1531 in, no spine text).

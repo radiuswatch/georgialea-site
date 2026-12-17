@@ -104,7 +104,7 @@ def cover():
     d.rounded_rectangle(((W - tw) / 2 - 50, 820, (W + tw) / 2 + 50, 940), radius=60, fill=(214, 40, 90), outline=(255, 255, 255), width=6)
     center(d, 840, t, f, fill=(255, 255, 255))
     t = 'AMAZING 2026 COLORING BOOK'; f = font(FB, 80)   # Joseph: "add the amazing 2026 at the footer of the book cover"
-    center(d, H - 210, t, f, fill=(255, 255, 255), stroke_width=7, stroke_fill=ink)
+    center(d, H - 210, t, f, fill=gold, stroke_width=7, stroke_fill=ink)   # gold (Joseph)
     return im
 
 
