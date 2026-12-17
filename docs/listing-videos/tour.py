@@ -164,7 +164,7 @@ def build(w, h, phone, variant='main'):
                     ('Motion is computer-generated from listing photos', FR, 26, L)], f'{T}/out-{tag}.png')
     else:
         card(w, h, [('Schedule a private showing', FR, 46, G), (a['name'], FB, 84, W),
-                    (a['brokerage'], FR, 50, G), (a['phone'], FB, 72, GOLD),
+                    (a['brokerage'], FR, 50, GOLD),   # no phone number in the videos (Joseph 2026-12-17); buyers use the tour page form
                     ('Video tour by App Planet USA', FR, 32, (170, 180, 205)),
                     ('Motion is computer-generated from listing photos', FR, 26, L)], f'{T}/out-{tag}.png', head=HEAD, logo=LOGO)
     clips = list(enumerate(O['clips']))
