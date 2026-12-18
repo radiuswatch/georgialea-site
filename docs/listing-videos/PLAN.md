@@ -291,3 +291,11 @@ from all App Planet USA services." Class `.warn`. Backup: site-backups/listing-v
 Joseph: "Post the new ad to all platforms". App Planet USA has no social accounts of its own, so the ad went on Darius's connected
 accounts (Instagram + TikTok @dariuscole220): post ad802d6ac5, media 457aed24ef (portal-data/creators/457aed24ef.mp4), Fri Dec 18
 11:00 ET, caption ends "Order your tour at MLSlisting.store". Backup: site-backups/creators-2026-12-18-before-mlslisting-ad.json.
+
+### Free tours box in admin (2026-12-18)
+Joseph: "Put a box to track the free tours that happen in my home tours card in admin". Admin → Home Tours now has a section
+"Free first tours (N)" (id `free`, between Trial codes and Monthly plans). It lists every `promo: free-first` order except "never paid" ones:
+date, agent, brokerage, email, phone, listing, city and status. It says whether the offer is on, and puts a red **Check** on any free tour
+whose agent name or address matches another free tour (names and addresses are compared with spaces and punctuation stripped and case
+ignored), to catch the same person using a new email or phone. Tested locally with three made-up orders. Backup:
+site-backups/listing-video.php-2026-12-18-before-freebox.
