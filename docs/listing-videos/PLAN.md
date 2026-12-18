@@ -226,3 +226,5 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
 - 2026-12-18 (Joseph: "Make it same day for members"): LV_MEMBER_HOURS = 12. Plan wording now says "Same-day priority
   delivery" / "same-day delivery (within 12 hours)"; regular tours stay at 24 hours. The builder takes plan members first.
   Backup: site-backups/listing-video.php-2026-12-18-before-sameday.
+- Home page #home-tours list now says "Monthly plans add **same-day delivery**, Just Listed, ..." (backup
+  site-backups/appplanetusa-index.html-2026-12-18-before-sameday).
