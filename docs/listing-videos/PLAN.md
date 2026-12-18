@@ -334,3 +334,11 @@ Joseph: "Add site tracking to the home tour site same as dog store". Same cookie
 - Site tracker, Sales and Free first tours boxes in Admin → Home Tours use green text (numbers and labels bold #15803d).
 - Earlier tours-page traffic could not be recovered: AWStats files are empty and the raw access log only holds ~30 minutes.
 - Turned on cPanel log archiving (LogManager archive_logs=1, prune_archive=0) so monthly raw logs are kept in ~/logs from now on.
+
+### Unfinished orders (2026-12-18)
+Joseph: "a notification if someone leaves mid ordering ... a follow question ... is there something that I can assist them with ... professional and legal".
+- lv_nudge_tick (from lv_tick): a tour order or plan checkout still `pending` 1 hour after it started (only those started after LV_NUDGE_FROM, max 2 days old) → Joseph gets "Unfinished order: <address>" / "Unfinished plan sign-up: <agent>".
+- If "Follow-up emails" is ON (Admin → Home Tours → Unfinished orders, default on) the agent gets ONE service email: no payment charged, "Is there something we can assist you with?", reply-to Joseph, a finish link `?pay=<order token>` (expires any open checkout for that order, then opens a fresh one; works for 4 days until the photos are wiped), privacy note, and an opt-out link `?nofollow=<hmac>` (button confirm, so mail scanners can't trigger it).
+- Skipped: test orders, agents who finished with another order, agents who opted out. Each order is marked `nudged` once (never repeats).
+- Site tracker: new anonymous event "Started the order form" (first typing in the form), so drop-offs before checkout show as Started vs Order form sent.
+- Legal note: CAN-SPAM wants a physical mailing address in commercial email. These are one-time service messages about the customer's own order, but adding a business mailing address (PO Box is fine) to the footer is the safe choice. Not added yet: no address on the site.
