@@ -260,3 +260,13 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
 
 ### Capital "Free" (2026-12-18)
 Joseph: "Capitalize Free". The giveaway wording on the tours page now says "Free": the badge ("Your first tour is **Free** until January 1"), the button ("Create my Free tour", page and script) and the fine print. Backup: site-backups/listing-video.php-2026-12-18-before-capfree.
+
+### mlslisting.store (2026-12-18, in progress)
+Joseph: "Let's put the every listing site on the domain we can add it to the end of the ad also mlslisting.store".
+- Ad: new end card says **mlslisting.store** and "From $29 per listing" (was appplanetusa.com/listing-video and $39). Built from the
+  same end-card design; frames up to 34.7 s are unchanged, and the card fades in from black. The copies on the tours page and the home page stay on the
+  old card until the domain works.
+- Domain: adding it as an addon domain in cPanel was refused ("Could not determine the nameserver IP addresses"). The domain
+  must first be registered and point to Bluehost's nameservers (ns1.bluehost.com / ns2.bluehost.com). Plan once it does: addon domain
+  with docroot public_html/mlslisting, a 301 redirect to https://appplanetusa.com/listing-video/ (keeps checkout, accounts and links
+  on one address), then AutoSSL, then swap the ad on both pages.
