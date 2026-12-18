@@ -232,3 +232,5 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
   listing" now says "create" (create your first/next listing, create listings whenever you're ready, keep creating listings,
   emails too). Photo/music errors and the hero say "upload" ("Upload your listing photos."), also on the App Planet home page.
   Admin wording ("Approve and send to agent") and "Send message" buttons unchanged. Backups: site-backups/*-2026-12-18-before-create.
+- 2026-12-18 (Joseph: "Change the plan perk wording too"): Starter perk now "Priority in our studio: same-day delivery"
+  (was "Same-day priority delivery"). Backup: site-backups/listing-video.php-2026-12-18-before-perk.
