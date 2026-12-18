@@ -210,3 +210,13 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
 - Tested 2026-12-17 with stand-in clips (no credits): plan order (full screen, no music, kit + QR) and a regular order
   (blurred edges, library song): all files OK (High, yuv420p, no encoder or tool tags).
 - Credits: about 5 per photo (40-60 per tour). Standing OK: up to 60 credits per paid order, redos included (Joseph 2026-12-18: "Go 60 per tour").
+
+## Public (Joseph 2026-12-18: "Remove noindex and link Home Tours everywhere")
+- /listing-video/ is now indexed (the X-Robots-Tag noindex stays only on pack/trial links, order, account, buyer and file pages)
+  and is in appplanetusa.com/sitemap.xml (priority 0.9).
+- "Home Tours" links: menu on ai-spokesperson, church-websites, marketing, webdesign (index already had #home-tours);
+  footer on index, ai-spokesperson, church-websites, marketing, privacy, terms. The stand-alone order forms (advertise, book,
+  holiday-cards, partner-program, request, intake, card-order) have no menu or footer, so no link there.
+- webdesign.html: the extra link made the header overflow 18 px at 1280 wide; a small style block tightens the menu at
+  1001-1360 px and 821-1000 px and hides the in-page "Examples" shortcut at 821-1100 px. Checked 821-1440 px: fits.
+- Backups: site-backups/*-2026-12-18-before-hometours-links and listing-video.php-2026-12-18-before-index.
