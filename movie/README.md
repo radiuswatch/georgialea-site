@@ -33,8 +33,10 @@ on the clipnow.vip cloud environment (it holds CPANEL_USER/CPANEL_TOKEN; the Def
   /doglovers/store/ except /watch/: /movie/ needs the same exception. Sync + back up that .htaccess first (golden rule 1).
 - Data: `/home1/thrypjmy/movie-orders/` (mode 700): `admin.key` (random, 32+ chars, made on the server), `orders/<key>/`.
 - Mail: From movies@doglovers.space (domain on this account), owner copies to doglovers@appplanetusa.com (relay).
-- `CHECKOUT_URL` in lib.php is empty until Joseph approves the price and a Shopify product exists; the preview page then
-  says "reply to our email for a payment link".
+- Price $29.99 per 5-minute movie (Joseph, 2026-12-18). Shopify product "Personalized Emma and Bailey Movie"
+  (handle personalized-emma-and-bailey-movie, DRAFT, digital, one variant per adventure; ids in lib.php VARIANTS).
+  To sell: set the product ACTIVE and `SELLING = true` in lib.php. The buy link is a legacy cart permalink with the order
+  key as line item property "Movie order" and the email prefilled; until then the page says "reply for a payment link".
 
 ## Local test
     MOVIE_DATA=/tmp/x MOVIE_MAIL_FILE=/tmp/x/mail.txt php -S 127.0.0.1:8090 -t movie

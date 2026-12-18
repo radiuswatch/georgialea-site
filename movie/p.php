@@ -10,7 +10,7 @@ $o = load_order($key);
 if (!$o) { http_response_code(404); echo 'Not found'; exit; }
 $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Your adventure';
 $prev = media_file($key, 'preview'); $movie = $o['status'] === 'delivered' ? media_file($key, 'movie') : null;
-$buy = CHECKOUT_URL !== '' ? CHECKOUT_URL . (str_contains(CHECKOUT_URL, '?') ? '&' : '?') . 'movie=' . $key : '';
+$buy = checkout_url($o);
 $media = fn($f, $kind) => str_ends_with($f, '.mp4')
   ? '<video controls playsinline preload="metadata" src="media.php?k=' . $key . '&amp;f=' . $kind . '"></video>'
   : '<img class="still" src="media.php?k=' . $key . '&amp;f=' . $kind . '" alt="' . h($name) . ' in ' . h($adv) . '">';
@@ -33,7 +33,7 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
   <?php if (in_array($o['status'], ['paid', 'in_production'], true)): ?>
     <p class="status">Thank you for your order! We're making the full movie now.</p>
   <?php elseif ($buy): ?>
-    <p><a class="btn" href="<?= h($buy) ?>">Get <?= h($name) ?>'s full movie →</a></p>
+    <p><a class="btn" href="<?= h($buy) ?>">Get <?= h($name) ?>'s full movie · <?= PRICE ?> →</a></p>
   <?php else: ?>
     <p>Love it? Reply to our email and we'll send your payment link for the full movie.</p>
   <?php endif; ?>

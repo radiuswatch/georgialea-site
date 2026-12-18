@@ -13,8 +13,18 @@ const BRAND = 'Emma and Bailey';
 const PHOTO_DAYS_AFTER_DELIVERY = 7;              // promise on the site: photo deleted 7 days after delivery
 const MAX_UPLOAD = 15 * 1024 * 1024;
 const ORDERS_PER_IP_PER_HOUR = 6;
-// Shopify checkout for the full movie. Empty until the price is approved: the page then says we'll email a payment link.
-const CHECKOUT_URL = '';
+// Shopify checkout for the full movie: product "Personalized Emma and Bailey Movie" ($29.99, Joseph 2026-12-18),
+// one variant per adventure. The cart link carries the order key as a line item property ("Movie order"), so each
+// Shopify order says which movie it pays for. SELLING stays false while the product is a DRAFT (the link would fail).
+const SELLING = false;
+const SHOP = 'https://xt0tep-42.myshopify.com';
+const PRICE = '$29.99';
+const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274'];
+function checkout_url(array $o): string {
+  if (!SELLING || empty(VARIANTS[$o['adventure']])) return '';
+  $props = rtrim(strtr(base64_encode(json_encode(['Movie order' => $o['key'], 'Child' => $o['child']['name']])), '+/', '-_'), '=');
+  return SHOP . '/cart/' . VARIANTS[$o['adventure']] . ':1?properties=' . $props . '&checkout[email]=' . rawurlencode($o['email']);
+}
 
 // Adventures shown on the landing page. 'img' is in movie/img/.
 const ADVENTURES = [
