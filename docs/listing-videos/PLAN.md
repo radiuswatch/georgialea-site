@@ -279,3 +279,15 @@ Joseph: "Let's put the every listing site on the domain we can add it to the end
   the tours page and the home page play). The live file matches the local master byte for byte. Both pages now link `?v=2` so phones fetch it fresh. Backups:
   site-backups/darius-ad.mp4-2026-12-18-before-mlslisting, listing-video.php-2026-12-18-before-mlsad,
   appplanetusa-index.html-2026-12-18-before-mlsad.
+
+### Free-tour abuse warning (2026-12-18)
+Joseph: "add a warning in red text that if you use more than one email and number you will be blocked … make it stronger wording",
+then "Place it under the email box". On the order form, directly under "Email for delivery" (one-listing form only, while the
+free offer is on), a red box says: "**Warning:** One free tour per agent. Using a different email address or phone number to get another
+free tour is fraud. We check every order. Anyone caught doing this will have every order canceled and will be **permanently banned**
+from all App Planet USA services." Class `.warn`. Backup: site-backups/listing-video.php-2026-12-18-before-warning.
+
+### Ad posted (2026-12-18)
+Joseph: "Post the new ad to all platforms". App Planet USA has no social accounts of its own, so the ad went on Darius's connected
+accounts (Instagram + TikTok @dariuscole220): post ad802d6ac5, media 457aed24ef (portal-data/creators/457aed24ef.mp4), Fri Dec 18
+11:00 ET, caption ends "Order your tour at MLSlisting.store". Backup: site-backups/creators-2026-12-18-before-mlslisting-ad.json.
