@@ -1,0 +1,21 @@
+{
+  "store_id": "1d9cea96-aed7-4d27-afc3-18a907c764f3",
+  "footer": "<p>Printed on demand and shipped to you. Watch the adventure at www.doglovers.space</p>",
+  "products": [
+    {"key": "tee", "template_id": "", "print_file": "1-kids-tee-front.png", "price": 24.99, "cost_us": 15.49,
+     "title": "Emma & Bailey \"Color the Way!\" Kids T-Shirt",
+     "description": "<p>Grab your crayons, here we go! Emma and her best friend Bailey the Cavapoo color their way home through Berry Woods. A soft cotton tee for young adventurers.</p>"},
+    {"key": "mug", "template_id": "", "print_file": "2-mug-11oz-wrap.png", "price": 17.99, "cost_us": 6.26,
+     "title": "Emma & Bailey Magic Book Mug",
+     "description": "<p>Emma, Bailey and the glowing Magic Book wrap all the way around this glossy 11 oz mug. Made for cocoa and storytime.</p>"},
+    {"key": "poster", "template_id": "", "print_file": "3-poster-12x16.png", "price": 19.99, "cost_us": 7.08,
+     "title": "\"Grab Your Crayons!\" Emma & Bailey Poster",
+     "description": "<p>Bring Berry Woods to their bedroom wall. Emma and Bailey with the Magic Book on thick matte paper.</p>"},
+    {"key": "tote", "template_id": "", "print_file": "4-tote-front.png", "price": 22.99, "cost_us": 11.36,
+     "title": "Emma & Bailey Coloring Adventure Tote",
+     "description": "<p>Carry crayons, coloring books and snacks on every adventure, just like Emma does.</p>"},
+    {"key": "canvas", "template_id": "", "print_file": "5-canvas-8x8-wrap.png", "price": 29.99, "cost_us": 11.69,
+     "title": "Emma & Bailey Berry Woods Canvas",
+     "description": "<p>A gallery-wrapped canvas of Emma and Bailey, ready to hang in a playroom or nursery.</p>"}
+  ]
+}
