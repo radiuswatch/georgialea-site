@@ -319,3 +319,13 @@ switch). Tiles: Today, Last 7 days, This month (Eastern time), All time, Tours s
 given. Below them, the latest 15 sales: date, agent, what, amount. Sources: orders paid at checkout (`amount` > 0, `paid_at`: single tours,
 packs and extra plan tours) plus monthly plan payments (`members[].payments`). Test orders and test members are left out. Tested locally
 with made-up sales. Backup: site-backups/listing-video.php-2026-12-18-before-salesbox.
+
+## Site tracker (2026-12-18)
+Joseph: "Add site tracking to the home tour site same as dog store". Same cookie-free counter as the store tracker:
+- The public page (not pack/trial/order pages) sends a beacon to `/listing-video/?a=track` (always 204): view, order button
+  clicks, sample tour plays, Darius ad plays, contact form opened, order form sent, plan checkout started. Respects the
+  stores' `tr-off` opt-out; bots are skipped (`tr_is_bot`).
+- Visitors are counted once a day by a salted hash (`tr_salt`), with the source (`tr_source`): portal-data/tour-stats/<day>.json.
+- Admin → Home Tours → "Site tracker" (after Sales): 7/30/90 days, visitors, each click, paid orders, free tours claimed,
+  plans joined, orders per 100 visitors, visitors per day, where visitors came from.
+- Backup: site-backups/listing-video.php-2026-12-18-before-tracker.
