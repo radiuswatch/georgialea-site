@@ -58,3 +58,8 @@ Per child shot (5 s, 720p) = a keyframe of the child with Emma and Bailey (GPT I
 Plus per movie: name lines, narrator welcome and end message (Seed Audio, ~1.5 each, ~5 total), preview poster 1.25.
 The rest of the ~5 minutes (theme song, Berry Woods story, credits) is made once and reused.
 Shopify keeps ~2.9% + $0.30 per sale, so $29.99 nets ~$28.82. Dollars per credit depend on Joseph's Higgsfield plan (unknown here).
+
+## Test run (2026-12-18)
+- Shopify discount code `MOVIETEST100`: 100% off "Personalized Emma and Bailey Movie" only, 2 uses, ends 2026-12-31.
+- Go-live and the test order run in the cloud session "Emma and Bailey movie – go live at doglovers.space/movie"
+  (clipnow.vip environment, which holds the server login). Approved spend: ~77 Higgsfield credits.
