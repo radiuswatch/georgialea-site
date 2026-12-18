@@ -270,3 +270,8 @@ Joseph: "Let's put the every listing site on the domain we can add it to the end
   must first be registered and point to Bluehost's nameservers (ns1.bluehost.com / ns2.bluehost.com). Plan once it does: addon domain
   with docroot public_html/mlslisting, a 301 redirect to https://appplanetusa.com/listing-video/ (keeps checkout, accounts and links
   on one address), then AutoSSL, then swap the ad on both pages.
+- Update (same day): Joseph bought the domain at Bluehost. The second try worked: addon domain mlslisting.store (also www),
+  docroot /home1/thrypjmy/public_html/mlslisting. That folder's .htaccess sends every address there to
+  https://appplanetusa.com/listing-video/ with a 301 (query strings kept). AutoSSL check started. This session's network can't open the
+  domain, so Joseph checks it on his phone. Once it opens, put the new ad (end card: "Order your tour at MLSlisting.store" in a
+  gold-edged card, "From $29 per listing") on the tours page and the home page.
