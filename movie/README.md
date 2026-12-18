@@ -47,3 +47,14 @@ wrong admin key (403), preview/paid/delivered emails, video Range requests, phot
 ## Images
 `img/` placeholders from the party art (`tools/movie/movie_imgs.py`). Real adventure posters (a child as the hero with
 Emma and Bailey) need Higgsfield credits: ask Joseph first.
+
+## Cost per movie at $29.99 (Higgsfield quotes, 2026-12-18)
+Per child shot (5 s, 720p) = a keyframe of the child with Emma and Bailey (GPT Image 2.6, 1.25 credits) + animation:
+| Animation model | per shot | 10 child shots (~0:50 on screen) | 20 child shots (~1:40) |
+|---|---|---|---|
+| Grok Imagine Video 1.5 Lite (start frame) | 5 + 1.25 | ~63 | ~125 |
+| Wan 2.7 (start/end frame) | 7.5 + 1.25 | ~88 | ~175 |
+| Seedance 2.5 (omni reference, what the episodes used) | 35 | ~350 | ~700 |
+Plus per movie: name lines, narrator welcome and end message (Seed Audio, ~1.5 each, ~5 total), preview poster 1.25.
+The rest of the ~5 minutes (theme song, Berry Woods story, credits) is made once and reused.
+Shopify keeps ~2.9% + $0.30 per sale, so $29.99 nets ~$28.82. Dollars per credit depend on Joseph's Higgsfield plan (unknown here).
