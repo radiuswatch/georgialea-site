@@ -91,7 +91,7 @@ Keyframes and voice lines were made while waiting for the purchase.
   more child scenes (~6 credits each). The site promises no length.
 - Lessons: tell the image model "plain sneakers, no logos" (it drew a swoosh). Speak the pronunciation field, not the
   spelling ("ToJo" was written "ToeJoe" for the voice). The upload limit is 64 MB (post_max_size): encode at CRF 23,
-  maxrate 2.5 Mbps. Build script for the cut: kept in the session scratchpad only, so rebuild it from this outline next time.
+  maxrate 2.5 Mbps. Cut script: `tools/movie/build-movie.sh` (expects the files named in its header).
 - Email problem: the order confirmation reached the inbox, but "preview ready" went to Spam and "movie ready" did not
   show up. SPF for doglovers.space (`v=spf1 a mx include:websitewelcome.com ~all`) does not cover the server's sending IP
   50.6.108.247 (cPanel EmailAuth: SPF INVALID/SOFTFAIL, DKIM valid). Fix: add `ip4:50.6.108.247` to that TXT record
