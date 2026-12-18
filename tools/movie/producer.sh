@@ -10,8 +10,9 @@
 #   producer.sh status KEY STATUS [note] new|preview_ready|paid|in_production|delivered|cancelled
 set -euo pipefail
 SITE="${MOVIE_SITE:-https://doglovers.space/movie}"; API="$SITE/admin/api.php"
+# humans_21909=1: the host's bot check (a JS cookie page) blocks plain curl without it.
 : "${MOVIE_ADMIN_KEY:?set MOVIE_ADMIN_KEY}"
-H=(-H "X-Admin-Key: $MOVIE_ADMIN_KEY" -sS --fail-with-body -m 600)
+H=(-b humans_21909=1 -H "X-Admin-Key: $MOVIE_ADMIN_KEY" -sS --fail-with-body -m 600)
 cmd="${1:-}"; shift || true
 case "$cmd" in
   list)    curl "${H[@]}" "$API?a=list${1:+&status=$1}" ;;

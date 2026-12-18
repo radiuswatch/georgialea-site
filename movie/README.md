@@ -26,7 +26,7 @@ Statuses: new -> preview_ready -> paid -> in_production -> delivered (or cancell
 - Photo deleted 7 days after delivery; unordered / cancelled orders after 30 days. `purge_old_photos()` runs on every
   `producer.sh list`, so run `list` at least daily (or add a cPanel cron that calls it).
 
-## Server layout (NOT deployed yet)
+## Server layout (live since 2026-12-18)
 Decision (Joseph, 2026-12-18): stay on the ClipNow hosting account and keep the code in this repo. Deploy from a session
 on the clipnow.vip cloud environment (it holds CPANEL_USER/CPANEL_TOKEN; the Default environment does not).
 - Code: `public_html/doglovers-space/movie/` (this folder). doglovers-space/.htaccess currently sends everything to
@@ -35,7 +35,7 @@ on the clipnow.vip cloud environment (it holds CPANEL_USER/CPANEL_TOKEN; the Def
 - Mail: From movies@doglovers.space (domain on this account), owner copies to doglovers@appplanetusa.com (relay).
 - Price $29.99 per 5-minute movie (Joseph, 2026-12-18). Shopify product "Personalized Emma and Bailey Movie"
   (handle personalized-emma-and-bailey-movie, DRAFT, digital, one variant per adventure; ids in lib.php VARIANTS).
-  To sell: set the product ACTIVE and `SELLING = true` in lib.php. The buy link is a legacy cart permalink with the order
+  Product ACTIVE on the Online Store and `SELLING = true` since 2026-12-18. The buy link is a legacy cart permalink with the order
   key as line item property "Movie order" and the email prefilled; until then the page says "reply for a payment link".
 
 ## Local test
@@ -63,3 +63,15 @@ Shopify keeps ~2.9% + $0.30 per sale, so $29.99 nets ~$28.82. Dollars per credit
 - Shopify discount code `MOVIETEST100`: 100% off "Personalized Emma and Bailey Movie" only, 2 uses, ends 2026-12-31.
 - Go-live and the test order run in the cloud session "Emma and Bailey movie – go live at doglovers.space/movie"
   (clipnow.vip environment, which holds the server login). Approved spend: ~77 Higgsfield credits.
+
+## Live since 2026-12-18
+- https://doglovers.space/movie/ is live. doglovers-space/.htaccess lets /movie/ through (like /watch/) and leaves it out of
+  the 1-day Cache-Control header (backup: site-backups/doglovers-htaccess-2026-12-18-before-movie). movie/.htaccess blocks
+  lib.php and README.md from the web.
+- Data: /home1/thrypjmy/movie-orders (700), admin.key 40 chars (600), made on the server by a one-time script that deleted
+  itself. Get the key for producer.sh with `cp_get /home1/thrypjmy/movie-orders admin.key` (never print or commit it).
+- The host's bot check (a JS page that sets cookie humans_21909=1) blocks plain curl: producer.sh sends that cookie.
+- PHP mail() From movies@doglovers.space is accepted by the server (test mail to the owner address on go-live).
+- Checked on an iPhone profile: landing, all 4 steps and their errors; lib.php, README.md, admin/api.php without key and
+  the img/ listing give 403; the private data folder is not under public_html.
+- Upload the folder again with cpanel.sh (`cp_save` for text files, `cp_upload` for images); it is not part of deploy-clipnow.ts.

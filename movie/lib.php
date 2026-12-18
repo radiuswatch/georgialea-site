@@ -15,8 +15,8 @@ const MAX_UPLOAD = 15 * 1024 * 1024;
 const ORDERS_PER_IP_PER_HOUR = 6;
 // Shopify checkout for the full movie: product "Personalized Emma and Bailey Movie" ($29.99, Joseph 2026-12-18),
 // one variant per adventure. The cart link carries the order key as a line item property ("Movie order"), so each
-// Shopify order says which movie it pays for. SELLING stays false while the product is a DRAFT (the link would fail).
-const SELLING = false;
+// Shopify order says which movie it pays for. SELLING is true since 2026-12-18 (product ACTIVE on the Online Store).
+const SELLING = true;
 const SHOP = 'https://xt0tep-42.myshopify.com';
 const PRICE = '$29.99';
 const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274'];

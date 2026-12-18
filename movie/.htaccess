@@ -1,5 +1,5 @@
-# Emma and Bailey movies. No directory listings; the private data folder is outside public_html.
+# Emma and Bailey movies: only the pages are public. lib.php (settings) and README.md (notes) are not.
 Options -Indexes
-<FilesMatch "^lib\.php$">
+<FilesMatch "^(lib\.php|README\.md|\.htaccess)$">
   Require all denied
 </FilesMatch>
