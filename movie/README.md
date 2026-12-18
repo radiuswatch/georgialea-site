@@ -27,6 +27,8 @@ Statuses: new -> preview_ready -> paid -> in_production -> delivered (or cancell
   `producer.sh list`, so run `list` at least daily (or add a cPanel cron that calls it).
 
 ## Server layout (NOT deployed yet)
+Decision (Joseph, 2026-12-18): stay on the ClipNow hosting account and keep the code in this repo. Deploy from a session
+on the clipnow.vip cloud environment (it holds CPANEL_USER/CPANEL_TOKEN; the Default environment does not).
 - Code: `public_html/doglovers-space/movie/` (this folder). doglovers-space/.htaccess currently sends everything to
   /doglovers/store/ except /watch/: /movie/ needs the same exception. Sync + back up that .htaccess first (golden rule 1).
 - Data: `/home1/thrypjmy/movie-orders/` (mode 700): `admin.key` (random, 32+ chars, made on the server), `orders/<key>/`.
