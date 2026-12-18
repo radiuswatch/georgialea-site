@@ -1,0 +1,16 @@
+85a86,90
+>     if (strpos($a, 'yt_') === 0) {   // YouTube tab: direct YouTube Data API connection (2026-12-18)
+>       require_once __DIR__ . '/youtube.php'; $m = yt_admin_post($a);
+>       if (str_starts_with($m, '__go:https://accounts.google.com/')) { header('Location: ' . substr($m, 5)); exit; }   // Google sign-in
+>       header('Location: admin.php?' . http_build_query(['tab' => 'youtube', 'm' => $m])); exit;
+>     }
+283c288
+< if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators', 'users', 'affiliates', 'homes'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
+---
+> if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators', 'users', 'affiliates', 'homes', 'youtube'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
+344a350,354
+>   page_end(); exit;
+> }
+> if (($_GET['tab'] ?? '') === 'youtube') {   // YouTube: direct connection for playlists, uploads and channel settings (2026-12-18)
+>   require_once __DIR__ . '/youtube.php';
+>   echo admin_tabs('youtube', $openPW); if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>'; yt_admin_view();

@@ -1,0 +1,2 @@
+358a359
+>     . $t('admin.php?tab=youtube', 'YouTube', $active === 'youtube')   // direct YouTube connection (2026-12-18)

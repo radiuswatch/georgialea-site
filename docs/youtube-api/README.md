@@ -1,0 +1,38 @@
+# Direct YouTube connection (2026-12-18)
+
+Joseph: "Set up the YouTube API option". This is a second route to the Dog Lovers channel ("We love Dogs") that doesn't go through
+Upload-Post. The same day, Upload-Post refused to create a playlist ("youtube_shared_budget_exhausted": its shared daily YouTube
+management allowance ran out). Uploads through Upload-Post still work.
+
+## What is on the server (App Planet portal, live only; copies here)
+- `portal/youtube.php`: library + Admin → YouTube tab. Functions:
+  - `yt_api($method, $path, $query, $json)`
+  - `yt_playlist_create($title, $desc, $privacy)`
+  - `yt_playlist_add($pl, $video, $pos)`
+  - `yt_upload($file, $meta)`: resumable upload. `$meta` takes `kids`, `ai` (containsSyntheticMedia) and `publish_at`.
+
+  The settings live in `portal-data/youtube.json`: client ID, secret, refresh token, channel and log. Never print, commit or read
+  this file into chat.
+- `portal/youtube-callback.php`: Google sends the browser back here after sign-in. Only owners and admins can use it, and it checks
+  the state value.
+- `admin.php` + `lib.php`: the YouTube tab hooks (`admin.php.diff`, `lib.php.diff`). Backups:
+  - site-backups/portal-admin.php-2026-12-18-before-youtube
+  - site-backups/portal-lib.php-2026-12-18-before-youtube
+
+## Joseph's one-time Google setup
+1. Go to https://console.cloud.google.com and sign in with the Google account that owns the channel. Make a new project, e.g.
+   "App Planet YouTube".
+2. APIs & Services → Library → **YouTube Data API v3** → Enable.
+3. Google Auth Platform (OAuth consent screen) → Get started:
+   - app name "App Planet", his support email, audience **External**, his contact email;
+   - then **Audience → Publish app** ("In production"). Apps left in Testing lose the sign-in after 7 days.
+4. Clients → Create client → **Web application**. Authorized redirect URI:
+   `https://appplanetusa.com/portal/youtube-callback.php` → Create. Keep the Client ID and Client secret page open.
+5. Admin → YouTube:
+   - paste the Client ID and secret → Save keys;
+   - Connect YouTube → choose the channel's account;
+   - on "Google hasn't verified this app", click Advanced → Go to App Planet (unsafe). It's his own app.
+6. Press "Test the connection": it lists the channel's playlists.
+
+Google's free daily allowance is 10,000 units. A playlist change costs about 50 and an upload far more, so keep regular uploads
+on Upload-Post and use this route for playlists, channel settings and backup uploads.
