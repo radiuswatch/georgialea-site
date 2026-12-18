@@ -344,4 +344,4 @@ Joseph: "a notification if someone leaves mid ordering ... a follow question ...
 - Legal note: CAN-SPAM wants a physical mailing address in commercial email. These are one-time service messages about the customer's own order, but adding a business mailing address (PO Box is fine) to the footer is the safe choice. Not added yet: no address on the site.
 
 ### Always open at the top (2026-12-18)
-Joseph: the Home Tours link landed visitors at the bottom of the page (iPhone). Every link tested (App Planet home buttons, footer link, mlslisting.store redirect) opened at the top in Chrome; the likely cause is Safari restoring an old scroll position. lv_open now sets history.scrollRestoration = manual and scrolls to the top on load/pageshow unless the URL has a #section (e.g. #order still jumps to the form).
+Joseph: the Home Tours link landed visitors at the bottom of the page (iPhone). Cause: the shared link ended in #order. Now a fresh page load drops any #section (history.replaceState) and opens at the top; only a return from a cancelled checkout (?canceled=1#plans) keeps its section. In-page Order buttons still scroll to the form.
