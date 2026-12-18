@@ -228,3 +228,7 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
   Backup: site-backups/listing-video.php-2026-12-18-before-sameday.
 - Home page #home-tours list now says "Monthly plans add **same-day delivery**, Just Listed, ..." (backup
   site-backups/appplanetusa-index.html-2026-12-18-before-sameday).
+- 2026-12-18 (Joseph: "It keeps using the word (send) I think create is a better word"): every customer-facing "send a
+  listing" now says "create" (create your first/next listing, create listings whenever you're ready, keep creating listings,
+  emails too). Photo/music errors and the hero say "upload" ("Upload your listing photos."), also on the App Planet home page.
+  Admin wording ("Approve and send to agent") and "Send message" buttons unchanged. Backups: site-backups/*-2026-12-18-before-create.
