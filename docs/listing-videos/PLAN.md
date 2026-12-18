@@ -209,4 +209,4 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
 - Library music downloads use curl: the site firewall answers Python and bare browser names with 406.
 - Tested 2026-12-17 with stand-in clips (no credits): plan order (full screen, no music, kit + QR) and a regular order
   (blurred edges, library song): all files OK (High, yuv420p, no encoder or tool tags).
-- Credits: about 5 per photo (40-60 per tour). Standing per-order OK still to be set by Joseph; until then the task asks "Go N".
+- Credits: about 5 per photo (40-60 per tour). Standing OK: up to 60 credits per paid order, redos included (Joseph 2026-12-18: "Go 60 per tour").

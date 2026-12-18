@@ -46,4 +46,5 @@ files as `rejected-<time>-phone/wide.mp4`.
 - If the credit balance is under 60, make nothing and tell Joseph (the promise is 48 hours, 24 for plan members).
 
 ## Joseph's standing OK
-(not set yet: until he sets one, ask "Go N" for each order and wait)
+**Up to 60 credits per paid order, redos included** (Joseph, 2026-12-18: "Go 60 per tour"). Never more for one order; never
+for unpaid orders. An order that would need more (e.g. 13+ photos, or redos past 60): stop on it and ask Joseph "Go N".
