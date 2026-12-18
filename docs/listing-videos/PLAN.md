@@ -275,3 +275,7 @@ Joseph: "Let's put the every listing site on the domain we can add it to the end
   https://appplanetusa.com/listing-video/ with a 301 (query strings kept). AutoSSL check started. This session's network can't open the
   domain, so Joseph checks it on his phone. Once it opens, put the new ad (end card: "Order your tour at MLSlisting.store" in a
   gold-edged card, "From $29 per listing") on the tours page and the home page.
+- Live (same day): Joseph confirmed mlslisting.store works. The new ad replaced listing-video/sample/darius-ad.mp4 (the one file both
+  the tours page and the home page play). The live file matches the local master byte for byte. Both pages now link `?v=2` so phones fetch it fresh. Backups:
+  site-backups/darius-ad.mp4-2026-12-18-before-mlslisting, listing-video.php-2026-12-18-before-mlsad,
+  appplanetusa-index.html-2026-12-18-before-mlsad.
