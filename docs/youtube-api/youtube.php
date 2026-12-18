@@ -98,6 +98,7 @@ function yt_admin_post(string $a): string {
   if (!is_admin_email(me())) return 'Only owners and admins can change the YouTube connection.';
   if ($a === 'yt_save') {
     $id = trim((string)($_POST['client_id'] ?? '')); $sec = trim((string)($_POST['client_secret'] ?? ''));
+    if ($id === '') { $id = yt_cfg()['client_id']; if ($sec === '') return 'Nothing to save: both boxes were empty.'; }   // ID box is never prefilled (Joseph)
     if (!preg_match('/^[\w.-]+\.apps\.googleusercontent\.com$/', $id)) return 'That doesn\'t look like a Google client ID (it ends in .apps.googleusercontent.com).';
     $c = yt_cfg(); if ($sec === '' && $c['client_secret'] === '') return 'Please paste the client secret too.';
     store_update('youtube', function (&$d) use ($id, $sec) { if (($d['client_id'] ?? '') !== $id) { $d['refresh'] = ''; $d['access'] = ''; $d['channel'] = []; } $d['client_id'] = $id; if ($sec !== '') $d['client_secret'] = $sec; });
@@ -135,7 +136,7 @@ function yt_admin_view(): void {
     . '<form method="post" style="display:inline">' . csrf_field() . '<input type="hidden" name="a" value="yt_disconnect"><button class="ghostbtn" type="submit" onclick="return confirm(\'Disconnect YouTube?\')">Disconnect</button></form>';
   echo '</section><section class="q"><h3>1. Google keys</h3><p class="hint">From Google Cloud → APIs &amp; Services → Credentials → your OAuth client (Web application). '
     . 'Its <b>Authorized redirect URI</b> must be exactly:</p><p><code style="user-select:all">' . h(yt_redirect_uri()) . '</code></p>'
-    . '<form method="post" class="yt-f">' . csrf_field() . '<input type="hidden" name="a" value="yt_save"><label>Client ID<input name="client_id" value="' . h($c['client_id']) . '" autocomplete="off" placeholder="1234…apps.googleusercontent.com"></label>'
+    . '<form method="post" class="yt-f">' . csrf_field() . '<input type="hidden" name="a" value="yt_save"><label>Client ID' . ($c['client_id'] !== '' ? ' <span class="opt">(saved; leave empty to keep it)</span>' : '') . '<input name="client_id" value="" autocomplete="off" placeholder="' . ($c['client_id'] !== '' ? 'Saved' : '1234…apps.googleusercontent.com') . '"></label>'
     . '<label>Client secret' . ($c['client_secret'] !== '' ? ' <span class="opt">(saved; leave empty to keep it)</span>' : '') . '<input name="client_secret" type="password" autocomplete="off" value=""></label><button class="pill" type="submit">Save keys</button></form></section>';
   echo '<section class="q"><h3>2. Connect</h3><p class="hint">Sign in with the Google account that owns the channel. If Google says the app isn\'t verified, click <b>Advanced</b>, then <b>Go to App Planet (unsafe)</b>: it\'s your own app.</p>'
     . '<form method="post">' . csrf_field() . '<input type="hidden" name="a" value="yt_connect"><button class="pill" type="submit"' . ($c['client_id'] === '' ? ' disabled' : '') . '>' . ($ok ? 'Connect again' : 'Connect YouTube') . '</button></form>'
