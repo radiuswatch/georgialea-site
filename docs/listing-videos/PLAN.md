@@ -299,3 +299,16 @@ date, agent, brokerage, email, phone, listing, city and status. It says whether 
 whose agent name or address matches another free tour (names and addresses are compared with spaces and punctuation stripped and case
 ignored), to catch the same person using a new email or phone. Tested locally with three made-up orders. Backup:
 site-backups/listing-video.php-2026-12-18-before-freebox.
+
+### Second free tour is stopped (2026-12-18)
+Joseph: "If the same email or phone number is entered stop the process there and display a note that you have a free listing and don't
+allow them to go any further". Changes:
+- `lv_had_free()` looks for any earlier free first tour (`promo` set) with the same email, or the same phone number (digits only, 7 or more).
+- On the order form, typing the email or phone sends a quick check (`a=freecheck`, rate-limited, answers only used: true/false). If it
+  matches, a solid red note appears under the email box ("You already have a free listing with this email address or phone number. Each
+  agent gets one free tour, so we can't create another free tour.") and the button is locked. Choosing "3 or more" (paid) unlocks it.
+- The server makes the same check before any photo is saved, and again inside the lock, so the order can't get through even without the
+  page script. Before this change, a repeat was sent to paid checkout instead.
+- Tested locally (email match, phone match in another format, a new email/phone, switching to a pack and back) with no script errors.
+  Backup: site-backups/listing-video.php-2026-12-18-before-freestop.
+- The Darius ad post was booked with Upload-Post for Dec 18 11:00 ET.
