@@ -220,3 +220,6 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
 - webdesign.html: the extra link made the header overflow 18 px at 1280 wide; a small style block tightens the menu at
   1001-1360 px and 821-1000 px and hides the in-page "Examples" shortcut at 821-1100 px. Checked 821-1440 px: fits.
 - Backups: site-backups/*-2026-12-18-before-hometours-links and listing-video.php-2026-12-18-before-index.
+- 2026-12-18 (Joseph: "This says 48hrs it should say 24 hrs"): LV_HOURS = 24, so every tour now promises 24 hours (page steps,
+  price cards, order form, order status, emails). Plan members keep "front of the line" priority. Swept every public
+  appplanetusa.com page: no 48-hour text left. Backup: site-backups/listing-video.php-2026-12-18-before-24h.

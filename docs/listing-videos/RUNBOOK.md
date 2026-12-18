@@ -43,7 +43,7 @@ files as `rejected-<time>-phone/wide.mp4`.
 - Customers only ever see "App Planet USA" / "our video studio": no tool or model names in titles, file names, metadata or
   emails (tours.py checks the files). Never email agents yourself; the server does it after Joseph approves.
 - Photos, clips and tours never go in the repo, on Drive, or anywhere public.
-- If the credit balance is under 60, make nothing and tell Joseph (the promise is 48 hours, 24 for plan members).
+- If the credit balance is under 60, make nothing and tell Joseph (the promise is 24 hours for every tour).
 
 ## Joseph's standing OK
 **Up to 60 credits per paid order, redos included** (Joseph, 2026-12-18: "Go 60 per tour"). Never more for one order; never

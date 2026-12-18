@@ -60,7 +60,7 @@ def pending():
         photos = [os.path.basename(p) for p in x.get('photos', [])]
         out.append({'id': oid, 'paid_at': x.get('paid_at', x.get('created', '')), 'address': x.get('address', ''),
                     'photos': len(photos), 'kit': bool(x.get('kit')), 'trial': bool(x.get('trial')),
-                    'music': x.get('music', ''), 'style': x.get('style', 'blur'), 'hours': 24 if x.get('kit') else 48,
+                    'music': x.get('music', ''), 'style': x.get('style', 'blur'), 'hours': 24,
                     'redo_note': x.get('redo_note', ''), 'redo': any(f.startswith('rejected-') for f in have),
                     'files_ready': all(p + '.b64' in have for p in photos) and 'order.json' in have})
     for o in sorted(out, key=lambda o: o['paid_at']):
