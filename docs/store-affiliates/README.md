@@ -145,3 +145,9 @@ No store item has an Amazon link yet; the Magic Book gets one when KDP makes it 
   clipnow-{terms.html,sw.js}-2026-12-09-before-store-only-note.
 - Fundraiser sign-up (Joseph, 2026-12-09: "Add the same note to the fundraiser signup too"): the same "Store purchases only" note on
   /fundraiser/start/ and the rule in its terms checkbox. Diff: fundraiser-store-only.diff. Backup: apportal-fundraiser-lib-2026-12-09-before-store-only-note.php.
+
+## "Have a code?" box removed (2026-12-18)
+Joseph: "Remove the Have a code box before checkout". `af_code_box()` in portal/affiliate-lib.php now returns only the
+"code not found" notice; the dialog that stopped every Buy button is gone, so Buy goes straight to Stripe. Affiliate and
+fundraiser links still credit sales (af_current reads the code remembered from the link). Typed codes at checkout are no
+longer offered. Backup: site-backups/affiliate-lib.php-2026-12-18-before-nocodebox. To bring it back, delete the `if (true) return` line.
