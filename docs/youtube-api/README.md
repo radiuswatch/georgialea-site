@@ -43,3 +43,8 @@ Google's return link carries `iss=https%3A%2F%2Faccounts.google.com` and the sco
 We can't change Mod_Security from cPanel ("You do not have the feature modsecurity"). Workaround: Admin → YouTube step 3.
 Joseph copies the address of the Not Acceptable page and pastes it there; the page's script sends only `state` and `code`
 (action `yt_paste`), which the firewall allows. A lasting fix is to ask Bluehost to whitelist `/portal/youtube-callback.php`.
+
+## Connected (2026-12-18)
+Connected to the Emma and Bailey channel through the paste step. First job: playlist "Emma & Bailey: Everyday Moments"
+(public, PLb__a3rLTjyg) with the 10 content-gap Shorts g1..g10 in order. g1 failed once with "Requested entity already exists"
+right after the playlist was made; adding it again at position 0 worked.
