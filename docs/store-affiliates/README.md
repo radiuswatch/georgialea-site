@@ -151,3 +151,14 @@ Joseph: "Remove the Have a code box before checkout". `af_code_box()` in portal/
 "code not found" notice; the dialog that stopped every Buy button is gone, so Buy goes straight to Stripe. Affiliate and
 fundraiser links still credit sales (af_current reads the code remembered from the link). Typed codes at checkout are no
 longer offered. Backup: site-backups/affiliate-lib.php-2026-12-18-before-nocodebox. To bring it back, delete the `if (true) return` line.
+
+## Code box on the Stripe payment page (2026-12-18)
+Joseph: "Make them use the code at checkout I think they are being confused". portal/creator-shop.php:
+- `cs_code_field($cid)` adds an optional Stripe Checkout custom field "Affiliate or school code (optional)" (key `code`, max 16)
+  to single-item and cart checkouts on doglovers/catlovers. Pre-filled when the buyer came through an affiliate/fundraiser link.
+  (custom_fields works with Managed Payments; custom_text does not.)
+- `cs_code_apply($s, $cid)` runs at the top of cs_deliver: if the session has no fr/af from a link, the typed code is checked with
+  af_code_lookup and stored as metadata fr (school fundraiser, 50%) or af (affiliate, 50%) before the sale is recorded. A link's code wins.
+- Tested live: both checkouts show the field (test sessions expired), junk codes are ignored, link codes are kept. No live
+  affiliate existed yet, so a real typed affiliate code has not been through a paid sale.
+Backup: site-backups/creator-shop.php-2026-12-18-before-codefield.
