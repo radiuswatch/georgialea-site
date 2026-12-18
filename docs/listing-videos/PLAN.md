@@ -244,8 +244,9 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
 - Page: hero badge "LIMITED TIME · Your first tour is free until January 1", One listing card "Free ~~$69~~", order choice
   "Free / your first tour, until Jan 1 (then $69)", Total "Free", button "Create my free tour" (packs: "Continue to secure
   payment"), note "one per agent, no payment needed". All of it switches off by itself after the end time.
-- appplanetusa.com home page: badge at the top of the hero ("LIMITED TIME · Real estate agents: your first home tour is free
-  until January 1 →", links to /listing-video/#order); a small script removes it after the end time. After Jan 1, delete
+- appplanetusa.com home page: badge in the #home-tours section, centered right above the Darius ad (Joseph: "Make it bigger
+  and center it", then "Place it right above the Darius ad"): "LIMITED TIME" tag over "Real estate agents: your first home
+  tour is free until January 1", links to /listing-video/#order; a small script removes it after the end time. After Jan 1, delete
   that block and its style (marked "free home tour badge (2026-12-18)").
 - Tested locally: new agent → free; same email again, same phone with another email, returning customer → checkout.
 - Backups: site-backups/listing-video.php-2026-12-18-before-free, appplanetusa-index.html-2026-12-18-before-freebadge.
