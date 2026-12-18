@@ -250,3 +250,7 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
   that block and its style (marked "free home tour badge (2026-12-18)").
 - Tested locally: new agent → free; same email again, same phone with another email, returning customer → checkout.
 - Backups: site-backups/listing-video.php-2026-12-18-before-free, appplanetusa-index.html-2026-12-18-before-freebadge.
+- 2026-12-18 (Joseph, photo of the tours page: "Still not in the correct place"): the tours page badge moved out of the hero to
+  right above the Darius ad (#watch), bigger (navy card, gold LIMITED TIME tag, 30 px serif line) and centered. Backup:
+  site-backups/listing-video.php-2026-12-18-before-badgemove. The appplanetusa.com home page badge (above the Darius ad in
+  #home-tours) stays.
