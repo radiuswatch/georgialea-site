@@ -1,0 +1,77 @@
+<?php
+// Receives the 4-step form (multipart POST) and creates an order with the child's photo.
+// The photo is decoded and re-encoded with GD, which drops EXIF (GPS, camera) data.
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+function out(int $code, array $a): never { http_response_code($code); echo json_encode($a); exit; }
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['ok' => false, 'error' => 'POST only']);
+if (($_POST['website'] ?? '') !== '') out(200, ['ok' => true]);           // honeypot: bots fill every field
+
+// simple per-IP limit
+$ipHash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . 'movie');
+$rl = data_dir() . '/ratelimit.json';
+@mkdir(data_dir() . '/orders', 0700, true);
+$hits = json_decode((string)@file_get_contents($rl), true) ?: [];
+$hits = array_filter($hits, fn($t) => $t > time() - 3600);
+$mine = array_filter($hits, fn($t, $k) => str_starts_with((string)$k, $ipHash), ARRAY_FILTER_USE_BOTH);
+if (count($mine) >= ORDERS_PER_IP_PER_HOUR) out(429, ['ok' => false, 'error' => 'Too many tries. Please wait an hour and try again.']);
+
+$adv = (string)($_POST['adventure'] ?? '');
+$name = clean_line((string)($_POST['name'] ?? ''), 40);
+$pron = clean_line((string)($_POST['pronunciation'] ?? ''), 60);
+$hero = (string)($_POST['hero'] ?? '');
+$rel = (string)($_POST['relationship'] ?? '');
+$occ = (string)($_POST['occasion'] ?? '');
+$msg = clean_line((string)($_POST['message'] ?? ''), 150);
+$email = trim((string)($_POST['email'] ?? ''));
+$errs = [];
+if (!isset(ADVENTURES[$adv])) $errs[] = 'Pick an adventure.';
+if ($name === '' || !preg_match('/^[\p{L}\p{M}\' .-]+$/u', $name)) $errs[] = "Enter the child's first name (letters only).";
+if (!in_array($hero, ['boy', 'girl'], true)) $errs[] = 'Choose boy or girl.';
+if (!in_array($rel, RELATIONSHIPS, true)) $errs[] = 'Choose your relationship to the child.';
+if (!in_array($occ, OCCASIONS, true)) $errs[] = 'Choose the occasion.';
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) $errs[] = 'Enter a valid email address.';
+if (($_POST['consent'] ?? '') !== 'yes') $errs[] = "Please confirm you have permission to use this child's photo.";
+$up = $_FILES['photo'] ?? null;
+if (!$up || ($up['error'] ?? 1) !== UPLOAD_ERR_OK) $errs[] = 'Add a photo of the child.';
+elseif ($up['size'] > MAX_UPLOAD) $errs[] = 'That photo is too large (15 MB max).';
+if ($errs) out(422, ['ok' => false, 'error' => implode(' ', $errs)]);
+
+$mime = (new finfo(FILEINFO_MIME_TYPE))->file($up['tmp_name']);
+$img = match ($mime) {
+  'image/jpeg' => @imagecreatefromjpeg($up['tmp_name']),
+  'image/png' => @imagecreatefrompng($up['tmp_name']),
+  'image/webp' => @imagecreatefromwebp($up['tmp_name']),
+  default => false,
+};
+if (!$img) out(422, ['ok' => false, 'error' => 'Please use a JPG, PNG or WebP photo.']);
+if (imagesx($img) < 300 || imagesy($img) < 300) out(422, ['ok' => false, 'error' => 'That photo is too small. Please use a clearer photo.']);
+$max = 2000; $w = imagesx($img); $hgt = imagesy($img);
+if (max($w, $hgt) > $max) { $s = $max / max($w, $hgt); $img = imagescale($img, (int)round($w * $s), (int)round($hgt * $s)); }
+
+$key = new_key();
+$dir = order_dir($key);
+if (!mkdir($dir, 0700, true)) out(500, ['ok' => false, 'error' => 'Could not save your order. Please try again.']);
+imagejpeg($img, "$dir/photo.jpg", 92);
+$o = ['key' => $key, 'status' => 'new', 'created' => gmdate('c'), 'adventure' => $adv,
+  'child' => ['name' => $name, 'pronunciation' => $pron, 'hero' => $hero],
+  'relationship' => $rel, 'occasion' => $occ, 'message' => $msg, 'email' => $email,
+  'consent' => ['given' => true, 'at' => gmdate('c'), 'text' => "I confirm I have permission to use this child's photo to create their adventure."],
+  'history' => [['at' => gmdate('c'), 'status' => 'new']]];
+save_order($o);
+$hits[$ipHash . '-' . $key] = time();
+file_put_contents($rl, json_encode($hits), LOCK_EX);
+
+$title = ADVENTURES[$adv]['title'];
+send_mail($email, "We're making $name's free preview!",
+  "Hi!\n\nThank you for choosing $title. We're making $name's free preview now and will email you as soon as it's ready" .
+  " (usually within 24 hours).\n\nYour preview page: " . preview_url($key) . "\n\nYou only pay if you love it.\n\n" .
+  "We use $name's photo only to make this movie. It is never shared or made public, and we delete it " .
+  PHOTO_DAYS_AFTER_DELIVERY . " days after the movie is delivered.\n\nEmma and Bailey\n" . SITE_URL . "/\n");
+send_mail(OWNER_EMAIL, "New movie preview order: $name ($title)",
+  "Adventure: $title\nChild: $name" . ($pron ? " ($pron)" : '') . ", $hero\nFrom: $rel, occasion: $occ\nMessage: $msg\n" .
+  "Email: $email\nKey: $key\nPreview page: " . preview_url($key) . "\n", $email);
+out(200, ['ok' => true, 'key' => $key, 'url' => 'p.php?k=' . $key]);
