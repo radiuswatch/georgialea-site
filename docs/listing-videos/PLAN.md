@@ -257,3 +257,6 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
 - 2026-12-18 (Joseph: "No remove it from appplanet"): the giveaway badge is removed from the appplanetusa.com home page
   (page is byte-for-byte back to before the badge). The offer shows only on the tours page now. Backup of the badge version:
   site-backups/appplanetusa-index.html-2026-12-18-before-badge-removal.
+
+### Capital "Free" (2026-12-18)
+Joseph: "Capitalize Free". The giveaway wording on the tours page now says "Free": the badge ("Your first tour is **Free** until January 1"), the button ("Create my Free tour", page and script) and the fine print. Backup: site-backups/listing-video.php-2026-12-18-before-capfree.
