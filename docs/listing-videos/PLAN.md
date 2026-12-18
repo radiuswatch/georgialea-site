@@ -312,3 +312,10 @@ allow them to go any further". Changes:
 - Tested locally (email match, phone match in another format, a new email/phone, switching to a pack and back) with no script errors.
   Backup: site-backups/listing-video.php-2026-12-18-before-freestop.
 - The Darius ad post was booked with Upload-Post for Dec 18 11:00 ET.
+
+### Sales box in admin (2026-12-18)
+Joseph: "I want to track sales on my home tour card also". Admin → Home Tours has a **Sales** section (id `sales`, after the approval
+switch). Tiles: Today, Last 7 days, This month (Eastern time), All time, Tours sold, Plans per month (active plans not cancelled) and Free tours
+given. Below them, the latest 15 sales: date, agent, what, amount. Sources: orders paid at checkout (`amount` > 0, `paid_at`: single tours,
+packs and extra plan tours) plus monthly plan payments (`members[].payments`). Test orders and test members are left out. Tested locally
+with made-up sales. Backup: site-backups/listing-video.php-2026-12-18-before-salesbox.
