@@ -93,6 +93,28 @@ function yt_upload(string $file, array $meta): array {
   return ['', 'Upload failed: ' . yt_err($j)];
 }
 
+/** A video's status: ['privacy' => public|private|unlisted, 'upload' => uploaded|processed|failed|rejected|deleted, 'publish_at' => ...] or [] when gone. */
+function yt_video_status(string $vid): array {
+  [$st, $j] = yt_api('GET', 'videos', ['part' => 'status', 'id' => $vid]);
+  if ($st !== 200) return ['error' => yt_err($j)];
+  $v = $j['items'][0]['status'] ?? null; if (!$v) return [];
+  return ['privacy' => $v['privacyStatus'] ?? '', 'upload' => $v['uploadStatus'] ?? '', 'publish_at' => $v['publishAt'] ?? '', 'why' => $v['rejectionReason'] ?? ($v['failureReason'] ?? '')];
+}
+function yt_video_delete(string $vid): bool { [$st] = yt_api('DELETE', 'videos', ['id' => $vid]); if ($st === 204) yt_log('deleted ' . $vid); return $st === 204; }
+/** Set a custom thumbnail from an image URL (JPG/PNG, under 2 MB). Returns [ok, message]. */
+function yt_thumb_set(string $vid, string $url): array {
+  $t = yt_token(); if ($t === '') return [false, 'YouTube is not connected.'];
+  $ch = curl_init($url); curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_FOLLOWLOCATION => true, CURLOPT_TIMEOUT => 40]);
+  $img = (string)curl_exec($ch); $ct = (string)curl_getinfo($ch, CURLINFO_CONTENT_TYPE); curl_close($ch);
+  if ($img === '' || strlen($img) > 2000000) return [false, 'Thumbnail image missing or over 2 MB.'];
+  $ch = curl_init('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' . rawurlencode($vid));
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $img,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $t, 'Content-Type: ' . (stripos($ct, 'png') !== false ? 'image/png' : 'image/jpeg')]]);
+  $raw = (string)curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); curl_close($ch);
+  return [$code === 200, $code === 200 ? 'ok' : yt_err(json_decode($raw, true) ?: [])];
+}
+function yt_quota_hit(string $msg): bool { return (bool)preg_match('/quota|rateLimit|uploadLimitExceeded/i', $msg); }
+
 // ---- Admin → YouTube
 function yt_admin_post(string $a): string {
   if (!is_admin_email(me())) return 'Only owners and admins can change the YouTube connection.';

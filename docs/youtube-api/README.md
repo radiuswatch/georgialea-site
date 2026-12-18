@@ -48,3 +48,16 @@ Joseph copies the address of the Not Acceptable page and pastes it there; the pa
 Connected to the Emma and Bailey channel through the paste step. First job: playlist "Emma & Bailey: Everyday Moments"
 (public, PLb__a3rLTjyg) with the 10 content-gap Shorts g1..g10 in order. g1 failed once with "Requested entity already exists"
 right after the playlist was made; adding it again at position 0 worked.
+
+## Rule: all YouTube posts go direct (Joseph, 2026-12-18)
+"From now on make a rule that all YouTube content is posted directly not through the posting service" / "You can leave what's
+there just start from today". Posts already booked at Upload-Post stay there. In creator-poster.php (copy here):
+- An approved post with YouTube is uploaded with the YouTube Data API (`yt_direct_send`). A future time uploads it Private with
+  `publishAt`, so YouTube publishes it on time. Made for kids, AI label, Private, playlist (`yt_playlist`/`yt_playlist_add`) and
+  thumbnail (`yt_thumb`) carry over. IG/TT/FB still go through Upload-Post.
+- YouTube + other platforms: the post is split (`yt_split`), a YouTube-only copy (`split_from`) plus the rest.
+- Only creator `doglovers` (the connected Emma and Bailey channel) can post to YouTube; never falls back to Upload-Post.
+- After its time the agent checks the video; public = Posted. Editing/deleting a scheduled direct post deletes the upload while
+  it is still private. YouTube's daily API quota (10,000 units; an upload costs about 1,600) allows about 6 uploads a day; when it
+  runs out the post waits and is retried after midnight Pacific. Ask Google for more quota if the schedule needs more.
+- Tested live: a private scheduled upload, status check and delete.
