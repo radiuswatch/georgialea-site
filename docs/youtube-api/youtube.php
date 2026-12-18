@@ -108,6 +108,12 @@ function yt_admin_post(string $a): string {
     $c = yt_cfg(); if ($c['client_id'] === '' || $c['client_secret'] === '') return 'Paste the Google client ID and secret first.';
     $_SESSION['yt_state'] = bin2hex(random_bytes(16)); return '__go:' . yt_auth_url($_SESSION['yt_state']);
   }
+  if ($a === 'yt_paste') {   // Bluehost's firewall (Mod_Security) blocks Google's return link, so Joseph pastes it here; the page's JS sends only state + code
+    $st = (string)($_POST['state'] ?? ''); $code = trim((string)($_POST['code'] ?? '')); $want = (string)($_SESSION['yt_state'] ?? '');
+    if ($code === '') return 'I couldn\'t find the sign-in code in what you pasted. Press Connect YouTube again, allow access, then copy the whole address of the page you land on.';
+    if ($want === '' || !hash_equals($want, $st)) return 'That sign-in link is from an older try. Press Connect YouTube again.';
+    unset($_SESSION['yt_state']); return yt_finish($code);
+  }
   if ($a === 'yt_disconnect') {
     $c = yt_cfg(); if ($c['refresh'] !== '') yt_post_form('https://oauth2.googleapis.com/revoke', ['token' => $c['refresh']]);
     store_update('youtube', function (&$d) { $d['refresh'] = ''; $d['access'] = ''; $d['access_exp'] = 0; $d['channel'] = []; });
@@ -132,8 +138,12 @@ function yt_admin_view(): void {
     . '<form method="post" class="yt-f">' . csrf_field() . '<input type="hidden" name="a" value="yt_save"><label>Client ID<input name="client_id" value="' . h($c['client_id']) . '" autocomplete="off" placeholder="1234…apps.googleusercontent.com"></label>'
     . '<label>Client secret' . ($c['client_secret'] !== '' ? ' <span class="opt">(saved; leave empty to keep it)</span>' : '') . '<input name="client_secret" type="password" autocomplete="off" value=""></label><button class="pill" type="submit">Save keys</button></form></section>';
   echo '<section class="q"><h3>2. Connect</h3><p class="hint">Sign in with the Google account that owns the channel. If Google says the app isn\'t verified, click <b>Advanced</b>, then <b>Go to App Planet (unsafe)</b>: it\'s your own app.</p>'
-    . '<form method="post">' . csrf_field() . '<input type="hidden" name="a" value="yt_connect"><button class="pill" type="submit"' . ($c['client_id'] === '' ? ' disabled' : '') . '>' . ($ok ? 'Connect again' : 'Connect YouTube') . '</button></form></section>';
+    . '<form method="post">' . csrf_field() . '<input type="hidden" name="a" value="yt_connect"><button class="pill" type="submit"' . ($c['client_id'] === '' ? ' disabled' : '') . '>' . ($ok ? 'Connect again' : 'Connect YouTube') . '</button></form>'
+    . '<h3 style="margin-top:18px">3. If you see "Not Acceptable!"</h3><p class="hint">After you allow access, the site\'s firewall may show a <b>Not Acceptable!</b> page. That\'s fine: tap the address bar on that page, copy the whole address, come back here and paste it below.</p>'
+    . '<form method="post" class="yt-f" id="ytP">' . csrf_field() . '<input type="hidden" name="a" value="yt_paste"><input type="hidden" name="state" value=""><input type="hidden" name="code" value="">'
+    . '<label>Address of the page you landed on<textarea id="ytU" rows="3" autocomplete="off" placeholder="https://appplanetusa.com/portal/youtube-callback.php?state=…&amp;code=…"></textarea></label><button class="pill" type="submit">Finish connecting</button></form>'
+    . '<script>document.getElementById("ytP").addEventListener("submit",function(e){var t=document.getElementById("ytU").value.trim(),q=t.indexOf("?")>=0?t.slice(t.indexOf("?")+1):t;q=q.split("#")[0];var p=new URLSearchParams(q);this.state.value=p.get("state")||"";this.code.value=p.get("code")||"";if(!this.code.value){e.preventDefault();alert("That address has no sign-in code. Copy the whole address of the Not Acceptable page.");}});</script></section>';
   $L = array_reverse(array_slice($c['log'], -8));
   if ($L) { echo '<section class="q"><h3>Recent activity</h3><ul class="dl">'; foreach ($L as $l) echo '<li><span>' . h(date('M j, g:i a', strtotime($l['at']))) . ' · ' . h($l['what']) . '</span></li>'; echo '</ul></section>'; }
-  echo '<style>.yt-f{display:grid;gap:10px;max-width:560px}.yt-f input{display:block;width:100%;margin-top:4px}</style>';
+  echo '<style>.yt-f{display:grid;gap:10px;max-width:560px}.yt-f input,.yt-f textarea{display:block;width:100%;margin-top:4px;font:inherit}</style>';
 }

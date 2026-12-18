@@ -36,3 +36,10 @@ management allowance ran out). Uploads through Upload-Post still work.
 
 Google's free daily allowance is 10,000 units. A playlist change costs about 50 and an upload far more, so keep regular uploads
 on Upload-Post and use this route for playlists, channel settings and backup uploads.
+
+## Firewall workaround (2026-12-18)
+Bluehost's Mod_Security answers "Not Acceptable!" (406) to any address whose query holds an encoded link (`https%3A…`).
+Google's return link carries `iss=https%3A%2F%2Faccounts.google.com` and the scopes, so the callback page never runs.
+We can't change Mod_Security from cPanel ("You do not have the feature modsecurity"). Workaround: Admin → YouTube step 3.
+Joseph copies the address of the Not Acceptable page and pastes it there; the page's script sends only `state` and `code`
+(action `yt_paste`), which the firewall allows. A lasting fix is to ask Bluehost to whitelist `/portal/youtube-callback.php`.
