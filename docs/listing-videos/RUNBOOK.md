@@ -47,4 +47,5 @@ files as `rejected-<time>-phone/wide.mp4`.
 
 ## Joseph's standing OK
 **Up to 60 credits per paid order, redos included** (Joseph, 2026-12-18: "Go 60 per tour"). Never more for one order; never
-for unpaid orders. An order that would need more (e.g. 13+ photos, or redos past 60): stop on it and ask Joseph "Go N".
+for unpaid orders. Free first tours (offer until Jan 1, order `promo: free-first`, status paid) count as paid orders here.
+An order that would need more (e.g. 13+ photos, or redos past 60): stop on it and ask Joseph "Go N".

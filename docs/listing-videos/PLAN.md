@@ -234,3 +234,18 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
   Admin wording ("Approve and send to agent") and "Send message" buttons unchanged. Backups: site-backups/*-2026-12-18-before-create.
 - 2026-12-18 (Joseph: "Change the plan perk wording too"): Starter perk now "Priority in our studio: same-day delivery"
   (was "Same-day priority delivery"). Backup: site-backups/listing-video.php-2026-12-18-before-perk.
+
+## Free first tour giveaway (Joseph 2026-12-18: "Let's make the first tour free for everyone limited time till January 1st")
+- Until midnight Jan 1 Eastern (LV_FREE_END), a single tour (not a pack or plan) is free if the email AND phone number never had
+  a tour (paid, free or trial; unpaid checkouts don't count). Checked again inside the data lock. Free orders skip Stripe, go
+  straight to `paid` with `promo: free-first`, amount 0; the agent gets the usual "received" email plus a free-tour line;
+  Joseph gets "Free first tour: <address>". Repeat email/phone or returning customers go to normal checkout ($69).
+- No watermark (it's a real tour). The builder treats it like any paid order (60-credit OK, ~$2-3 each); Joseph still approves.
+- Page: hero badge "LIMITED TIME · Your first tour is free until January 1", One listing card "Free ~~$69~~", order choice
+  "Free / your first tour, until Jan 1 (then $69)", Total "Free", button "Create my free tour" (packs: "Continue to secure
+  payment"), note "one per agent, no payment needed". All of it switches off by itself after the end time.
+- appplanetusa.com home page: badge at the top of the hero ("LIMITED TIME · Real estate agents: your first home tour is free
+  until January 1 →", links to /listing-video/#order); a small script removes it after the end time. After Jan 1, delete
+  that block and its style (marked "free home tour badge (2026-12-18)").
+- Tested locally: new agent → free; same email again, same phone with another email, returning customer → checkout.
+- Backups: site-backups/listing-video.php-2026-12-18-before-free, appplanetusa-index.html-2026-12-18-before-freebadge.
