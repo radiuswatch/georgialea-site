@@ -342,3 +342,6 @@ Joseph: "a notification if someone leaves mid ordering ... a follow question ...
 - Skipped: test orders, agents who finished with another order, agents who opted out. Each order is marked `nudged` once (never repeats).
 - Site tracker: new anonymous event "Started the order form" (first typing in the form), so drop-offs before checkout show as Started vs Order form sent.
 - Legal note: CAN-SPAM wants a physical mailing address in commercial email. These are one-time service messages about the customer's own order, but adding a business mailing address (PO Box is fine) to the footer is the safe choice. Not added yet: no address on the site.
+
+### Always open at the top (2026-12-18)
+Joseph: the Home Tours link landed visitors at the bottom of the page (iPhone). Every link tested (App Planet home buttons, footer link, mlslisting.store redirect) opened at the top in Chrome; the likely cause is Safari restoring an old scroll position. lv_open now sets history.scrollRestoration = manual and scrolls to the top on load/pageshow unless the URL has a #section (e.g. #order still jumps to the form).
