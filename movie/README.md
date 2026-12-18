@@ -75,3 +75,24 @@ Shopify keeps ~2.9% + $0.30 per sale, so $29.99 nets ~$28.82. Dollars per credit
 - Checked on an iPhone profile: landing, all 4 steps and their errors; lib.php, README.md, admin/api.php without key and
   the img/ listing give 403; the private data folder is not under public_html.
 - Upload the folder again with cpanel.sh (`cp_save` for text files, `cp_upload` for images); it is not part of deploy-clipnow.ts.
+
+## First test order (2026-12-18, Joseph's own photo, Shopify #1002 at $0 with MOVIETEST100)
+Timeline (UTC): order 23:23 -> preview posted 23:28 (4.7 min) -> Shopify paid 23:32 -> movie delivered 23:38 (6.4 min).
+Keyframes and voice lines were made while waiting for the purchase.
+- Credits: 64.7 in total (1002.6 -> 937.9). Preview 8 (poster 1 + poster redo 1 to remove a shoe logo + keyframe 1 +
+  Grok Lite 5 s scene 5); movie ~56.7 (9 keyframes GPT Image 2.6 at 1 each, 9 Grok Imagine 1.5 Lite 5 s clips at 5 each,
+  4 Evie lines on seed_audio ~0.9 each). The preview scene is reused in the movie.
+- Movie 3:37, 720x1280 (9:16), 43 MB: Episode 1 sing-along opener (0-27.1 s) -> personalized poster under the last word ->
+  Evie welcome with the name over 3 child scenes -> Episode 1 story 31.6-127.6 s with child scenes cut in at the cabin
+  (after 51.7 s), the stone path (after 79.3 s) and the bridge (child and Emma color the bridge, it glows, they cross)
+  -> sunset goodbye -> end-message card read by Evie -> credits roll over the sing-along theme. Loudness -16 LUFS, peak -1 dB.
+  Joseph allowed Episode 1 footage in customers' private movies (2026-12-18).
+- Shorter than 5 minutes because Episode 1's story is ~96 s. Ways to reach 5 min: later episodes' footage (ask Joseph) or
+  more child scenes (~6 credits each). The site promises no length.
+- Lessons: tell the image model "plain sneakers, no logos" (it drew a swoosh). Speak the pronunciation field, not the
+  spelling ("ToJo" was written "ToeJoe" for the voice). The upload limit is 64 MB (post_max_size): encode at CRF 23,
+  maxrate 2.5 Mbps. Build script for the cut: kept in the session scratchpad only, so rebuild it from this outline next time.
+- Email problem: the order confirmation reached the inbox, but "preview ready" went to Spam and "movie ready" did not
+  show up. SPF for doglovers.space (`v=spf1 a mx include:websitewelcome.com ~all`) does not cover the server's sending IP
+  50.6.108.247 (cPanel EmailAuth: SPF INVALID/SOFTFAIL, DKIM valid). Fix: add `ip4:50.6.108.247` to that TXT record
+  (cPanel > Zone Editor, or EmailAuth's suggested record). Not changed yet: waiting for Joseph's OK.
