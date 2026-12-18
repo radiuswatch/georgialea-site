@@ -254,3 +254,6 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
   right above the Darius ad (#watch), bigger (navy card, gold LIMITED TIME tag, 30 px serif line) and centered. Backup:
   site-backups/listing-video.php-2026-12-18-before-badgemove. The appplanetusa.com home page badge (above the Darius ad in
   #home-tours) stays.
+- 2026-12-18 (Joseph: "No remove it from appplanet"): the giveaway badge is removed from the appplanetusa.com home page
+  (page is byte-for-byte back to before the badge). The offer shows only on the tours page now. Backup of the badge version:
+  site-backups/appplanetusa-index.html-2026-12-18-before-badge-removal.
