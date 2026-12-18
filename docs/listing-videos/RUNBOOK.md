@@ -10,7 +10,7 @@ order needs more than the OK (redos included), stop on that order and ask Joseph
 
 ## Steps (helper: `docs/listing-videos/tours.py`)
 1. `python3 docs/listing-videos/tours.py pending`. No lines: reply only "No tour orders." and stop.
-2. For each order (oldest first), work in `$SCRATCH/tours/<oid>/` (scratchpad, never the repo: photos are customer data).
+2. For each order (in the order `pending` lists them: plan members first, they are promised the same day), work in `$SCRATCH/tours/<oid>/` (scratchpad, never the repo: photos are customer data).
    If `files_ready` is false, skip it this run (the server's 5-minute check writes the private photo copies).
    1. `tours.py fetch <oid> DIR` gets the photos, music, headshot/logo, `job.json` (what tour.py reads) and `clips.json`.
    2. Look at every photo. Not a real-estate photo, or not family-friendly: stop on that order and tell Joseph.
@@ -43,7 +43,7 @@ files as `rejected-<time>-phone/wide.mp4`.
 - Customers only ever see "App Planet USA" / "our video studio": no tool or model names in titles, file names, metadata or
   emails (tours.py checks the files). Never email agents yourself; the server does it after Joseph approves.
 - Photos, clips and tours never go in the repo, on Drive, or anywhere public.
-- If the credit balance is under 60, make nothing and tell Joseph (the promise is 24 hours for every tour).
+- If the credit balance is under 60, make nothing and tell Joseph (the promise is the same day, within 12 hours, for plan members and 24 hours for everyone else).
 
 ## Joseph's standing OK
 **Up to 60 credits per paid order, redos included** (Joseph, 2026-12-18: "Go 60 per tour"). Never more for one order; never

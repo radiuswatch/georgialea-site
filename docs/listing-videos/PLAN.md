@@ -223,3 +223,6 @@ site-backups/appplanetusa-index.html.bak-20261217-2350. If prices change, update
 - 2026-12-18 (Joseph: "This says 48hrs it should say 24 hrs"): LV_HOURS = 24, so every tour now promises 24 hours (page steps,
   price cards, order form, order status, emails). Plan members keep "front of the line" priority. Swept every public
   appplanetusa.com page: no 48-hour text left. Backup: site-backups/listing-video.php-2026-12-18-before-24h.
+- 2026-12-18 (Joseph: "Make it same day for members"): LV_MEMBER_HOURS = 12. Plan wording now says "Same-day priority
+  delivery" / "same-day delivery (within 12 hours)"; regular tours stay at 24 hours. The builder takes plan members first.
+  Backup: site-backups/listing-video.php-2026-12-18-before-sameday.

@@ -3,7 +3,7 @@
 Used by RUNBOOK.md. Talks to the server only through tools/cpanel/cpanel.sh (text) and tools/cpanel/upload.mjs (binary).
 Never prints customer emails (listing-videos.json holds them; only the fields below are shown).
 
-  tours.py pending              paid orders waiting for a build, oldest first (one JSON line each)
+  tours.py pending              paid orders waiting for a build: plan members first (same day), then oldest first
   tours.py fetch OID DIR        DIR/photo-N.jpg, DIR/music.mp3 (or own file), headshot/logo, DIR/job.json (for tour.py),
                                 DIR/clips.json (one camera-move request per photo, prompts to finish by looking at each photo)
   tours.py build DIR            runs tour.py (+ qr.py for member kit orders) in DIR and checks every output file
@@ -60,10 +60,10 @@ def pending():
         photos = [os.path.basename(p) for p in x.get('photos', [])]
         out.append({'id': oid, 'paid_at': x.get('paid_at', x.get('created', '')), 'address': x.get('address', ''),
                     'photos': len(photos), 'kit': bool(x.get('kit')), 'trial': bool(x.get('trial')),
-                    'music': x.get('music', ''), 'style': x.get('style', 'blur'), 'hours': 24,
+                    'music': x.get('music', ''), 'style': x.get('style', 'blur'), 'hours': 12 if x.get('kit') else 24,
                     'redo_note': x.get('redo_note', ''), 'redo': any(f.startswith('rejected-') for f in have),
                     'files_ready': all(p + '.b64' in have for p in photos) and 'order.json' in have})
-    for o in sorted(out, key=lambda o: o['paid_at']):
+    for o in sorted(out, key=lambda o: (not o['kit'], o['paid_at'])):   # plan members first (same day), then oldest first
         print(json.dumps(o))
 
 
