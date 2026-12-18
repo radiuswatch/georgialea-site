@@ -1,0 +1,45 @@
+# Emma and Bailey personalized movies (doglovers.space/movie/)
+
+Started 2026-12-18 (Joseph: "let's start building the infrastructure"), modeled on the CraftStory funnel he liked
+(craftstory.co: one photo -> free preview -> $49.99 five-minute movie by email in 24 h). Our story worlds, art and
+characters are our own (Emma and Bailey); only the funnel shape is borrowed.
+
+## Customer flow
+1. `index.php`: landing + 3 adventures (`ADVENTURES` in lib.php) -> 4-step form in a dialog:
+   name, pronunciation, boy/girl, relationship -> occasion + optional 150-character end message ->
+   photo + permission checkbox -> email. The browser shrinks the photo to 2000 px JPEG (iPhone HEIC works).
+2. `start.php` saves the order; the photo is re-encoded with GD (EXIF/GPS removed). Emails the customer
+   (confirmation + preview link) and the owner (new order). Honeypot field + 6 orders/IP/hour.
+3. `p.php?k=KEY`: the customer's private page: "making your preview" -> preview + buy button -> finished movie + download.
+4. `media.php` streams preview/movie from the private folder (Range requests; the movie only once delivered).
+
+No phone numbers or SMS (CraftStory asks for both; left out to avoid SMS consent rules). No AI label rule here:
+these are customer movies, not posts.
+
+## Producer flow (phase 1: made by hand in a Claude session with Higgsfield)
+`tools/movie/producer.sh` (needs `MOVIE_ADMIN_KEY`): `list`, `order`, `photo` (download), `preview KEY FILE` (sets
+preview_ready + emails), `status KEY paid "Shopify #…"`, `deliver KEY movie.mp4` (delivered + emails).
+Statuses: new -> preview_ready -> paid -> in_production -> delivered (or cancelled).
+
+## Privacy promises (on the site; keep them true)
+- Photo used only for that movie, never public, never used to train AI.
+- Photo deleted 7 days after delivery; unordered / cancelled orders after 30 days. `purge_old_photos()` runs on every
+  `producer.sh list`, so run `list` at least daily (or add a cPanel cron that calls it).
+
+## Server layout (NOT deployed yet)
+- Code: `public_html/doglovers-space/movie/` (this folder). doglovers-space/.htaccess currently sends everything to
+  /doglovers/store/ except /watch/: /movie/ needs the same exception. Sync + back up that .htaccess first (golden rule 1).
+- Data: `/home1/thrypjmy/movie-orders/` (mode 700): `admin.key` (random, 32+ chars, made on the server), `orders/<key>/`.
+- Mail: From movies@doglovers.space (domain on this account), owner copies to doglovers@appplanetusa.com (relay).
+- `CHECKOUT_URL` in lib.php is empty until Joseph approves the price and a Shopify product exists; the preview page then
+  says "reply to our email for a payment link".
+
+## Local test
+    MOVIE_DATA=/tmp/x MOVIE_MAIL_FILE=/tmp/x/mail.txt php -S 127.0.0.1:8090 -t movie
+    (put a 32-character key in /tmp/x/admin.key; MOVIE_SITE=http://127.0.0.1:8090 for producer.sh)
+Tested 2026-12-18 on a phone-sized browser: every step, missing-field and consent errors, order creation, EXIF removal,
+wrong admin key (403), preview/paid/delivered emails, video Range requests, photo deletion after 7 days.
+
+## Images
+`img/` placeholders from the party art (`tools/movie/movie_imgs.py`). Real adventure posters (a child as the hero with
+Emma and Bailey) need Higgsfield credits: ask Joseph first.

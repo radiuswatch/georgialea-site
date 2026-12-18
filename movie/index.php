@@ -1,0 +1,113 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+header('Cache-Control: no-cache');
+$advs = ADVENTURES;
+?><!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star in an Emma and Bailey Movie | Personalized animated adventure</title>
+<meta name="description" content="Turn your child into the hero of their own animated Emma and Bailey adventure. One photo, a free preview, and you only pay if you love it.">
+<meta property="og:title" content="Your child, starring in an Emma and Bailey movie">
+<meta property="og:description" content="One photo. A free preview. A movie they'll watch again and again.">
+<meta property="og:image" content="<?= SITE_URL ?>/img/og.jpg">
+<link rel="icon" href="img/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="movie.css">
+</head>
+<body>
+<header class="top"><a class="logo" href="./"><img src="img/icon-512.png" alt="">Emma <span>and</span> Bailey</a>
+<a class="btn small" href="#adventures">Start</a></header>
+
+<section class="hero" id="home">
+  <div class="hero-art"><img src="img/hero.png" alt="Emma waving with her puppy Bailey"></div>
+  <p class="eyebrow">just 1 photo…</p>
+  <h1>Your child becomes the hero of an <u>Emma and Bailey</u> adventure</h1>
+  <p class="lead">A personalized animated movie where your child joins Emma and her puppy Bailey, hears their own name, and saves the day.</p>
+  <a class="btn" href="#adventures">Choose their adventure →</a>
+  <ul class="trust"><li>✓ Free preview, no card needed</li><li>✓ Love it or your money back</li><li>✓ Delivered by email</li></ul>
+</section>
+
+<section id="adventures" class="adventures">
+  <h2>Which adventure will they star in?</h2>
+  <p class="sub">Tap one, then see your child in the movie before you pay.</p>
+  <div class="grid">
+  <?php foreach ($advs as $id => $a): ?>
+    <button class="card" data-adv="<?= h($id) ?>" data-title="<?= h($a['title']) ?>">
+      <img src="img/<?= h($a['img']) ?>" alt="" loading="lazy">
+      <?php if ($a['badge']): ?><span class="badge"><?= h($a['badge']) ?></span><?php endif; ?>
+      <strong><?= h($a['title']) ?></strong><span class="blurb"><?= h($a['blurb']) ?></span>
+      <span class="btn small">Create their adventure →</span>
+    </button>
+  <?php endforeach; ?>
+  </div>
+</section>
+
+<section class="how">
+  <h2>From one photo to their own movie</h2>
+  <ol><li><b>Pick an adventure</b>Choose the story they'll love most.</li>
+  <li><b>Add one photo</b>A clear photo of their face is all it takes.</li>
+  <li><b>See the free preview</b>We email you a preview of your child as the hero.</li>
+  <li><b>Get the full movie</b>Love it? Order the full movie, delivered by email.</li></ol>
+</section>
+
+<section class="faq">
+  <h2>Questions</h2>
+  <details><summary>Is my child's photo safe?</summary><p>Yes. We use it only to make your child's movie. It is never made public, never sold and never used to train AI. We delete it <?= PHOTO_DAYS_AFTER_DELIVERY ?> days after the movie is delivered, or 30 days after the preview if you don't order.</p></details>
+  <details><summary>How long does it take?</summary><p>Your free preview is usually ready within 24 hours. The full movie follows after you order.</p></details>
+  <details><summary>What if we don't love it?</summary><p>You only pay after seeing the preview. If the movie isn't right, write to us within 30 days for a fix or a refund.</p></details>
+  <details><summary>Who are Emma and Bailey?</summary><p>Emma and her Cavapoo puppy Bailey are the stars of our animated series and The Magic Book coloring book.</p></details>
+</section>
+
+<!-- the 4-step form -->
+<dialog id="wiz">
+<form id="f" novalidate>
+  <div class="wtop"><button type="button" class="back" id="back" aria-label="Back">←</button><span id="advname" class="pill"></span>
+  <button type="button" class="x" id="close" aria-label="Close">×</button></div>
+  <div class="bar"><i id="barfill"></i></div>
+  <input type="hidden" name="adventure" id="adventure">
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off">
+
+  <fieldset class="step" data-step="1"><p class="stepn">Step 1 of 4</p><h3>Tell us about your child</h3>
+    <label>Child's first name *<input name="name" maxlength="40" placeholder="e.g. Ava" autocomplete="off"></label>
+    <label>Pronunciation <em>(optional)</em><input name="pronunciation" maxlength="60" placeholder="e.g. AY-vuh"></label>
+    <p class="tip">Tip: write how the name sounds, so Emma says it right.</p>
+    <p class="lab">The hero is a… *</p>
+    <div class="choices two"><label><input type="radio" name="hero" value="boy"><span>👦 Boy</span></label>
+    <label><input type="radio" name="hero" value="girl"><span>👧 Girl</span></label></div>
+    <p class="lab">Your relationship *</p>
+    <div class="choices"><?php foreach (RELATIONSHIPS as $r): ?><label><input type="radio" name="relationship" value="<?= h($r) ?>"><span><?= h($r) ?></span></label><?php endforeach; ?></div>
+  </fieldset>
+
+  <fieldset class="step" data-step="2" hidden><p class="stepn">Step 2 of 4</p><h3>What's the occasion? ✨</h3>
+    <div class="choices"><?php foreach (OCCASIONS as $r): ?><label><input type="radio" name="occasion" value="<?= h($r) ?>"><span><?= h($r) ?></span></label><?php endforeach; ?></div>
+    <label>A message at the end of the movie <em>(optional)</em><textarea name="message" maxlength="150" rows="3" placeholder="e.g. Happy birthday, Ava! We love you so much."></textarea></label>
+    <p class="tip"><span id="mcount">0</span> / 150</p>
+  </fieldset>
+
+  <fieldset class="step" data-step="3" hidden><p class="stepn">Step 3 of 4</p><h3>Upload their photo</h3>
+    <label class="drop" id="drop"><input type="file" id="photo" accept="image/*"><img id="thumb" alt="" hidden>
+      <span id="droptext">📷<br><b>Add a photo</b><br><span class="btn small">Choose a photo</span></span></label>
+    <ul class="tips"><li>✓ Bright and natural</li><li>✓ Face clear, no sunglasses</li><li>✓ Just one child</li><li>✓ Show their hairstyle</li></ul>
+    <label class="check"><input type="checkbox" name="consent" value="yes"> I confirm I have permission to use this child's photo to create their adventure.</label>
+    <p class="tip">We use the photo only for this movie and delete it after delivery. <a href="#" id="privacy">How we protect photos</a></p>
+  </fieldset>
+
+  <fieldset class="step" data-step="4" hidden><p class="stepn">Step 4 of 4</p><h3>Where should we send the preview?</h3>
+    <label>Your email *<input type="email" name="email" maxlength="120" placeholder="you@example.com" autocomplete="email"></label>
+    <p class="tip">We'll email your free preview here. No card needed.</p>
+  </fieldset>
+
+  <fieldset class="step" data-step="5" hidden><h3>🎬 We're making the preview!</h3>
+    <p id="donetext"></p><a class="btn" id="donelink" href="#">See the preview page</a></fieldset>
+
+  <p class="err" id="err" role="alert"></p>
+  <div class="actions" id="actions"><button type="button" class="btn" id="next">Next →</button></div>
+  <p class="fine" id="fine">Free preview · See it before you pay · One-time payment</p>
+</form>
+</dialog>
+
+<footer><p>Emma and Bailey · <a href="https://doglovers.space/">The Magic Book coloring book</a></p></footer>
+<script src="movie.js"></script>
+</body></html>

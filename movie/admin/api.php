@@ -1,0 +1,77 @@
+<?php
+// Producer API. Every call needs the header  X-Admin-Key: <contents of MOVIE_DATA/admin.key>.
+//   GET  api.php?a=list[&status=new]          orders (newest first); also deletes photos that are due
+//   GET  api.php?a=order&k=KEY                one order
+//   GET  api.php?a=photo&k=KEY                the child's photo (JPEG)
+//   POST api.php  a=upload k=KEY kind=preview|movie file=@…   saves it; preview -> status preview_ready + email,
+//                                                              movie -> status delivered + email
+//   POST api.php  a=status k=KEY status=paid|in_production|cancelled|… note=…
+// Client: tools/movie/producer.sh
+declare(strict_types=1);
+require dirname(__DIR__) . '/lib.php';
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex');
+function out(int $c, $a): never { http_response_code($c); header('Content-Type: application/json'); echo json_encode($a, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); exit; }
+
+$want = trim((string)@file_get_contents(data_dir() . '/admin.key'));
+$got = (string)($_SERVER['HTTP_X_ADMIN_KEY'] ?? '');
+if (strlen($want) < 24 || !hash_equals($want, $got)) { usleep(400000); out(403, ['ok' => false, 'error' => 'forbidden']); }
+
+$a = $_REQUEST['a'] ?? '';
+$key = clean_key($_REQUEST['k'] ?? '');
+$o = $key !== '' ? load_order($key) : null;
+if ($key !== '' && !$o) out(404, ['ok' => false, 'error' => 'no such order']);
+$log = function (array &$o, string $status, string $note = '') { $o['status'] = $status; $o['history'][] = ['at' => gmdate('c'), 'status' => $status] + ($note !== '' ? ['note' => $note] : []); };
+
+switch ($a) {
+  case 'list':
+    $purged = purge_old_photos();
+    $rows = [];
+    foreach (glob(data_dir() . '/orders/*/order.json') ?: [] as $f) {
+      $x = json_decode((string)file_get_contents($f), true); if (!$x) continue;
+      if (!empty($_GET['status']) && $x['status'] !== $_GET['status']) continue;
+      $rows[] = ['key' => $x['key'], 'status' => $x['status'], 'created' => $x['created'], 'adventure' => $x['adventure'],
+        'child' => $x['child']['name'], 'hero' => $x['child']['hero'], 'email' => $x['email'],
+        'photo' => is_file(dirname($f) . '/photo.jpg'), 'preview' => (bool)media_file($x['key'], 'preview')];
+    }
+    usort($rows, fn($p, $q) => strcmp($q['created'], $p['created']));
+    out(200, ['ok' => true, 'purged_photos' => $purged, 'orders' => $rows]);
+  case 'order':
+    if (!$o) out(400, ['ok' => false, 'error' => 'k required']);
+    out(200, ['ok' => true, 'order' => $o, 'preview_url' => preview_url($key)]);
+  case 'photo':
+    $f = $o ? order_dir($key) . '/photo.jpg' : '';
+    if (!$f || !is_file($f)) out(404, ['ok' => false, 'error' => 'no photo (deleted or missing)']);
+    header('Content-Type: image/jpeg'); header('Content-Length: ' . filesize($f)); readfile($f); exit;
+  case 'upload':
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$o) out(400, ['ok' => false, 'error' => 'POST with k required']);
+    $kind = $_POST['kind'] ?? ''; $up = $_FILES['file'] ?? null;
+    if (!in_array($kind, ['preview', 'movie'], true) || !$up || $up['error'] !== UPLOAD_ERR_OK) out(400, ['ok' => false, 'error' => 'kind and file required']);
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($up['tmp_name']);
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'video/mp4' => 'mp4'][$mime] ?? null;
+    if (!$ext) out(400, ['ok' => false, 'error' => "unsupported type $mime"]);
+    foreach (['jpg', 'png', 'mp4'] as $e) @unlink(order_dir($key) . "/$kind.$e");
+    move_uploaded_file($up['tmp_name'], order_dir($key) . "/$kind.$ext");
+    $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'your adventure';
+    if ($kind === 'preview') {
+      if (in_array($o['status'], ['new', 'preview_ready'], true)) $log($o, 'preview_ready');
+      $mailed = ($_POST['notify'] ?? '1') === '1' && send_mail($o['email'], "$name's free preview is ready! 🎬",
+        "Hi!\n\n$name's free preview for $adv is ready:\n" . preview_url($key) . "\n\nIf you love it, you can order the full movie from that page." .
+        "\n\nEmma and Bailey\n");
+    } else {
+      $log($o, 'delivered'); $o['delivered_at'] = gmdate('c');
+      $mailed = ($_POST['notify'] ?? '1') === '1' && send_mail($o['email'], "$name's movie is ready! 🎉",
+        "Hi!\n\n$name's movie $adv is ready to watch and download:\n" . preview_url($key) .
+        "\n\nWe hope $name loves it! As promised, we'll delete $name's photo in " . PHOTO_DAYS_AFTER_DELIVERY . " days.\n\nEmma and Bailey\n");
+    }
+    save_order($o);
+    out(200, ['ok' => true, 'status' => $o['status'], 'emailed' => $mailed, 'preview_url' => preview_url($key)]);
+  case 'status':
+    $s = $_POST['status'] ?? '';
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$o || !in_array($s, STATUSES, true)) out(400, ['ok' => false, 'error' => 'POST k and a valid status']);
+    $log($o, $s, clean_line((string)($_POST['note'] ?? ''), 200));
+    if ($s === 'delivered') $o['delivered_at'] = gmdate('c');
+    save_order($o);
+    out(200, ['ok' => true, 'status' => $s]);
+}
+out(400, ['ok' => false, 'error' => 'unknown action']);

@@ -1,0 +1,5 @@
+# Emma and Bailey movies. No directory listings; the private data folder is outside public_html.
+Options -Indexes
+<FilesMatch "^lib\.php$">
+  Require all denied
+</FilesMatch>

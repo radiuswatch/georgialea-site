@@ -19,7 +19,10 @@ the five print files (font Luckiest Guy; names say "and", white outline, white t
 Print files are NOT in git (14 MB); they were sent to Joseph in the session of 2026-12-18.
 
 ## Status / next steps
-1. Gelato shows the store as **inactive**: reconnect it in the Gelato dashboard (Stores).
+1. DONE 2026-12-18: Joseph reconnected the store; Gelato shows it **active** (16:44 UTC) and re-synced its products to
+   Shopify at 16:46. The Shopify store xt0tep-42 is named **"App Planet USA"** in Shopify (Basic plan, USD); "Emma and
+   Bailey" is only Gelato's label. Both sides show 71 products (33 active). The Shopify connector now points at this store
+   (it was on Zuri Vale Fit, virvpg-9t, which needs a new sign-in to reach again).
 2. Gelato's API cannot list or create templates (`/v1/templates` has no list route). Make one template per product in
    the dashboard from the print files and put the IDs in `products.json`.
 3. `python3 create_products.py` (dry run), then `--publish`; then set the Shopify prices.
