@@ -331,6 +331,6 @@ Joseph: "Add site tracking to the home tour site same as dog store". Same cookie
 - Backup: site-backups/listing-video.php-2026-12-18-before-tracker.
 
 ### Tracker colors and log archiving (2026-12-18)
-- Site tracker and Sales boxes in Admin → Home Tours use green text (numbers #15803d, labels #1f8f4e).
+- Site tracker and Sales boxes in Admin → Home Tours use green text (numbers and labels bold #15803d).
 - Earlier tours-page traffic could not be recovered: AWStats files are empty and the raw access log only holds ~30 minutes.
 - Turned on cPanel log archiving (LogManager archive_logs=1, prune_archive=0) so monthly raw logs are kept in ~/logs from now on.
