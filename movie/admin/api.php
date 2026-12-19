@@ -4,7 +4,9 @@
 //   GET  api.php?a=order&k=KEY                one order
 //   GET  api.php?a=photo&k=KEY                the child's photo (JPEG)
 //   POST api.php  a=upload k=KEY kind=preview|movie file=@…   saves it; preview -> status preview_ready + email,
-//                                                              movie -> status delivered + email
+//                                                              movie -> status awaiting_approval + alert to the owner
+//   POST api.php  a=approve k=KEY                              owner approved: status delivered + email to the customer
+//   (the owner's Redo button sets status redo_requested with his notes in order.redo; list?status=redo_requested finds them)
 //   POST api.php  a=status k=KEY status=paid|in_production|cancelled|… note=…
 // Client: tools/movie/producer.sh
 declare(strict_types=1);
@@ -59,11 +61,16 @@ switch ($a) {
         "Hi!\n\n$name's free preview for $adv is ready:\n" . preview_url($key) . "\n\nIf you love it, you can order the full movie from that page." .
         "\n\nEmma and Bailey\n");
     } else {
-      $log($o, 'delivered'); $o['delivered_at'] = gmdate('c');
-      $mailed = ($_POST['notify'] ?? '1') === '1' && send_mail($o['email'], "$name's movie is ready! 🎉",
-        "Hi!\n\n$name's movie $adv is ready to watch and download:\n" . preview_url($key) .
-        "\n\nWe hope $name loves it! As promised, we'll delete $name's photo in " . PHOTO_DAYS_AFTER_DELIVERY . " days.\n\nEmma and Bailey\n");
+      $o['review_token'] = new_key() . new_key();
+      $log($o, 'awaiting_approval');
+      $mailed = alert_owner_review($o);
     }
+    save_order($o);
+    out(200, ['ok' => true, 'status' => $o['status'], 'emailed' => $mailed, 'preview_url' => preview_url($key)]);
+  case 'approve':
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$o) out(400, ['ok' => false, 'error' => 'POST with k required']);
+    if ($o['status'] !== 'awaiting_approval' || !media_file($key, 'movie')) out(409, ['ok' => false, 'error' => 'no movie awaiting approval', 'status' => $o['status']]);
+    $mailed = deliver_to_customer($o, 'approved by owner (API)');
     save_order($o);
     out(200, ['ok' => true, 'status' => $o['status'], 'emailed' => $mailed, 'preview_url' => preview_url($key)]);
   case 'status':

@@ -30,7 +30,7 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
 <?php elseif ($prev): ?>
   <h1 style="color:var(--navy)">Here's <?= h($name) ?> as the hero!</h1>
   <?= $media($prev, 'preview') ?>
-  <?php if (in_array($o['status'], ['paid', 'in_production'], true)): ?>
+  <?php if (in_array($o['status'], ['paid', 'in_production', 'awaiting_approval', 'redo_requested'], true)): ?>
     <p class="status">Thank you for your order! We're making the full movie now.</p>
   <?php elseif ($buy): ?>
     <p><a class="btn" href="<?= h($buy) ?>">Get <?= h($name) ?>'s full movie · <?= PRICE ?> →</a></p>

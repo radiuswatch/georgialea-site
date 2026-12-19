@@ -37,7 +37,7 @@ const ADVENTURES = [
 ];
 const OCCASIONS = ['Birthday', 'Christmas', 'Just because', 'A big achievement', 'Something else'];
 const RELATIONSHIPS = ['Parent', 'Grandparent', 'Aunt or Uncle', 'Sibling', 'Family friend', 'Other'];
-const STATUSES = ['new', 'preview_ready', 'paid', 'in_production', 'delivered', 'cancelled'];
+const STATUSES = ['new', 'preview_ready', 'paid', 'in_production', 'awaiting_approval', 'redo_requested', 'delivered', 'cancelled'];
 
 function data_dir(): string { return rtrim(getenv('MOVIE_DATA') ?: '/home1/thrypjmy/movie-orders', '/'); }
 function order_dir(string $key): string { return data_dir() . '/orders/' . $key; }
@@ -64,15 +64,47 @@ function clean_line(string $s, int $max): string {
   $s = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s) ?? '');
   return mb_substr($s, 0, $max);
 }
-function send_mail(string $to, string $subject, string $body, string $replyTo = ''): bool {
-  $headers = ['From: ' . BRAND . ' Movies <' . FROM_EMAIL . '>', 'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: 8bit'];
+// $html (optional) adds an HTML part next to the plain text (multipart/alternative), e.g. for buttons.
+function send_mail(string $to, string $subject, string $body, string $replyTo = '', string $html = ''): bool {
+  $headers = ['From: ' . BRAND . ' Movies <' . FROM_EMAIL . '>', 'MIME-Version: 1.0'];
+  if ($html === '') { $headers[] = 'Content-Type: text/plain; charset=UTF-8'; $headers[] = 'Content-Transfer-Encoding: 8bit'; }
+  else {
+    $b = 'eb' . bin2hex(random_bytes(8)); $headers[] = "Content-Type: multipart/alternative; boundary=\"$b\"";
+    $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body)) .
+      "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--\r\n";
+  }
   if ($replyTo !== '') $headers[] = "Reply-To: $replyTo";
   if ($f = getenv('MOVIE_MAIL_FILE'))
     return (bool)file_put_contents($f, "To: $to\n" . implode("\n", $headers) . "\nSubject: $subject\n\n$body\n-----\n", FILE_APPEND);
   return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers), '-f' . FROM_EMAIL);
 }
 function preview_url(string $key): string { return SITE_URL . '/p.php?k=' . $key; }
+// Owner approval (Joseph, 2026-12-19: "I would still like to approve each movie for now before it goes out"):
+// a finished movie waits in status awaiting_approval; the owner gets an email with review.php?k=KEY&t=TOKEN and
+// only the Approve button there (or the producer API's approve) sends it to the customer.
+function review_url(array $o): string { return SITE_URL . '/review.php?k=' . $o['key'] . '&t=' . $o['review_token']; }
+// Owner alert with three buttons: Review (watch), Approve, Redo (say what to change). All open review.php; nothing
+// changes until a button on that page is pressed (so mail scanners that open links can't approve anything).
+function alert_owner_review(array $o): bool {
+  $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Adventure'; $u = review_url($o);
+  $text = "A finished movie is waiting for your OK.\n\nChild: $name\nAdventure: $adv\nMessage: " . ($o['message'] ?? '') .
+    "\n\nReview: $u\nApprove: $u&go=approve\nRedo: $u&go=redo\n\nThe customer gets it only after you approve.\n";
+  $btn = fn($href, $label, $bg) => '<a href="' . h($href) . '" style="display:inline-block;margin:6px 6px 6px 0;padding:12px 22px;border-radius:999px;background:' . $bg . ';color:#1b2340;font:600 17px Arial,sans-serif;text-decoration:none">' . $label . '</a>';
+  $html = '<div style="font:16px Arial,sans-serif;color:#1b2340"><p>A finished movie is waiting for your OK.</p>' .
+    '<p><b>' . h($name) . '</b> · ' . h($adv) . '<br>Message: ' . h($o['message'] ?? '') . '</p><p>' .
+    $btn($u, '▶ Review', '#cfe3ff') . $btn("$u&go=approve", '✓ Approve', '#ffd54a') . $btn("$u&go=redo", '↻ Redo', '#ffd0d0') .
+    '</p><p style="color:#667">The customer gets it only after you approve.</p></div>';
+  return send_mail(OWNER_EMAIL, "Approve movie: $name ($adv)", $text, '', $html);
+}
+function review_ok(array $o, string $t): bool { return !empty($o['review_token']) && hash_equals($o['review_token'], $t); }
+function deliver_to_customer(array &$o, string $note = ''): bool {
+  $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'your adventure';
+  $o['status'] = 'delivered'; $o['delivered_at'] = gmdate('c');
+  $o['history'][] = ['at' => gmdate('c'), 'status' => 'delivered'] + ($note !== '' ? ['note' => $note] : []);
+  return send_mail($o['email'], "$name's movie is ready! 🎉",
+    "Hi!\n\n$name's movie $adv is ready to watch and download:\n" . preview_url($o['key']) .
+    "\n\nWe hope $name loves it! As promised, we'll delete $name's photo in " . PHOTO_DAYS_AFTER_DELIVERY . " days.\n\nEmma and Bailey\n");
+}
 function media_file(string $key, string $kind): ?string {
   foreach (['jpg', 'png', 'mp4'] as $ext) { $f = order_dir($key) . "/$kind.$ext"; if (is_file($f)) return $f; }
   return null;

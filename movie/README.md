@@ -115,3 +115,17 @@ payment). The Higgsfield account runs at most 8 jobs at once, so the 54 clips we
   `tools/movie/build-movie-allnew.py` (the cut). Downloaded file matched the upload byte for byte.
 - Emails: the site's own order emails arrived. The "preview ready" and "movie ready" mails for this order were not in the
   inbox right after sending (the first order's "movie ready" showed up later), so check Spam before trusting them.
+
+## Owner approval before a movie goes out (Joseph, 2026-12-19)
+"I would still like to approve each movie for now before it goes out so send me an alert each time one is ready",
+"Each will have a review, approved and redo button".
+- `producer.sh deliver KEY FILE` now saves the movie with status `awaiting_approval` and emails OWNER_EMAIL an alert with
+  three buttons: Review, Approve, Redo. They all open `review.php?k=KEY&t=TOKEN` (a new token per version; opening the link
+  changes nothing). Approve (button on that page) -> `delivered` + the customer's "movie is ready" email. Redo -> status
+  `redo_requested`, his notes saved in the order's `redo` list; `producer.sh list redo_requested` finds them. Make the new
+  version and `deliver` it again: a fresh alert goes out and the old link stops working.
+- Until approved the movie file is not public (media.php needs the review token) and the customer page says the movie is
+  being made. `producer.sh approve KEY` exists for when Joseph approves in chat.
+- Live 2026-12-19, backup of the files before: site-backups/movie-2026-12-19-before-approval. Tested locally (deliver,
+  bad tokens 404, redo with and without notes, old link dead after a new version, approve) and on the live site.
+- The test order's birthday movie was sent back through review once to test the alert; it waits for Joseph's Approve.

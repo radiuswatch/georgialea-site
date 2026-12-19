@@ -5,7 +5,8 @@ require __DIR__ . '/lib.php';
 $key = clean_key($_GET['k'] ?? '');
 $kind = ($_GET['f'] ?? '') === 'movie' ? 'movie' : 'preview';
 $o = load_order($key);
-if (!$o || ($kind === 'movie' && $o['status'] !== 'delivered')) { http_response_code(404); exit; }
+// The movie is public to its link once delivered; before that only the owner's review link (t=) can play it.
+if (!$o || ($kind === 'movie' && $o['status'] !== 'delivered' && !review_ok($o, (string)($_GET['t'] ?? '')))) { http_response_code(404); exit; }
 $f = media_file($key, $kind);
 if (!$f) { http_response_code(404); exit; }
 $ext = pathinfo($f, PATHINFO_EXTENSION);
