@@ -32,6 +32,6 @@ the concept's nav, a promo band and the footer.
 - The shop grid uses the photos; the "Build a friend" builder, header mascot and cart thumbnails keep the drawn SVG bears
   (they need every bear/outfit/accessory combination). Extras keep their emoji icons.
 - Backup of the previous live store page: /home1/thrypjmy/backups/smartacademy-store-index-20261219.html
-- Workshop banner video (2026-12-19): Grok Lite, 6 credits (≈ 29¢), from the workshop photo. Played forward then reversed
+- Workshop banner video (2026-12-19): Grok Lite, from the workshop photo. First try had cotton rising like smoke; redone so it stays in the tub (6 + 6 credits ≈ 57¢). Played forward then reversed
   for a seamless 12 s silent loop (`img/workshop.mp4`, 2.6 MB, poster = workshop.webp; hidden for reduced-motion users).
   Backup of the page before this change: /home1/thrypjmy/backups/smartacademy-store-index-20261219b.html
