@@ -167,3 +167,14 @@ of that frame. The face held in motion about as well as our 3D clips. Joseph: "Y
 cut off". New card pictures and 5 s clips of Emma and Bailey only (same moment in both styles: Bailey jumps for a berry),
 12 credits: `img/style-cartoon.jpg|mp4`, `img/style-real.jpg|mp4` (4:5 crops of 9:16 Grok Lite clips, 480x600, ~0.9 MB).
 Each card has a "▶ Preview" button; movie.js swaps the picture for the clip only on tap (nothing loads before).
+
+## New adventure: "The Lost Baby Dinosaur" (Joseph, 2026-12-19)
+"Lets do an adventure with dinosaurs they help the baby get back to its mom."
+- Story and 54 scene prompts (both styles): `tools/movie/dino-scenes.py`. Pip, a baby long-necked dinosaur, floats into
+  Berry Woods asleep in a hollow log; the hero, Emma and Bailey follow the Magic Book to Dino Valley (log bridge, a sleepy
+  triceratops they tickle awake, a storm under a giant leaf), Pip calls, Mom answers, reunion, sunset goodbye.
+- Pip reference (cartoon): Higgsfield job 87331e51-25d2-45df-a95b-17262eb6d153 (mint green, yellow belly, teal spots).
+  Pass it as an image reference on every scene with Pip so Pip looks the same throughout.
+- Site: `ADVENTURES['dinosaur']` (badge "New", card `img/adv-dinosaur.jpg`, made like the other cards with Pip added).
+- Shopify: new variant "The Lost Baby Dinosaur" on the movie product, $29.99, SKU EB-MOVIE-DINO, digital
+  (variant 68511527567530 in `VARIANTS`). Credits so far: 1 (Pip).

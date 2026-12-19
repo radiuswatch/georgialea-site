@@ -19,7 +19,8 @@ const ORDERS_PER_IP_PER_HOUR = 6;
 const SELLING = true;
 const SHOP = 'https://xt0tep-42.myshopify.com';
 const PRICE = '$29.99';
-const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274'];
+const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274',
+  'dinosaur' => '68511527567530'];
 function checkout_url(array $o): string {
   if (!SELLING || empty(VARIANTS[$o['adventure']])) return '';
   $props = rtrim(strtr(base64_encode(json_encode(['Movie order' => $o['key'], 'Child' => $o['child']['name'], 'Style' => STYLES[style_of($o)]['label']])), '+/', '-_'), '=');
@@ -30,6 +31,8 @@ function checkout_url(array $o): string {
 const ADVENTURES = [
   'berry-woods' => ['title' => 'The Berry Woods Adventure', 'badge' => 'Best seller', 'img' => 'adv-berry-woods.jpg',
     'blurb' => 'Your child joins Emma and Bailey in Berry Woods, where the Magic Book shows them the way home.'],
+  'dinosaur' => ['title' => 'The Lost Baby Dinosaur', 'badge' => 'New', 'img' => 'adv-dinosaur.jpg',
+    'blurb' => 'A baby dinosaur is lost in Berry Woods. Your child, Emma and Bailey bring it home to its mom.'],
   'christmas' => ['title' => 'Christmas in Berry Woods', 'badge' => 'Hot this month', 'img' => 'adv-christmas.jpg',
     'blurb' => 'Snow falls on Berry Woods and Santa needs a helper. Guess who Emma and Bailey pick?'],
   'birthday' => ['title' => "Bailey's Big Birthday Party", 'badge' => '', 'img' => 'adv-birthday.jpg',
