@@ -95,4 +95,23 @@ Keyframes and voice lines were made while waiting for the purchase.
 - Email problem: the order confirmation reached the inbox, but "preview ready" went to Spam and "movie ready" did not
   show up. SPF for doglovers.space (`v=spf1 a mx include:websitewelcome.com ~all`) does not cover the server's sending IP
   50.6.108.247 (cPanel EmailAuth: SPF INVALID/SOFTFAIL, DKIM valid). Fix: add `ip4:50.6.108.247` to that TXT record
-  (cPanel > Zone Editor, or EmailAuth's suggested record). Not changed yet: waiting for Joseph's OK.
+  (cPanel > Zone Editor, or EmailAuth's suggested record). Fixed 2026-12-18 with Joseph's OK: the record is now
+  `v=spf1 a mx ip4:50.6.108.247 include:websitewelcome.com ~all` (zone serial 2026121800); EmailAuth reports SPF VALID.
+
+## Second test order: all-new 5-minute movie (2026-12-18/19, Shopify #1003 at $0 with MOVIETEST100)
+Joseph asked for "all new scenes", the real cost, Grok Lite, and then "make it a full 5 minutes". No Episode 1 footage.
+Adventure: Bailey's Big Birthday Party, message "Happy birthday ToJo".
+Timeline (UTC): order 23:55:12 -> preview posted 23:58:40 (3 min 28 s) -> production started 00:02:11 (before the
+purchase, Joseph's own test) -> Shopify paid 00:04:49 -> movie delivered 00:21:16. Production took 19 min (16.5 min after
+payment). The Higgsfield account runs at most 8 jobs at once, so the 54 clips went in 7 waves of ~1 min each.
+- Credits: 337.3 in total (937.9 -> 600.6). Preview 7 (poster 1 + keyframe 1 + Grok Lite 5 s scene 5). Movie ~330:
+  54 keyframes (GPT Image 2.6, 1 each) + 54 Grok Imagine 1.5 Lite 5 s clips (5 each = 270) + 14 Evie lines (~6.3).
+  So an all-new movie costs ~6 credits per 5 s of animation.
+- Movie 5:04.5, 720x1280, 58.7 MB (CRF 24, maxrate 1.5 Mbps; at maxrate 2.5 Mbps it was 94 MB, over the 64 MB limit),
+  -16.8 LUFS, peak -1.1 dB: 6 new scenes under the sung theme (sound taken from Episode 1's first 30 s) -> poster with
+  Evie saying the title -> 48 story scenes + the preview scene, music beds from docs/emma-bailey/music, 12 Evie lines ->
+  end-message card read by Evie -> credits roll over the theme's second half.
+- Files: `tools/movie/birthday-scenes.py` (the 54 scene prompts), `tools/movie/end-cards.py` (message card + credits),
+  `tools/movie/build-movie-allnew.py` (the cut). Downloaded file matched the upload byte for byte.
+- Emails: the site's own order emails arrived. The "preview ready" and "movie ready" mails for this order were not in the
+  inbox right after sending (the first order's "movie ready" showed up later), so check Spam before trusting them.
