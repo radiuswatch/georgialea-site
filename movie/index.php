@@ -5,7 +5,7 @@ header('Cache-Control: no-cache');
 $advs = ADVENTURES;
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d0b10">
 <title>Star in an Emma and Bailey Movie | Personalized animated adventure</title>
 <meta name="description" content="Turn your child into the hero of their own animated Emma and Bailey adventure. One photo, a free preview, and you only pay if you love it.">
 <meta property="og:title" content="Your child, starring in an Emma and Bailey movie">
@@ -13,24 +13,26 @@ $advs = ADVENTURES;
 <meta property="og:image" content="<?= SITE_URL ?>/img/og.jpg">
 <link rel="icon" href="img/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="movie.css?v=<?= filemtime(__DIR__ . '/movie.css') ?>">
+<link rel="stylesheet" href="premiere.css?v=<?= filemtime(__DIR__ . '/premiere.css') ?>">
 </head>
 <body>
 <header class="top"><a class="logo" href="./"><img src="img/icon-512.png" alt="">Emma <span>and</span> Bailey</a>
 <a class="btn small" href="#adventures">Start</a></header>
 
 <section class="hero" id="home">
+  <div class="marquee">★ NOW STARRING ★</div>
   <div class="hero-art"><img src="img/hero.png" alt="Emma waving with her puppy Bailey"></div>
-  <p class="eyebrow">just 1 photo…</p>
-  <h1>Your child becomes the hero of an <u>Emma and Bailey</u> adventure</h1>
-  <p class="lead">A personalized movie where your child joins Emma and her puppy Bailey, hears their own name, and saves the day. Your free preview shows them in two styles, so you can pick your favorite.</p>
+  <h1>Your child.<br><em>The big screen.</em></h1>
+  <p class="lead">A personalized Emma and Bailey movie, made from one photo. Your child joins Emma and her puppy Bailey, hears their own name and saves the day. Watch the free preview first, as a cartoon and as a real-looking movie.</p>
   <p class="giftline">🎁 <?= h(GIFTS_LINE) ?></p>
-  <a class="btn" href="#adventures">Choose their adventure →</a>
+  <a class="btn" href="#adventures">Cast your child →</a>
   <ul class="trust"><li>✓ Free preview, no card needed</li><li>✓ See it before you pay</li><li>✓ Delivered by email</li></ul>
 </section>
 
 <section id="adventures" class="adventures">
+  <span class="kicker">Now showing</span>
   <h2>Which adventure will they star in?</h2>
   <p class="sub">Tap one, then see your child in the movie before you pay.</p>
   <div class="grid">
@@ -46,12 +48,14 @@ $advs = ADVENTURES;
 </section>
 
 <section class="how styles-show">
-  <h2>Two styles, one free preview</h2>
+  <span class="kicker">Two styles</span>
+  <h2>One free preview, both looks</h2>
   <p class="sub">We make your child's preview in both styles. Pick the one you love when you order.</p>
   <div class="choices two styles"><?php foreach (STYLES as $s): ?><span><span class="media"><img src="img/<?= h($s['img']) ?>" alt="<?= h($s['long']) ?> example: Emma and Bailey" loading="lazy"><button type="button" class="play" data-clip="img/<?= h($s['clip']) ?>" aria-label="Play the <?= h($s['label']) ?> preview">▶︎ Preview</button></span><b><?= h($s['label']) ?></b><small><?= h($s['long']) ?></small></span><?php endforeach; ?></div>
 </section>
 
 <section class="how">
+  <span class="kicker">How it works</span>
   <h2>From one photo to their own movie</h2>
   <ol><li><b>Pick an adventure</b>Choose the story they'll love most.</li>
   <li><b>Add one photo</b>A clear photo of their face is all it takes.</li>
