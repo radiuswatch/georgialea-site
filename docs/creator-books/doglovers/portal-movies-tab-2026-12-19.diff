@@ -1,0 +1,19 @@
+--- /tmp/claude-0/s/712118459014/scratchpad/aps/creator-store.orig.php	2026-12-19 05:56:00.682768239 +0000
++++ /tmp/claude-0/s/712118459014/scratchpad/aps/creator-store.php	2026-12-19 05:56:00.695822190 +0000
+@@ -893,9 +893,13 @@
+     echo '</p>'; }
+   // Tabs at the top that jump to the Books and Posters sections (Joseph, 2026-12-07: "add tab at the top for books and posters on both sites"); they stay stuck at the top while scrolling ("Make the tabs stick at the top when scrolling").
+   $nPost = count(array_filter($mine, fn($it) => in_array('posters', (array)($it['cats'] ?? []), true))); $nBook = count($mine) - $nPost;
+-  if ($nBook && $nPost) echo '<nav aria-label="Store sections" style="position:sticky;top:0;z-index:40;display:flex;justify-content:center;gap:12px;margin:14px -8px 4px;padding:8px;background:#1a1426e6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:0 0 16px 16px">'
+-    . '<a href="#books" style="flex:1 1 150px;max-width:240px;text-align:center;padding:13px 18px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6b3a,#3aa35c);border:2px solid #ffd84a;box-shadow:0 8px 22px #0005">📚 Books <small style="opacity:.85">(' . $nBook . ')</small></a>'
+-    . '<a href="#posters" style="flex:1 1 150px;max-width:240px;text-align:center;padding:13px 18px;border-radius:14px;font-weight:800;font-size:17px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6b3a,#3aa35c);border:2px solid #ffd84a;box-shadow:0 8px 22px #0005">🖼️ Posters <small style="opacity:.85">(' . $nPost . ')</small></a></nav>';
++  // Dog Lovers also gets a 🎬 Movies tab to the personalized Emma and Bailey movie site (Joseph, 2026-12-19: "add a tab for movies on the dog store").
++  $tabs = []; if ($nBook) $tabs[] = ['#books', '📚 Books', $nBook]; if ($nPost) $tabs[] = ['#posters', '🖼️ Posters', $nPost];
++  if ($cid === 'doglovers') $tabs[] = ['https://doglovers.space/movie/', '🎬 Movies', 0];
++  if (count($tabs) > 1) { $three = count($tabs) > 2;
++    echo '<nav aria-label="Store sections" style="position:sticky;top:0;z-index:40;display:flex;justify-content:center;gap:' . ($three ? 8 : 12) . 'px;margin:14px -8px 4px;padding:8px;background:#1a1426e6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:0 0 16px 16px">';
++    foreach ($tabs as [$href, $label, $n]) echo '<a href="' . h($href) . '" style="flex:1 1 ' . ($three ? '0' : '150px') . ';max-width:240px;text-align:center;padding:13px ' . ($three ? '6px' : '18px') . ';border-radius:14px;font-weight:800;font-size:' . ($three ? 16 : 17) . 'px;white-space:nowrap;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6b3a,#3aa35c);border:2px solid #ffd84a;box-shadow:0 8px 22px #0005">' . $label . ($n ? ' <small style="opacity:.85">(' . $n . ')</small>' : '') . '</a>';
++    echo '</nav>'; }
+   echo st_countdown($cid, $mine);   // series premiere countdown (2026-12-04)
+   // Glowing banner for the personalized book (Joseph, 2026-12-03), only on stores that offer one (CS_PAGES 'pers').
+   if (!empty($L['pers']) && isset($mine[$L['pers']])) echo '<a class="persban" href="/' . h($cid) . '/personalized/"><span class="pi" aria-hidden="true">🎁</span><span class="pt"><b>NEW: Your own personalized coloring book</b><small>Send us your photos. We turn them into coloring pages and put your photo and name on the cover. Birthdays, holidays, school. Downloadable PDF only, ' . h(money(st_cents($mine[$L['pers']]['price']) / 100)) . '.</small></span><span class="pg">Make yours →</span></a>';

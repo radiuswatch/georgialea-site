@@ -89,3 +89,10 @@ We email the finished PDF within 48 hours (CS_PERS_HOURS).
 
 Backups: site-backups/appplanetusa-portal-{creator-shop,creator-store,creator-download,store-img}.php-2026-12-03-before-personalized,
 …-before-my-orders, creator-store.json-2026-12-03-before-personalized and -before-new-cover.
+
+## Movies tab (2026-12-19)
+Joseph: "Let's add a tab for movies on the dog store that takes them to this site." The sticky tabs at the top of the Dog
+Lovers store are now 📚 Books · 🖼️ Posters · 🎬 Movies; Movies goes to https://doglovers.space/movie/ (the personalized
+Emma and Bailey movie site). Dog Lovers only; Cat Lovers keeps Books + Posters. Code: portal/creator-store.php (tabs block
+before st_countdown), diff `portal-movies-tab-2026-12-19.diff`, screenshot `shots/movies-tab-phone.png`.
+Backup: site-backups/appplanetusa-portal-creator-store.php-2026-12-19-before-movies-tab.
