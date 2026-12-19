@@ -21,7 +21,7 @@ def main():
         sys.exit(__doc__)
     name, out = sys.argv[1].strip(), sys.argv[2]
     art = sys.argv[3] if len(sys.argv) > 3 else random.choice(
-        sorted(os.path.join(HERE, 'posters', f) for f in os.listdir(os.path.join(HERE, 'posters')) if f.endswith('.png')))
+        sorted(os.path.join(HERE, 'posters', f) for f in os.listdir(os.path.join(HERE, 'posters')) if f.endswith(('.jpg', '.png'))))
     im = Image.open(art).convert('RGB')
     s = max(W / im.width, H / im.height)  # cover-crop to 4:5
     im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)

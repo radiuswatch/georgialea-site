@@ -201,7 +201,7 @@ with each movie purchase" (no bundle price). Both are printable downloads:
 - Coloring book: `tools/movie/coloring-book.py NAME OUT.pdf PAGE…png` (cover + pages; line art made per order from the
   child's photo with gpt_image_2_6, ~1 credit a page; 20 pages = cover + 19 from PAGES in the script, ~20 credits). Make it before delivery (the photo is deleted after delivery).
 - Poster: personalized with the child's name (Joseph): `tools/movie/poster.py NAME OUT.jpg` picks one of the 6 artworks
-  in tools/movie/posters/ at random and writes NAME + "with Emma and Bailey" in the sky (2400x3000, 8x10 in). 0 credits per order.
+  in tools/movie/posters/ (sharpened to 3089x4096 with the 4K upscaler, 12 credits once) at random and writes NAME + "with Emma and Bailey" in the sky (2400x3000, 8x10 in). 0 credits per order.
 - Attach with `producer.sh gift KEY coloring FILE.pdf` and `producer.sh gift KEY poster FILE.jpg`, then `deliver`.
   Gifts are hidden until Joseph approves (review page shows them, with the movie); the customer page then shows
   "Your free gifts" with Download buttons and the delivery email mentions them.
