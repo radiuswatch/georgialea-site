@@ -232,4 +232,4 @@ To go back: remove the premiere.css <link> from the three pages.
   two ads share the $10/day. Dog Lovers ad approved by Meta 2026-12-19.
 - All-adventures reel (movie/img/ad-mix-reel.mp4, video 1192057170345453, cover ad-mix-cover.jpg) added to the same ad set from
   both Pages: Dog Lovers ad 52602751803063 (creative 2337830890463816), Zuri Vale ad 52602751808663 (creative 1857519928903157).
-  Four ads now share the $10/day.
+  Four ads now share the $10/day. All-adventures reel also posted to Instagram mydoglovers220 and TikTok Dog Lovers (request 21ef2fc3723248e4a4ea5d0b734416d7).
