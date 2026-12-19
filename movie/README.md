@@ -214,3 +214,10 @@ review: dark theater, red curtain glow, gold marquee lettering (Outfit font), ad
 phones and sit 4 across on wide screens. Home hero: "★ NOW STARRING ★ / Your child. The big screen." and "Cast your
 child →". The order form matches (dark, gold selections and buttons; Joseph asked the same day). Backup: site-backups/movie-2026-12-19-before-premiere (index, p, review).
 To go back: remove the premiere.css <link> from the three pages.
+
+## Facebook / Instagram ads (2026-12-19)
+- `tools/movie/fb-ad.py SRC OUT [mix|dino]` builds the reel (9:16), feed (4:5), story and 3-step pictures. Slogan: "The Gift That Never Gets Old".
+- Posted through Upload-Post profile `creator_doglovers` (Facebook Page "Dog Lovers" id 1538481226004629, Instagram mydoglovers220,
+  TikTok Dog Lovers, YouTube We love Dogs). First post: the dinosaur reel on the Facebook Page, 2026-12-19.
+- Facebook Reel captions sent through Upload-Post are cut at 255 bytes (emoji count as 4): keep the link in the first ~200 characters.
+- A regular post has no Shop Now button. Boost it in the Facebook app (button Shop Now, site https://doglovers.space/movie/) or run it as an ad through Meta Ads.
