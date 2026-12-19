@@ -123,4 +123,5 @@ $advs = ADVENTURES;
 
 <footer><p>Emma and Bailey · <a href="https://doglovers.space/">The Magic Book coloring book</a></p></footer>
 <script src="movie.js?v=<?= filemtime(__DIR__ . '/movie.js') ?>"></script>
+<?= track_js('home') ?>
 </body></html>

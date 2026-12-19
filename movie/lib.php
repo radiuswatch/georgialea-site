@@ -136,6 +136,57 @@ function media_file(string $key, string $kind): ?string {
   foreach (['jpg', 'png', 'mp4', 'pdf'] as $ext) { $f = order_dir($key) . "/$kind.$ext"; if (is_file($f)) return $f; }
   return null;
 }
+// ---- Site tracker (Joseph 2026-12-19: "add the same site tracking as I did for home tours"). Same cookie-free counter as the
+// App Planet USA tours page (lv_track): one visit per visitor per day by a salted hash, the source, and what they clicked.
+// The admin's Movies tab (App Planet USA portal, movies-admin.php) reads <data_dir>/stats/<day>.json.
+const MV_TEV = ['view' => 'Page views', 'clip' => 'Sample clip plays', 'card' => 'Adventure picked', 'begin' => 'Started the order form',
+  'start' => 'Free preview requested', 'preview' => 'Preview page views', 'buy' => 'Buy button clicks'];
+function stats_dir(): string { $d = data_dir() . '/stats'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
+function mv_is_bot(string $ua): bool {
+  return $ua === '' || (bool)preg_match('/bot|crawl|spider|slurp|preview|fetch|monitor|headless|lighthouse|curl|wget|python|scrapy|httpclient|facebookexternalhit|whatsapp|telegram|discord|skype|embedly|uptime|pingdom/i', $ua);
+}
+/** Where a visit came from: ?s= / utm_source first, then the referring site (same names as the portal's tr_source). */
+function mv_source(string $tag, string $ref): string {
+  $tag = strtolower(preg_replace('/[^a-z0-9]/i', '', $tag));
+  $alias = ['fb' => 'facebook', 'ig' => 'instagram', 'tt' => 'tiktok', 'yt' => 'youtube', 'twitter' => 'x', 'link' => 'direct'];
+  $tag = $alias[$tag] ?? $tag;
+  $known = ['google', 'bing', 'yahoo', 'duckduckgo', 'facebook', 'instagram', 'tiktok', 'youtube', 'x', 'linkedin', 'pinterest', 'snapchat', 'reddit', 'email', 'direct'];
+  if ($tag !== '' && in_array($tag, $known, true)) return $tag;
+  $host = preg_replace('/^(www|m|l|lm|mobile)\./', '', strtolower((string)parse_url($ref, PHP_URL_HOST)));
+  if ($host === '' || $host === 'doglovers.space') return 'direct';
+  $map = ['google' => '/(^|\.)google\./', 'bing' => '/(^|\.)bing\.com$/', 'yahoo' => '/yahoo\./', 'duckduckgo' => '/duckduckgo\.com$/',
+    'facebook' => '/facebook\.com$|fb\.me$|fb\.com$/', 'instagram' => '/instagram\.com$/', 'tiktok' => '/tiktok\.com$/', 'youtube' => '/youtube\.com$|youtu\.be$/',
+    'x' => '/(^|\.)(x|twitter)\.com$|t\.co$/', 'linkedin' => '/linkedin\.com$|lnkd\.in$/', 'pinterest' => '/pinterest\./', 'snapchat' => '/snapchat\.com$/',
+    'reddit' => '/reddit\.com$/', 'email' => '/mail\.|outlook\.|proton/'];
+  foreach ($map as $k => $re) if (preg_match($re, $host)) return $k;
+  return 'site:' . substr($host, 0, 60);
+}
+function mv_track(array $in): bool {
+  $ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400); if (mv_is_bot($ua)) return false;
+  $e = (string)($in['e'] ?? ''); if (!isset(MV_TEV[$e])) return false;
+  $day = gmdate('Y-m-d'); $dir = stats_dir();
+  $sf = "$dir/salt.txt"; if (!is_file($sf)) { @file_put_contents($sf, bin2hex(random_bytes(16))); @chmod($sf, 0640); }
+  $who = substr(hash('sha256', $day . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $ua . '|' . trim((string)@file_get_contents($sf))), 0, 16);
+  $h = @fopen("$dir/$day.json", 'c+'); if (!$h) return false; flock($h, LOCK_EX);
+  $j = json_decode(stream_get_contents($h) ?: '{}', true); if (!is_array($j)) $j = [];
+  if (in_array($e, ['view', 'preview'], true) && empty($j['u'][$who]) && count($j['u'] ?? []) < 50000) {
+    $j['u'][$who] = 1; $src = mv_source((string)($in['s'] ?? ''), (string)($in['r'] ?? '')); $j['src'][$src] = ($j['src'][$src] ?? 0) + 1; }
+  $j['e'][$e] = ($j['e'][$e] ?? 0) + 1;
+  ftruncate($h, 0); rewind($h); fwrite($h, json_encode($j, JSON_UNESCAPED_SLASHES)); fflush($h); flock($h, LOCK_UN); fclose($h);
+  return true;
+}
+/** Tracker script. $page: 'home' (landing page) or 'preview' (a customer's preview page). Skipped for viewers who turned
+ *  tracking off (localStorage "tr-off" = "1", the same switch as the stores). movie.js calls mvT("start") after an order is sent. */
+function track_js(string $page): string {
+  $js = '(function(){function T(e){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);'
+    . 'var b=JSON.stringify({e:e,r:document.referrer,s:q.get("s")||q.get("utm_source")||""});'
+    . 'if(navigator.sendBeacon)navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"}));else fetch("track.php",{method:"POST",body:b,keepalive:true});}window.mvT=T;';
+  if ($page === 'home') $js .= 'T("view");document.querySelectorAll(".pv,.styles .play").forEach(function(b){b.addEventListener("click",function(){T("clip");});});'
+    . 'document.querySelectorAll(".card").forEach(function(c){c.addEventListener("click",function(){T("card");});});'
+    . 'var f=document.getElementById("f");if(f){var bg=0;f.addEventListener("input",function(){if(!bg){bg=1;T("begin");}},true);}';
+  else $js .= 'T("preview");document.querySelectorAll("form[method=post]").forEach(function(f){f.addEventListener("submit",function(){T("buy");},true);});';
+  return '<script>' . $js . '})();</script>';
+}
 // Deletes children's photos PHOTO_DAYS_AFTER_DELIVERY days after delivery (and from cancelled orders after 30 days).
 function purge_old_photos(): int {
   $n = 0;

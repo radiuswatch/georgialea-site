@@ -233,3 +233,15 @@ To go back: remove the premiere.css <link> from the three pages.
 - All-adventures reel (movie/img/ad-mix-reel.mp4, video 1192057170345453, cover ad-mix-cover.jpg) added to the same ad set from
   both Pages: Dog Lovers ad 52602751803063 (creative 2337830890463816), Zuri Vale ad 52602751808663 (creative 1857519928903157).
   Four ads now share the $10/day. All-adventures reel also posted to Instagram mydoglovers220 and TikTok Dog Lovers (request 21ef2fc3723248e4a4ea5d0b734416d7).
+
+## Site tracker and admin Movies tab (2026-12-19)
+- `track.php` (beacon, always 204) + `track_js()` in lib.php: same cookie-free counter as the Home Tours tracker. Home page: view,
+  sample clip plays, adventure picked, started the order form, free preview requested (movie.js calls `mvT('start')`). Preview page
+  (not delivered): preview page views, buy button clicks. Visitors once a day by a salted hash; source from `?s=`/`utm_source`
+  (the Meta ads carry utm_source=facebook) or the referrer. Respects the stores' `tr-off` opt-out. Data: movie-orders/stats/<day>.json.
+- Admin → **Movies** in the App Planet USA portal shows it: see docs/movie-admin/README.md.
+- **Host bot check fix:** the host answers background POSTs (start.php, track.php) with a 409 "humans_21909" cookie script until the
+  browser has that cookie, and the cached home page never sets it. So a brand-new visitor's free-preview order failed. movie.js now sets
+  the cookie on load (as the host's own script does). Tested live as a fresh visitor: start.php reaches the form check, tracker 204.
+- Backups: site-backups/movie-2026-12-19-before-tracker (index.php, p.php, movie.js, lib.php).
+- Mark payments with the amount in the note (`paid "Shopify #1004, $39.99"`) so the admin's Sales box is right.

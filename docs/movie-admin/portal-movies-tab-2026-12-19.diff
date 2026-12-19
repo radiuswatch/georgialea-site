@@ -1,0 +1,33 @@
+--- admin.php.orig	2026-12-19 08:06:06.626594501 +0000
++++ admin.php	2026-12-19 08:06:06.640646682 +0000
+@@ -285,7 +285,7 @@
+ $openPW = 0; foreach (($data['partners'] ?? []) as $pp) foreach (($pp['orders'] ?? []) as $po) if (in_array($po['status'], ['Paid', 'In design'], true)) $openPW++;
+ foreach (($data['partners'] ?? []) as $pp) foreach (($pp['payouts'] ?? []) as $px) if ($px['status'] === 'Requested') $openPW++;   // payout requests need action too
+ // Tabs on the two list pages
+-if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators', 'users', 'affiliates', 'homes', 'youtube'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
++if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators', 'users', 'affiliates', 'homes', 'youtube', 'movies'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
+ if ($isPartnerView) { if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>'; partners_view($data); page_end(); exit; }
+ 
+ // ---------------------------------------------------------------- Ads (Small Business Ad Spots, $99.99 / 30 days)
+@@ -349,6 +349,11 @@
+   echo admin_tabs('homes', $openPW); if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>'; lv_admin_view();
+   page_end(); exit;
+ }
++if (($_GET['tab'] ?? '') === 'movies') {   // Movies: Emma and Bailey movie orders, sales and site tracker (Joseph, 2026-12-19)
++  require_once __DIR__ . '/movies-admin.php';
++  echo admin_tabs('movies', $openPW); if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>'; mva_admin_view();
++  page_end(); exit;
++}
+ if (($_GET['tab'] ?? '') === 'youtube') {   // YouTube: direct connection for playlists, uploads and channel settings (2026-12-18)
+   require_once __DIR__ . '/youtube.php';
+   echo admin_tabs('youtube', $openPW); if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>'; yt_admin_view();
+--- lib.php.orig	2026-12-19 08:06:06.628241187 +0000
++++ lib.php	2026-12-19 08:06:06.639961346 +0000
+@@ -367,6 +367,7 @@
+     . $t('admin.php?tab=paidads', 'Paid Ads' . (($paN = count(array_filter(store_read('creator-store')['listings'] ?? [], fn($x) => in_array($x['status'] ?? '', ['pending', 'lapsed'], true)))
+         + count(array_filter(store_read('ads')['ads'] ?? [], fn($a) => ($a['status'] ?? '') === 'paid'))) ? ' <span class="tab-n">' . $paN . '</span>' : ''), in_array($active, ['paidads', 'ads'], true))   // seller listings + App Planet ad spots (2026-12-03)
+     . $t('admin.php?tab=homes', 'Home Tours' . (($lvN = (function () { if (!is_file(__DIR__ . '/listing-video.php')) return 0; require_once __DIR__ . '/listing-video.php'; return lv_waiting(); })()) ? ' <span class="tab-n">' . $lvN . '</span>' : ''), $active === 'homes')   // 2026-12-17
++    . $t('admin.php?tab=movies', 'Movies' . (($mvN = (function () { if (!is_file(__DIR__ . '/movies-admin.php')) return 0; require_once __DIR__ . '/movies-admin.php'; return mva_waiting(); })()) ? ' <span class="tab-n">' . $mvN . '</span>' : ''), $active === 'movies')   // Emma and Bailey movies (2026-12-19)
+     . $t('admin.php?tab=promos', 'Promo Codes', $active === 'promos')
+     . $t('admin.php?tab=partners', 'Partners' . ($openPartner ? ' <span class="tab-n">' . $openPartner . '</span>' : ''), $active === 'partners')
+     . (is_viewer() ? '' : $t('admin.php?tab=users', 'Admin Users', $active === 'users')) . '</nav>';   // roles (2026-12-08)

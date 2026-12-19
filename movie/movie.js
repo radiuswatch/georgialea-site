@@ -1,3 +1,6 @@
+// The host's bot check answers background sends (the order form, the tracker) with 409 until the browser has its "humans" cookie;
+// the home page is served from cache, so a new visitor never gets it there. Set it here, as the host's own check script does.
+try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'; } catch (e) {}
 // Emma and Bailey movie order form: 4 steps, photo resized in the browser (also turns iPhone HEIC into JPEG).
 (() => {
   const d = document.getElementById('wiz'), f = document.getElementById('f'), err = document.getElementById('err');
@@ -59,7 +62,7 @@
       const r = await fetch('start.php', { method: 'POST', body: fd }), j = await r.json();
       if (!j.ok) throw new Error(j.error || 'Something went wrong.');
       document.getElementById('donetext').textContent = `Thank you! We're making ${v('name')}'s free preview now. We'll email it to ${v('email')}, usually within 24 hours.`;
-      document.getElementById('donelink').href = j.url; show(5);
+      document.getElementById('donelink').href = j.url; show(5); if (window.mvT) mvT('start');
     } catch (e) { err.textContent = e.message || 'Could not send. Please try again.'; }
     finally { next.disabled = false; if (step === 4) next.textContent = 'Create my free preview'; }
   };

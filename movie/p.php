@@ -70,4 +70,4 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
   <p>We'll email you at <b><?= h(preg_replace('/(?<=.).(?=[^@]*@)/', '•', $o['email'])) ?></b> as soon as it's ready. You can keep this page: it will show the preview too.</p>
 <?php endif; ?>
 <p class="tip">We use <?= h($name) ?>'s photo only to make this movie and delete it <?= PHOTO_DAYS_AFTER_DELIVERY ?> days after delivery.</p>
-</main></body></html>
+</main><?php if (($o['status'] ?? '') !== 'delivered') echo track_js('preview'); ?></body></html>
