@@ -205,3 +205,5 @@ with each movie purchase" (no bundle price). Both are printable downloads:
 - Attach with `producer.sh gift KEY coloring FILE.pdf` and `producer.sh gift KEY poster FILE.jpg`, then `deliver`.
   Gifts are hidden until Joseph approves (review page shows them, with the movie); the customer page then shows
   "Your free gifts" with Download buttons and the delivery email mentions them.
+Live since 2026-12-19 (backup of the files before: site-backups/movie-2026-12-19-before-gifts). Joseph's own test order
+GGoQ… has the sample 8-page coloring book and birthday poster attached.

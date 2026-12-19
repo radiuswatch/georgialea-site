@@ -37,7 +37,7 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
   <?= $media($movie, 'movie') ?>
   <p><a class="btn" href="media.php?k=<?= $key ?>&amp;f=movie&amp;dl=1">Download the movie</a></p>
   <?php if ($gifts = gifts_of($key)): ?><section class="gifts"><h2>🎁 Your free gifts</h2>
-    <?php foreach ($gifts as $g): ?><div class="gift"><span class="gi"><?= GIFTS[$g]['icon'] ?></span><span><b><?= h($g === 'coloring' ? "$name's coloring book" : GIFTS[$g]['label']) ?></b><small><?= h(GIFTS[$g]['value']) ?> value · free with your movie · print at home</small></span>
+    <?php foreach ($gifts as $g): ?><div class="gift"><span class="gi"><?= GIFTS[$g]['icon'] ?></span><span><b><?= h($g === 'coloring' ? "$name's coloring book" : "$name's poster") ?></b><small><?= h(GIFTS[$g]['value']) ?> value · free with your movie · print at home</small></span>
       <a class="btn small" href="media.php?k=<?= $key ?>&amp;f=<?= $g ?>&amp;dl=1">Download</a></div><?php endforeach; ?>
   </section><?php endif; ?>
 <?php elseif ($kinds): ?>
