@@ -227,7 +227,7 @@ To go back: remove the premiere.css <link> from the three pages.
   Ad 52602750520263. Card added by Joseph; turned ON at $10/day on 2026-12-19 (Joseph approved).
 - Upload-Post ignores facebook_page_id: profile creator_doglovers always posts to the Page picked in its dropdown (Dog Lovers).
   To post on the Zuri Vale Page, use Meta Ads (meta_pages publish after pointing meta_connection at Page 1553073184547049),
-  then point it back at Dog Lovers 1538481226004629. Reel on Zuri Vale: video 1136922169159807 (2026-12-19).
+  then point it back at Dog Lovers 1538481226004629. On Zuri Vale: dinosaur reel video 1136922169159807, all-adventures reel video 2699814440435784 (2026-12-19).
 - Second ad from the Zuri Vale Page (same video, Shop Now): creative 1876728130031252, ad 52602751614263, same ad set, so the
   two ads share the $10/day. Dog Lovers ad approved by Meta 2026-12-19.
 - All-adventures reel (movie/img/ad-mix-reel.mp4, video 1192057170345453, cover ad-mix-cover.jpg) added to the same ad set from
