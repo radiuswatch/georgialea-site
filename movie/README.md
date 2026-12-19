@@ -221,3 +221,7 @@ To go back: remove the premiere.css <link> from the three pages.
   TikTok Dog Lovers, YouTube We love Dogs). First post: the dinosaur reel on the Facebook Page, 2026-12-19 (at $29.99). Then the $39.99 reel to all four (request 9e54cab372284408a3730538a5ac1d7e).
 - Facebook Reel captions sent through Upload-Post are cut at 255 bytes (emoji count as 4): keep the link in the first ~200 characters.
 - A regular post has no Shop Now button. Boost it in the Facebook app (button Shop Now, site https://doglovers.space/movie/) or run it as an ad through Meta Ads.
+- Meta Ads (Higgsfield connector, login as Zuri Vale, 2026-12-19): ad account "Emma and Bailey" act_1717849580058282, Page Dog Lovers.
+  Paused campaign 52602749684263 (traffic) > ad set 52602749721263 (US 25-65, $10/day placeholder) > creative 4603490706584622
+  (reel video 2067527033940382, Shop Now to https://doglovers.space/movie/, cover movie/img/ad-dino-cover.jpg; reel file movie/img/ad-dino-reel.mp4).
+  The ad itself needs a payment method on the ad account first (Meta refused: "No Payment Method").
