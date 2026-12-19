@@ -119,6 +119,13 @@ input.nm:focus{outline:0;border-color:var(--cyan)}
 .prod:hover{transform:translateY(-5px)}
 .prod .pic{aspect-ratio:1/1;display:grid;place-items:center;padding:16px;position:relative}
 .prod .pic svg{height:100%;width:auto}
+.prod .pic.photo{padding:0;overflow:hidden}
+.prod .pic.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.prod:hover .pic.photo img{transform:scale(1.05)}
+.workshop-photo{margin:0 0 28px;border-radius:24px;overflow:hidden;box-shadow:0 18px 40px rgba(29,37,87,.15);position:relative}
+.workshop-photo img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
+@media(min-width:800px){.workshop-photo img{aspect-ratio:21/9;object-position:center 40%}}
+.workshop-photo figcaption{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);color:var(--navy);font-weight:700;padding:8px 14px;border-radius:999px;font-size:.95rem}
 .prod .flag{position:absolute;top:12px;left:12px;background:var(--coral);color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
 .prod .body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
 .prod h3{margin-bottom:4px}
@@ -269,6 +276,7 @@ footer a{text-decoration:none}
 <section id="shop">
   <div class="wrap">
     <div class="sec-head center rv"><div class="eyebrow">The shop</div><h2>Bears, outfits & accessories</h2><p class="lead">Every bear comes unstuffed with a heart, a name tag and a birth certificate. Stuffing happens in the workshop.</p></div>
+    <figure class="workshop-photo rv"><img src="img/workshop.webp" alt="The Smart Bears Workshop: stuffing machine, bears on the shelf and outfits on hangers" loading="lazy" width="1600" height="900"><figcaption>🧸 The workshop corner at Smart Academy</figcaption></figure>
     <div class="tabs" id="tabs"></div>
     <div class="grid" id="grid"></div>
   </div>
@@ -444,17 +452,19 @@ renderBuilder();
 /* ---------- shop grid ---------- */
 const TABS = [['bears','🧸 Bears'],['outfits','👕 Outfits'],['accessories','🎀 Accessories'],['extras','✨ Extras']];
 let tab = 'bears';
+const photo = (n, alt) => `<img src="img/${n}.webp" alt="${alt}" loading="lazy" width="640" height="640">`;
 function card(p, art, bg){
-  return `<article class="prod"><div class="pic" style="background:${bg}">${p.flag?`<span class="flag">${p.flag}</span>`:''}${art}</div>
+  const isPhoto = art.startsWith('<img');
+  return `<article class="prod"><div class="pic${isPhoto?' photo':''}" style="background:${bg}">${p.flag?`<span class="flag">${p.flag}</span>`:''}${art}</div>
   <div class="body"><h3>${p.name}</h3><p>${p.desc}</p><div class="row"><span class="price">${money(p.price)}</span><button class="add" data-add="${p.kind}:${p.id}">Add to cart</button></div></div></article>`;
 }
 const BG = ['var(--sun-soft)','var(--cyan-soft)','var(--coral-soft)','var(--mint-soft)','var(--lilac-soft)'];
 function renderGrid(){
   tabs.innerHTML = TABS.map(([k,l]) => `<button class="tab ${k===tab?'on':''}" data-t="${k}">${l}</button>`).join('');
   let html = '';
-  if(tab==='bears') html = BEARS.map((b,i)=>card({...b,kind:'bear'}, bearSVG(b), BG[i%5])).join('');
-  if(tab==='outfits') html = OUTFITS.filter(o=>o.id!=='none').map((o,i)=>card({...o,kind:'outfit'}, bearSVG(i%2?BEARS[2]:HONEY,o.id), BG[i%5])).join('');
-  if(tab==='accessories') html = ACCS.filter(a=>a.id!=='none').map((a,i)=>card({...a,kind:'acc'}, bearSVG([BEARS[4],BEARS[3],HONEY,BEARS[1]][i%4],'none',a.id), BG[(i+2)%5])).join('');
+  if(tab==='bears') html = BEARS.map((b,i)=>card({...b,kind:'bear'}, photo('bear-'+b.id, b.name), BG[i%5])).join('');
+  if(tab==='outfits') html = OUTFITS.filter(o=>o.id!=='none').map((o,i)=>card({...o,kind:'outfit'}, photo('out-'+o.id, 'Teddy bear wearing the '+o.name), BG[i%5])).join('');
+  if(tab==='accessories') html = ACCS.filter(a=>a.id!=='none').map((a,i)=>card({...a,kind:'acc'}, photo('acc-'+a.id, 'Teddy bear with the '+a.name), BG[(i+2)%5])).join('');
   if(tab==='extras') html = EXTRAS.map(x=>card({...x,kind:'extra'}, `<span style="font-size:5rem">${x.emoji}</span>`, x.color)).join('');
   grid.innerHTML = html;
 }

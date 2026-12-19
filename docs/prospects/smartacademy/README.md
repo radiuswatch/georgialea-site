@@ -24,3 +24,11 @@ the concept's nav, a promo band and the footer.
 - Bears and outfits are drawn in code (SVG layers), so every bear/outfit/accessory combination renders; no image credits used.
 - "Build a friend" builder (bear + outfit + accessory + name, live price), category tabs, cart drawer saved in the browser.
   Checkout is not live: a banner says it's a preview. Real store options: Shopify (like the movie site) or Stripe Checkout.
+
+## Product photos (2026-12-19)
+- 25 AI product photos (Higgsfield, GPT Image, 25 credits ≈ $1.19): 6 bears, 12 outfits, 6 accessories, 1 workshop banner.
+- All outfit and accessory photos use Honey Bear as the reference so the line looks consistent.
+- Live at `preview/smartacademy/store/img/*.webp` (640px squares, workshop 1600x900); copies in `store-img/`.
+- The shop grid uses the photos; the "Build a friend" builder, header mascot and cart thumbnails keep the drawn SVG bears
+  (they need every bear/outfit/accessory combination). Extras keep their emoji icons.
+- Backup of the previous live store page: /home1/thrypjmy/backups/smartacademy-store-index-20261219.html
