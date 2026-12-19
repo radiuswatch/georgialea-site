@@ -188,3 +188,9 @@ Each card has a "▶ Preview" button; movie.js swaps the picture for the clip on
 - Joseph couldn't see the clips: browsers kept the old movie.js/movie.css (no cache headers on them). Pages now link
   `movie.css?v=<filemtime>` / `movie.js?v=<filemtime>`, so a new upload is picked up at once. The dinosaur clip buttons
   now sit on the card picture (they move to the top while a clip plays, clear of the video controls).
+
+## Clip buttons on every adventure card (2026-12-19)
+Every adventure card now has ▶︎ Cartoon / ▶︎ Real movie buttons (`'clips'` in ADVENTURES, files `img/adv-<id>-<style>.mp4`).
+Samples show only Emma and Bailey (and Pip): Berry Woods = glowing Magic Book, Christmas = snowman with Bailey in a Santa hat,
+Birthday = Bailey blowing out candles. Made with gpt_image_2_6 keyframes + grok_video_v15_lite 5 s clips (36 credits),
+cropped `crop=704:939:0:150,scale=480:640`. The play glyph is "▶︎" (U+25B6 U+FE0E) so iPhones don't draw it as a blue emoji.

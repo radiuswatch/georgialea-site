@@ -35,7 +35,7 @@ $advs = ADVENTURES;
   <div class="grid">
   <?php foreach ($advs as $id => $a): ?>
     <div class="card" role="button" tabindex="0" data-adv="<?= h($id) ?>" data-title="<?= h($a['title']) ?>">
-      <span class="advmedia"><img src="img/<?= h($a['img']) ?>" alt="" loading="lazy"><?php if (!empty($a['clips'])): ?><span class="pvrow"><?php foreach ($a['clips'] as $st => $clip): ?><button type="button" class="pv" data-clip="img/<?= h($clip) ?>">▶ <?= h(STYLES[$st]['label']) ?></button><?php endforeach; ?></span><?php endif; ?></span>
+      <span class="advmedia"><img src="img/<?= h($a['img']) ?>" alt="" loading="lazy"><?php if (!empty($a['clips'])): ?><span class="pvrow"><?php foreach ($a['clips'] as $st => $clip): ?><button type="button" class="pv" data-clip="img/<?= h($clip) ?>">▶︎ <?= h(STYLES[$st]['label']) ?></button><?php endforeach; ?></span><?php endif; ?></span>
       <?php if ($a['badge']): ?><span class="badge"><?= h($a['badge']) ?></span><?php endif; ?>
       <strong><?= h($a['title']) ?></strong><span class="blurb"><?= h($a['blurb']) ?></span>
       <span class="btn small">Create their adventure →</span>
@@ -47,7 +47,7 @@ $advs = ADVENTURES;
 <section class="how styles-show">
   <h2>Two styles, one free preview</h2>
   <p class="sub">We make your child's preview in both styles. Pick the one you love when you order.</p>
-  <div class="choices two styles"><?php foreach (STYLES as $s): ?><span><span class="media"><img src="img/<?= h($s['img']) ?>" alt="<?= h($s['long']) ?> example: Emma and Bailey" loading="lazy"><button type="button" class="play" data-clip="img/<?= h($s['clip']) ?>" aria-label="Play the <?= h($s['label']) ?> preview">▶ Preview</button></span><b><?= h($s['label']) ?></b><small><?= h($s['long']) ?></small></span><?php endforeach; ?></div>
+  <div class="choices two styles"><?php foreach (STYLES as $s): ?><span><span class="media"><img src="img/<?= h($s['img']) ?>" alt="<?= h($s['long']) ?> example: Emma and Bailey" loading="lazy"><button type="button" class="play" data-clip="img/<?= h($s['clip']) ?>" aria-label="Play the <?= h($s['label']) ?> preview">▶︎ Preview</button></span><b><?= h($s['label']) ?></b><small><?= h($s['long']) ?></small></span><?php endforeach; ?></div>
 </section>
 
 <section class="how">

@@ -30,13 +30,16 @@ function checkout_url(array $o): string {
 // Adventures shown on the landing page. 'img' is in movie/img/.
 const ADVENTURES = [
   'berry-woods' => ['title' => 'The Berry Woods Adventure', 'badge' => 'Best seller', 'img' => 'adv-berry-woods.jpg',
+    'clips' => ['cartoon' => 'adv-berry-woods-cartoon.mp4', 'real' => 'adv-berry-woods-real.mp4'],
     'blurb' => 'Your child joins Emma and Bailey in Berry Woods, where the Magic Book shows them the way home.'],
   'dinosaur' => ['title' => 'The Lost Baby Dinosaur', 'badge' => 'New', 'img' => 'adv-dinosaur.jpg',
     'clips' => ['cartoon' => 'adv-dinosaur-cartoon.mp4', 'real' => 'adv-dinosaur-real.mp4'],
     'blurb' => 'A baby dinosaur is lost in Berry Woods. Your child, Emma and Bailey bring it home to its mom.'],
   'christmas' => ['title' => 'Christmas in Berry Woods', 'badge' => 'Hot this month', 'img' => 'adv-christmas.jpg',
+    'clips' => ['cartoon' => 'adv-christmas-cartoon.mp4', 'real' => 'adv-christmas-real.mp4'],
     'blurb' => 'Snow falls on Berry Woods and Santa needs a helper. Guess who Emma and Bailey pick?'],
   'birthday' => ['title' => "Bailey's Big Birthday Party", 'badge' => '', 'img' => 'adv-birthday.jpg',
+    'clips' => ['cartoon' => 'adv-birthday-cartoon.mp4', 'real' => 'adv-birthday-real.mp4'],
     'blurb' => 'Bailey is throwing a party and your child is the guest of honor.'],
 ];
 // Movie styles (Joseph, 2026-12-19: photoreal added as a second style after a test). 'cartoon' is the default.
