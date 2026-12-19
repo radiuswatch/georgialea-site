@@ -28,7 +28,7 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
 <meta name="robots" content="noindex,nofollow,noarchive"><title><?= h($name) ?>'s movie · Emma and Bailey</title>
 <link rel="icon" href="img/icon-512.png">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="movie.css"></head><body>
+<link rel="stylesheet" href="movie.css?v=<?= filemtime(__DIR__ . '/movie.css') ?>"></head><body>
 <header class="top"><a class="logo" href="./"><img src="img/icon-512.png" alt="">Emma <span>and</span> Bailey</a></header>
 <main class="page">
 <p class="pill">✦ <?= h($adv) ?><?= $open && count($kinds) !== 1 ? '' : ' · ' . h(STYLES[style_of($o)]['label']) ?></p>

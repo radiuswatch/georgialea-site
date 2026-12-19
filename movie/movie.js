@@ -13,11 +13,11 @@
   document.querySelectorAll('.card').forEach(c => c.addEventListener('keydown', e => { if (e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } }));
   // Adventure scene clips (e.g. the dinosaur card): play inside the card instead of opening the form.
   document.querySelectorAll('.card .pv').forEach(b => b.addEventListener('click', e => {
-    e.stopPropagation(); const card = b.closest('.card'), old = card.querySelector('img, video');
+    e.stopPropagation(); const card = b.closest('.card'), old = card.querySelector('.advmedia img, .advmedia video');
     const v = Object.assign(document.createElement('video'), { src: b.dataset.clip, controls: true, autoplay: true, playsInline: true });
     v.setAttribute('playsinline', ''); v.addEventListener('click', ev => ev.stopPropagation());
     if (old.tagName === 'IMG') v.poster = old.src; old.replaceWith(v); v.play().catch(() => {});
-    card.querySelectorAll('.pv').forEach(x => x.classList.toggle('on', x === b));
+    card.querySelectorAll('.pv').forEach(x => x.classList.toggle('on', x === b)); b.closest('.advmedia').classList.add('playing');
   }));
   document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => {
     document.getElementById('adventure').value = c.dataset.adv;

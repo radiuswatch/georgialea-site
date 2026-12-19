@@ -43,7 +43,7 @@ $src .= "#t=1"; // show a frame instead of a black box before play
 <meta name="robots" content="noindex,nofollow,noarchive"><title>Review: <?= h($name) ?>'s movie</title>
 <link rel="icon" href="img/icon-512.png">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="movie.css">
+<link rel="stylesheet" href="movie.css?v=<?= filemtime(__DIR__ . '/movie.css') ?>">
 <style>.row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;align-items:center;justify-content:center}.row form{margin:0}.btn.redo{background:#ffd0d0;box-shadow:0 5px 0 #e3a3a3}
 textarea{width:100%;min-height:110px;font:16px Fredoka,sans-serif;padding:10px;border-radius:12px;border:2px solid #d6dbe8;box-sizing:border-box}
 #redo{display:none}#redo:target,#redo.open{display:block}</style></head><body>

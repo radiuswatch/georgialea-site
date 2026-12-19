@@ -185,3 +185,6 @@ Each card has a "▶ Preview" button; movie.js swaps the picture for the clip on
   480x640) inside the card (`ADVENTURES[..]['clips']`). The adventure cards are now `div role=button` (a button can't hold
   buttons); Enter/Space still open the form. Joseph on the realistic Pip: "that's the look". Upload note: cPanel's
   upload_files refused ~1 MB mp4s with empty replies on 2026-12-19; `tools/cpanel/upload.mjs` worked.
+- Joseph couldn't see the clips: browsers kept the old movie.js/movie.css (no cache headers on them). Pages now link
+  `movie.css?v=<filemtime>` / `movie.js?v=<filemtime>`, so a new upload is picked up at once. The dinosaur clip buttons
+  now sit on the card picture (they move to the top while a clip plays, clear of the video controls).

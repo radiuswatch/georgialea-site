@@ -14,7 +14,7 @@ $advs = ADVENTURES;
 <link rel="icon" href="img/icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="movie.css">
+<link rel="stylesheet" href="movie.css?v=<?= filemtime(__DIR__ . '/movie.css') ?>">
 </head>
 <body>
 <header class="top"><a class="logo" href="./"><img src="img/icon-512.png" alt="">Emma <span>and</span> Bailey</a>
@@ -35,10 +35,9 @@ $advs = ADVENTURES;
   <div class="grid">
   <?php foreach ($advs as $id => $a): ?>
     <div class="card" role="button" tabindex="0" data-adv="<?= h($id) ?>" data-title="<?= h($a['title']) ?>">
-      <img src="img/<?= h($a['img']) ?>" alt="" loading="lazy">
+      <span class="advmedia"><img src="img/<?= h($a['img']) ?>" alt="" loading="lazy"><?php if (!empty($a['clips'])): ?><span class="pvrow"><?php foreach ($a['clips'] as $st => $clip): ?><button type="button" class="pv" data-clip="img/<?= h($clip) ?>">▶ <?= h(STYLES[$st]['label']) ?></button><?php endforeach; ?></span><?php endif; ?></span>
       <?php if ($a['badge']): ?><span class="badge"><?= h($a['badge']) ?></span><?php endif; ?>
       <strong><?= h($a['title']) ?></strong><span class="blurb"><?= h($a['blurb']) ?></span>
-      <?php if (!empty($a['clips'])): ?><span class="pvrow">Watch a scene: <?php foreach ($a['clips'] as $st => $clip): ?><button type="button" class="pv" data-clip="img/<?= h($clip) ?>">▶ <?= h(STYLES[$st]['label']) ?></button><?php endforeach; ?></span><?php endif; ?>
       <span class="btn small">Create their adventure →</span>
     </div>
   <?php endforeach; ?>
@@ -117,5 +116,5 @@ $advs = ADVENTURES;
 </dialog>
 
 <footer><p>Emma and Bailey · <a href="https://doglovers.space/">The Magic Book coloring book</a></p></footer>
-<script src="movie.js"></script>
+<script src="movie.js?v=<?= filemtime(__DIR__ . '/movie.js') ?>"></script>
 </body></html>
