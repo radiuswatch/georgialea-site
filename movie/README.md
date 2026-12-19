@@ -230,3 +230,6 @@ To go back: remove the premiere.css <link> from the three pages.
   then point it back at Dog Lovers 1538481226004629. Reel on Zuri Vale: video 1136922169159807 (2026-12-19).
 - Second ad from the Zuri Vale Page (same video, Shop Now): creative 1876728130031252, ad 52602751614263, same ad set, so the
   two ads share the $10/day. Dog Lovers ad approved by Meta 2026-12-19.
+- All-adventures reel (movie/img/ad-mix-reel.mp4, video 1192057170345453, cover ad-mix-cover.jpg) added to the same ad set from
+  both Pages: Dog Lovers ad 52602751803063 (creative 2337830890463816), Zuri Vale ad 52602751808663 (creative 1857519928903157).
+  Four ads now share the $10/day.
