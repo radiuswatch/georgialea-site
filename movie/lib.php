@@ -13,12 +13,12 @@ const BRAND = 'Emma and Bailey';
 const PHOTO_DAYS_AFTER_DELIVERY = 7;              // promise on the site: photo deleted 7 days after delivery
 const MAX_UPLOAD = 15 * 1024 * 1024;
 const ORDERS_PER_IP_PER_HOUR = 6;
-// Shopify checkout for the full movie: product "Personalized Emma and Bailey Movie" ($29.99, Joseph 2026-12-18),
+// Shopify checkout for the full movie: product "Personalized Emma and Bailey Movie" ($39.99 since 2026-12-19, was $29.99),
 // one variant per adventure. The cart link carries the order key as a line item property ("Movie order"), so each
 // Shopify order says which movie it pays for. SELLING is true since 2026-12-18 (product ACTIVE on the Online Store).
 const SELLING = true;
 const SHOP = 'https://xt0tep-42.myshopify.com';
-const PRICE = '$29.99';
+const PRICE = '$39.99';
 // Free gifts with every movie (Joseph, 2026-12-19; no bundle price): a personalized coloring book made from the child's
 // photo (PDF) and a random Emma and Bailey poster (printable image). Uploaded with `producer.sh gift KEY coloring|poster FILE`
 // before `deliver`; shown on the review page and, after approval, on the customer's page.

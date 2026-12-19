@@ -95,7 +95,7 @@ def still(w, h, v):
     y = center(d, y, 'Your child stars in their own movie', font('Bold', 44), WHITE, w)
     y = center(d, y, 'with Emma and Bailey', font('Bold', 44), WHITE, w)
     y = button(d, y + 22, 'Give the Gift of a Movie  →', w)
-    y = center(d, y + 26, 'Free preview first · $29.99', font('SemiBold', 34), MIST, w)
+    y = center(d, y + 26, 'Free preview first · $39.99', font('SemiBold', 34), MIST, w)
     center(d, y, 'FREE 20-page coloring book + poster with their name', font('SemiBold', 32), GOLD, w)
     return im
 
@@ -213,7 +213,7 @@ def outro():
     y = 120 + card.height + 40
     y = center(d, y, 'See a FREE preview', font('title', 84), WHITE)
     y = center(d, y, 'before you pay', font('title', 84), WHITE)
-    y = center(d, y + 20, '5-minute movie · $29.99 · Cartoon or Real movie', font('SemiBold', 36), MIST)
+    y = center(d, y + 20, '5-minute movie · $39.99 · Cartoon or Real movie', font('SemiBold', 36), MIST)
     y = center(d, y + 10, '+ FREE 20-page coloring book', font('Bold', 42), GOLD)
     y = center(d, y, '+ FREE poster with their name', font('Bold', 42), GOLD)
     y = button(d, y + 40, 'Give the Gift of a Movie  →', size=50)
