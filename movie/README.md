@@ -48,6 +48,17 @@ wrong admin key (403), preview/paid/delivered emails, video Range requests, phot
 `img/` placeholders from the party art (`tools/movie/movie_imgs.py`). Real adventure posters (a child as the hero with
 Emma and Bailey) need Higgsfield credits: ask Joseph first.
 
+## Real cost per movie (Joseph 2026-12-19: Higgsfield top-up $95 for 2,000 credits = $0.0475 per credit)
+| Item | Credits | Dollars |
+|---|---|---|
+| Free preview (both styles: poster + 2 keyframes + 2 clips) | ~13 | ~$0.62 |
+| 5-minute movie (Grok Lite) | ~337 | ~$16.01 |
+| 20-page coloring book | ~20 | ~$0.95 |
+| Poster | 0 | $0 |
+| Shopify fee on $39.99 (2.9% + $0.30) | | ~$1.46 |
+| **Kept per sale** | | **~$20.95** (after the buyer's own preview) |
+Each preview that doesn't buy costs ~$0.62. Ads run $10/day, so about one sale every two days covers them.
+
 ## Cost per movie at $29.99 (Higgsfield quotes, 2026-12-18)
 Per child shot (5 s, 720p) = a keyframe of the child with Emma and Bailey (GPT Image 2.6, 1.25 credits) + animation:
 | Animation model | per shot | 10 child shots (~0:50 on screen) | 20 child shots (~1:40) |
