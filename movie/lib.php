@@ -26,7 +26,7 @@ const GIFTS = [
   'coloring' => ['label' => 'Personalized coloring book', 'value' => '$9.99', 'icon' => '🖍️'],
   'poster' => ['label' => 'Emma and Bailey poster', 'value' => '$3.69', 'icon' => '🖼️'],
 ];
-const GIFTS_LINE = 'Free with every movie: a personalized coloring book ($9.99 value) and an Emma and Bailey poster ($3.69 value).';
+const GIFTS_LINE = 'Free with every movie: a 20-page personalized coloring book ($9.99 value) and an Emma and Bailey poster ($3.69 value).';
 function gifts_of(string $key): array { $g = []; foreach (GIFTS as $k => $_) if (media_file($key, $k)) $g[] = $k; return $g; }
 const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274',
   'dinosaur' => '68511527567530'];

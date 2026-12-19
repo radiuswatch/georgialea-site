@@ -7,7 +7,7 @@ PAGE*.png are black-and-white line-art pages (2:3 portrait), made per order with
 order photo plus the Emma and Bailey references, using PAGE_PROMPT below (one scene per page, taken from the
 adventure's story). Page 1 is the cover (the child, Emma and Bailey waving). The title is drawn here, not by the
 image model, so the child's name is always spelled right.
-Cost: 1 credit per page (8 pages = 8 credits per order). The finished PDF goes up with
+Cost: 1 credit per page; the book is 20 pages (cover + 19 from PAGES below) = ~20 credits per order (Joseph, 2026-12-19). The finished PDF goes up with
 `producer.sh gift KEY coloring OUT.pdf` before `producer.sh deliver`.
 """
 import sys
@@ -18,6 +18,37 @@ PAGE_PROMPT = ("Children's coloring book page, clean bold black outlines on pure
                "{scene} The child looks like the child in the photo reference (same face shape, hair style and length), "
                "as a friendly cartoon. Emma (braids with hair ties, cardigan, plaid skirt) and her fluffy Cavapoo puppy "
                "Bailey as in the references. No text, no letters, no border.")
+
+# 19 inside pages per adventure (HERO = the child). The cover is always: HERO, Emma and Bailey waving under a berry tree.
+PAGES = {
+  'berry-woods': ["HERO meets Emma and Bailey at the edge of Berry Woods", "HERO picks berries into a basket while Bailey sniffs a bush",
+    "Emma opens the glowing Magic Book and HERO peeks in", "the three cross a stepping-stone stream", "HERO swings on a vine while Emma cheers",
+    "Bailey chases a butterfly and HERO laughs", "they find a giant mushroom house", "a friendly owl points the way from a branch",
+    "HERO and Emma climb a little hill holding hands", "a family of bunnies hops out to say hello", "they share a berry picnic on a blanket",
+    "HERO builds a tiny leaf boat for the stream", "Bailey rolls in a pile of leaves", "the Magic Book shows a map with a big X",
+    "they tiptoe across a log bridge", "HERO finds a sparkly treasure chest of berries", "fireflies light up as the sun goes down",
+    "the three hug in front of a big round sunset", "HERO and Emma wave goodbye to Berry Woods"],
+  'dinosaur': ["a hollow log by the river with Pip the baby dinosaur peeking out", "HERO gently pets Pip while Bailey sniffs Pip's nose",
+    "Emma opens the Magic Book to a map of Dino Valley", "they walk through giant ferns", "HERO points at a footprint bigger than a hand",
+    "HERO carries Pip across a wobbly log bridge", "they tickle a sleeping triceratops with a fern", "the triceratops laughs and lets them pass",
+    "Pip splashes in a puddle with Bailey", "they hide under a giant leaf in the rain", "a rainbow appears over the valley",
+    "Pip calls from the top of a hill", "Mom dinosaur's long neck appears over the trees", "Pip and Mom nuzzle happily",
+    "the kids slide down Mom's long neck", "Bailey rides on Pip's back", "HERO and Pip share a big leaf snack",
+    "everyone waves goodbye at sunset", "HERO and Emma walk home holding hands with Bailey"],
+  'christmas': ["HERO, Emma and Bailey catch snowflakes in Berry Woods", "they build a snowman with a carrot nose", "Bailey wears a tiny Santa hat",
+    "HERO and Emma make snow angels", "they decorate a big pine tree with ornaments", "Santa's sleigh lands in the snow",
+    "Santa asks HERO to be his helper", "HERO wraps presents with a big bow", "elves and HERO load the sleigh with gifts",
+    "Bailey pulls a little sled full of toys", "HERO and Emma ride in Santa's sleigh over the trees", "reindeer fly past the moon",
+    "they drop presents down a chimney", "a snowball fight with Emma and Bailey", "HERO drinks hot cocoa by the fire",
+    "they hang stockings by the fireplace", "gingerbread cookies on a plate with Bailey sneaking one", "everyone sings carols under the stars",
+    "HERO hugs Santa goodbye"],
+  'birthday': ["HERO helps Emma hang balloons and bunting", "they bake a berry birthday cake", "Bailey licks frosting off a spoon",
+    "HERO wraps a present for Bailey", "friends from Berry Woods arrive with gifts", "HERO and Emma play musical chairs",
+    "tug of war between HERO and Bailey", "HERO swings high on a rope swing", "a piñata shaped like a star", "they carry the big cake across the meadow",
+    "Bailey blows out the candles", "HERO makes a wish over a cupcake", "HERO opens a present and Bailey pops out", "everyone dances under the bunting",
+    "they blow bubbles in the garden", "a party hat parade with Bailey in front", "HERO and Emma share cake on a picnic blanket",
+    "they watch the sunset from the party hill", "HERO, Emma and Bailey walk home at sunset"],
+}
 
 DPI = 150
 W, H = int(8.5 * DPI), int(11 * DPI)  # US Letter
