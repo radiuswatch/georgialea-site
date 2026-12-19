@@ -151,3 +151,13 @@ of that frame. The face held in motion about as well as our 3D clips. Joseph: "Y
   as the first frame, real human children, no text."
 - Watch for: face drift between scenes (check every keyframe against the photo), and the approval step matters more here:
   realistic footage of a real child must never go out unchecked.
+
+### Both styles in every free preview (Joseph, 2026-12-19: "Can we add the preview of both styles")
+- The form no longer asks for the style. Every preview is made twice: Cartoon (`preview.*`) and Real movie
+  (`preview_real.*`). Post the Real one first without email, then the Cartoon one (that email says "both styles"):
+  `producer.sh preview-real KEY real.mp4 nomail` then `producer.sh preview KEY cartoon.mp4`.
+- The customer page shows both, each with its own buy button. The button POSTs the style to p.php, which saves
+  `order.style` (only while status is new/preview_ready and that preview exists) and sends them to the Shopify checkout,
+  whose "Style" line item matches. After payment the page shows only the chosen style. Make the movie in `order.style`.
+- Preview cost roughly doubles: about 12-14 credits (one keyframe + one 5 s clip per style, plus the poster).
+- Orders with only `preview.*` (before this change) still show one preview and one buy button (Cartoon).

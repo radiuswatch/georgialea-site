@@ -5,7 +5,9 @@
 #   producer.sh list [status]            orders, newest first
 #   producer.sh order KEY                one order (JSON)
 #   producer.sh photo KEY OUT.jpg        download the child's photo
-#   producer.sh preview KEY FILE [nomail] post the preview (jpg/png/mp4); emails the customer unless "nomail"
+#   producer.sh preview-real KEY FILE nomail  post the Real movie preview first (no email)
+#   producer.sh preview KEY FILE [nomail] then the Cartoon preview (jpg/png/mp4); emails the customer unless "nomail".
+#                                        The page shows both and the parent picks a style when buying (order.style).
 #   producer.sh deliver KEY FILE         post the finished movie (mp4); status -> awaiting_approval, emails the OWNER
 #                                        a review link (Joseph approves each movie before it goes out, 2026-12-19)
 #   producer.sh approve KEY              owner approved (only when Joseph says so): delivered + email to the customer
@@ -21,12 +23,12 @@ case "$cmd" in
   list)    curl "${H[@]}" "$API?a=list${1:+&status=$1}" ;;
   order)   curl "${H[@]}" "$API?a=order&k=$1" ;;
   photo)   curl "${H[@]}" "$API?a=photo&k=$1" -o "$2" && echo "saved $2" ;;
-  preview|deliver)
-           kind=preview; [ "$cmd" = deliver ] && kind=movie
+  preview|preview-real|deliver)
+           kind=preview; [ "$cmd" = deliver ] && kind=movie; [ "$cmd" = preview-real ] && kind=preview_real
            notify=1; [ "${3:-}" = nomail ] && notify=0
            curl "${H[@]}" -F a=upload --form-string "k=$1" -F "kind=$kind" -F "notify=$notify" -F "file=@$2" "$API" ;;
   approve) curl "${H[@]}" -F a=approve --form-string "k=$1" "$API" ;;
   status)  curl "${H[@]}" -F a=status --form-string "k=$1" --form-string "status=$2" --form-string "note=${3:-}" "$API" ;;
-  *) sed -n '2,15p' "$0"; exit 1 ;;
+  *) sed -n '2,17p' "$0"; exit 1 ;;
 esac
 echo

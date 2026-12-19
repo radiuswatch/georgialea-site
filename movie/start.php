@@ -23,7 +23,7 @@ $adv = (string)($_POST['adventure'] ?? '');
 $name = clean_line((string)($_POST['name'] ?? ''), 40);
 $pron = clean_line((string)($_POST['pronunciation'] ?? ''), 60);
 $hero = (string)($_POST['hero'] ?? '');
-$style = (string)($_POST['style'] ?? 'cartoon');
+$style = (string)($_POST['style'] ?? 'cartoon'); // picked on the preview page now (both styles are previewed)
 $rel = (string)($_POST['relationship'] ?? '');
 $occ = (string)($_POST['occasion'] ?? '');
 $msg = clean_line((string)($_POST['message'] ?? ''), 150);
@@ -69,11 +69,11 @@ file_put_contents($rl, json_encode($hits), LOCK_EX);
 
 $title = ADVENTURES[$adv]['title'];
 send_mail($email, "We're making $name's free preview!",
-  "Hi!\n\nThank you for choosing $title (" . STYLES[$style]['long'] . "). We're making $name's free preview now and will email you as soon as it's ready" .
+  "Hi!\n\nThank you for choosing $title. We're making $name's free preview now, as a 3D cartoon and as a real-looking movie, and will email you as soon as it's ready" .
   " (usually within 24 hours).\n\nYour preview page: " . preview_url($key) . "\n\nYou only pay if you love it.\n\n" .
   "We use $name's photo only to make this movie. It is never shared or made public, and we delete it " .
   PHOTO_DAYS_AFTER_DELIVERY . " days after the movie is delivered.\n\nEmma and Bailey\n" . SITE_URL . "/\n");
 send_mail(OWNER_EMAIL, "New movie preview order: $name ($title)",
-  "Adventure: $title\nStyle: " . STYLES[$style]['long'] . "\nChild: $name" . ($pron ? " ($pron)" : '') . ", $hero\nFrom: $rel, occasion: $occ\nMessage: $msg\n" .
+  "Adventure: $title\nStyle: both previews (customer picks at checkout)\nChild: $name" . ($pron ? " ($pron)" : '') . ", $hero\nFrom: $rel, occasion: $occ\nMessage: $msg\n" .
   "Email: $email\nKey: $key\nPreview page: " . preview_url($key) . "\n", $email);
 out(200, ['ok' => true, 'key' => $key, 'url' => 'p.php?k=' . $key]);

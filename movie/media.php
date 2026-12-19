@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 $key = clean_key($_GET['k'] ?? '');
-$kind = ($_GET['f'] ?? '') === 'movie' ? 'movie' : 'preview';
+$kind = in_array($_GET['f'] ?? '', ['movie', 'preview_real'], true) ? $_GET['f'] : 'preview';
 $o = load_order($key);
 // The movie is public to its link once delivered; before that only the owner's review link (t=) can play it.
 if (!$o || ($kind === 'movie' && $o['status'] !== 'delivered' && !review_ok($o, (string)($_GET['t'] ?? '')))) { http_response_code(404); exit; }

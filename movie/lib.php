@@ -39,8 +39,8 @@ const ADVENTURES = [
 //   cartoon: 3D animated, the Emma and Bailey episode look (tools/movie/birthday-scenes.py STYLE).
 //   real:    live-action look, real-looking child, Emma and Bailey (README: "Photoreal style").
 const STYLES = [
-  'cartoon' => ['label' => 'Cartoon', 'long' => '3D animated cartoon', 'img' => 'style-cartoon.jpg'],
-  'real' => ['label' => 'Real movie', 'long' => 'Live-action, real-looking movie', 'img' => 'style-real.jpg'],
+  'cartoon' => ['label' => 'Cartoon', 'movie' => 'Cartoon movie', 'long' => '3D animated cartoon', 'img' => 'style-cartoon.jpg'],
+  'real' => ['label' => 'Real movie', 'movie' => 'Real movie', 'long' => 'Live-action, real-looking movie', 'img' => 'style-real.jpg'],
 ];
 function style_of(array $o): string { return isset(STYLES[$o['style'] ?? '']) ? $o['style'] : 'cartoon'; }
 function style_long(array $o): string { return STYLES[style_of($o)]['long']; }

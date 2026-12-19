@@ -3,7 +3,8 @@
 //   GET  api.php?a=list[&status=new]          orders (newest first); also deletes photos that are due
 //   GET  api.php?a=order&k=KEY                one order
 //   GET  api.php?a=photo&k=KEY                the child's photo (JPEG)
-//   POST api.php  a=upload k=KEY kind=preview|movie file=@…   saves it; preview -> status preview_ready + email,
+//   POST api.php  a=upload k=KEY kind=preview|preview_real|movie file=@…   preview = Cartoon, preview_real = Real movie;
+//                                                              either preview -> status preview_ready + email (notify=0: no email),
 //                                                              movie -> status awaiting_approval + alert to the owner
 //   POST api.php  a=approve k=KEY                              owner approved: status delivered + email to the customer
 //   (the owner's Redo button sets status redo_requested with his notes in order.redo; list?status=redo_requested finds them)
@@ -34,7 +35,8 @@ switch ($a) {
       if (!empty($_GET['status']) && $x['status'] !== $_GET['status']) continue;
       $rows[] = ['key' => $x['key'], 'status' => $x['status'], 'created' => $x['created'], 'adventure' => $x['adventure'],
         'child' => $x['child']['name'], 'hero' => $x['child']['hero'], 'email' => $x['email'],
-        'photo' => is_file(dirname($f) . '/photo.jpg'), 'preview' => (bool)media_file($x['key'], 'preview')];
+        'photo' => is_file(dirname($f) . '/photo.jpg'), 'preview' => (bool)media_file($x['key'], 'preview'),
+        'preview_real' => (bool)media_file($x['key'], 'preview_real'), 'style' => style_of($x)];
     }
     usort($rows, fn($p, $q) => strcmp($q['created'], $p['created']));
     out(200, ['ok' => true, 'purged_photos' => $purged, 'orders' => $rows]);
@@ -48,17 +50,18 @@ switch ($a) {
   case 'upload':
     if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$o) out(400, ['ok' => false, 'error' => 'POST with k required']);
     $kind = $_POST['kind'] ?? ''; $up = $_FILES['file'] ?? null;
-    if (!in_array($kind, ['preview', 'movie'], true) || !$up || $up['error'] !== UPLOAD_ERR_OK) out(400, ['ok' => false, 'error' => 'kind and file required']);
+    if (!in_array($kind, ['preview', 'preview_real', 'movie'], true) || !$up || $up['error'] !== UPLOAD_ERR_OK) out(400, ['ok' => false, 'error' => 'kind and file required']);
     $mime = (new finfo(FILEINFO_MIME_TYPE))->file($up['tmp_name']);
     $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'video/mp4' => 'mp4'][$mime] ?? null;
     if (!$ext) out(400, ['ok' => false, 'error' => "unsupported type $mime"]);
     foreach (['jpg', 'png', 'mp4'] as $e) @unlink(order_dir($key) . "/$kind.$e");
     move_uploaded_file($up['tmp_name'], order_dir($key) . "/$kind.$ext");
     $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'your adventure';
-    if ($kind === 'preview') {
+    if ($kind !== 'movie') {
       if (in_array($o['status'], ['new', 'preview_ready'], true)) $log($o, 'preview_ready');
       $mailed = ($_POST['notify'] ?? '1') === '1' && send_mail($o['email'], "$name's free preview is ready! 🎬",
-        "Hi!\n\n$name's free preview for $adv is ready:\n" . preview_url($key) . "\n\nIf you love it, you can order the full movie from that page." .
+        "Hi!\n\n$name's free preview for $adv is ready:\n" . preview_url($key) . (media_file($key, 'preview') && media_file($key, 'preview_real') ? "\n\nSee $name in both styles, a 3D cartoon and a real-looking movie, then pick your favorite." : '') .
+        "\n\nIf you love it, you can order the full movie from that page." .
         "\n\nEmma and Bailey\n");
     } else {
       $o['review_token'] = new_key() . new_key();
