@@ -212,5 +212,5 @@ GGoQ… has the sample 8-page coloring book and birthday poster attached.
 Picked from 3 mockups (Bedtime Story, Sunny Meadow, Movie Premiere). `premiere.css` loads after movie.css on index, p and
 review: dark theater, red curtain glow, gold marquee lettering (Outfit font), adventure posters that swipe sideways on
 phones and sit 4 across on wide screens. Home hero: "★ NOW STARRING ★ / Your child. The big screen." and "Cast your
-child →". The order form stays light. Backup: site-backups/movie-2026-12-19-before-premiere (index, p, review).
+child →". The order form matches (dark, gold selections and buttons; Joseph asked the same day). Backup: site-backups/movie-2026-12-19-before-premiere (index, p, review).
 To go back: remove the premiere.css <link> from the three pages.

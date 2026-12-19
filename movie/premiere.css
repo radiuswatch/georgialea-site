@@ -52,8 +52,26 @@ details b{color:#f4eee6}
 .page video,.page .still{border:0;box-shadow:0 0 0 6px #1a141f,0 14px 40px rgba(0,0,0,.5)}
 .gift{background:var(--panel);border:1px solid var(--edge)}.gift small{color:var(--mist)}
 textarea{background:#fff;color:#1b1f3a}
-/* the order form stays light */
-dialog{color:var(--ink);font-family:Fredoka,system-ui,sans-serif}
-dialog .choices span{background:#fff;border-color:var(--line);color:var(--ink)}
-dialog .btn{text-transform:none;letter-spacing:0;font-family:Fredoka,sans-serif;border-radius:999px}
-dialog .pill{background:#ece8ff;color:var(--navy)}
+/* the order form, in the same theater look (Joseph, 2026-12-19: "Make the order form match the premiere design too") */
+dialog{background:radial-gradient(ellipse at top,#3a0a15 0,var(--night) 55%);color:#f4eee6;border:1px solid var(--edge)}
+dialog::backdrop{background:rgba(5,3,8,.8)}
+.back,.x{color:var(--gold)}
+dialog .pill{background:#2a1820;color:var(--gold);border:1px solid #e8b64c55}
+.bar{background:#2a2230}.bar i{background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.stepn{color:var(--gold);font-family:Outfit,sans-serif;letter-spacing:.3em}
+dialog h3{color:#fff;font:800 28px Outfit,sans-serif}
+dialog label,.lab{color:#f4eee6}
+label em,.tip,.fine{color:var(--mist);opacity:1}
+input[type=text],input:not([type]),input[type=email],dialog textarea{background:var(--panel);color:#fff;border:1px solid #3a3040;border-radius:10px}
+input::placeholder,textarea::placeholder{color:#8a7f90}
+input:focus,textarea:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+dialog .choices span{background:var(--panel);border:1px solid #3a3040;border-radius:10px;color:#f4eee6}
+.choices input:checked+span{border-color:var(--gold);background:#2a1d12;box-shadow:0 0 0 2px var(--gold) inset;color:#fff}
+.choices input:focus-visible+span{outline:2px solid var(--gold)}
+.drop{background:var(--panel);border:2px dashed #e8b64c88;border-radius:12px;color:#f4eee6}
+.tips{color:var(--mist)}
+.check{background:var(--panel);border:1px solid #3a3040;border-radius:10px;color:#f4eee6}
+.check input{accent-color:var(--gold)}
+.actions .btn{background:var(--gold);color:#140f05;box-shadow:0 4px 0 var(--gold2);border-radius:8px}
+.err{color:#ff8a8a}
+#donetext{color:var(--mist)}
