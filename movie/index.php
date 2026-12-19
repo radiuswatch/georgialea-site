@@ -24,7 +24,7 @@ $advs = ADVENTURES;
   <div class="hero-art"><img src="img/hero.png" alt="Emma waving with her puppy Bailey"></div>
   <p class="eyebrow">just 1 photo…</p>
   <h1>Your child becomes the hero of an <u>Emma and Bailey</u> adventure</h1>
-  <p class="lead">A personalized animated movie where your child joins Emma and her puppy Bailey, hears their own name, and saves the day.</p>
+  <p class="lead">A personalized movie where your child joins Emma and her puppy Bailey, hears their own name, and saves the day. Choose a 3D cartoon or a real-looking movie.</p>
   <a class="btn" href="#adventures">Choose their adventure →</a>
   <ul class="trust"><li>✓ Free preview, no card needed</li><li>✓ Love it or your money back</li><li>✓ Delivered by email</li></ul>
 </section>
@@ -57,6 +57,7 @@ $advs = ADVENTURES;
   <details><summary>Is my child's photo safe?</summary><p>Yes. We use it only to make your child's movie. It is never made public, never sold and never used to train AI. We delete it <?= PHOTO_DAYS_AFTER_DELIVERY ?> days after the movie is delivered, or 30 days after the preview if you don't order.</p></details>
   <details><summary>How long does it take?</summary><p>Your free preview is usually ready within 24 hours. The full movie follows after you order.</p></details>
   <details><summary>What if we don't love it?</summary><p>You only pay after seeing the preview. If the movie isn't right, write to us within 30 days for a fix or a refund.</p></details>
+  <details><summary>What's the difference between Cartoon and Real movie?</summary><p><b>Cartoon</b> turns your child into a 3D animated character, like the Emma and Bailey shows. <b>Real movie</b> has a live-action look: your child, Emma and Bailey look like real people in a family film. Same story, same price.</p></details>
   <details><summary>Who are Emma and Bailey?</summary><p>Emma and her Cavapoo puppy Bailey are the stars of our animated series and The Magic Book coloring book.</p></details>
 </section>
 
@@ -76,6 +77,8 @@ $advs = ADVENTURES;
     <p class="lab">The hero is a… *</p>
     <div class="choices two"><label><input type="radio" name="hero" value="boy"><span>👦 Boy</span></label>
     <label><input type="radio" name="hero" value="girl"><span>👧 Girl</span></label></div>
+    <p class="lab">Movie style *</p>
+    <div class="choices two styles"><?php foreach (STYLES as $id => $s): ?><label><input type="radio" name="style" value="<?= h($id) ?>"<?= $id === 'cartoon' ? ' checked' : '' ?>><span><img src="img/<?= h($s['img']) ?>" alt="" loading="lazy"><b><?= h($s['label']) ?></b><small><?= h($s['long']) ?></small></span></label><?php endforeach; ?></div>
     <p class="lab">Your relationship *</p>
     <div class="choices"><?php foreach (RELATIONSHIPS as $r): ?><label><input type="radio" name="relationship" value="<?= h($r) ?>"><span><?= h($r) ?></span></label><?php endforeach; ?></div>
   </fieldset>

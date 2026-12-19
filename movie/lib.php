@@ -22,7 +22,7 @@ const PRICE = '$29.99';
 const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274'];
 function checkout_url(array $o): string {
   if (!SELLING || empty(VARIANTS[$o['adventure']])) return '';
-  $props = rtrim(strtr(base64_encode(json_encode(['Movie order' => $o['key'], 'Child' => $o['child']['name']])), '+/', '-_'), '=');
+  $props = rtrim(strtr(base64_encode(json_encode(['Movie order' => $o['key'], 'Child' => $o['child']['name'], 'Style' => STYLES[style_of($o)]['label']])), '+/', '-_'), '=');
   return SHOP . '/cart/' . VARIANTS[$o['adventure']] . ':1?properties=' . $props . '&checkout[email]=' . rawurlencode($o['email']);
 }
 
@@ -35,6 +35,15 @@ const ADVENTURES = [
   'birthday' => ['title' => "Bailey's Big Birthday Party", 'badge' => '', 'img' => 'adv-birthday.jpg',
     'blurb' => 'Bailey is throwing a party and your child is the guest of honor.'],
 ];
+// Movie styles (Joseph, 2026-12-19: photoreal added as a second style after a test). 'cartoon' is the default.
+//   cartoon: 3D animated, the Emma and Bailey episode look (tools/movie/birthday-scenes.py STYLE).
+//   real:    live-action look, real-looking child, Emma and Bailey (README: "Photoreal style").
+const STYLES = [
+  'cartoon' => ['label' => 'Cartoon', 'long' => '3D animated cartoon', 'img' => 'style-cartoon.jpg'],
+  'real' => ['label' => 'Real movie', 'long' => 'Live-action, real-looking movie', 'img' => 'style-real.jpg'],
+];
+function style_of(array $o): string { return isset(STYLES[$o['style'] ?? '']) ? $o['style'] : 'cartoon'; }
+function style_long(array $o): string { return STYLES[style_of($o)]['long']; }
 const OCCASIONS = ['Birthday', 'Christmas', 'Just because', 'A big achievement', 'Something else'];
 const RELATIONSHIPS = ['Parent', 'Grandparent', 'Aunt or Uncle', 'Sibling', 'Family friend', 'Other'];
 const STATUSES = ['new', 'preview_ready', 'paid', 'in_production', 'awaiting_approval', 'redo_requested', 'delivered', 'cancelled'];
@@ -87,11 +96,11 @@ function review_url(array $o): string { return SITE_URL . '/review.php?k=' . $o[
 // changes until a button on that page is pressed (so mail scanners that open links can't approve anything).
 function alert_owner_review(array $o): bool {
   $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Adventure'; $u = review_url($o);
-  $text = "A finished movie is waiting for your OK.\n\nChild: $name\nAdventure: $adv\nMessage: " . ($o['message'] ?? '') .
+  $text = "A finished movie is waiting for your OK.\n\nChild: $name\nAdventure: $adv\nStyle: " . style_long($o) . "\nMessage: " . ($o['message'] ?? '') .
     "\n\nReview: $u\nApprove: $u&go=approve\nRedo: $u&go=redo\n\nThe customer gets it only after you approve.\n";
   $btn = fn($href, $label, $bg) => '<a href="' . h($href) . '" style="display:inline-block;margin:6px 6px 6px 0;padding:12px 22px;border-radius:999px;background:' . $bg . ';color:#1b2340;font:600 17px Arial,sans-serif;text-decoration:none">' . $label . '</a>';
   $html = '<div style="font:16px Arial,sans-serif;color:#1b2340"><p>A finished movie is waiting for your OK.</p>' .
-    '<p><b>' . h($name) . '</b> · ' . h($adv) . '<br>Message: ' . h($o['message'] ?? '') . '</p><p>' .
+    '<p><b>' . h($name) . '</b> · ' . h($adv) . '<br>Style: ' . h(style_long($o)) . '<br>Message: ' . h($o['message'] ?? '') . '</p><p>' .
     $btn($u, '▶ Review', '#cfe3ff') . $btn("$u&go=approve", '✓ Approve', '#ffd54a') . $btn("$u&go=redo", '↻ Redo', '#ffd0d0') .
     '</p><p style="color:#667">The customer gets it only after you approve.</p></div>';
   return send_mail(OWNER_EMAIL, "Approve movie: $name ($adv)", $text, '', $html);

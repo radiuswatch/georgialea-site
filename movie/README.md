@@ -129,3 +129,25 @@ payment). The Higgsfield account runs at most 8 jobs at once, so the 54 clips we
 - Live 2026-12-19, backup of the files before: site-backups/movie-2026-12-19-before-approval. Tested locally (deliver,
   bad tokens 404, redo with and without notes, old link dead after a new version, approve) and on the live site.
 - The test order's birthday movie was sent back through review once to test the alert; it waits for Joseph's Approve.
+
+## Photoreal style: "Real movie" (Joseph, 2026-12-19)
+Joseph compared a competitor (craftstory.co: photoreal stills of the child) with ours and asked for a test. Tests (7 credits):
+1 photoreal frame from his order photo (the AI kept him as an adult), 1 frame as an 8-year-old boy, and a 5 s Grok Lite clip
+of that frame. The face held in motion about as well as our 3D clips. Joseph: "Yes let's do that".
+
+- The order form (step 1) now asks **Movie style**: Cartoon (default, 3D animated) or Real movie (live-action look).
+  Stored as `order.style` (`cartoon` | `real`); shown in both order emails, the owner's "Approve movie" alert, the review
+  page, the customer's page and as a "Style" line item property on the Shopify order. Same price.
+- Example pictures: `img/style-cartoon.jpg` (Berry Woods card art) and `img/style-real.jpg` (crop of the photoreal test
+  frame: Emma and Bailey only, no customer face).
+- Making a Real movie: same pipeline and cost as Cartoon (gpt_image_2_6 keyframe 1 credit + grok_video_v15_lite 5 s clip
+  5 credits), with this style line instead of the 3D one:
+  `Photorealistic live-action movie still from a big-budget family adventure film, 35mm cinema camera, anamorphic lens,
+  real human skin texture, natural lighting, cinematic color grade. Emma is a real girl (braids, yellow hair ties, navy
+  cardigan, white top, green plaid skirt) and Bailey a real Cavalier-type puppy (white and chestnut, red collar).`
+  Pass the child's photo as an image reference and say the child's age ("a real 8-year-old boy/girl, child proportions").
+  If the photo is of an adult, add "NO facial hair" and the cartoon/real frame of the boy as a second reference.
+- Video prompt: "Photorealistic live-action family movie shot … natural realistic motion, keep every face exactly the same
+  as the first frame, real human children, no text."
+- Watch for: face drift between scenes (check every keyframe against the photo), and the approval step matters more here:
+  realistic footage of a real child must never go out unchecked.

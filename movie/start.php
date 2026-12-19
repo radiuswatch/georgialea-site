@@ -23,6 +23,7 @@ $adv = (string)($_POST['adventure'] ?? '');
 $name = clean_line((string)($_POST['name'] ?? ''), 40);
 $pron = clean_line((string)($_POST['pronunciation'] ?? ''), 60);
 $hero = (string)($_POST['hero'] ?? '');
+$style = (string)($_POST['style'] ?? 'cartoon');
 $rel = (string)($_POST['relationship'] ?? '');
 $occ = (string)($_POST['occasion'] ?? '');
 $msg = clean_line((string)($_POST['message'] ?? ''), 150);
@@ -31,6 +32,7 @@ $errs = [];
 if (!isset(ADVENTURES[$adv])) $errs[] = 'Pick an adventure.';
 if ($name === '' || !preg_match('/^[\p{L}\p{M}\' .-]+$/u', $name)) $errs[] = "Enter the child's first name (letters only).";
 if (!in_array($hero, ['boy', 'girl'], true)) $errs[] = 'Choose boy or girl.';
+if (!isset(STYLES[$style])) $errs[] = 'Choose a movie style.';
 if (!in_array($rel, RELATIONSHIPS, true)) $errs[] = 'Choose your relationship to the child.';
 if (!in_array($occ, OCCASIONS, true)) $errs[] = 'Choose the occasion.';
 if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) $errs[] = 'Enter a valid email address.';
@@ -56,7 +58,7 @@ $key = new_key();
 $dir = order_dir($key);
 if (!mkdir($dir, 0700, true)) out(500, ['ok' => false, 'error' => 'Could not save your order. Please try again.']);
 imagejpeg($img, "$dir/photo.jpg", 92);
-$o = ['key' => $key, 'status' => 'new', 'created' => gmdate('c'), 'adventure' => $adv,
+$o = ['key' => $key, 'status' => 'new', 'created' => gmdate('c'), 'adventure' => $adv, 'style' => $style,
   'child' => ['name' => $name, 'pronunciation' => $pron, 'hero' => $hero],
   'relationship' => $rel, 'occasion' => $occ, 'message' => $msg, 'email' => $email,
   'consent' => ['given' => true, 'at' => gmdate('c'), 'text' => "I confirm I have permission to use this child's photo to create their adventure."],
@@ -67,11 +69,11 @@ file_put_contents($rl, json_encode($hits), LOCK_EX);
 
 $title = ADVENTURES[$adv]['title'];
 send_mail($email, "We're making $name's free preview!",
-  "Hi!\n\nThank you for choosing $title. We're making $name's free preview now and will email you as soon as it's ready" .
+  "Hi!\n\nThank you for choosing $title (" . STYLES[$style]['long'] . "). We're making $name's free preview now and will email you as soon as it's ready" .
   " (usually within 24 hours).\n\nYour preview page: " . preview_url($key) . "\n\nYou only pay if you love it.\n\n" .
   "We use $name's photo only to make this movie. It is never shared or made public, and we delete it " .
   PHOTO_DAYS_AFTER_DELIVERY . " days after the movie is delivered.\n\nEmma and Bailey\n" . SITE_URL . "/\n");
 send_mail(OWNER_EMAIL, "New movie preview order: $name ($title)",
-  "Adventure: $title\nChild: $name" . ($pron ? " ($pron)" : '') . ", $hero\nFrom: $rel, occasion: $occ\nMessage: $msg\n" .
+  "Adventure: $title\nStyle: " . STYLES[$style]['long'] . "\nChild: $name" . ($pron ? " ($pron)" : '') . ", $hero\nFrom: $rel, occasion: $occ\nMessage: $msg\n" .
   "Email: $email\nKey: $key\nPreview page: " . preview_url($key) . "\n", $email);
 out(200, ['ok' => true, 'key' => $key, 'url' => 'p.php?k=' . $key]);

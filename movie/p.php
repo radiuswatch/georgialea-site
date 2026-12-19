@@ -22,7 +22,7 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
 <link rel="stylesheet" href="movie.css"></head><body>
 <header class="top"><a class="logo" href="./"><img src="img/icon-512.png" alt="">Emma <span>and</span> Bailey</a></header>
 <main class="page">
-<p class="pill">✦ <?= h($adv) ?></p>
+<p class="pill">✦ <?= h($adv) ?> · <?= h(STYLES[style_of($o)]['label']) ?></p>
 <?php if ($movie): ?>
   <h1 style="color:var(--navy)"><?= h($name) ?>'s movie is here! 🎬</h1>
   <?= $media($movie, 'movie') ?>

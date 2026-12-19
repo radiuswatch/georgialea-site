@@ -51,6 +51,7 @@ textarea{width:100%;min-height:110px;font:16px Fredoka,sans-serif;padding:10px;b
 <main class="page">
 <p class="pill">✦ Owner review</p>
 <h1 style="color:var(--navy)"><?= h($name) ?> · <?= h($adv) ?></h1>
+<p class="pill">Style: <?= h(style_long($o)) ?></p>
 <?php if ($msg): ?><p class="status"><?= h($msg) ?></p><?php endif; ?>
 <p>Message: <b><?= h($o['message'] ?? '') ?></b><br>Status: <b><?= h(str_replace('_', ' ', $o['status'])) ?></b></p>
 <?php if (media_file($key, 'movie')): ?><video controls playsinline preload="metadata" src="<?= $src ?>"></video><?php endif; ?>
