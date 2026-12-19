@@ -47,7 +47,7 @@ $advs = ADVENTURES;
 <section class="how styles-show">
   <h2>Two styles, one free preview</h2>
   <p class="sub">We make your child's preview in both styles. Pick the one you love when you order.</p>
-  <div class="choices two styles"><?php foreach (STYLES as $s): ?><span><img src="img/<?= h($s['img']) ?>" alt="<?= h($s['long']) ?> example" loading="lazy"><b><?= h($s['label']) ?></b><small><?= h($s['long']) ?></small></span><?php endforeach; ?></div>
+  <div class="choices two styles"><?php foreach (STYLES as $s): ?><span><span class="media"><img src="img/<?= h($s['img']) ?>" alt="<?= h($s['long']) ?> example: Emma and Bailey" loading="lazy"><button type="button" class="play" data-clip="img/<?= h($s['clip']) ?>" aria-label="Play the <?= h($s['label']) ?> preview">▶ Preview</button></span><b><?= h($s['label']) ?></b><small><?= h($s['long']) ?></small></span><?php endforeach; ?></div>
 </section>
 
 <section class="how">

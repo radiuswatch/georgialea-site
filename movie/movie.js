@@ -56,3 +56,10 @@
   };
   document.getElementById('privacy').onclick = e => { e.preventDefault(); d.close(); document.querySelector('.faq details').open = true; document.querySelector('.faq').scrollIntoView(); };
 })();
+
+// Style preview buttons on the landing page: swap the picture for its 5 s clip (loaded only on tap).
+document.querySelectorAll('.styles .play').forEach(b => b.addEventListener('click', () => {
+  const m = b.parentElement, img = m.querySelector('img');
+  const v = Object.assign(document.createElement('video'), { src: b.dataset.clip, poster: img.src, controls: true, playsInline: true, autoplay: true });
+  v.setAttribute('playsinline', ''); m.replaceChildren(v); v.play().catch(() => {});
+}));

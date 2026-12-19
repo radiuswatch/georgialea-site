@@ -161,3 +161,9 @@ of that frame. The face held in motion about as well as our 3D clips. Joseph: "Y
   whose "Style" line item matches. After payment the page shows only the chosen style. Make the movie in `order.style`.
 - Preview cost roughly doubles: about 12-14 credits (one keyframe + one 5 s clip per style, plus the poster).
 - Orders with only `preview.*` (before this change) still show one preview and one buy button (Cartoon).
+
+### Style preview buttons on the landing page (Joseph, 2026-12-19)
+"Can we see each style of Emma in a brief preview button" + "reduce the image size of Emma so the top of her head isn't
+cut off". New card pictures and 5 s clips of Emma and Bailey only (same moment in both styles: Bailey jumps for a berry),
+12 credits: `img/style-cartoon.jpg|mp4`, `img/style-real.jpg|mp4` (4:5 crops of 9:16 Grok Lite clips, 480x600, ~0.9 MB).
+Each card has a "▶ Preview" button; movie.js swaps the picture for the clip only on tap (nothing loads before).
