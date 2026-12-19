@@ -34,12 +34,13 @@ $advs = ADVENTURES;
   <p class="sub">Tap one, then see your child in the movie before you pay.</p>
   <div class="grid">
   <?php foreach ($advs as $id => $a): ?>
-    <button class="card" data-adv="<?= h($id) ?>" data-title="<?= h($a['title']) ?>">
+    <div class="card" role="button" tabindex="0" data-adv="<?= h($id) ?>" data-title="<?= h($a['title']) ?>">
       <img src="img/<?= h($a['img']) ?>" alt="" loading="lazy">
       <?php if ($a['badge']): ?><span class="badge"><?= h($a['badge']) ?></span><?php endif; ?>
       <strong><?= h($a['title']) ?></strong><span class="blurb"><?= h($a['blurb']) ?></span>
+      <?php if (!empty($a['clips'])): ?><span class="pvrow">Watch a scene: <?php foreach ($a['clips'] as $st => $clip): ?><button type="button" class="pv" data-clip="img/<?= h($clip) ?>">▶ <?= h(STYLES[$st]['label']) ?></button><?php endforeach; ?></span><?php endif; ?>
       <span class="btn small">Create their adventure →</span>
-    </button>
+    </div>
   <?php endforeach; ?>
   </div>
 </section>
