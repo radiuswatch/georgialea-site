@@ -4,7 +4,7 @@
     python3 tools/movie/poster.py NAME OUT.jpg [ART.png]
 
 ART is one of the ready-made poster artworks in tools/movie/posters/ (picked at random when left out). Each artwork has
-open sky in its top quarter; this script writes "NAME" there in big outlined letters with "& Emma and Bailey" under it,
+open sky in its top quarter; this script writes "NAME" there in big outlined letters with "with Emma and Bailey" under it,
 so the child's name is always spelled right and no credits are spent per order.
 Attach with `producer.sh gift KEY poster OUT.jpg` before `producer.sh deliver`.
 """
@@ -33,7 +33,7 @@ def main():
         size -= 10; f = ImageFont.truetype(FONT, size)
     d.text((W // 2, 300 + size // 2), name.upper(), font=f, anchor='mm', fill='#ffd54a', stroke_width=22, stroke_fill='#1b2340')
     f2 = ImageFont.truetype(FONT, 150)
-    d.text((W // 2, 360 + size + 80), '& Emma and Bailey', font=f2, anchor='mm', fill='white', stroke_width=14, stroke_fill='#1b2340')
+    d.text((W // 2, 360 + size + 80), 'with Emma and Bailey', font=f2, anchor='mm', fill='white', stroke_width=14, stroke_fill='#1b2340')
     im.save(out, quality=92, dpi=(300, 300))
     print(f'saved {out} from {os.path.basename(art)}')
 
