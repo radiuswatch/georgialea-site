@@ -35,3 +35,5 @@ the concept's nav, a promo band and the footer.
 - Workshop banner video (2026-12-19): Grok Lite, from the workshop photo. First try had cotton rising like smoke; redone so it stays in the tub (6 + 6 credits ≈ 57¢). Played forward then reversed
   for a seamless 12 s silent loop (`img/workshop-v2.mp4` — renamed so Cloudflare/phone caches cannot keep serving the first version; 2.7 MB, poster = workshop.webp; hidden for reduced-motion users).
   Backup of the page before this change: /home1/thrypjmy/backups/smartacademy-store-index-20261219b.html
+- 2026-12-19: Joseph asked for the cotton to blow only inside the machine's box, nothing coming out: third version
+  `img/workshop-v3.mp4` (6 more credits; video total 18 credits ≈ 86¢). v2 (still cotton) kept on the server and in store-img/.
