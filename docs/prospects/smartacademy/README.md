@@ -39,3 +39,5 @@ the concept's nav, a promo band and the footer.
   `img/workshop-v3.mp4` (6 more credits; video total 18 credits ≈ 86¢). v2 (still cotton) kept on the server and in store-img/.
 - 2026-12-19: "lots more movement like wind tunnel": fourth version `img/workshop-v4.mp4` (fan whirls cotton inside the box,
   nothing escapes; camera pushes in close to the machine). 6 more credits; video total 24 credits ≈ $1.14. v2/v3 kept.
+- 2026-12-19: Her "Parent Resources" menu renamed **Families** in the concept (dropdown): Parent Login and Registration
+  (her Brightwheel links), Tennessee Licensing Requirements (her PDF), What Parents Say, Contact Us. Opens on hover/tap.
