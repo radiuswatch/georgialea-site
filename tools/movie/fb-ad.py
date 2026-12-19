@@ -5,6 +5,7 @@ Makes, in OUT_DIR:
   reel.mp4      1080x1920 vertical video (~22 s) for Reels, Stories and the feed
   feed.jpg      1080x1350 still (4:5) for the feed
   story.jpg     1080x1920 still for Stories
+  steps.jpg     1080x1920 how-it-works picture (also in the reel before the ending)
 Two versions: "mix" (all four adventures) and "dino" (The Lost Baby Dinosaur only).
 Slogan: "The Gift That Never Gets Old". Style follows the site's Movie Premiere design (dark theater, gold). Only Emma, Bailey and Pip appear.
 
@@ -133,6 +134,74 @@ def intro(v):
     return im
 
 
+def tile(size, content):
+    """Rounded cream tile with a white edge holding a small picture."""
+    t = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    m = Image.new('L', (size, size), 0)
+    ImageDraw.Draw(m).rounded_rectangle((0, 0, size - 1, size - 1), radius=size // 7, fill=255)
+    bg = Image.new('RGB', (size, size), (252, 246, 236))
+    bg.paste(content, ((size - content.width) // 2, (size - content.height) // 2), content if content.mode == 'RGBA' else None)
+    t.paste(bg, (0, 0), m)
+    ImageDraw.Draw(t).rounded_rectangle((0, 0, size - 1, size - 1), radius=size // 7, outline=WHITE, width=8)
+    return t
+
+
+def step_art(frame, size=300):
+    """Three small pictures: adventure cards, photo upload, the movie on a TV. No real child appears."""
+    img = os.path.join(REPO, 'movie', 'img')
+    # 1: four adventure cards held up like a phone screen
+    a = Image.new('RGBA', (200, 250), (0, 0, 0, 0))
+    da = ImageDraw.Draw(a)
+    da.rounded_rectangle((0, 0, 199, 249), radius=26, fill=(25, 22, 32))
+    for i, n in enumerate(['berry-woods', 'dinosaur', 'christmas', 'birthday']):
+        c = Image.open(os.path.join(img, f'adv-{n}.jpg')).convert('RGB').resize((84, 112))
+        a.paste(c, (12 + (i % 2) * 92, 10 + (i // 2) * 120))
+    # 2: phone with a face outline and a gold upload arrow
+    b = Image.new('RGBA', (220, 250), (0, 0, 0, 0))
+    db = ImageDraw.Draw(b)
+    db.rounded_rectangle((30, 10, 170, 245), radius=24, fill=(25, 22, 32))
+    db.rounded_rectangle((40, 24, 160, 231), radius=14, fill=(235, 225, 240))
+    db.ellipse((70, 60, 130, 120), fill=(180, 165, 195))
+    db.pieslice((50, 125, 150, 225), 180, 360, fill=(180, 165, 195))
+    db.ellipse((140, 0, 210, 70), fill=GOLD)
+    db.polygon([(175, 14), (157, 36), (169, 36), (169, 56), (181, 56), (181, 36), (193, 36)], fill=NIGHT)
+    # 3: the movie playing on a TV
+    c = Image.new('RGBA', (250, 230), (0, 0, 0, 0))
+    dc = ImageDraw.Draw(c)
+    dc.rounded_rectangle((0, 0, 249, 190), radius=22, fill=(200, 140, 60))
+    fr = frame.resize((214, 156)) if frame else Image.new('RGB', (214, 156), (60, 90, 60))
+    c.paste(fr, (18, 17))
+    dc.polygon([(112, 70), (112, 120), (150, 95)], fill=(255, 255, 255, 230))
+    dc.rectangle((70, 190, 90, 225), fill=(150, 100, 40))
+    dc.rectangle((160, 190, 180, 225), fill=(150, 100, 40))
+    return [tile(size, a), tile(size, b), tile(size, c)]
+
+
+def steps(frame):
+    """How it works in three steps (our version of the competitor's diagram)."""
+    im = night(W, H).convert('RGBA')
+    d = ImageDraw.Draw(im)
+    y = 230
+    y = center(d, y, 'Your child\u2019s movie', font('title', 100), WHITE)
+    y = center(d, y, 'in 3 easy steps', font('title', 100), GOLD2)
+    rows = [('Pick an adventure', ['Dinosaurs, Christmas,', 'a birthday party and more.']),
+            ('Add one photo', ['A clear photo of your', 'child\'s face is all it takes.']),
+            ('Watch a free preview', ['See your child in the', 'movie before you pay.'])]
+    y += 80
+    for i, (art, (head, lines)) in enumerate(zip(step_art(frame), rows)):
+        im.alpha_composite(art, (70, int(y)))
+        d.ellipse((50, int(y) - 20, 130, int(y) + 60), fill=GOLD)
+        f = font('Black', 46)
+        d.text((90 - d.textlength(str(i + 1), font=f) / 2, int(y) - 7), str(i + 1), font=f, fill=NIGHT)
+        ty = y + 60
+        d.text((420, ty), head, font=font('ExtraBold', 50), fill=WHITE)
+        for j, t in enumerate(lines):
+            d.text((420, ty + 75 + j * 52), t, font=font('Medium', 38), fill=MIST)
+        y += 380
+    button(d, y + 10, 'Choose Their Adventure  →', size=50)
+    return im.convert('RGB')
+
+
 def outro():
     im = night(W, H)
     d = ImageDraw.Draw(im)
@@ -165,6 +234,11 @@ def main(src, out, name='mix'):
     still(1080, 1920, v).save(os.path.join(out, 'story.jpg'), quality=92)
     intro(v).save(os.path.join(tmp, 'intro.png'))
     outro().save(os.path.join(tmp, 'outro.png'))
+    fp = os.path.join(tmp, 'frame.png')
+    run(['ffmpeg', '-v', 'error', '-y', '-ss', '2', '-i', os.path.join(src, 'dino-cartoon.mp4'), '-frames:v', '1', fp])
+    st = steps(Image.open(fp).convert('RGB').crop((0, 300, 704, 813)))
+    st.save(os.path.join(tmp, 'steps.png'))
+    st.save(os.path.join(out, 'steps.jpg'), quality=92)
     enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30',
            '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2']
     parts = []
@@ -186,6 +260,7 @@ def main(src, out, name='mix'):
              '-filter_complex', '[0:v]scale=1080:-2,crop=1080:1920,fps=30[v];[v][1:v]overlay=0:0,fade=in:0:6[o];'
              '[0:a]volume=0.8,aresample=44100[a]', '-map', '[o]', '-map', '[a]'] + enc + [p])
         parts.append(p)
+    card(os.path.join(tmp, 'steps.png'), 4.5, 'steps')
     card(os.path.join(tmp, 'outro.png'), 5.0, 'outro')
     lst = os.path.join(tmp, 'list.txt')
     with open(lst, 'w') as fh:
