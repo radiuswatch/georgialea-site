@@ -178,3 +178,6 @@ Each card has a "▶ Preview" button; movie.js swaps the picture for the clip on
 - Site: `ADVENTURES['dinosaur']` (badge "New", card `img/adv-dinosaur.jpg`, made like the other cards with Pip added).
 - Shopify: new variant "The Lost Baby Dinosaur" on the movie product, $29.99, SKU EB-MOVIE-DINO, digital
   (variant 68511527567530 in `VARIANTS`). Credits so far: 1 (Pip).
+- Samples (both styles, Emma + Bailey + Pip at the log, 12 credits) and, after "Can pip appear more real", a Real-style
+  Pip redone as a real baby sauropod (6 credits; reference job 15e516a9-811d-4134-9676-da4a969a41f0). For Real-movie
+  motion prompts use a locked-off camera when Pip is near the edge (the first sample pushed in and lost Pip).

@@ -17,10 +17,16 @@ STYLE = {
   "real": ("Photorealistic live-action movie still from a big-budget family adventure film, vertical 9:16 frame, 35mm "
            "cinema camera, natural lighting, cinematic color grade, real human skin texture. HERO as a real child; Emma a "
            "real girl (navy cardigan, white top, green plaid skirt, white knee socks, black shoes, braids with yellow hair "
-           "ties); Bailey a real Cavalier-type puppy (white and chestnut, red collar); Pip a lifelike but cute baby "
-           "long-necked dinosaur (mint-green skin, pale yellow belly, teal spots, big gentle brown eyes), like movie CGI "
-           "creatures. No text, no letters, no logos anywhere. Scene: "),
+           "ties); Bailey a real Cavalier-type puppy (white and chestnut, red collar); Pip a REAL living baby sauropod as in "
+           "a dinosaur nature documentary (natural reptile anatomy, long snout with nostrils, small realistic eyes with wet "
+           "reflections, no cartoon eyes or smile, bumpy pebbled scaly skin, muted sage-green with a pale cream throat and "
+           "olive-teal mottled spots on its back), still gentle and baby-proportioned. No text, no letters, no logos "
+           "anywhere. Scene: "),
 }
+# Real-style Pip reference (Joseph, 2026-12-19: "Can pip appear more real"): Higgsfield job 15e516a9-811d-4134-9676-da4a969a41f0.
+# Real-style motion prompts: add "locked-off static camera, keep the whole scene in frame" where Pip is at the edge.
+# The cartoon emotions in the scene list ("Pip smiles", "lip wobbles") become animal behavior in Real: ears/eyes, head
+# tilt, soft calls, nuzzling.
 S = [
  # opener (theme song)
  ("Sunrise over Berry Woods: a sparkling river winding between berry bushes and tall trees, misty golden light. No characters.", "Slow aerial glide along the river as the sun rises, birds fly past, water glitters."),
