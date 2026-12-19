@@ -6,7 +6,7 @@ Makes, in OUT_DIR:
   feed.jpg      1080x1350 still (4:5) for the feed
   story.jpg     1080x1920 still for Stories
 Two versions: "mix" (all four adventures) and "dino" (The Lost Baby Dinosaur only).
-Style follows the site's Movie Premiere design (dark theater, gold). Only Emma, Bailey and Pip appear.
+Slogan: "The Gift That Never Gets Old". Style follows the site's Movie Premiere design (dark theater, gold). Only Emma, Bailey and Pip appear.
 
 Usage: fb-ad.py SRC_DIR OUT_DIR [mix|dino]
   SRC_DIR holds the full-size 9:16 sample clips (704x1280):
@@ -81,9 +81,9 @@ def still(w, h, v):
     im = night(w, h)
     d = ImageDraw.Draw(im)
     y = h * .045
-    y = center(d, y, '★  THE GIFT OF THE YEAR  ★', font('Bold', 40), GOLD, w)
-    y = center(d, y + 10, 'The gift they’ll watch', font('title', 84), WHITE, w)
-    y = center(d, y - 8, 'again and again', font('title', 84), GOLD2, w)
+    y = center(d, y, '★  STARRING YOUR CHILD  ★', font('Bold', 40), GOLD, w)
+    y = center(d, y + 10, 'The Gift That', font('title', 92), WHITE, w)
+    y = center(d, y - 8, 'Never Gets Old', font('title', 92), GOLD2, w)
     art = Image.open(os.path.join(REPO, 'movie', 'img', v['art'])).convert('RGB')
     cw = int(w * (.40 if h < 1500 else .62))
     card, shadow = tilted_card(art, cw, -5)
@@ -123,7 +123,7 @@ def intro(v):
     im = night(W, H)
     d = ImageDraw.Draw(im)
     y = 560
-    y = center(d, y, '★  THE GIFT OF THE YEAR  ★', font('Bold', 46), GOLD)
+    y = center(d, y, '★  THE GIFT THAT NEVER GETS OLD  ★', font('Bold', 46), GOLD)
     y += 30
     for t in v['hook']:
         y = center(d, y, t, font('title', 110), WHITE)
