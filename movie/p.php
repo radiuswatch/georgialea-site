@@ -36,8 +36,13 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
   <h1 style="color:var(--navy)"><?= h($name) ?>'s movie is here! 🎬</h1>
   <?= $media($movie, 'movie') ?>
   <p><a class="btn" href="media.php?k=<?= $key ?>&amp;f=movie&amp;dl=1">Download the movie</a></p>
+  <?php if ($gifts = gifts_of($key)): ?><section class="gifts"><h2>🎁 Your free gifts</h2>
+    <?php foreach ($gifts as $g): ?><div class="gift"><span class="gi"><?= GIFTS[$g]['icon'] ?></span><span><b><?= h($g === 'coloring' ? "$name's coloring book" : GIFTS[$g]['label']) ?></b><small><?= h(GIFTS[$g]['value']) ?> value · free with your movie · print at home</small></span>
+      <a class="btn small" href="media.php?k=<?= $key ?>&amp;f=<?= $g ?>&amp;dl=1">Download</a></div><?php endforeach; ?>
+  </section><?php endif; ?>
 <?php elseif ($kinds): ?>
   <h1 style="color:var(--navy)">Here's <?= h($name) ?> as the hero!</h1>
+  <?php if ($open && $buy): ?><p class="giftline">🎁 <?= h(GIFTS_LINE) ?></p><?php endif; ?>
   <?php if (!$open): $k = $kinds[style_of($o)] ?? reset($kinds); ?>
     <?= $media(media_file($key, $k), $k) ?>
     <?php if ($o['status'] !== 'cancelled'): ?><p class="status">Thank you for your order! We're making the full <?= h(STYLES[style_of($o)]['movie']) ?> now.</p><?php endif; ?>

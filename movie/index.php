@@ -25,6 +25,7 @@ $advs = ADVENTURES;
   <p class="eyebrow">just 1 photo…</p>
   <h1>Your child becomes the hero of an <u>Emma and Bailey</u> adventure</h1>
   <p class="lead">A personalized movie where your child joins Emma and her puppy Bailey, hears their own name, and saves the day. Your free preview shows them in two styles, so you can pick your favorite.</p>
+  <p class="giftline">🎁 <?= h(GIFTS_LINE) ?></p>
   <a class="btn" href="#adventures">Choose their adventure →</a>
   <ul class="trust"><li>✓ Free preview, no card needed</li><li>✓ Love it or your money back</li><li>✓ Delivered by email</li></ul>
 </section>
@@ -64,6 +65,7 @@ $advs = ADVENTURES;
   <details><summary>How long does it take?</summary><p>Your free preview is usually ready within 24 hours. The full movie follows after you order.</p></details>
   <details><summary>What if we don't love it?</summary><p>You only pay after seeing the preview. If the movie isn't right, write to us within 30 days for a fix or a refund.</p></details>
   <details><summary>What's the difference between Cartoon and Real movie?</summary><p><b>Cartoon</b> turns your child into a 3D animated character, like the Emma and Bailey shows. <b>Real movie</b> has a live-action look: your child, Emma and Bailey look like real people in a family film. Same story, same price, and your free preview shows both.</p></details>
+  <details><summary>What are the free gifts?</summary><p>Every movie comes with two free gifts: a <b>personalized coloring book</b> where your child colors themselves into the adventure with Emma and Bailey ($9.99 value), and a surprise <b>Emma and Bailey poster</b> ($3.69 value). Both are printable files you download with the movie, so you can print them again and again.</p></details>
   <details><summary>Who are Emma and Bailey?</summary><p>Emma and her Cavapoo puppy Bailey are the stars of our animated series and The Magic Book coloring book.</p></details>
 </section>
 

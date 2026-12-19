@@ -19,6 +19,15 @@ const ORDERS_PER_IP_PER_HOUR = 6;
 const SELLING = true;
 const SHOP = 'https://xt0tep-42.myshopify.com';
 const PRICE = '$29.99';
+// Free gifts with every movie (Joseph, 2026-12-19; no bundle price): a personalized coloring book made from the child's
+// photo (PDF) and a random Emma and Bailey poster (printable image). Uploaded with `producer.sh gift KEY coloring|poster FILE`
+// before `deliver`; shown on the review page and, after approval, on the customer's page.
+const GIFTS = [
+  'coloring' => ['label' => 'Personalized coloring book', 'value' => '$9.99', 'icon' => '🖍️'],
+  'poster' => ['label' => 'Emma and Bailey poster', 'value' => '$3.69', 'icon' => '🖼️'],
+];
+const GIFTS_LINE = 'Free with every movie: a personalized coloring book ($9.99 value) and an Emma and Bailey poster ($3.69 value).';
+function gifts_of(string $key): array { $g = []; foreach (GIFTS as $k => $_) if (media_file($key, $k)) $g[] = $k; return $g; }
 const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274',
   'dinosaur' => '68511527567530'];
 function checkout_url(array $o): string {
@@ -103,11 +112,12 @@ function review_url(array $o): string { return SITE_URL . '/review.php?k=' . $o[
 // changes until a button on that page is pressed (so mail scanners that open links can't approve anything).
 function alert_owner_review(array $o): bool {
   $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Adventure'; $u = review_url($o);
-  $text = "A finished movie is waiting for your OK.\n\nChild: $name\nAdventure: $adv\nStyle: " . style_long($o) . "\nMessage: " . ($o['message'] ?? '') .
+  $gifts = implode(', ', array_map(fn($g) => GIFTS[$g]['label'], gifts_of($o['key']))) ?: 'none attached yet';
+  $text = "A finished movie is waiting for your OK.\n\nChild: $name\nAdventure: $adv\nStyle: " . style_long($o) . "\nFree gifts: $gifts\nMessage: " . ($o['message'] ?? '') .
     "\n\nReview: $u\nApprove: $u&go=approve\nRedo: $u&go=redo\n\nThe customer gets it only after you approve.\n";
   $btn = fn($href, $label, $bg) => '<a href="' . h($href) . '" style="display:inline-block;margin:6px 6px 6px 0;padding:12px 22px;border-radius:999px;background:' . $bg . ';color:#1b2340;font:600 17px Arial,sans-serif;text-decoration:none">' . $label . '</a>';
   $html = '<div style="font:16px Arial,sans-serif;color:#1b2340"><p>A finished movie is waiting for your OK.</p>' .
-    '<p><b>' . h($name) . '</b> · ' . h($adv) . '<br>Style: ' . h(style_long($o)) . '<br>Message: ' . h($o['message'] ?? '') . '</p><p>' .
+    '<p><b>' . h($name) . '</b> · ' . h($adv) . '<br>Style: ' . h(style_long($o)) . '<br>Free gifts: ' . h($gifts) . '<br>Message: ' . h($o['message'] ?? '') . '</p><p>' .
     $btn($u, '▶ Review', '#cfe3ff') . $btn("$u&go=approve", '✓ Approve', '#ffd54a') . $btn("$u&go=redo", '↻ Redo', '#ffd0d0') .
     '</p><p style="color:#667">The customer gets it only after you approve.</p></div>';
   return send_mail(OWNER_EMAIL, "Approve movie: $name ($adv)", $text, '', $html);
@@ -119,10 +129,11 @@ function deliver_to_customer(array &$o, string $note = ''): bool {
   $o['history'][] = ['at' => gmdate('c'), 'status' => 'delivered'] + ($note !== '' ? ['note' => $note] : []);
   return send_mail($o['email'], "$name's movie is ready! 🎉",
     "Hi!\n\n$name's movie $adv is ready to watch and download:\n" . preview_url($o['key']) .
+    (gifts_of($o['key']) ? "\n\nYour free gifts are on the same page: " . implode(' and ', array_map(fn($g) => ['coloring' => "$name's personalized coloring book", 'poster' => 'an Emma and Bailey poster'][$g], gifts_of($o['key']))) . ". Print them as often as you like!" : '') .
     "\n\nWe hope $name loves it! As promised, we'll delete $name's photo in " . PHOTO_DAYS_AFTER_DELIVERY . " days.\n\nEmma and Bailey\n");
 }
 function media_file(string $key, string $kind): ?string {
-  foreach (['jpg', 'png', 'mp4'] as $ext) { $f = order_dir($key) . "/$kind.$ext"; if (is_file($f)) return $f; }
+  foreach (['jpg', 'png', 'mp4', 'pdf'] as $ext) { $f = order_dir($key) . "/$kind.$ext"; if (is_file($f)) return $f; }
   return null;
 }
 // Deletes children's photos PHOTO_DAYS_AFTER_DELIVERY days after delivery (and from cancelled orders after 30 days).

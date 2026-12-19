@@ -54,6 +54,7 @@ textarea{width:100%;min-height:110px;font:16px Fredoka,sans-serif;padding:10px;b
 <p class="pill">Style: <?= h(style_long($o)) ?></p>
 <?php if ($msg): ?><p class="status"><?= h($msg) ?></p><?php endif; ?>
 <p>Message: <b><?= h($o['message'] ?? '') ?></b><br>Status: <b><?= h(str_replace('_', ' ', $o['status'])) ?></b></p>
+<p>Free gifts: <?php $gs = gifts_of($key); if (!$gs): ?><b>none attached yet</b><?php endif; foreach ($gs as $i => $g): ?><?= $i ? ' · ' : '' ?><a href="media.php?k=<?= $key ?>&amp;f=<?= $g ?>&amp;t=<?= h($t) ?>" target="_blank"><?= h(GIFTS[$g]['label']) ?></a><?php endforeach; ?></p>
 <?php if (media_file($key, 'movie')): ?><video controls playsinline preload="metadata" src="<?= $src ?>"></video><?php endif; ?>
 <?php if ($waiting($o)): ?>
   <?php if ($go === 'approve'): ?><p class="status">Watch it first if you like, then tap Approve to send it to the customer.</p><?php endif; ?>

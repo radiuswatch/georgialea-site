@@ -194,3 +194,13 @@ Every adventure card now has ▶︎ Cartoon / ▶︎ Real movie buttons (`'clips
 Samples show only Emma and Bailey (and Pip): Berry Woods = glowing Magic Book, Christmas = snowman with Bailey in a Santa hat,
 Birthday = Bailey blowing out candles. Made with gpt_image_2_6 keyframes + grok_video_v15_lite 5 s clips (36 credits),
 cropped `crop=704:939:0:150,scale=480:640`. The play glyph is "▶︎" (U+25B6 U+FE0E) so iPhones don't draw it as a blue emoji.
+
+## Free gifts with every movie (Joseph, 2026-12-19)
+"Give a free personalized coloring book using the photo they upload ($9.99 value) and a random poster ($3.69 value)
+with each movie purchase" (no bundle price). Both are printable downloads:
+- Coloring book: `tools/movie/coloring-book.py NAME OUT.pdf PAGE…png` (cover + pages; line art made per order from the
+  child's photo with gpt_image_2_6, ~1 credit a page). Make it before delivery (the photo is deleted after delivery).
+- Poster: a random one from the ready-made Emma and Bailey poster set.
+- Attach with `producer.sh gift KEY coloring FILE.pdf` and `producer.sh gift KEY poster FILE.jpg`, then `deliver`.
+  Gifts are hidden until Joseph approves (review page shows them, with the movie); the customer page then shows
+  "Your free gifts" with Download buttons and the delivery email mentions them.
