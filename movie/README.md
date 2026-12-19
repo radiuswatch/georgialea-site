@@ -228,3 +228,5 @@ To go back: remove the premiere.css <link> from the three pages.
 - Upload-Post ignores facebook_page_id: profile creator_doglovers always posts to the Page picked in its dropdown (Dog Lovers).
   To post on the Zuri Vale Page, use Meta Ads (meta_pages publish after pointing meta_connection at Page 1553073184547049),
   then point it back at Dog Lovers 1538481226004629. Reel on Zuri Vale: video 1136922169159807 (2026-12-19).
+- Second ad from the Zuri Vale Page (same video, Shop Now): creative 1876728130031252, ad 52602751614263, same ad set, so the
+  two ads share the $10/day. Dog Lovers ad approved by Meta 2026-12-19.
