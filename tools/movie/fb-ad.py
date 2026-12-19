@@ -6,10 +6,11 @@ Makes, in OUT_DIR:
   feed.jpg      1080x1350 still (4:5) for the feed
   story.jpg     1080x1920 still for Stories
   steps.jpg     1080x1920 how-it-works picture (also in the reel before the ending)
-Two versions: "mix" (all four adventures) and "dino" (The Lost Baby Dinosaur only).
+Versions: "mix" (all four adventures), "dino" (The Lost Baby Dinosaur), and one sample per adventure:
+"christmas", "birthday", "berry" (both styles of that adventure).
 Slogan: "The Gift That Never Gets Old". Style follows the site's Movie Premiere design (dark theater, gold). Only Emma, Bailey and Pip appear.
 
-Usage: fb-ad.py SRC_DIR OUT_DIR [mix|dino]
+Usage: fb-ad.py SRC_DIR OUT_DIR [mix|dino|christmas|birthday|berry]
   SRC_DIR holds the full-size 9:16 sample clips (704x1280):
   raw-christmas-real.mp4 dino-cartoon.mp4 raw-birthday-cartoon.mp4 dino-real2.mp4 raw-berry-woods-real.mp4
 """
@@ -37,6 +38,19 @@ VERSIONS = {
              'clips': [
                  ('dino-real2.mp4', 'Help baby Pip find Mom', 'Real movie', 4.4),
                  ('dino-cartoon.mp4', 'The Lost Baby Dinosaur', 'Cartoon', 4.4)]},
+    # One sample Short per adventure, both styles (YouTube playlist "Emma & Bailey: Your Child's Own Movie")
+    'christmas': {'art': 'adv-christmas.jpg', 'hook': ['Christmas in', 'Berry Woods'],
+                  'hook2': ['starring', 'YOUR child'],
+                  'clips': [('raw-christmas-real.mp4', 'Christmas in Berry Woods', 'Real movie', 4.4),
+                            ('raw-christmas-cartoon.mp4', 'Christmas in Berry Woods', 'Cartoon', 4.4)]},
+    'birthday': {'art': 'adv-birthday.jpg', 'hook': ["Bailey's Big", 'Birthday Party'],
+                 'hook2': ['starring', 'YOUR child'],
+                 'clips': [('raw-birthday-real.mp4', "Bailey's Big Birthday Party", 'Real movie', 4.4),
+                           ('raw-birthday-cartoon.mp4', "Bailey's Big Birthday Party", 'Cartoon', 4.4)]},
+    'berry': {'art': 'adv-berry-woods.jpg', 'hook': ['The Berry Woods', 'Adventure'],
+              'hook2': ['starring', 'YOUR child'],
+              'clips': [('raw-berry-woods-real.mp4', 'The Berry Woods Adventure', 'Real movie', 4.4),
+                        ('raw-berry-woods-cartoon.mp4', 'The Berry Woods Adventure', 'Cartoon', 4.4)]},
 }
 
 
@@ -202,10 +216,10 @@ def steps(frame):
     return im.convert('RGB')
 
 
-def outro():
+def outro(art='adv-dinosaur.jpg'):
     im = night(W, H)
     d = ImageDraw.Draw(im)
-    art = Image.open(os.path.join(REPO, 'movie', 'img', 'adv-dinosaur.jpg')).convert('RGB')
+    art = Image.open(os.path.join(REPO, 'movie', 'img', art)).convert('RGB')
     card, shadow = tilted_card(art, 520, 4)
     cx = (W - card.width) // 2
     im.paste(shadow, (cx + 10, 150), shadow)
@@ -233,7 +247,7 @@ def main(src, out, name='mix'):
     still(1080, 1350, v).save(os.path.join(out, 'feed.jpg'), quality=92)
     still(1080, 1920, v).save(os.path.join(out, 'story.jpg'), quality=92)
     intro(v).save(os.path.join(tmp, 'intro.png'))
-    outro().save(os.path.join(tmp, 'outro.png'))
+    outro(v['art'] if name not in ('mix',) else 'adv-dinosaur.jpg').save(os.path.join(tmp, 'outro.png'))
     fp = os.path.join(tmp, 'frame.png')
     run(['ffmpeg', '-v', 'error', '-y', '-ss', '2', '-i', os.path.join(src, 'dino-cartoon.mp4'), '-frames:v', '1', fp])
     st = steps(Image.open(fp).convert('RGB').crop((0, 300, 704, 813)))

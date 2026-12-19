@@ -256,3 +256,12 @@ To go back: remove the premiere.css <link> from the three pages.
   the cookie on load (as the host's own script does). Tested live as a fresh visitor: start.php reaches the form check, tracker 204.
 - Backups: site-backups/movie-2026-12-19-before-tracker (index.php, p.php, movie.js, lib.php).
 - Mark payments with the amount in the note (`paid "Shopify #1004, $39.99"`) so the admin's Sales box is right.
+
+## YouTube playlist (2026-12-19)
+Joseph: "make the playlist and add the sample clips". Public playlist "Emma & Bailey: Your Child's Own Movie"
+(PLFnPNWxMslC4) on the Emma and Bailey channel, in this order: all-adventures reel (pQbBKaf_czY), dinosaur reel (aNhpr7iGBP0),
+then one sample Short per adventure, uploaded directly with the YouTube API (not made for kids: they are aimed at parents; AI
+label on): Christmas 6aZnIhi38Jg, Birthday AmNPGoua_-I, Berry Woods xPYlQDIlDEo. The samples are `fb-ad.py ... christmas|birthday|berry`
+(intro, real clip, cartoon clip, steps, ending with that adventure's card). Sent with a one-off token-checked script in the portal
+that deleted itself; the video files stay in /home1/thrypjmy/yt-uploads/2026-12-19. The two reels went through Upload-Post
+by mistake (the rule since 2026-12-18 is YouTube direct only).
