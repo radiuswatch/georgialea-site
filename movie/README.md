@@ -265,3 +265,14 @@ label on): Christmas 6aZnIhi38Jg, Birthday AmNPGoua_-I, Berry Woods xPYlQDIlDEo.
 (intro, real clip, cartoon clip, steps, ending with that adventure's card). Sent with a one-off token-checked script in the portal
 that deleted itself; the video files stay in /home1/thrypjmy/yt-uploads/2026-12-19. The two reels went through Upload-Post
 by mistake (the rule since 2026-12-18 is YouTube direct only).
+
+## To do
+- **2026-12-20: automated ad agent** (Joseph 2026-12-19: "Add the agent project to a todo list for tomorrow"). Our own
+  ReelButler-style tool, built from what we have, with Joseph's OK before anything posts or spends:
+  1. Daily ad maker: 2-3 new hooks/angles (slogan "The Gift That Never Gets Old", only Emma, Bailey and Pip), reel built with
+     `tools/movie/fb-ad.py` from existing clips (free; new Higgsfield clips only under a credit limit he sets, quoted first),
+     approval email with Approve / Redo / Skip buttons (like the movie review page).
+  2. On Approve: post to FB/IG/TikTok via Upload-Post and YouTube direct (rule since 2026-12-18), then add it as a new Shop Now
+     ad in the $10/day ad set. Never raises the budget without his OK.
+  3. Monday report: spend, clicks, previews, sales, cost per sale per ad; suggests pausing weak ads and remaking the winner.
+  Runs as a daily scheduled task. Waiting for his go-ahead on step 1.
