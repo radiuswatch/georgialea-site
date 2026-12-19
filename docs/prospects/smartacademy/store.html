@@ -123,8 +123,10 @@ input.nm:focus{outline:0;border-color:var(--cyan)}
 .prod .pic.photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
 .prod:hover .pic.photo img{transform:scale(1.05)}
 .workshop-photo{margin:0 0 28px;border-radius:24px;overflow:hidden;box-shadow:0 18px 40px rgba(29,37,87,.15);position:relative}
-.workshop-photo img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}
-@media(min-width:800px){.workshop-photo img{aspect-ratio:21/9;object-position:center 40%}}
+.workshop-photo img,.workshop-photo video{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+@media(min-width:800px){.workshop-photo img,.workshop-photo video{aspect-ratio:21/9;object-position:center 40%}}
+@media(max-width:600px){.workshop-photo figcaption{font-size:.72rem;padding:5px 10px;left:10px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){.workshop-photo video{display:none}.workshop-photo{background:url(img/workshop.webp) center/cover;aspect-ratio:16/9}}
 .workshop-photo figcaption{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.92);color:var(--navy);font-weight:700;padding:8px 14px;border-radius:999px;font-size:.95rem}
 .prod .flag{position:absolute;top:12px;left:12px;background:var(--coral);color:#fff;font-weight:800;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px}
 .prod .body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
@@ -276,7 +278,7 @@ footer a{text-decoration:none}
 <section id="shop">
   <div class="wrap">
     <div class="sec-head center rv"><div class="eyebrow">The shop</div><h2>Bears, outfits & accessories</h2><p class="lead">Every bear comes unstuffed with a heart, a name tag and a birth certificate. Stuffing happens in the workshop.</p></div>
-    <figure class="workshop-photo rv"><img src="img/workshop.webp" alt="The Smart Bears Workshop: stuffing machine, bears on the shelf and outfits on hangers" loading="lazy" width="1600" height="900"><figcaption>🧸 The workshop corner at Smart Academy</figcaption></figure>
+    <figure class="workshop-photo rv"><video src="img/workshop.mp4" poster="img/workshop.webp" autoplay muted loop playsinline preload="metadata" aria-label="The Smart Bears Workshop: stuffing machine, bears on the shelf and outfits on hangers" width="1280" height="704"></video><figcaption>🧸 The workshop corner at Smart Academy</figcaption></figure>
     <div class="tabs" id="tabs"></div>
     <div class="grid" id="grid"></div>
   </div>
