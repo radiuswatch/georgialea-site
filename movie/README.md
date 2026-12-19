@@ -225,3 +225,6 @@ To go back: remove the premiere.css <link> from the three pages.
   Paused campaign 52602749684263 (traffic) > ad set 52602749721263 (US 25-65, $10/day placeholder) > creative 4603490706584622
   (reel video 2067527033940382, Shop Now to https://doglovers.space/movie/, cover movie/img/ad-dino-cover.jpg; reel file movie/img/ad-dino-reel.mp4).
   Ad 52602750520263. Card added by Joseph; turned ON at $10/day on 2026-12-19 (Joseph approved).
+- Upload-Post ignores facebook_page_id: profile creator_doglovers always posts to the Page picked in its dropdown (Dog Lovers).
+  To post on the Zuri Vale Page, use Meta Ads (meta_pages publish after pointing meta_connection at Page 1553073184547049),
+  then point it back at Dog Lovers 1538481226004629. Reel on Zuri Vale: video 1136922169159807 (2026-12-19).
