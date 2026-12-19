@@ -224,4 +224,4 @@ To go back: remove the premiere.css <link> from the three pages.
 - Meta Ads (Higgsfield connector, login as Zuri Vale, 2026-12-19): ad account "Emma and Bailey" act_1717849580058282, Page Dog Lovers.
   Paused campaign 52602749684263 (traffic) > ad set 52602749721263 (US 25-65, $10/day placeholder) > creative 4603490706584622
   (reel video 2067527033940382, Shop Now to https://doglovers.space/movie/, cover movie/img/ad-dino-cover.jpg; reel file movie/img/ad-dino-reel.mp4).
-  The ad itself needs a payment method on the ad account first (Meta refused: "No Payment Method").
+  Ad 52602750520263. Card added by Joseph; turned ON at $10/day on 2026-12-19 (Joseph approved).
