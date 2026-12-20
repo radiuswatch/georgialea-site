@@ -13,6 +13,12 @@
 - Writing runs on the Claude API behind the scenes; customers never see the provider name, but the terms say books are made with AI.
 - Talking avatars card now spans the full width so the tools grid has no gap.
 
+## Which Stripe account
+Every site uses ONE Stripe account: **ClipNow LLC** (account ID ending …DdMQizXorW), confirmed by Joseph 2026-12-20.
+ClipNow, App Planet USA products, and the Spark Studios top-ups all live there. Joseph also has a second account named
+"ClipNow" that no site uses: leave it alone (do not connect keys from it); he may close it once it shows a $0 balance,
+no pending payouts and no subscriptions. The movie site takes payments through Shopify, not Stripe.
+
 ## Stripe products (live, created 2026-12-20 by docs/spark-studio/stripe-products.sh)
 All have metadata site=spark-studio, kind=topup|book, credits=<n>. One-time USD prices.
 
