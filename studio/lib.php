@@ -1,0 +1,336 @@
+<?php
+/* Spark Studio: shared code for the working studio (appplanetusa.com/studio/, test home while it is built).
+ *
+ * Private data lives OUTSIDE public_html, in STUDIO_HOME/studio-data/ (server: /home1/thrypjmy/studio-data/):
+ *   config.json   keys and settings, entered by the owner on the admin Settings page (never in this repo)
+ *   users/        one file per account: email, credit balance, open Stripe checkouts
+ *   jobs/         one file per creation: tool, model, prompt, price, status, result file
+ *   media/        finished pictures and videos, and photos people added
+ *   ledger.jsonl  every credit change, one line each (top-ups, creations, refunds, gifts)
+ *   codes/ rate/ sessions/  sign-in codes, rate limits, sign-in sessions
+ * 1 credit = 1 US cent. Credits come off when a creation starts and go back automatically if it fails.
+ * Local testing: STUDIO_HOME=/some/dir STUDIO_MAIL_FILE=/tmp/mail.txt php -S ... (fake Stripe: STUDIO_STRIPE_BASE). */
+declare(strict_types=1);
+
+define('ST_HOME', getenv('STUDIO_HOME') ?: dirname(__DIR__, 3));
+define('ST_DATA', ST_HOME . '/studio-data');
+define('ST_SITE', getenv('STUDIO_SITE') ?: 'https://appplanetusa.com/studio');
+define('ST_FROM', 'studio@appplanetusa.com');
+define('ST_BRAND', 'Spark Studio');
+require __DIR__ . '/models.php';
+
+/* ---------- files ---------- */
+function st_dir(string $sub): string {
+  $d = ST_DATA . '/' . $sub;
+  if (!is_dir($d)) @mkdir($d, 0750, true);
+  return $d;
+}
+function st_read(string $path, $default = []) {
+  if (!is_file($path)) return $default;
+  $j = json_decode((string)file_get_contents($path), true);
+  return is_array($j) ? $j : $default;
+}
+function st_write(string $path, array $data): bool {
+  if (!is_dir(dirname($path))) @mkdir(dirname($path), 0750, true);
+  $tmp = $path . '.' . bin2hex(random_bytes(4));
+  if (@file_put_contents($tmp, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) === false) return false;
+  @chmod($tmp, 0600);
+  if (!@rename($tmp, $path)) { @unlink($tmp); return false; }
+  return true;
+}
+/** Run $fn while holding an exclusive lock named $name (one writer at a time). */
+function st_locked(string $name, callable $fn) {
+  $lk = fopen(st_dir('locks') . '/' . preg_replace('/[^a-z0-9_-]/i', '_', $name) . '.lock', 'c');
+  flock($lk, LOCK_EX);
+  try { return $fn(); } finally { flock($lk, LOCK_UN); fclose($lk); }
+}
+function st_id(int $bytes = 12): string { return rtrim(strtr(base64_encode(random_bytes($bytes)), '+/', 'AB'), '='); }
+function st_log(string $what, array $ctx = []): void {
+  @file_put_contents(st_dir('') . '/events.jsonl', json_encode(['t' => date('c'), 'e' => $what] + $ctx, JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
+}
+
+/* ---------- config (owner enters keys on the admin Settings page) ---------- */
+const ST_DEFAULTS = [
+  'stripe_key' => '', 'fal_key' => '', 'turnstile_site' => '', 'turnstile_secret' => '',
+  'admin_emails' => [], 'signup_credits' => 10, 'free_try' => true, 'free_try_daily_cap' => 200,
+  'open' => true, 'daily_spend_cap_cents' => 2000, 'secret' => '',
+];
+function st_config(): array {
+  if (isset($GLOBALS['st_cfg'])) return $GLOBALS['st_cfg'];
+  $c = st_read(ST_DATA . '/config.json', []) + ST_DEFAULTS;
+  if ($c['secret'] === '') { $c['secret'] = bin2hex(random_bytes(32)); st_write(ST_DATA . '/config.json', $c); }
+  return $GLOBALS['st_cfg'] = $c;
+}
+function st_save_config(array $c): bool { unset($GLOBALS['st_cfg']); return st_write(ST_DATA . '/config.json', $c); }
+/** 'live', 'test' or '' (no Stripe key yet). */
+function st_stripe_mode(): string {
+  $k = st_config()['stripe_key'];
+  return $k === '' ? '' : (str_contains($k, '_live_') ? 'live' : 'test');
+}
+/** True when no AI key is saved: creations use sample results so the whole flow can be tried. */
+function st_demo(): bool { return st_config()['fal_key'] === ''; }
+
+/* ---------- output ---------- */
+function st_json(array $out, int $code = 200): never {
+  http_response_code($code);
+  header('Content-Type: application/json; charset=utf-8');
+  header('Cache-Control: no-store');
+  echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+  exit;
+}
+function st_same_origin(): bool {
+  $o = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+  if ($o === '') return true;   // same-origin GETs and some browsers' POSTs send none
+  $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+  $u = parse_url($o);
+  return ($u['host'] ?? '') . (isset($u['port']) ? ':' . $u['port'] : '') === $host;
+}
+function st_ip(): string { return (string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '?'); }
+
+/* ---------- rate limits ---------- */
+function st_rate_ok(string $key, int $max, int $window = 900): bool {
+  return st_locked('rate', function () use ($key, $max, $window) {
+    $f = st_dir('rate') . '/' . hash('sha256', $key) . '.json';
+    $hits = array_values(array_filter(st_read($f, []), fn($t) => $t > time() - $window));
+    if (count($hits) >= $max) return false;
+    $hits[] = time();
+    st_write($f, $hits);
+    return true;
+  });
+}
+
+/* ---------- mail ---------- */
+function st_mail(string $to, string $subject, string $text, string $html = ''): bool {
+  $headers = ['From: ' . ST_BRAND . ' <' . ST_FROM . '>', 'MIME-Version: 1.0'];
+  $body = $text;
+  if ($html === '') { $headers[] = 'Content-Type: text/plain; charset=UTF-8'; }
+  else {
+    $b = 'ss' . bin2hex(random_bytes(8)); $headers[] = "Content-Type: multipart/alternative; boundary=\"$b\"";
+    $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text)) .
+      "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--\r\n";
+  }
+  if ($f = getenv('STUDIO_MAIL_FILE')) return (bool)file_put_contents($f, "To: $to\nSubject: $subject\n\n$text\n-----\n", FILE_APPEND);
+  return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers), '-f' . ST_FROM);
+}
+
+/* ---------- sign-in: 6-digit code by email ---------- */
+function st_send_code(string $email): bool {
+  $code = (string)random_int(100000, 999999);
+  st_write(st_dir('codes') . '/' . hash('sha256', $email) . '.json',
+    ['hash' => password_hash($code, PASSWORD_DEFAULT), 'until' => time() + 900, 'tries' => 0]);
+  $t = "Your Spark Studio sign-in code is $code\n\nIt works for 15 minutes. If you didn't ask for it, you can ignore this email.";
+  $h = '<div style="font-family:Arial,sans-serif;font-size:16px;color:#0F172A"><p>Your Spark Studio sign-in code is</p>'
+     . '<p style="font-size:32px;font-weight:700;letter-spacing:6px">' . $code . '</p><p style="color:#64748B">It works for 15 minutes. '
+     . 'If you didn\'t ask for it, you can ignore this email.</p></div>';
+  return st_mail($email, "$code is your Spark Studio code", $t, $h);
+}
+/** True if $code is right for $email (5 tries, then the code is spent). */
+function st_check_code(string $email, string $code): bool {
+  $f = st_dir('codes') . '/' . hash('sha256', $email) . '.json';
+  $c = st_read($f, []);
+  if (!$c || $c['until'] < time() || $c['tries'] >= 5) return false;
+  if (!password_verify(preg_replace('/\D/', '', $code), $c['hash'])) { $c['tries']++; st_write($f, $c); return false; }
+  @unlink($f);
+  return true;
+}
+function st_session_start(): void {
+  if (session_status() === PHP_SESSION_ACTIVE) return;
+  session_save_path(st_dir('sessions'));
+  session_name('spark');
+  session_set_cookie_params(['lifetime' => 60 * 86400, 'path' => '/studio', 'secure' => !empty($_SERVER['HTTPS']) || getenv('STUDIO_HOME') === false, 'httponly' => true, 'samesite' => 'Lax']);
+  ini_set('session.gc_maxlifetime', (string)(60 * 86400));
+  @session_start();
+}
+function st_uid(): string { st_session_start(); return (string)($_SESSION['uid'] ?? ''); }
+function st_is_admin(): bool { st_session_start(); return !empty($_SESSION['admin']); }
+
+/* ---------- accounts ---------- */
+function st_user_file(string $uid): string { return st_dir('users') . '/' . preg_replace('/[^A-Za-z0-9]/', '', $uid) . '.json'; }
+function st_user(string $uid): array { return $uid === '' ? [] : st_read(st_user_file($uid), []); }
+function st_save_user(array $u): bool { return st_write(st_user_file($u['id']), $u); }
+function st_email_index(): array { return st_read(ST_DATA . '/emails.json', []); }
+/** The account for $email, made on first sign-in (with the sign-up gift, once per network address a month). */
+function st_user_for_email(string $email): array {
+  $email = strtolower($email);
+  return st_locked('credits', function () use ($email) {
+    $idx = st_email_index();
+    if (isset($idx[$email]) && ($u = st_user($idx[$email]))) return $u;
+    $u = ['id' => st_id(9), 'email' => $email, 'credits' => 0, 'created' => date('c'), 'ip' => st_ip(), 'jobs' => [], 'checkouts' => []];
+    $idx[$email] = $u['id'];
+    st_write(ST_DATA . '/emails.json', $idx);
+    $gift = (int)st_config()['signup_credits'];
+    $u['gift_skipped'] = false;
+    if ($gift > 0) {
+      $seen = st_read(ST_DATA . '/gift-ips.json', []);
+      $ipk = hash('sha256', st_ip());
+      if (($seen[$ipk] ?? 0) > time() - 30 * 86400) $u['gift_skipped'] = true;
+      else { $seen[$ipk] = time(); st_write(ST_DATA . '/gift-ips.json', $seen); $u['credits'] = $gift; st_ledger($u, $gift, 'sign-up gift', 'signup'); }
+    }
+    st_save_user($u);
+    return $u;
+  });
+}
+function st_ledger(array $u, int $delta, string $why, string $ref): void {
+  @file_put_contents(ST_DATA . '/ledger.jsonl', json_encode(['t' => date('c'), 'uid' => $u['id'], 'email' => $u['email'], 'delta' => $delta,
+    'balance' => $u['credits'], 'why' => $why, 'ref' => $ref], JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
+}
+/** Change a balance under the credits lock. Returns the new user, or [] if it would go below zero.
+ *  $ref makes it happen once: the same ref (a Stripe checkout, a job refund) is never applied twice. */
+function st_credit(string $uid, int $delta, string $why, string $ref): array {
+  return st_locked('credits', function () use ($uid, $delta, $why, $ref) {
+    $u = st_user($uid);
+    if (!$u) return [];
+    $done = $u['refs'] ?? [];
+    if (in_array($ref, $done, true)) return $u;
+    if ($u['credits'] + $delta < 0) return [];
+    $u['credits'] += $delta;
+    $done[] = $ref;
+    $u['refs'] = array_slice($done, -500);
+    st_save_user($u);
+    st_ledger($u, $delta, $why, $ref);
+    return $u;
+  });
+}
+
+/* ---------- Stripe ---------- */
+function st_stripe(string $method, string $path, array $params = []): array {
+  $key = st_config()['stripe_key'];
+  if ($key === '') return ['error' => ['message' => 'Payments are not set up yet.']];
+  $base = getenv('STUDIO_STRIPE_BASE') ?: 'https://api.stripe.com';
+  $ch = curl_init($base . $path . ($method === 'GET' && $params ? '?' . http_build_query($params) : ''));
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_CUSTOMREQUEST => $method,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Stripe-Version: 2024-06-20']]);
+  if ($method !== 'GET') curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
+  $r = curl_exec($ch);
+  curl_close($ch);
+  $j = json_decode((string)$r, true);
+  return is_array($j) ? $j : ['error' => ['message' => 'Stripe did not answer.']];
+}
+/** Add the credits for a paid checkout, once. True if this checkout is (now) credited. */
+function st_settle_checkout(string $sid): bool {
+  if (!preg_match('/^cs_[A-Za-z0-9_]+$/', $sid)) return false;
+  $s = st_stripe('GET', '/v1/checkout/sessions/' . $sid);
+  if (($s['payment_status'] ?? '') !== 'paid') return false;
+  $uid = (string)($s['metadata']['uid'] ?? ''); $pack = ST_PACKS[$s['metadata']['pack'] ?? ''] ?? null;
+  if ($uid === '' || !$pack || (int)$s['amount_total'] !== $pack['cents']) return false;
+  $u = st_credit($uid, $pack['credits'], 'top-up ' . $pack['label'] . ' (' . ($s['livemode'] ? 'live' : 'test') . ')', 'stripe:' . $sid);
+  if (!$u) return false;
+  st_locked('credits', function () use ($uid, $sid) {
+    $u = st_user($uid);
+    $u['checkouts'] = array_values(array_filter($u['checkouts'] ?? [], fn($c) => $c['id'] !== $sid));
+    st_save_user($u);
+  });
+  return true;
+}
+
+/* ---------- Turnstile (human check), only when keys are saved ---------- */
+function st_human_ok(string $token): bool {
+  $secret = st_config()['turnstile_secret'];
+  if ($secret === '') return true;
+  $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token, 'remoteip' => st_ip()])]);
+  $j = json_decode((string)curl_exec($ch), true);
+  curl_close($ch);
+  return !empty($j['success']);
+}
+
+/* ---------- creations ---------- */
+function st_job_file(string $id): string { return st_dir('jobs') . '/' . preg_replace('/[^A-Za-z0-9]/', '', $id) . '.json'; }
+function st_job(string $id): array { return st_read(st_job_file($id), []); }
+function st_save_job(array $j): bool { return st_write(st_job_file($j['id']), $j); }
+/** Money sent to the AI service today (estimated wholesale), for the daily safety limit. */
+function st_spent_today(): int { return (int)(st_read(ST_DATA . '/spend.json', [])[date('Y-m-d')] ?? 0); }
+function st_add_spend(int $cents): void {
+  st_locked('spend', function () use ($cents) {
+    $s = st_read(ST_DATA . '/spend.json', []);
+    $d = date('Y-m-d'); $s[$d] = (int)($s[$d] ?? 0) + $cents;
+    st_write(ST_DATA . '/spend.json', array_slice($s, -90, null, true));
+  });
+}
+function st_fal(string $method, string $url, ?array $body = null): array {
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_CUSTOMREQUEST => $method,
+    CURLOPT_HTTPHEADER => ['Authorization: Key ' . st_config()['fal_key'], 'Content-Type: application/json']]);
+  if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_SLASHES));
+  $r = curl_exec($ch);
+  $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  $j = json_decode((string)$r, true);
+  return ['code' => $code, 'body' => is_array($j) ? $j : ['raw' => mb_substr((string)$r, 0, 300)]];
+}
+/** Send a job to the AI service (or the sample maker in demo mode). Updates and returns the job. */
+function st_submit(array $j): array {
+  if ($j['demo']) { $j['status'] = 'running'; $j['ready_at'] = time() + ($j['kind'] === 'video' ? 8 : 4); return $j; }
+  $m = st_model($j['tool'], $j['model']);
+  $input = st_model_input($m, $j);
+  $r = st_fal('POST', 'https://queue.fal.run/' . $m['fal'], $input);
+  if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
+    $j['status'] = 'failed'; $j['error'] = 'The AI service would not take it (' . $r['code'] . '): ' . st_err_text($r['body']);
+    return $j;
+  }
+  st_add_spend((int)$m['cost']);
+  $j['status'] = 'running';
+  $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
+  return $j;
+}
+function st_err_text(array $b): string {
+  $d = $b['detail'] ?? $b['error'] ?? $b['message'] ?? $b['raw'] ?? '';
+  if (is_array($d)) $d = json_encode($d, JSON_UNESCAPED_SLASHES);
+  return mb_substr((string)$d, 0, 300);
+}
+/** Check a running job once; save the result when it is done; refund when it fails. Returns the job. */
+function st_advance(string $id): array {
+  return st_locked('job-' . $id, function () use ($id) {
+    $j = st_job($id);
+    if (!$j || $j['status'] !== 'running') return $j;
+    if (time() - strtotime($j['created']) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
+    elseif ($j['demo']) {
+      if (time() < $j['ready_at']) return $j;
+      $src = __DIR__ . '/img/' . st_demo_sample($j);
+      $ext = pathinfo($src, PATHINFO_EXTENSION);
+      if (@copy($src, st_dir('media') . "/{$j['id']}.$ext")) { $j['status'] = 'done'; $j['file'] = "{$j['id']}.$ext"; }
+      else { $j['status'] = 'failed'; $j['error'] = 'Sample file missing.'; }
+    } else {
+      if (time() - (int)($j['checked'] ?? 0) < 2) return $j;
+      $j['checked'] = time();
+      $s = st_fal('GET', $j['fal']['status']);
+      $state = (string)($s['body']['status'] ?? '');
+      if ($s['code'] >= 400 && $s['code'] !== 404) { $j['status'] = 'failed'; $j['error'] = 'Status check failed (' . $s['code'] . '): ' . st_err_text($s['body']); }
+      elseif ($state === 'COMPLETED') {
+        $r = st_fal('GET', $j['fal']['response']);
+        $url = (string)($r['body']['images'][0]['url'] ?? $r['body']['image']['url'] ?? $r['body']['video']['url'] ?? '');
+        if ($r['code'] >= 300 || $url === '') { $j['status'] = 'failed'; $j['error'] = 'No result (' . $r['code'] . '): ' . st_err_text($r['body']); }
+        elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; }
+        else { $j['status'] = 'failed'; $j['error'] = 'Could not save the result.'; }
+      } else { st_save_job($j); return $j; }
+    }
+    if ($j['status'] === 'failed' && empty($j['refunded']) && $j['cost'] > 0) {
+      st_credit($j['uid'], $j['cost'], 'refund: ' . $j['tool'] . ' failed', 'refund:' . $j['id']);
+      $j['refunded'] = true;
+    }
+    $j['finished'] = date('c');
+    st_save_job($j);
+    st_log('job ' . $j['status'], ['job' => $j['id'], 'tool' => $j['tool'], 'model' => $j['model'], 'error' => $j['error'] ?? '']);
+    return $j;
+  });
+}
+function st_download(string $url, string $id, string $kind): string {
+  if (!preg_match('#^https://#', $url)) return '';
+  $ext = $kind === 'video' ? 'mp4' : (preg_match('/\.(png|webp|jpe?g)(\?|$)/i', $url, $m) ? strtolower($m[1]) : 'png');
+  if ($ext === 'jpeg') $ext = 'jpg';
+  $path = st_dir('media') . "/$id.$ext";
+  $fh = fopen($path, 'w');
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [CURLOPT_FILE => $fh, CURLOPT_TIMEOUT => 120, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXFILESIZE => 200 * 1024 * 1024]);
+  $ok = curl_exec($ch) && curl_getinfo($ch, CURLINFO_HTTP_CODE) < 300;
+  curl_close($ch); fclose($fh);
+  if (!$ok || filesize($path) < 100) { @unlink($path); return ''; }
+  return "$id.$ext";
+}
+/** What a person may see of their job. */
+function st_public_job(array $j): array {
+  return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
+    'prompt' => $j['prompt'], 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
+    'url' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] : '', 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
+}

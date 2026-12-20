@@ -1,0 +1,183 @@
+<?php
+/* Spark Studio API. Every call: api.php?a=<action>. POSTs only from this site.
+ *   me (GET)         who is signed in, balance, creations, price list, free try left
+ *   send_code        {email, human}     email a 6-digit sign-in code
+ *   verify           {email, code}      sign in
+ *   logout
+ *   checkout         {pack}             Stripe Checkout link for a top-up
+ *   create           form: tool, model, prompt, style, shape, photo (file)   start a creation (credits come off now)
+ *   job (GET id)     check a creation; finished results are saved, failed ones refunded
+ *   free             {prompt, style, shape, human, device}   the one free picture for visitors */
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+
+$a = (string)($_GET['a'] ?? '');
+$post = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($post && !st_same_origin()) st_json(['ok' => false, 'error' => 'Bad request.'], 400);
+$in = $post && str_starts_with((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')
+  ? (json_decode((string)file_get_contents('php://input'), true) ?: []) : $_POST;
+$cfg = st_config();
+$ip = st_ip();
+
+function need_user(): array {
+  $u = st_user(st_uid());
+  if (!$u) st_json(['ok' => false, 'error' => 'Please sign in first.', 'signin' => true], 401);
+  return $u;
+}
+function free_left(): int {
+  $c = st_config();
+  if (!$c['free_try'] || st_uid() !== '') return 0;
+  $dev = (string)($_COOKIE['spark_dev'] ?? '');
+  $used = st_read(ST_DATA . '/free.json', []);
+  if (isset($used['ip:' . hash('sha256', st_ip())]) || ($dev !== '' && isset($used['dev:' . hash('sha256', $dev)]))) return 0;
+  return 1;
+}
+
+switch ($a) {
+case 'me':
+  $u = st_user(st_uid());
+  $jobs = [];
+  if ($u) {
+    foreach (array_slice(array_reverse($u['jobs'] ?? []), 0, 60) as $id) {
+      $j = st_job($id);
+      if (!$j) continue;
+      if ($j['status'] === 'running') $j = st_advance($id);
+      $jobs[] = st_public_job($j);
+    }
+    foreach ($u['checkouts'] ?? [] as $c) if ($c['t'] > time() - 86400) st_settle_checkout($c['id']);   // a top-up whose return page was missed
+    $u = st_user($u['id']);
+  }
+  st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs,
+    'catalog' => st_catalog(), 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
+    'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site']]);
+
+case 'send_code':
+  if (!$post) st_json(['ok' => false], 405);
+  $email = strtolower(trim((string)($in['email'] ?? '')));
+  if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) st_json(['ok' => false, 'error' => 'Please check the email address.'], 422);
+  if (!st_rate_ok('code-ip:' . $ip, 8) || !st_rate_ok('code:' . $email, 4)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait 15 minutes.'], 429);
+  if (!st_human_ok((string)($in['human'] ?? ''))) st_json(['ok' => false, 'error' => 'Please finish the "I am human" check.'], 422);
+  if (!st_send_code($email)) st_json(['ok' => false, 'error' => 'We could not send the email. Please try again.'], 500);
+  st_json(['ok' => true]);
+
+case 'verify':
+  if (!$post) st_json(['ok' => false], 405);
+  $email = strtolower(trim((string)($in['email'] ?? '')));
+  if (!st_rate_ok('verify-ip:' . $ip, 20)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait 15 minutes.'], 429);
+  if (!st_check_code($email, (string)($in['code'] ?? ''))) st_json(['ok' => false, 'error' => 'That code is not right, or it has run out. Ask for a new one.'], 422);
+  $u = st_user_for_email($email);
+  st_session_start();
+  session_regenerate_id(true);
+  $_SESSION['uid'] = $u['id'];
+  st_json(['ok' => true, 'credits' => $u['credits'], 'gift' => $u['gift_skipped'] ? 0 : (int)$cfg['signup_credits']]);
+
+case 'logout':
+  st_session_start();
+  $_SESSION = [];
+  session_destroy();
+  st_json(['ok' => true]);
+
+case 'checkout':
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $pack = ST_PACKS[(string)($in['pack'] ?? '')] ?? null;
+  $mode = st_stripe_mode();
+  if (!$pack) st_json(['ok' => false, 'error' => 'Pick a top-up.'], 422);
+  if ($mode === '') st_json(['ok' => false, 'error' => 'Top-ups open soon.'], 503);
+  if (!st_rate_ok('checkout:' . $u['id'], 10)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait a few minutes.'], 429);
+  $key = array_search($pack, ST_PACKS, true);
+  $p = ['mode' => 'payment', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',
+    'customer_email' => $u['email'], 'client_reference_id' => $u['id'], 'metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'],
+    'payment_intent_data' => ['metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'], 'description' => 'Spark Studio ' . $pack['label'] . ' top-up'],
+    'line_items' => [[ 'quantity' => 1] + ($mode === 'live' ? ['price' => $pack['price']]
+      : ['price_data' => ['currency' => 'usd', 'unit_amount' => $pack['cents'], 'product_data' => ['name' => 'Spark Studio ' . $pack['label'] . ' top-up (' . number_format($pack['credits']) . ' credits)']]])]];
+  $s = st_stripe('POST', '/v1/checkout/sessions', $p);
+  if (empty($s['url'])) { st_log('checkout failed', ['error' => $s['error']['message'] ?? '?']); st_json(['ok' => false, 'error' => 'We could not open the payment page. Please try again.'], 502); }
+  st_locked('credits', function () use ($u, $s) {
+    $x = st_user($u['id']);
+    $x['checkouts'] = array_slice(array_merge($x['checkouts'] ?? [], [['id' => $s['id'], 't' => time()]]), -20);
+    st_save_user($x);
+  });
+  st_json(['ok' => true, 'url' => $s['url']]);
+
+case 'create':
+case 'free':
+  if (!$post) st_json(['ok' => false], 405);
+  $free = $a === 'free';
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  if ($free) {
+    if (!free_left()) st_json(['ok' => false, 'error' => 'Your free try is used. Sign in to keep going; new accounts get free credits.', 'signin' => true], 403);
+    if (!st_human_ok((string)($in['human'] ?? ''))) st_json(['ok' => false, 'error' => 'Please finish the "I am human" check.'], 422);
+    $u = ['id' => 'guest', 'email' => ''];
+    $tool = ST_FREE_TOOL; $mid = ST_FREE_MODEL;
+  } else {
+    $u = need_user();
+    $tool = (string)($in['tool'] ?? ''); $mid = (string)($in['model'] ?? '');
+    if (!isset(ST_TOOLS[$tool])) st_json(['ok' => false, 'error' => isset(ST_SOON[$tool]) ? 'This one is coming soon.' : 'Pick a tool.'], 422);
+    if ($mid === '' || !isset(ST_TOOLS[$tool]['models'][$mid])) $mid = array_key_first(ST_TOOLS[$tool]['models']);
+  }
+  $m = st_model($tool, $mid);
+  $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
+  if (mb_strlen($prompt) < 3) st_json(['ok' => false, 'error' => 'Please describe what you want.'], 422);
+  if (mb_strlen($prompt) > 1500) st_json(['ok' => false, 'error' => 'Please keep it under 1,500 characters.'], 422);
+  $style = isset(ST_STYLES[$in['style'] ?? '']) ? (string)$in['style'] : 'none';
+  $shape = isset(ST_SHAPES[$in['shape'] ?? '']) ? (string)$in['shape'] : 'square';
+  $photo = '';
+  if (!$free && ($f = $_FILES['photo'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+    if ($f['size'] > 8 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That photo is too big. Please use one under 8 MB.'], 422);
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
+    $photo = 'data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']));
+  }
+  if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
+  // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  if (!st_demo() && st_spent_today() + $m['cost'] > (int)$cfg['daily_spend_cap_cents']) {
+    st_log('daily cap reached', ['spent' => st_spent_today()]);
+    st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
+  }
+  if ($free) {
+    $ok = st_locked('free', function () use ($cfg, $ip) {
+      $used = st_read(ST_DATA . '/free.json', []);
+      $today = date('Y-m-d');
+      $n = count(array_filter($used, fn($d) => $d === $today));
+      if ($n >= (int)$cfg['free_try_daily_cap']) return false;
+      $used['ip:' . hash('sha256', $ip)] = $today;
+      $dev = (string)($_COOKIE['spark_dev'] ?? '');
+      if ($dev !== '') $used['dev:' . hash('sha256', $dev)] = $today;
+      $used = array_filter($used, fn($d) => $d >= date('Y-m-d', time() - 90 * 86400));
+      st_write(ST_DATA . '/free.json', $used);
+      return true;
+    });
+    if (!$ok) st_json(['ok' => false, 'error' => 'Today\'s free tries are all used. Sign in to create; new accounts get free credits.', 'signin' => true], 403);
+  }
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
+    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : (int)$m['price'], 'wholesale' => (int)$m['cost'],
+    'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
+  if (!$free) {
+    $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'], 'job:' . $j['id']);
+    if (!$paid) st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
+  }
+  $j = st_submit($j);
+  unset($j['photo']);   // the photo is not kept after it is sent
+  if ($j['status'] === 'failed' && !$free) { st_credit($u['id'], $j['cost'], 'refund: ' . $tool . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+  st_save_job($j);
+  if ($free) { st_session_start(); $_SESSION['free_job'] = $j['id']; }
+  else st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => $tool, 'model' => $mid, 'free' => $free, 'status' => $j['status']]);
+  if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'The AI service did not take it. Your credits are back. Please try again.'], 502);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => $free ? 0 : st_user($u['id'])['credits']]);
+
+case 'job':
+  $id = (string)($_GET['id'] ?? '');
+  $j = st_job($id);
+  st_session_start();
+  $mine = $j && ($j['uid'] === st_uid() || ($j['uid'] === 'guest' && ($_SESSION['free_job'] ?? '') === $id));
+  if (!$mine) st_json(['ok' => false, 'error' => 'Not found.'], 404);
+  if ($j['status'] === 'running') $j = st_advance($id);
+  $u = st_user(st_uid());
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => (int)($u['credits'] ?? 0)]);
+
+default:
+  st_json(['ok' => false, 'error' => 'Unknown action.'], 404);
+}

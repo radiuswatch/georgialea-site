@@ -1,0 +1,21 @@
+# Spark Studio (working studio)
+
+Live test home: https://appplanetusa.com/studio/ (noindex). Admin: https://appplanetusa.com/studio/admin/
+Server folder: `public_html/appplanetusa/studio/`. Private data: `/home1/thrypjmy/studio-data/` (never in this repo).
+
+- `index.html` + `app.js`: the page (built from `docs/spark-studio/mockup/`, now edited here directly).
+- `api.php`: sign-in by emailed code, balance, Stripe Checkout top-ups, creations, the one free try.
+- `lib.php`: storage, credits ledger (each change applied once by reference), Stripe, fal.ai queue, Turnstile.
+- `models.php`: price list, top-ups (same Stripe prices as `docs/spark-studio/README.md`) and fal.ai models.
+- `paid.php`: Stripe return page, adds the credits once. `media.php`: serves finished results.
+- `admin/index.php`: owner sign-in by code, keys (Stripe, fal.ai, Turnstile), limits, accounts, creations, credit history.
+
+Keys are pasted by the owner on the admin Settings page and saved to the private config only.
+No fal.ai key = demo mode (sample pictures). Stripe `sk_test_` key = test mode (inline prices, fake cards);
+`sk_live_`/`rk_live_` = the live price IDs. Credits come off when a creation starts and are refunded if it fails.
+Safety: 1 free picture per device and network address, site-wide daily free cap, daily AI spend limit, rate limits.
+
+Local test: `STUDIO_HOME=<dir> STUDIO_MAIL_FILE=<file> STUDIO_STRIPE_BASE=<fake stripe> STUDIO_SITE=http://127.0.0.1:8098/studio php -S 127.0.0.1:8098`
+from a folder that has `studio/` in it.
+
+Not built yet: talking avatars, voice, upscale, background removal, Book author, templates (shown as "soon").
