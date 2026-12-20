@@ -210,9 +210,16 @@ function st_stripe(string $method, string $path, array $params = []): array {
 function st_settle_checkout(string $sid): bool {
   if (!preg_match('/^cs_[A-Za-z0-9_]+$/', $sid)) return false;
   $s = st_stripe('GET', '/v1/checkout/sessions/' . $sid);
-  if (($s['payment_status'] ?? '') !== 'paid') return false;
+  $why = function (string $r) use ($sid, $s) {
+    st_log('settle skipped', ['sid' => substr($sid, 0, 24), 'reason' => $r, 'status' => $s['payment_status'] ?? ($s['error']['message'] ?? '?'),
+      'subtotal' => $s['amount_subtotal'] ?? null, 'total' => $s['amount_total'] ?? null]);
+    return false;
+  };
+  if (($s['payment_status'] ?? '') !== 'paid') return ($s['status'] ?? '') === 'open' ? false : $why('not paid');
   $uid = (string)($s['metadata']['uid'] ?? ''); $pack = ST_PACKS[$s['metadata']['pack'] ?? ''] ?? null;
-  if ($uid === '' || !$pack || (int)$s['amount_total'] !== $pack['cents']) return false;
+  if ($uid === '' || !$pack) return $why('no metadata');
+  // Stripe Managed Payments adds sales tax on top, so check the pre-tax amount.
+  if ((int)($s['amount_subtotal'] ?? $s['amount_total'] ?? 0) !== $pack['cents']) return $why('amount mismatch');
   $u = st_credit($uid, $pack['credits'], 'top-up ' . $pack['label'] . ' (' . ($s['livemode'] ? 'live' : 'test') . ')', 'stripe:' . $sid);
   if (!$u) return false;
   st_locked('credits', function () use ($uid, $sid) {
