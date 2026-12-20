@@ -57,7 +57,7 @@ function ssa_admin_view(): void {
     . '<p class="hint">Top-up money is paid out by Stripe like your other sales. "Credits people still hold" is money already paid for creations not made yet: keep at least that much in fal.ai.</p></section>';
   // Activity
   $dd = gmdate('Y-m-d');
-  echo '<section class="q"><h3>Activity</h3><div class="lv-sts">' . $box(count($users), 'Accounts') . $box(count(array_filter($users, fn($u) => strpos($u['created'] ?? '', $dd) === 0)), 'New today')
+  echo '<section class="q lv-act"><h3>Activity</h3><div class="lv-sts">' . $box(count($users), 'Accounts') . $box(count(array_filter($users, fn($u) => strpos($u['created'] ?? '', $dd) === 0)), 'New today')
     . $box(count($jobs), 'Creations') . $box(count(array_filter($jobs, fn($j) => strpos($j['created'] ?? '', $dd) === 0)), 'Creations today')
     . $box(count(array_filter($jobs, fn($j) => !empty($j['free']))), 'Free tries') . $box(count(array_filter($jobs, fn($j) => ($j['status'] ?? '') === 'failed')), 'Failed (refunded)') . '</div></section>';
   // Creations
@@ -85,7 +85,7 @@ function ssa_admin_view(): void {
     foreach (array_slice(array_reverse($led), 0, 50) as $l) echo '<tr><td>' . h(ssa_et($l['t'] ?? '')) . '</td><td><small>' . h($l['email'] ?? '') . '</small></td><td>' . (($l['delta'] ?? 0) > 0 ? '+' : '') . (int)($l['delta'] ?? 0) . '</td><td>' . (int)($l['balance'] ?? 0) . '</td><td>' . h($l['why'] ?? '') . '</td></tr>';
     echo '</table>'; }
   echo '</section>';
-  echo '<style>.lv-sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 14px}.lv-st{border:1px solid #e5e0d6;border-radius:12px;padding:12px;background:#fbf9f5}'
+  echo '<style>.lv-sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 14px}.lv-st{border:1px solid #e5e0d6;border-radius:12px;padding:12px;background:#fbf9f5}.lv-act h3,.lv-act .lv-st b,.lv-act .lv-st span{color:#15803d;font-weight:800}'
     . '.lv-st b{display:block;font-size:22px}.lv-st span{font-size:12.5px;color:#777}#sales .lv-st b,#sales .lv-st span{color:#15803d;font-weight:800}'
     . '.lv-t{width:100%;border-collapse:collapse;font-size:14px}.lv-t th,.lv-t td{text-align:left;padding:6px 4px;border-bottom:1px solid #eee;vertical-align:top}@media(max-width:600px){.lv-t{font-size:12px}}</style>';
 }
