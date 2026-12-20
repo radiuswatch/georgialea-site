@@ -126,7 +126,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 <div id="home">
 <header><div class="in band hd" style="padding-block:12px">
 <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2563EB"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studio</a>
-<nav class="nav"><a href="#tools">What you can make</a><a href="#gallery">Examples</a><a href="#why">Why us</a><a href="#pricing">Pricing</a></nav>
+<nav class="nav"><a href="#pricing">Pricing</a><a href="#tools">What you can make</a><a href="#gallery">Examples</a><a href="#why">Why us</a></nav>
 <a class="btn pri" href="#create">Start creating</a>
 </div></header>
 
@@ -146,7 +146,14 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 </div>
 </div></section>
 
-<section id="try" class="band soft"><div class="in">
+<section id="pricing" class="band soft"><div class="in">
+<h2>Pay only for what you make</h2>
+<p class="lead">Top up from $10. Bigger top-ups get bonus credits. Every new account starts with free credits.</p>
+<ul class="costs" id="costs"></ul>
+<div class="grid" id="packs"></div>
+</div></section>
+
+<section id="try" class="band"><div class="in">
 <h2>Try it right here</h2>
 <p class="lead">Your first creation is free. No sign-up needed for one try. <b id="left"></b></p>
 <div class="try">
@@ -198,14 +205,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 <div class="scroll"><table class="stack"><thead><tr><th></th><th>Big AI studios (often)</th><th>Spark Studio</th></tr></thead><tbody id="cmp"></tbody></table></div>
 </div></section>
 
-<section id="pricing" class="band soft"><div class="in">
-<h2>Pay only for what you make</h2>
-<p class="lead">Top up from $10. Bigger top-ups get bonus credits. Every new account starts with free credits.</p>
-<ul class="costs" id="costs"></ul>
-<div class="grid" id="packs"></div>
-</div></section>
-
-<section class="band"><div class="in" style="max-width:820px">
+<section class="band soft"><div class="in" style="max-width:820px">
 <h2>Questions</h2>
 <div style="margin-top:16px">
 <details><summary>I've never used AI before. Can I do this?</summary><p>Yes. Simple mode asks only what you want to make. We pick the model and settings, and "Help me write it" fills in the details for you.</p></details>
@@ -306,7 +306,7 @@ const why=[['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing what
 $('whygrid').innerHTML=why.map(([h,p])=>`<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
 const cmp=[['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
 $('cmp').innerHTML=cmp.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
-const costs=[['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Video with sound and voices','from 60¢'],['Talking avatar, 10 seconds','from 70¢'],['1 minute of voiceover','from 20¢'],['Upscale to 4K','from 4¢']];
+const costs=[['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Video with sound and voices','from 60¢'],['Talking avatar, 10 seconds','from 70¢'],['1 minute of voiceover','from 20¢'],['Upscale to 4K','from 4¢'],['Book, cover to full novel','from $3']];
 $('costs').innerHTML=costs.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('');
 const packs=[['$10','1,000 credits','',''],['$25','2,500 + 125 bonus credits','Most popular','pop'],['$50','5,000 + 500 bonus credits','','']];
 $('packs').innerHTML=packs.map(([p,c,t,k])=>`<div class="card pack ${k}">${t?`<span class="tag">${t}</span>`:''}<div class="big">${p}</div><p style="color:var(--mut);margin:6px 0 16px">${c}</p><a class="btn ${k?'pri':'sec'}" href="#try" style="width:100%">Top up ${p}</a></div>`).join('');
