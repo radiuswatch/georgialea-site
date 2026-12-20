@@ -1,0 +1,8 @@
+356a357,361
+> if (($_GET['tab'] ?? '') === 'studio') {   // Spark Studio: AI studio status, money, accounts and creations (Joseph, 2026-12-20)
+>   require_once __DIR__ . '/studio-admin.php';
+>   echo admin_tabs('studio', $openPW); if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>'; ssa_admin_view();
+>   page_end(); exit;
+> }
+370a371
+>     . $t('admin.php?tab=studio', 'Studio' . (($ssN = (function () { if (!is_file(__DIR__ . '/studio-admin.php')) return 0; require_once __DIR__ . '/studio-admin.php'; return ssa_failed_today(); })()) ? ' <span class="tab-n">' . $ssN . '</span>' : ''), $active === 'studio')   // Spark Studio (2026-12-20)
