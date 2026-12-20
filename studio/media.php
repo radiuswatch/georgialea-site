@@ -11,7 +11,7 @@ if ($j && $j['status'] === 'done') {
 }
 if ($path === '' || !is_file($path)) { http_response_code(404); exit('Not found'); }
 $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-$type = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp', 'mp4' => 'video/mp4'][$ext] ?? 'application/octet-stream';
+$type = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp', 'mp4' => 'video/mp4', 'mp3' => 'audio/mpeg', 'wav' => 'audio/wav'][$ext] ?? 'application/octet-stream';
 $size = filesize($path);
 header('Content-Type: ' . $type);
 header('Cache-Control: private, max-age=86400');

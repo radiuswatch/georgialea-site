@@ -365,7 +365,7 @@ function st_advance(string $id): array {
       if ($s['code'] >= 400 && $s['code'] !== 404) { $j['status'] = 'failed'; $j['error'] = 'Status check failed (' . $s['code'] . '): ' . st_err_text($s['body']); }
       elseif ($state === 'COMPLETED') {
         $r = st_fal('GET', $j['fal']['response']);
-        $url = (string)($r['body']['images'][0]['url'] ?? $r['body']['image']['url'] ?? $r['body']['video']['url'] ?? '');
+        $url = (string)($r['body']['images'][0]['url'] ?? $r['body']['image']['url'] ?? $r['body']['video']['url'] ?? $r['body']['audio']['url'] ?? '');
         if ($r['code'] >= 300 || $url === '') { $j['status'] = 'failed'; $j['error'] = 'No result (' . $r['code'] . '): ' . st_err_text($r['body']); }
         elseif (($j['stage'] ?? '') === 'frame') {
           // The opening picture is ready: keep it, then start the video from it.
@@ -390,7 +390,7 @@ function st_advance(string $id): array {
 }
 function st_download(string $url, string $id, string $kind): string {
   if (!preg_match('#^https://#', $url)) return '';
-  $ext = $kind === 'video' ? 'mp4' : (preg_match('/\.(png|webp|jpe?g)(\?|$)/i', $url, $m) ? strtolower($m[1]) : 'png');
+  $ext = $kind === 'video' ? 'mp4' : ($kind === 'audio' ? (preg_match('/\.wav(\?|$)/i', $url) ? 'wav' : 'mp3') : (preg_match('/\.(png|webp|jpe?g)(\?|$)/i', $url, $m) ? strtolower($m[1]) : 'png'));
   if ($ext === 'jpeg') $ext = 'jpg';
   $path = st_pub_dir() . "/$id.$ext";
   $fh = fopen($path, 'w');

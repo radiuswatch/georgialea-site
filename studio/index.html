@@ -150,7 +150,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .tools{background:var(--bg);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
 .tools button{border:0;border-radius:10px;min-height:44px;padding:0 14px;text-align:left;background:transparent;color:var(--ink);font-weight:500;font-size:15px}
 .tools button[aria-current=page]{background:var(--tint);color:var(--acc2);font-weight:700}
-.tools button.mcptab{background:var(--tint);color:var(--acc2);font-weight:700}dialog.appsdlg video.howvid{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;margin:4px 0 12px;display:block}
+.aud{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:var(--tint)}.aud span{font-size:44px;color:var(--acc)}.aud audio{width:100%}#cVoice{max-width:260px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;padding:0 12px}.tools button.mcptab{background:var(--tint);color:var(--acc2);font-weight:700}dialog.appsdlg video.howvid{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;margin:4px 0 12px;display:block}
 .tools a.mvtab{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:10px;min-height:44px;padding:0 14px;background:var(--okbg);color:var(--ok);font-weight:700;font-size:15px;text-decoration:none}.tools a.mvtab small{font-weight:700}
 .cmain{padding:28px}.cside{padding:28px 24px 28px 0}
 .pro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
@@ -283,9 +283,11 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <div class="card" id="cSoon" hidden style="margin-top:20px"><p style="margin:0"><b>Coming soon.</b> This tool is being built. Images, videos and photo edits are ready now.</p></div>
 <div class="card" style="margin-top:20px" id="cForm">
 <div id="sbMode" class="row" hidden style="margin:0 0 14px"><button type="button" class="chip" data-sb="0">One shot</button><button type="button" class="chip" data-sb="1">Storyboard · 2–3 shots in one clip</button></div>
+<div id="kindBox" class="row" hidden style="margin:0 0 14px"></div>
 <label for="cIdea" class="lbl" id="cLabel" style="display:block;margin:0"></label>
 <textarea id="cIdea" style="margin-top:8px;min-height:96px"></textarea>
 <div id="sbShots" hidden></div>
+<div id="voiceBox" hidden><p class="lbl">Voice</p><div class="row"><select id="cVoice" aria-label="Voice"></select><button type="button" class="chip" id="voicePlay">▶ Hear this voice</button></div><p class="lbl">Speed</p><div class="row" id="cSpeeds"></div></div>
 <div class="row"><button class="chip" type="button" id="cHelp">Help me write it</button><button class="chip" type="button" id="cPhoto">Add a photo (optional)</button><input type="file" id="cFile" accept="image/jpeg,image/png,image/webp" hidden><span style="color:var(--mut);font-size:14px;align-self:center" id="cTip">Tip: say what, where, and the mood.</span></div>
 <div id="cStart" class="start" hidden><img id="cThumb" alt="Starting picture"><div><b id="cStartT"></b><p id="cStartP"></p><button type="button" class="lnk" id="cUnstart">Remove</button></div></div>
 <p class="lbl" id="cStyleLbl">Style</p><div class="row" id="cStyles"></div>
@@ -312,7 +314,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 </div>
 
-<script src="app.js?v=25" defer></script>
+<script src="app.js?v=27" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>
