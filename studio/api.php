@@ -158,6 +158,7 @@ case 'free':
     foreach (array_slice(array_unique($ids), 0, ST_MAX_CHARS) as $cid) if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file']))
       $chars[] = ['name' => $mine[$cid]['name'], 'url' => ST_SITE . '/m/' . $mine[$cid]['file']];
   }
+  if (!$free && !empty(ST_TOOLS[$tool]['noprompt'])) $prompt = ST_TOOLS[$tool]['noprompt'];
   if (mb_strlen($prompt) < 3) st_json(['ok' => false, 'error' => 'Please describe what you want.'], 422);
   if (mb_strlen($prompt) > 1500) st_json(['ok' => false, 'error' => 'Please keep it under 1,500 characters.'], 422);
   $style = isset(ST_STYLES[$in['style'] ?? '']) ? (string)$in['style'] : 'none';

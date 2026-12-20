@@ -32,6 +32,13 @@ const ST_TOOLS = [
     'gptedit'   => ['name' => 'GPT Image 2', 'fal' => 'openai/gpt-image-2/edit', 'price' => 12, 'cost' => 6, 'in' => 'urls'],
     'seedream'  => ['name' => 'Seedream', 'fal' => 'fal-ai/bytedance/seedream/v4/edit', 'price' => 8, 'cost' => 3, 'in' => 'urls'],
   ]],
+  /* Photo tools that need no words: 'noprompt' (the creation is labelled with the tool's name). */
+  'upscale' => ['kind' => 'image', 'photo' => 'required', 'noprompt' => 'Upscale', 'models' => [
+    'crisp' => ['name' => 'Crisp Upscale', 'fal' => 'fal-ai/recraft/upscale/crisp', 'price' => 5, 'cost' => 1, 'in' => 'img'],
+  ]],
+  'cutout' => ['kind' => 'image', 'photo' => 'required', 'noprompt' => 'Remove background', 'models' => [
+    'bria' => ['name' => 'Clean Cut-out', 'fal' => 'fal-ai/bria/background/remove', 'price' => 5, 'cost' => 2, 'in' => 'img'],
+  ]],
   /* Videos: 'secs' = length in seconds => [price in credits, our cost in cents]. Kling 3 costs 8.4¢/s (Standard)
      and 11.2¢/s (Pro) with sound off; prices are about 2x cost. Seedance Lite is marked old by its maker: Budget only. */
   'video' => ['kind' => 'video', 'photo' => 'optional', 'models' => [
@@ -51,7 +58,7 @@ const ST_TOOLS = [
   ]],
 ];
 /* Shown in the studio as "coming soon" until they are built. */
-const ST_SOON = ['avatar' => 'Talking avatar', 'voice' => 'Voice and music', 'upscale' => 'Upscale', 'cutout' => 'Remove background', 'book' => 'Book author', 'templates' => 'Templates'];
+const ST_SOON = ['avatar' => 'Talking avatar', 'voice' => 'Voice and music', 'book' => 'Book author', 'templates' => 'Templates'];
 
 const ST_STYLES = [
   'photo' => 'realistic photo, natural light, sharp detail',
@@ -109,6 +116,7 @@ function st_model_input(array &$m, array $j): array {
     'nano' => ['prompt' => $prompt, 'num_images' => 1, 'aspect_ratio' => $ratio],
     'urls' => ['prompt' => $prompt, 'image_urls' => [$photo], 'num_images' => 1],
     'url' => ['prompt' => $prompt, 'image_url' => $photo],
+    'img' => ['image_url' => $photo],
     'gptimg' => ['prompt' => $prompt, 'image_size' => $size, 'quality' => 'medium', 'num_images' => 1, 'output_format' => 'jpeg']
       + (!empty($j['chars']) ? ['image_urls' => array_column($j['chars'], 'url')] : []),
     'grok' => ['prompt' => $prompt, 'duration' => (int)$secs, 'resolution' => '720p'] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]),
@@ -160,7 +168,7 @@ function st_catalog(): array {
   $tools = [];
   foreach (ST_TOOLS as $t => $d) {
     if (!empty($d['hidden'])) continue;
-    $tools[$t] = ['photo' => $d['photo'], 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $m['price']]
+    $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $m['price']]
       + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true]), array_keys($d['models']), $d['models'])];
   }
   return ['tools' => $tools, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];

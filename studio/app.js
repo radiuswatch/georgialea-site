@@ -163,7 +163,7 @@ async function tryCreate() {
 }
 
 /* ---------- Create screen ---------- */
-const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo or video','Sharpen to 4K and fix blur.'],['cutout','Remove background','Remove a background','Get a clean cut-out in one tap.'],['book','Book author','Write a book','Novels, picture books and coloring books, with the cover and a print-ready file.'],['templates','Templates','Start from a template','Pick one, add a photo, done.']];
+const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Write a book','Novels, picture books and coloring books, with the cover and a print-ready file.'],['templates','Templates','Start from a template','Pick one, add a photo, done.']];
 const shapes = [['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
 /* The Emma & Bailey personalized movie has its own site and order flow; this tab sends people there. */
 const MOVIE = 'https://doglovers.space/movie/';
@@ -210,7 +210,9 @@ function crender() {
   if (!kl) cs.sb = false;
   $('sbMode').hidden = !kl;
   for (const b of document.querySelectorAll('[data-sb]')) b.setAttribute('aria-pressed', (b.dataset.sb === '1') === cs.sb);
-  $('cIdea').hidden = cs.sb; $('cLabel').hidden = cs.sb; $('sbShots').hidden = !cs.sb;
+  const np = !!tool.noprompt;
+  $('cIdea').hidden = cs.sb || np; $('cLabel').hidden = cs.sb || np; $('sbShots').hidden = !cs.sb;
+  $('cHelp').hidden = np; $('cTip').hidden = np; $('cStyleLbl').hidden = np; $('cStyles').hidden = np;
   if (cs.sb) renderShots();
   const ch = (cs.mode === 'simple' ? tool.models.some(x => x.chars) : !!m.chars) && (vid || cs.tool === 'image');
   $('charBox').hidden = !ch || !S.signedIn;
@@ -230,13 +232,13 @@ function crender() {
   }
   $('cStyles').innerHTML = [['none','No style'], ...styles].map(([id, n]) => `<button type="button" class="chip" data-cs="${id}" aria-pressed="${cs.style === id}">${n}</button>`).join('');
   $('cShapes').innerHTML = shapes.map(([id, n]) => `<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape === id}">${n}</button>`).join('');
-  $('shapeBox').hidden = cs.tool === 'edit';
+  $('shapeBox').hidden = cs.tool === 'edit' || np;
   $('cPhoto').hidden = tool.photo === 'no' || (vid && !!cs.start);
-  $('cPhoto').textContent = $('cFile').files[0] ? 'Photo added ✓ (tap to change)' : tool.photo === 'required' ? 'Add the photo to change' : 'Add a photo (optional)';
+  $('cPhoto').textContent = $('cFile').files[0] ? 'Photo added ✓ (tap to change)' : tool.photo === 'required' ? (np ? 'Add your photo' : 'Add the photo to change') : 'Add a photo (optional)';
   $('mSimple').setAttribute('aria-pressed', cs.mode === 'simple'); $('mPro').setAttribute('aria-pressed', cs.mode === 'pro');
   $('proBox').hidden = cs.mode !== 'pro'; $('simpleBox').hidden = cs.mode === 'pro';
   $('cModel').innerHTML = tool.models.map(x => `<option value="${x.id}" ${x.id === cs.model ? 'selected' : ''}>${esc(x.name)} · ${x.secs ? 'from ' : ''}${money(x.secs ? Math.min(...Object.values(x.secs)) : x.price)}</option>`).join('');
-  $('simpleBox').innerHTML = `We'll use <b>${esc(m.name)}</b>, a great pick for this. Want to choose yourself? Switch to Pro at the top.`;
+  $('simpleBox').innerHTML = np ? `We'll use <b>${esc(m.name)}</b>. Add your photo, then tap Create.` : `We'll use <b>${esc(m.name)}</b>, a great pick for this. Want to choose yourself? Switch to Pro at the top.`;
   $('cGo').textContent = cs.busy ? 'Starting…' : S.signedIn ? `Create · ${money(cPrice(m))}` : 'Sign in to create';
   $('cGo').disabled = cs.busy;
   renderMine();
