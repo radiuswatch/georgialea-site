@@ -199,7 +199,7 @@ function st_stripe(string $method, string $path, array $params = []): array {
   $base = getenv('STUDIO_STRIPE_BASE') ?: 'https://api.stripe.com';
   $ch = curl_init($base . $path . ($method === 'GET' && $params ? '?' . http_build_query($params) : ''));
   curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_CUSTOMREQUEST => $method,
-    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Stripe-Version: 2024-06-20']]);
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Stripe-Version: 2025-03-31.basil']]);
   if ($method !== 'GET') curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
   $r = curl_exec($ch);
   curl_close($ch);

@@ -88,7 +88,6 @@ case 'checkout':
   $key = array_search($pack, ST_PACKS, true);
   $p = ['mode' => 'payment', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',
     'customer_email' => $u['email'], 'client_reference_id' => $u['id'], 'metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'],
-    'payment_intent_data' => ['metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'], 'description' => 'Spark Studio ' . $pack['label'] . ' top-up'],
     'line_items' => [[ 'quantity' => 1] + ($mode === 'live' ? ['price' => $pack['price']]
       : ['price_data' => ['currency' => 'usd', 'unit_amount' => $pack['cents'], 'product_data' => ['name' => 'Spark Studio ' . $pack['label'] . ' top-up (' . number_format($pack['credits']) . ' credits)', 'tax_code' => ST_TAX_CODE]]])]];
   $s = st_stripe('POST', '/v1/checkout/sessions', $p);
