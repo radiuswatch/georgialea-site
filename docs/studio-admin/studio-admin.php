@@ -38,14 +38,18 @@ function ssa_admin_view(): void {
     . ' · Payments: ' . ($mode === 'live' ? '<b style="color:#15803d">LIVE</b>' : ($mode === 'test' ? '<b style="color:#b45309">TEST mode (fake cards)</b>' : '<b style="color:#b91c1c">no Stripe key (top-ups closed)</b>'))
     . ' · Human check: ' . $ok(!empty($cfg['turnstile_secret']), 'on', 'off')
     . ' · Studio: ' . $ok(($cfg['open'] ?? true) !== false, 'open', 'paused') . '</p></section>';
-  // Balances banner at the top (Joseph, 2026-12-20: "show those balances in my admin")
-  $fbT = ssa_json('fal-balance.json'); $heldT = array_sum(array_map(fn($u) => (int)($u['credits'] ?? 0), $users)) / 100;
-  $falT = isset($fbT['usd']) && $fbT['usd'] !== null ? (float)$fbT['usd'] : null;
+  // Balances banner at the top, in credits (1 credit = 1 cent) (Joseph, 2026-12-20)
+  $fbT = ssa_json('fal-balance.json'); $heldC = array_sum(array_map(fn($u) => (int)($u['credits'] ?? 0), $users));
+  $falC = isset($fbT['usd']) && $fbT['usd'] !== null ? (int)round($fbT['usd'] * 100) : null;
+  $cr = fn($c) => number_format($c) . ' credits';
+  $st = fn($b, $color, $l) => '<div class="lv-st"><b style="color:' . $color . '">' . $b . '</b><span>' . $l . '</span></div>';
   echo '<section class="q" style="border:2px solid #2563EB"><h3>Balances</h3><div class="lv-sts">'
-    . '<div class="lv-st"><b style="color:' . ($falT === null ? '#6b7280' : ($falT < $heldT || $falT < ($fbT['low'] ?? 20) ? '#b91c1c' : '#15803d')) . '">' . ($falT === null ? '–' : h(money($falT))) . '</b><span>fal.ai balance' . ($falT === null ? ' (add the Admin key in studio Settings)' : '') . '</span></div>'
-    . '<div class="lv-st"><b>' . h(money($heldT)) . '</b><span>Credits people hold (' . number_format($heldT * 100) . ' credits)</span></div>'
-    . ($falT === null ? '' : '<div class="lv-st"><b style="color:' . ($falT - $heldT < 0 ? '#b91c1c' : '#15803d') . '">' . ($falT - $heldT < 0 ? '−' : '+') . h(money(abs($falT - $heldT))) . '</b><span>' . ($falT - $heldT < 0 ? 'Short: add at least ' . h(money($heldT - $falT)) . ' to fal.ai' : 'Spare at fal.ai for new sales') . '</span></div>')
-    . '</div></section>';
+    . ($falC === null ? $st('–', '#6b7280', 'fal.ai credits (add the Admin key in studio Settings)')
+       : $st(h($cr($falC)), ($falC < $heldC || $falC < ($fbT['low'] ?? 20) * 100) ? '#b91c1c' : '#15803d', 'fal.ai balance (' . h(money($falC / 100)) . ')'))
+    . $st(h($cr($heldC)), 'inherit', 'Credits people hold (' . h(money($heldC / 100)) . ')')
+    . ($falC === null ? '' : $st(($falC - $heldC < 0 ? '−' : '+') . h($cr(abs($falC - $heldC))), $falC - $heldC < 0 ? '#b91c1c' : '#15803d',
+        $falC - $heldC < 0 ? 'Short: add at least ' . h(money(($heldC - $falC) / 100)) . ' to fal.ai' : 'Spare at fal.ai (' . h(money(($falC - $heldC) / 100)) . ')'))
+    . '</div><p class="hint">1 credit = 1¢, so fal.ai dollars are shown as credits too.</p></section>';
   // Money
   $tops = array_filter($led, fn($l) => strpos($l['why'] ?? '', 'top-up') === 0);
   $live = array_filter($tops, fn($l) => strpos($l['why'], '(live)') !== false);
