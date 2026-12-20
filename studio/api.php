@@ -90,7 +90,7 @@ case 'checkout':
     'customer_email' => $u['email'], 'client_reference_id' => $u['id'], 'metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'],
     'payment_intent_data' => ['metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'], 'description' => 'Spark Studio ' . $pack['label'] . ' top-up'],
     'line_items' => [[ 'quantity' => 1] + ($mode === 'live' ? ['price' => $pack['price']]
-      : ['price_data' => ['currency' => 'usd', 'unit_amount' => $pack['cents'], 'product_data' => ['name' => 'Spark Studio ' . $pack['label'] . ' top-up (' . number_format($pack['credits']) . ' credits)']]])]];
+      : ['price_data' => ['currency' => 'usd', 'unit_amount' => $pack['cents'], 'product_data' => ['name' => 'Spark Studio ' . $pack['label'] . ' top-up (' . number_format($pack['credits']) . ' credits)', 'tax_code' => ST_TAX_CODE]]])]];
   $s = st_stripe('POST', '/v1/checkout/sessions', $p);
   if (empty($s['url'])) { st_log('checkout failed', ['error' => $s['error']['message'] ?? '?']); st_json(['ok' => false, 'error' => 'We could not open the payment page. Please try again.'], 502); }
   st_locked('credits', function () use ($u, $s) {

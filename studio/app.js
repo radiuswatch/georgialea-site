@@ -228,7 +228,12 @@ document.addEventListener('click', e => {
 });
 themeLabel();
 
-function route() { const c = location.hash === '#create'; $('create').hidden = !c; $('home').hidden = c; if (c) { scrollTo(0, 0); crender(); } }
+function route() {
+  const c = location.hash === '#create'; $('create').hidden = !c; $('home').hidden = c;
+  if (c) { scrollTo(0, 0); crender(); return; }
+  const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1));   // e.g. Top up → #pricing, after the home page is shown again
+  if (el) requestAnimationFrame(() => el.scrollIntoView());
+}
 addEventListener('hashchange', route);
 
 async function load() {

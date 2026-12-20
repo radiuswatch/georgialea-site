@@ -6,6 +6,9 @@
  * and the admin Creations list shows the error. */
 declare(strict_types=1);
 
+/* Stripe tax category for credits (Managed Payments needs one on every product): general electronically supplied services. */
+const ST_TAX_CODE = 'txcd_10000000';
+
 /* Top-ups: the same products and prices that are in Stripe (docs/spark-studio/README.md). */
 const ST_PACKS = [
   'p10'  => ['label' => '$10',  'cents' => 1000,  'credits' => 1000,  'price' => 'price_1UofuCDdMQizXorWOdlDQqZC'],

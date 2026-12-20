@@ -28,3 +28,5 @@ All have metadata site=spark-studio, kind=topup|book, credits=<n>. One-time USD 
 | Book: Novel | $29.50 | prod_VqMdV4QTvzUtEc | price_1UofuEDdMQizXorWsBbfkEu9 |
 
 Book products are for buying a single book directly; inside the studio, books are paid from the credit balance.
+
+Stripe tax category: every product has tax_code txcd_10000000 (general electronically supplied services), set 2026-12-20, because Managed Payments (on by default) refuses checkouts without one. Test top-ups send the same code inline (ST_TAX_CODE in models.php).
