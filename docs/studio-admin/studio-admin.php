@@ -53,6 +53,10 @@ function ssa_admin_view(): void {
   echo '<section class="q" id="sales"><h3>Money</h3><div class="lv-sts">' . $box(h(money($cash($live, $d0))), 'Top-ups today') . $box(h(money($cash($live, time() - 7 * 86400))), 'Last 7 days')
     . $box(h(money($cash($live, $m0))), 'This month') . $box(h(money($cash($live, 0))), 'All time') . $box(count($live), 'Live top-ups') . $box(count($tops) - count($live), 'Test top-ups')
     . $box(h(money($used)), 'Credits used') . $box(h(money($aiCost)), 'AI cost (est.)') . $box(h(money($held)), 'Credits people still hold')
+    . (function () use ($box, $held) { $fb = ssa_json('fal-balance.json');
+        if (!isset($fb['usd']) || $fb['usd'] === null) return $box('–', 'fal.ai balance (add the Admin key in studio Settings)');
+        $warn = $fb['usd'] < ($fb['low'] ?? 20) || $fb['usd'] < $held;
+        return $box('<span style="color:' . ($warn ? '#b91c1c' : '#15803d') . '">' . h(money($fb['usd'])) . '</span>', 'fal.ai balance, checked ' . h(ssa_et(date('c', (int)$fb['t'])))); })()
     . $box(h(money($today)), 'AI spend today (limit ' . h(money(((int)($cfg['daily_spend_cap_cents'] ?? 2000)) / 100)) . ')') . '</div>'
     . '<p class="hint">Top-up money is paid out by Stripe like your other sales. "Credits people still hold" is money already paid for creations not made yet: keep at least that much in fal.ai.</p></section>';
   // Activity

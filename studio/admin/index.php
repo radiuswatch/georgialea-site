@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   elseif (st_is_admin()) {
     if ($do === 'settings') {
       $c = st_config();
-      foreach (['stripe_key', 'fal_key', 'turnstile_site', 'turnstile_secret'] as $k) {
+      foreach (['stripe_key', 'fal_key', 'fal_admin_key', 'turnstile_site', 'turnstile_secret'] as $k) {
         $v = trim((string)($_POST[$k] ?? ''));
         if ($v === '-') $c[$k] = '';             // a single dash removes a key
         elseif ($v !== '') $c[$k] = $v;          // empty = keep the saved one
@@ -44,6 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $c['free_try_daily_cap'] = max(0, min(5000, (int)($_POST['free_try_daily_cap'] ?? 200)));
         $c['daily_spend_cap_cents'] = max(0, (int)round(100 * (float)($_POST['daily_spend_cap'] ?? 20)));
         $c['open'] = !empty($_POST['open']);
+        $c['fal_low_usd'] = max(0, (float)($_POST['fal_low_usd'] ?? 20));
         $list = array_values(array_unique(array_filter(array_map(fn($x) => strtolower(trim($x)), preg_split('/[\s,]+/', (string)($_POST['admin_emails'] ?? ''))), fn($x) => filter_var($x, FILTER_VALIDATE_EMAIL))));
         if ($list) $c['admin_emails'] = $list;
         st_save_config($c); $cfg = st_config();
@@ -113,6 +114,8 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <div>Top-ups<b><?= count($topups) ?></b><span class="mut"><?= number_format(array_sum(array_map(fn($l) => $l['delta'], $topups))) ?> credits</span></div>
 <div>Creations today<b><?= count(array_filter($jobs, fn($j) => str_starts_with($j['created'], $today))) ?></b></div>
 <div>Failed (refunded)<b><?= count(array_filter($jobs, fn($j) => $j['status'] === 'failed')) ?></b></div>
+<?php $fb = st_fal_balance(120); $held = array_sum(array_map(fn($u) => $u['credits'] ?? 0, $users)) / 100; ?>
+<div>fal.ai balance<b<?= ($fb['usd'] !== null && ($fb['usd'] < $cfg['fal_low_usd'] || $fb['usd'] < $held)) ? ' class="no"' : '' ?>><?= $fb['usd'] === null ? '–' : '$' . number_format($fb['usd'], 2) ?></b><span class="mut"><?= $fb['usd'] === null ? ($fb['err'] === 'no admin key' ? 'add an Admin key in Settings' : $h($fb['err'])) : 'checked ' . date('g:i a', $fb['t']) . ($fb['usd'] < $held ? ' · less than credits people hold ($' . number_format($held, 2) . ')' : '') ?></span></div>
 <div>AI spend today<b>$<?= number_format(st_spent_today() / 100, 2) ?></b><span class="mut">limit $<?= number_format($cfg['daily_spend_cap_cents'] / 100, 2) ?></span></div>
 <div>Credits used / AI cost<b>$<?= number_format($rev / 100, 2) ?> / $<?= number_format($whole / 100, 2) ?></b><span class="mut">estimated, all time</span></div>
 </div></div>
@@ -123,6 +126,8 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <div class="row">
 <div><label>Stripe secret key <?= $keyshow('stripe_key') ?></label><input name="stripe_key" type="password" placeholder="sk_test_… for testing"></div>
 <div><label>fal.ai API key <?= $keyshow('fal_key') ?></label><input name="fal_key" type="password" placeholder="key id:secret"></div>
+<div><label>fal.ai Admin key, to show the balance <?= $keyshow('fal_admin_key') ?></label><input name="fal_admin_key" type="password" placeholder="key id:secret (ADMIN scope)"></div>
+<div><label>Email me when fal.ai balance is under ($)</label><input name="fal_low_usd" type="number" min="0" step="1" value="<?= $h($cfg['fal_low_usd']) ?>"></div>
 <div><label>Turnstile site key <?= $keyshow('turnstile_site') ?></label><input name="turnstile_site" type="password"></div>
 <div><label>Turnstile secret key <?= $keyshow('turnstile_secret') ?></label><input name="turnstile_secret" type="password"></div>
 <div><label>Free credits for new accounts</label><input name="signup_credits" type="number" min="0" max="500" value="<?= (int)$cfg['signup_credits'] ?>"></div>

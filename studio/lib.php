@@ -63,6 +63,7 @@ const ST_DEFAULTS = [
   'stripe_key' => '', 'fal_key' => '', 'turnstile_site' => '', 'turnstile_secret' => '',
   'admin_emails' => [], 'signup_credits' => 10, 'free_try' => true, 'free_try_daily_cap' => 200,
   'open' => true, 'daily_spend_cap_cents' => 2000, 'secret' => '',
+  'fal_admin_key' => '', 'fal_low_usd' => 20,
 ];
 function st_config(): array {
   if (isset($GLOBALS['st_cfg'])) return $GLOBALS['st_cfg'];
@@ -277,6 +278,32 @@ function st_fal(string $method, string $url, ?array $body = null): array {
   $j = json_decode((string)$r, true);
   return ['code' => $code, 'body' => is_array($j) ? $j : ['raw' => mb_substr((string)$r, 0, 300)]];
 }
+/** fal.ai account balance in dollars, read with the separate ADMIN-scope key (the normal key cannot see billing).
+ *  Cached in fal-balance.json (also read by the App Planet admin tab); checked again after $maxAge seconds.
+ *  Emails the owners once a day while the balance is below the "low" setting. */
+function st_fal_balance(int $maxAge = 900): array {
+  $f = ST_DATA . '/fal-balance.json';
+  $b = st_read($f, []);
+  $k = (string)st_config()['fal_admin_key'];
+  if ($k === '') return ['usd' => null, 't' => 0, 'err' => 'no admin key'];
+  if (!empty($b['t']) && time() - (int)$b['t'] < $maxAge) return $b;
+  $ch = curl_init('https://api.fal.ai/v1/account/billing?expand=credits');
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_HTTPHEADER => ['Authorization: Key ' . $k]]);
+  $r = json_decode((string)curl_exec($ch), true); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  $usd = $r['credits']['current_balance'] ?? null;
+  $b = ['usd' => is_numeric($usd) ? round((float)$usd, 2) : null, 't' => time(),
+        'err' => is_numeric($usd) ? '' : ('fal.ai said ' . $code . ': ' . mb_substr((string)($r['error']['message'] ?? $r['detail'] ?? ''), 0, 120)),
+        'alert_t' => (int)($b['alert_t'] ?? 0), 'low' => (float)st_config()['fal_low_usd']];
+  if ($b['usd'] !== null && $b['usd'] < $b['low'] && time() - $b['alert_t'] > 86400) {
+    $b['alert_t'] = time();
+    $msg = 'Your fal.ai balance is $' . number_format($b['usd'], 2) . ', below your $' . number_format($b['low'], 2) . " alert level.\n\n"
+      . "Studio creations stop working if it runs out. Add credits at fal.ai/dashboard/billing.\n\nSpark Studios";
+    foreach ((array)st_config()['admin_emails'] as $to) st_mail($to, 'Spark Studios: fal.ai balance is low ($' . number_format($b['usd'], 2) . ')', $msg);
+    st_log('fal balance low', ['usd' => $b['usd']]);
+  }
+  st_write($f, $b);
+  return $b;
+}
 /** Send a job to the AI service (or the sample maker in demo mode). Updates and returns the job. */
 function st_submit(array $j): array {
   if ($j['demo']) { $j['status'] = 'running'; $j['ready_at'] = time() + ($j['kind'] === 'video' ? 8 : 4); return $j; }
@@ -301,6 +328,7 @@ function st_submit(array $j): array {
     return $j;
   }
   st_add_spend((int)($j['wholesale'] ?? $m['cost']));
+  st_fal_balance();   // keeps the balance fresh and sends the low-balance email
   $j['status'] = 'running';
   $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
   return $j;
