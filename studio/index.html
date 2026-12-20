@@ -118,6 +118,10 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .start img{width:96px;height:72px;object-fit:cover;border-radius:10px;flex:none;background:var(--soft)}.start p{margin:2px 0 4px;color:var(--mut);font-size:14px}
 .warn{margin-top:18px;padding:14px 16px;border-radius:14px;border:1px solid #F59E0B;background:#FFFBEB;color:#78350F}.warn p{margin:6px 0 0;font-size:15px}
 :root[data-theme=dark] .warn{background:#2A1F05;color:#FDE68A}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .warn{background:#2A1F05;color:#FDE68A}}
+.pickbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pickbar .chip{min-height:38px;font-size:14px}.pickbar .chip:disabled{opacity:.45}.pickbar .delc{border-color:#DC2626;color:#DC2626}
+#mine figure{position:relative}#mine figure.picked{outline:3px solid var(--acc);outline-offset:-3px}
+.pick{position:absolute;top:8px;left:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:rgba(15,23,42,.55);color:#fff;font-weight:800;font-size:18px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pick[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
 .keep{display:flex;gap:14px;padding:2px 12px 10px}.keep button{border:0;background:none;padding:4px 0;font:inherit;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}.keep button[data-del]{color:#DC2626}
 .acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px}.acts button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--acc);background:var(--tint);color:var(--acc2);font-weight:700;font-size:13px}
 .mode{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
@@ -278,14 +282,15 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 </main>
 <aside class="cside" aria-label="Your creations">
-<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="font-size:18px">Your creations</h2><button type="button" class="lnk" id="archTog" hidden></button></div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="font-size:18px">Your creations</h2><span style="display:flex;gap:14px"><button type="button" class="lnk" id="archTog" hidden></button><button type="button" class="lnk" id="pickTog" hidden>Select</button></span></div>
+<div id="pickBar" class="pickbar" hidden><button type="button" class="chip" id="pickAll"></button><button type="button" class="chip" id="pickArch"></button><button type="button" class="chip delc" id="pickDel"></button></div>
 <div class="mas" id="mine" style="margin-top:14px"></div>
 
 </aside>
 </div>
 </div>
 
-<script src="app.js?v=11" defer></script>
+<script src="app.js?v=12" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>

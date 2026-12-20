@@ -176,24 +176,30 @@ case 'free':
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => $free ? 0 : st_user($u['id'])['credits']]);
 
 case 'manage':
-  // Archive (hide from the main list), bring back, or delete a creation for good (its file is removed; the ledger keeps the charge).
+  // Archive (hide from the main list), bring back, or delete creations for good (files removed; the ledger keeps the charges).
+  // One id, or 'ids' for many at once (Select all).
   if (!$post) st_json(['ok' => false], 405);
   $u = need_user();
-  $id = (string)($in['id'] ?? ''); $do = (string)($in['do'] ?? '');
-  $j = st_job($id);
-  if (!$j || $j['uid'] !== $u['id'] || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
-  if ($j['status'] === 'running') st_json(['ok' => false, 'error' => 'Please wait until it is finished.'], 409);
-  if ($do === 'archive' || $do === 'unarchive') {
-    $j['archived'] = $do === 'archive';
-    st_save_job($j);
-  } elseif ($do === 'delete') {
-    foreach ([ST_PUB, ST_DATA . '/media'] as $d) if (!empty($j['file'])) @unlink($d . '/' . basename((string)$j['file']));
-    $j['deleted'] = date('c'); unset($j['src']);
-    st_save_job($j);
-    st_locked('credits', function () use ($u, $id) { $x = st_user($u['id']); $x['jobs'] = array_values(array_diff($x['jobs'] ?? [], [$id])); st_save_user($x); });
-    st_log('job deleted', ['job' => $id]);
-  } else st_json(['ok' => false, 'error' => 'Unknown.'], 422);
-  st_json(['ok' => true]);
+  $do = (string)($in['do'] ?? '');
+  if (!in_array($do, ['archive', 'unarchive', 'delete'], true)) st_json(['ok' => false, 'error' => 'Unknown.'], 422);
+  $ids = is_array($in['ids'] ?? null) ? array_slice(array_map('strval', $in['ids']), 0, 200) : [(string)($in['id'] ?? '')];
+  $done = []; $busy = 0;
+  foreach (array_unique($ids) as $id) {
+    $j = st_job($id);
+    if (!$j || $j['uid'] !== $u['id'] || !empty($j['deleted'])) continue;
+    if ($j['status'] === 'running') { $busy++; continue; }
+    if ($do === 'delete') {
+      foreach ([ST_PUB, ST_DATA . '/media'] as $d) if (!empty($j['file'])) @unlink($d . '/' . basename((string)$j['file']));
+      $j['deleted'] = date('c'); unset($j['src']);
+    } else $j['archived'] = $do === 'archive';
+    st_save_job($j); $done[] = $id;
+  }
+  if ($do === 'delete' && $done) {
+    st_locked('credits', function () use ($u, $done) { $x = st_user($u['id']); $x['jobs'] = array_values(array_diff($x['jobs'] ?? [], $done)); st_save_user($x); });
+    st_log('jobs deleted', ['count' => count($done)]);
+  }
+  if (!$done) st_json(['ok' => false, 'error' => $busy ? 'Please wait until it is finished.' : 'Not found.'], $busy ? 409 : 404);
+  st_json(['ok' => true, 'done' => $done, 'busy' => $busy]);
 
 case 'join':
   // Joins a longer scene into one video: the clip given, plus every clip before it ("Continue this scene" links).

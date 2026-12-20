@@ -171,17 +171,27 @@ function crender() {
   $('cGo').disabled = cs.busy;
   renderMine();
 }
-let showArch = false;
+let showArch = false, picking = false; const picked = new Set();
 function renderMine() {
   const nArch = S.jobs.filter(j => j.archived).length;
   if (!nArch) showArch = false;
   const jobs = S.jobs.filter(j => !!j.archived === showArch);
   $('archTog').hidden = !nArch && !showArch;
   $('archTog').textContent = showArch ? '← Back to my creations' : `Archived (${nArch})`;
-  $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure>${j.status === 'done'
+  const can = jobs.filter(j => j.status !== 'running');
+  for (const id of [...picked]) if (!can.some(j => j.id === id)) picked.delete(id);
+  if (!can.length) picking = false;
+  $('pickTog').hidden = !can.length; $('pickTog').textContent = picking ? 'Cancel' : 'Select';
+  $('pickBar').hidden = !picking;
+  if (picking) {
+    $('pickAll').textContent = picked.size === can.length ? 'Unselect all' : `Select all (${can.length})`;
+    $('pickDel').textContent = `Delete (${picked.size})`; $('pickDel').disabled = !picked.size;
+    $('pickArch').textContent = `${showArch ? 'Unarchive' : 'Archive'} (${picked.size})`; $('pickArch').disabled = !picked.size;
+  }
+  $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
     ? `<div class="ph" style="--pic:${j.kind === 'video' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'running' ? `<div class="ph"><div class="busy">Making it with ${esc(j.model)}…</div></div>`
-    : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
+    : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
     : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
 }
 /* Buttons under each finished creation. */
@@ -244,6 +254,16 @@ async function manage(id, how) {
   renderMine();
   toast(how === 'delete' ? 'Deleted.' : how === 'archive' ? 'Archived. Find it under "Archived".' : 'Back in your creations.');
 }
+async function manageMany(how) {
+  const ids = [...picked]; if (!ids.length) return;
+  if (how === 'delete' && !confirm(`Delete ${ids.length} creation${ids.length > 1 ? 's' : ''} for good? They cannot be brought back. Download anything you want to keep first.`)) return;
+  const r = await api('manage', {ids, do: how});
+  if (!r.ok) return toast(r.error, 1);
+  const done = new Set(r.done);
+  if (how === 'delete') S.jobs = S.jobs.filter(x => !done.has(x.id)); else for (const j of S.jobs) if (done.has(j.id)) j.archived = how === 'archive';
+  picked.clear(); picking = false; renderMine();
+  toast(`${how === 'delete' ? 'Deleted' : how === 'archive' ? 'Archived' : 'Brought back'}: ${done.size}.`);
+}
 async function cCreate() {
   if (!S.signedIn) return openSignIn(() => cCreate());
   const tool = S.catalog.tools[cs.tool], file = cs.tool === 'video' && cs.start ? cs.start.blob : $('cFile').files[0];
@@ -299,6 +319,7 @@ document.addEventListener('click', e => {
   else if (d.join) joinScene(d.join);
   else if (d.arch) manage(d.arch, S.jobs.find(x => x.id === d.arch)?.archived ? 'unarchive' : 'archive');
   else if (d.del) manage(d.del, 'delete');
+  else if (d.pick) { picked.has(d.pick) ? picked.delete(d.pick) : picked.add(d.pick); renderMine(); }
   else switch (t.id) {
     case 'go': case 'again': tryCreate(); break;
     case 'tovid': cs.tool = 'video'; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
@@ -311,7 +332,12 @@ document.addEventListener('click', e => {
       break; }
     case 'cPhoto': $('cFile').click(); break;
     case 'cGo': cCreate(); break;
-    case 'archTog': showArch = !showArch; renderMine(); break;
+    case 'archTog': showArch = !showArch; picked.clear(); picking = false; renderMine(); break;
+    case 'pickTog': picking = !picking; picked.clear(); renderMine(); break;
+    case 'pickAll': { const can = S.jobs.filter(j => !!j.archived === showArch && j.status !== 'running');
+      if (picked.size === can.length) picked.clear(); else for (const j of can) picked.add(j.id); renderMine(); break; }
+    case 'pickDel': manageMany('delete'); break;
+    case 'pickArch': manageMany(showArch ? 'unarchive' : 'archive'); break;
     case 'cWarnGo': cs.okWarn = true; cCreate(); break;
     case 'cWarnEdit': $('cWarn').hidden = true; $('cIdea').focus(); break;
     case 'cUnstart': if (cs.start) URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; crender(); break;
