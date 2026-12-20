@@ -283,3 +283,12 @@ by mistake (the rule since 2026-12-18 is YouTube direct only).
   (opens the order form with the dinosaur adventure picked), the price line ("Free preview first · $39.99 only when you order"),
   then the dinosaur cartoon clip playing muted on a loop. "Or pick another adventure ↓" links to the cards.
 - Backup: site-backups/movie-2026-12-20-before-hero (index.php, movie.css, movie.js). Watch the tracker's card/begin/start counts.
+
+## Daily ad agent, step 1 (2026-12-20)
+- `tools/movie/ad-agent.sh make 2` makes two 15-second reels (2.5 s hook, ~8.5 s of clips, 4 s ending with price and button) from
+  hooks in `tools/movie/ad-angles.json` not used in the last 14 days, with the sample clips in `tools/movie/adsrc/` (no credits).
+  Each goes to `admin/api.php a=ad_new` → reel in `movie/adq/` (unguessable name, noindex), record in `movie-orders/ads/<id>.json`,
+  and an email to Joseph with Review / Approve / Redo / Skip (`adreview.php`).
+- Approve only marks it `approved` (step 2 will post it and add it as a Shop Now ad). Redo saves his note; the daily task remakes it
+  with `ad-agent.sh spec SPEC.json OLD_ID`. Skip = `skipped`. `ad-agent.sh list redo` shows what's waiting.
+- The admin key is read from the server through tools/cpanel when MOVIE_ADMIN_KEY isn't set. Nothing is posted or spent in step 1.

@@ -200,3 +200,23 @@ function purge_old_photos(): int {
   }
   return $n;
 }
+// ---- Daily ad agent, step 1 (Joseph 2026-12-20). tools/movie/ad-agent.sh makes 15-second reels from existing clips and posts each
+// here (admin/api.php a=ad_new). The reel is kept as a plain file in ../adq/ (iPhones play plain files, not PHP-served video) under an
+// unguessable name; the record is <data_dir>/ads/<id>.json. Joseph gets an email with Review / Approve / Redo / Skip (adreview.php).
+// Nothing is posted or spent in step 1: Approve only marks the reel ready for step 2 (posting + a new Shop Now ad).
+function ads_dir(): string { $d = data_dir() . '/ads'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
+function ad_load(string $id): ?array { $id = preg_replace('/[^a-z0-9-]/', '', $id) ?? ''; $f = ads_dir() . "/$id.json";
+  return $id !== '' && is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: null) : null; }
+function ad_save(array $a): void { file_put_contents(ads_dir() . '/' . $a['id'] . '.json', json_encode($a, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX); }
+function ad_url(array $a): string { return SITE_URL . '/adreview.php?id=' . $a['id'] . '&t=' . $a['token']; }
+function alert_owner_ad(array $a): bool {
+  $u = ad_url($a); $hook = implode(' ', $a['hook']) . ' ' . implode(' ', $a['hook2']);
+  $text = "A new 15-second ad is ready for your OK.\n\nHook: $hook\nCaption: {$a['caption']}\n\nReview: $u\nApprove: $u&go=approve\nRedo: $u&go=redo\nSkip: $u&go=skip\n\nNothing is posted until you approve.\n";
+  $btn = fn($href, $label, $bg) => '<a href="' . h($href) . '" style="display:inline-block;margin:6px 6px 6px 0;padding:12px 22px;border-radius:999px;background:' . $bg . ';color:#1b2340;font:600 17px Arial,sans-serif;text-decoration:none">' . $label . '</a>';
+  $html = '<div style="font:16px Arial,sans-serif;color:#1b2340"><p>A new 15-second ad is ready for your OK.</p>'
+    . '<p><a href="' . h($u) . '"><img src="' . h(SITE_URL . '/adq/' . $a['poster']) . '" alt="" width="240" style="border-radius:12px;border:3px solid #e8b64c"></a></p>'
+    . '<p><b>' . h($hook) . '</b></p><p style="color:#445">' . h($a['caption']) . '</p><p>'
+    . $btn($u, '▶ Review', '#cfe3ff') . $btn("$u&go=approve", '✓ Approve', '#ffd54a') . $btn("$u&go=redo", '↻ Redo', '#ffd0d0') . $btn("$u&go=skip", '✕ Skip', '#e6e6ee')
+    . '</p><p style="color:#667">Nothing is posted until you approve.</p></div>';
+  return send_mail(OWNER_EMAIL, 'New ad to approve: ' . $hook, $text, '', $html);
+}

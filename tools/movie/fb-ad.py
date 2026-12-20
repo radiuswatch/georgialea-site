@@ -10,7 +10,9 @@ Versions: "mix" (all four adventures), "dino" (The Lost Baby Dinosaur), and one 
 "christmas", "birthday", "berry" (both styles of that adventure).
 Slogan: "The Gift That Never Gets Old". Style follows the site's Movie Premiere design (dark theater, gold). Only Emma, Bailey and Pip appear.
 
-Usage: fb-ad.py SRC_DIR OUT_DIR [mix|dino|christmas|birthday|berry]
+Usage: fb-ad.py SRC_DIR OUT_DIR [mix|dino|christmas|birthday|berry|SPEC.json]
+  SPEC.json (the daily ad agent, tools/movie/ad-agent.sh): {"art", "hook": [..], "hook2": [..], "clips": [[file, caption, style], ..],
+  "secs": 15}. With "secs" the reel is exactly that long: hook card, the clips sharing the middle, the ending card (no steps card).
   SRC_DIR holds the full-size 9:16 sample clips (704x1280):
   raw-christmas-real.mp4 dino-cartoon.mp4 raw-birthday-cartoon.mp4 dino-real2.mp4 raw-berry-woods-real.mp4
 """
@@ -240,7 +242,17 @@ def run(cmd):
 
 
 def main(src, out, name='mix'):
-    v = VERSIONS[name]
+    if name.endswith('.json'):
+        import json
+        v = json.load(open(name))
+        name = 'spec'
+    else:
+        v = VERSIONS[name]
+    total = float(v.get('secs') or 0)
+    t_intro, t_outro = (2.5, 4.0) if total else (3.2, 5.0)
+    if total:  # fixed length: the clips share what the two cards leave
+        each = round((total - t_intro - t_outro) / len(v['clips']), 2)
+        v['clips'] = [(c[0], c[1], c[2], each) for c in v['clips']]
     os.makedirs(out, exist_ok=True)
     tmp = os.path.join(out, 'parts')
     os.makedirs(tmp, exist_ok=True)
@@ -253,19 +265,19 @@ def main(src, out, name='mix'):
     st = steps(Image.open(fp).convert('RGB').crop((0, 300, 704, 813)))
     st.save(os.path.join(tmp, 'steps.png'))
     st.save(os.path.join(out, 'steps.jpg'), quality=92)
-    enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-pix_fmt', 'yuv420p', '-r', '30',
+    enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', '23' if total else '20', '-pix_fmt', 'yuv420p', '-r', '30',
            '-c:a', 'aac', '-b:a', '128k', '-ar', '44100', '-ac', '2']
     parts = []
 
     def card(png, sec, name):
         p = os.path.join(tmp, name + '.mp4')
-        run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-t', str(sec), '-i', png,
+        run(['ffmpeg', '-v', 'error', '-y', '-framerate', '30', '-loop', '1', '-t', str(sec), '-i', png,
              '-f', 'lavfi', '-t', str(sec), '-i', 'anullsrc=r=44100:cl=stereo',
              '-vf', f"scale=1080:1920,zoompan=z='1+0.0008*on':d=1:s=1080x1920:fps=30,fade=in:0:8",
              '-shortest'] + enc + [p])
         parts.append(p)
 
-    card(os.path.join(tmp, 'intro.png'), 3.2, 'intro')
+    card(os.path.join(tmp, 'intro.png'), t_intro, 'intro')
     for i, (f, cap, style, sec) in enumerate(v['clips']):
         ov = os.path.join(tmp, f'ov{i}.png')
         overlay_clip(cap, style).save(ov)
@@ -274,8 +286,9 @@ def main(src, out, name='mix'):
              '-filter_complex', '[0:v]scale=1080:-2,crop=1080:1920,fps=30[v];[v][1:v]overlay=0:0,fade=in:0:6[o];'
              '[0:a]volume=0.8,aresample=44100[a]', '-map', '[o]', '-map', '[a]'] + enc + [p])
         parts.append(p)
-    card(os.path.join(tmp, 'steps.png'), 4.5, 'steps')
-    card(os.path.join(tmp, 'outro.png'), 5.0, 'outro')
+    if not total:
+        card(os.path.join(tmp, 'steps.png'), 4.5, 'steps')
+    card(os.path.join(tmp, 'outro.png'), t_outro, 'outro')
     lst = os.path.join(tmp, 'list.txt')
     with open(lst, 'w') as fh:
         fh.writelines(f"file '{p}'\n" for p in parts)
@@ -284,6 +297,6 @@ def main(src, out, name='mix'):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] not in VERSIONS):
+    if len(sys.argv) not in (3, 4) or (len(sys.argv) == 4 and sys.argv[3] not in VERSIONS and not sys.argv[3].endswith('.json')):
         sys.exit(__doc__)
     main(*sys.argv[1:])

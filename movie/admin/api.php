@@ -9,6 +9,9 @@
 //   POST api.php  a=approve k=KEY                              owner approved: status delivered + email to the customer
 //   (the owner's Redo button sets status redo_requested with his notes in order.redo; list?status=redo_requested finds them)
 //   POST api.php  a=status k=KEY status=paid|in_production|cancelled|… note=…
+//   POST api.php  a=ad_new angle=ID hook=JSON hook2=JSON caption=… video=@reel.mp4 poster=@poster.jpg   daily ad agent: store + email the owner
+//   GET  api.php?a=ads[&status=review|approved|redo|skipped]   the agent's reels, newest first (redo ones carry the owner's note)
+//   POST api.php  a=ad_status id=ID status=replaced|posted note=…   the agent marks a reel it remade (redo) or posted (step 2)
 // Client: tools/movie/producer.sh
 declare(strict_types=1);
 require dirname(__DIR__) . '/lib.php';
@@ -27,6 +30,37 @@ if ($key !== '' && !$o) out(404, ['ok' => false, 'error' => 'no such order']);
 $log = function (array &$o, string $status, string $note = '') { $o['status'] = $status; $o['history'][] = ['at' => gmdate('c'), 'status' => $status] + ($note !== '' ? ['note' => $note] : []); };
 
 switch ($a) {
+  case 'ad_new':
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') out(405, ['ok' => false]);
+    $v = $_FILES['video'] ?? null; $p = $_FILES['poster'] ?? null;
+    if (!$v || $v['error'] !== UPLOAD_ERR_OK || !$p || $p['error'] !== UPLOAD_ERR_OK) out(400, ['ok' => false, 'error' => 'video and poster required']);
+    $fi = new finfo(FILEINFO_MIME_TYPE);
+    if ($fi->file($v['tmp_name']) !== 'video/mp4' || $fi->file($p['tmp_name']) !== 'image/jpeg') out(400, ['ok' => false, 'error' => 'mp4 + jpg only']);
+    $id = gmdate('Ymd') . '-' . bin2hex(random_bytes(3)); $pub = dirname(__DIR__) . '/adq'; if (!is_dir($pub)) @mkdir($pub, 0755);
+    $name = $id . '-' . bin2hex(random_bytes(10));
+    move_uploaded_file($v['tmp_name'], "$pub/$name.mp4"); move_uploaded_file($p['tmp_name'], "$pub/$name.jpg");
+    @chmod("$pub/$name.mp4", 0644); @chmod("$pub/$name.jpg", 0644);
+    $ad = ['id' => $id, 'token' => bin2hex(random_bytes(16)), 'created' => gmdate('c'), 'status' => 'review', 'angle' => preg_replace('/[^a-z0-9-]/', '', (string)($_POST['angle'] ?? '')),
+      'hook' => array_slice(json_decode((string)($_POST['hook'] ?? '[]'), true) ?: [], 0, 3), 'hook2' => array_slice(json_decode((string)($_POST['hook2'] ?? '[]'), true) ?: [], 0, 3),
+      'caption' => mb_substr((string)($_POST['caption'] ?? ''), 0, 600), 'video' => "$name.mp4", 'poster' => "$name.jpg",
+      'redo_of' => preg_replace('/[^a-z0-9-]/', '', (string)($_POST['redo_of'] ?? '')), 'history' => [['at' => gmdate('c'), 'status' => 'review']]];
+    ad_save($ad);
+    $mailed = alert_owner_ad($ad);
+    out(200, ['ok' => true, 'id' => $id, 'mailed' => $mailed, 'review' => ad_url($ad)]);
+  case 'ads':
+    $rows = [];
+    foreach (glob(ads_dir() . '/*.json') ?: [] as $f) {
+      $x = json_decode((string)file_get_contents($f), true); if (!$x) continue;
+      if (!empty($_GET['status']) && $x['status'] !== $_GET['status']) continue;
+      unset($x['token']); $x['video_url'] = SITE_URL . '/adq/' . $x['video']; $rows[] = $x;
+    }
+    usort($rows, fn($p, $q) => strcmp($q['created'], $p['created']));
+    out(200, ['ok' => true, 'ads' => $rows]);
+  case 'ad_status':
+    $ad = ad_load((string)($_POST['id'] ?? '')); $st = (string)($_POST['status'] ?? '');
+    if (!$ad || !in_array($st, ['replaced', 'posted'], true)) out(400, ['ok' => false, 'error' => 'id and status replaced|posted required']);
+    $ad['status'] = $st; $ad['history'][] = ['at' => gmdate('c'), 'status' => $st, 'note' => mb_substr((string)($_POST['note'] ?? ''), 0, 300)];
+    ad_save($ad); out(200, ['ok' => true]);
   case 'list':
     $purged = purge_old_photos();
     $rows = [];

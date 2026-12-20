@@ -1,0 +1,7 @@
+Options -Indexes
+<IfModule mod_headers.c>
+Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+<FilesMatch "\.(php|phtml|html?|js|svg)$">
+Require all denied
+</FilesMatch>
