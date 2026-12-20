@@ -65,6 +65,9 @@ textarea{width:100%;font:inherit;font-size:16px;padding:14px;border-radius:12px;
 @keyframes fill{to{width:100%}}
 @media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
 .res .btn{min-height:44px;font-size:14px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;align-self:stretch;padding:10px}
+.pair figure{margin:0}.pair video{width:100%;max-height:none;border-radius:10px;display:block}
+.pair figcaption{font-size:13px;font-weight:600;padding-top:6px;text-align:center}
 .dk{background:#1E293B;color:#E2E8F0}
 .models{background:#0F172A;color:#CBD5E1}
 .models .in{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;font-weight:700}
@@ -264,7 +267,7 @@ function render(){
  const img=styles.find(x=>x[0]===st.style)[2];
  $('after').hidden=st.stage!=='done';
  $('stage').innerHTML=st.stage==='busy'?`<div><b>Making your ${st.kind==='video'?'video':st.kind==='avatar'?'talking avatar':'image'} with ${k[2]}…</b><div class="bar"><i style="animation-duration:${st.kind==='video'?2.6:1.6}s"></i></div></div>`
-  :st.kind==='avatar'?`<video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline autoplay></video>`
+  :st.kind==='avatar'?`<div class="pair"><figure><video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline></video><figcaption>Voice: Pixie</figcaption></figure><figure><video src="img/avatar3.mp4" poster="img/avatar3-poster.jpg" controls playsinline></video><figcaption>Voice: Zoe</figcaption></figure></div>`
   :st.kind==='video'?`<video src="img/video-real.mp4" poster="img/video-poster.jpg" autoplay muted loop playsinline></video>`
   :`<img src="${img}" alt="Sample result">`;
 }
@@ -285,7 +288,7 @@ document.addEventListener('click',e=>{
  else if(t.id==='photo'){t.textContent='Photo added ✓'}
 });
 const tools=[['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip, with sound if you like.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Talking avatars','Add a face photo, type or record the words, and it talks with natural lip sync. Powered by Hedra.','From 70¢ for 10 seconds'],['Voiceovers and music','Natural voices in many languages, plus background music for your videos.','From 20¢'],['Upscale and clean up','Make pictures sharp up to 4K and remove backgrounds in one click.','From 4¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Price on each']];
-$('toolgrid').innerHTML=tools.map(([h,p,c])=>`<div class="card tool">${h==='Talking avatars'?'<video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline preload="none" style="width:100%;border-radius:12px;margin-bottom:14px"></video>':''}<h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
+$('toolgrid').innerHTML=tools.map(([h,p,c])=>`<div class="card tool">${h==='Talking avatars'?'<div class="pair" style="margin-bottom:14px"><figure><video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline preload="none"></video><figcaption>Voice: Pixie</figcaption></figure><figure><video src="img/avatar3.mp4" poster="img/avatar3-poster.jpg" controls playsinline preload="none"></video><figcaption>Voice: Zoe</figcaption></figure></div>':''}<h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
 const why=[['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing what a credit is worth.'],['$0 a month','No subscription. Top up only when you want to create.'],['Failed? Free.','If a creation fails, your credits come back automatically.'],['Simple mode','Just say what you want. We choose the model and settings for you.'],['Pro mode','Pick the model, quality, seed and more when you want full control.'],['A real person to ask','Stuck? Ask a person and get help from someone who knows the tools.']];
 $('whygrid').innerHTML=why.map(([h,p])=>`<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
 const cmp=[['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
