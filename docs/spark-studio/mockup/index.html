@@ -183,7 +183,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 <figure><div class="ph" style="--pic:url(img/interior.jpg)"><img src="img/interior.jpg" alt="Bright living room interior"></div><figcaption>Room design · image</figcaption></figure>
 <figure><div class="ph" style="--pic:url(img/animation.jpg)"><img src="img/animation.jpg" alt="Animated scene"></div><figcaption>Animation style · image</figcaption></figure>
 <figure><div class="ph" style="--pic:url(img/product-hero.jpg)"><img src="img/product-hero.jpg" alt="Product photo"></div><figcaption>Product shot · image</figcaption></figure>
-<figure><div class="ph" style="--pic:url(img/illustration.jpg)"><img src="img/illustration.jpg" alt="Storybook illustration"></div><figcaption>Illustration · image</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/book-novel.jpg)"><img src="img/book-novel.jpg" alt="Cover of a mystery novel with a lighthouse in a storm"></div><figcaption>Novel cover · Book author</figcaption></figure>
 <figure><div class="ph" style="--pic:url(img/book-coloring.jpg)"><img src="img/book-coloring.jpg" alt="Cover of a personalized dog coloring book"></div><figcaption>Coloring book · Book author</figcaption></figure>
 <figure><div class="ph" style="--pic:url(img/party-scene.jpg)"><video src="img/party-scene.mp4" poster="img/party-scene.jpg" autoplay muted loop playsinline></video></div><figcaption>Kids' movie scene · template</figcaption></figure>
 <figure><div class="ph" style="--pic:url(img/character3d.jpg)"><img src="img/character3d.jpg" alt="3D character"></div><figcaption>3D character · image</figcaption></figure>
@@ -343,7 +343,7 @@ document.addEventListener('click',e=>{
  else if(t.id==='mSimple'||t.id==='mPro'){cs.mode=t.id==='mPro'?'pro':'simple';crender(1)}
  else if(t.id==='cHelp'){const p=$('cIdea');if(!p.value.includes('golden hour'))p.value=p.value.trim()+', golden hour light, rich detail, sharp focus'}
  else if(t.id==='cPhoto'){t.textContent='Photo added ✓'}
- else if(t.id==='cGo'){const c=T.find(x=>x[0]===cs.tool);cs.busy=true;crender(1);setTimeout(()=>{cs.busy=false;cs.credits-=c[0]==='book'?bookKinds.find(k=>k[0]===cs.kind)[2]:c[4];cs.mine.unshift(c[0]==='book'?'img/book-coloring.jpg':styles.find(x=>x[0]===cs.style)[2]);crender(1)},1600)}
+ else if(t.id==='cGo'){const c=T.find(x=>x[0]===cs.tool);cs.busy=true;crender(1);setTimeout(()=>{cs.busy=false;cs.credits-=c[0]==='book'?bookKinds.find(k=>k[0]===cs.kind)[2]:c[4];cs.mine.unshift(c[0]==='book'?(cs.kind==='novel'?'img/book-novel.jpg':'img/book-coloring.jpg'):styles.find(x=>x[0]===cs.style)[2]);crender(1)},1600)}
 });
 function route(){const c=location.hash==='#create';$('create').hidden=!c;$('home').hidden=c;if(c)scrollTo(0,0)}
 addEventListener('hashchange',route);
