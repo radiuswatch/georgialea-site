@@ -354,5 +354,5 @@ function st_media_url(array $j): string {
 function st_public_job(array $j): array {
   return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
     'prompt' => $j['prompt'], 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
-    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
+    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
 }

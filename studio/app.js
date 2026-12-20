@@ -171,13 +171,18 @@ function crender() {
   $('cGo').disabled = cs.busy;
   renderMine();
 }
+let showArch = false;
 function renderMine() {
-  const jobs = S.jobs;
+  const nArch = S.jobs.filter(j => j.archived).length;
+  if (!nArch) showArch = false;
+  const jobs = S.jobs.filter(j => !!j.archived === showArch);
+  $('archTog').hidden = !nArch && !showArch;
+  $('archTog').textContent = showArch ? '← Back to my creations' : `Archived (${nArch})`;
   $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure>${j.status === 'done'
     ? `<div class="ph" style="--pic:${j.kind === 'video' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'running' ? `<div class="ph"><div class="busy">Making it with ${esc(j.model)}…</div></div>`
-    : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}</figure>`).join('')
-    : `<p class="note">${S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
+    : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
+    : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
 }
 /* Buttons under each finished creation. */
 function acts(j) {
@@ -229,6 +234,15 @@ async function joinScene(id) {
   if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
   S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
   toast('Joining your scene. It takes about a minute.');
+}
+async function manage(id, how) {
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  if (how === 'delete' && !confirm('Delete this for good? It cannot be brought back. Download it first if you want to keep it.')) return;
+  const r = await api('manage', {id, do: how});
+  if (!r.ok) return toast(r.error, 1);
+  if (how === 'delete') S.jobs = S.jobs.filter(x => x.id !== id); else j.archived = how === 'archive';
+  renderMine();
+  toast(how === 'delete' ? 'Deleted.' : how === 'archive' ? 'Archived. Find it under "Archived".' : 'Back in your creations.');
 }
 async function cCreate() {
   if (!S.signedIn) return openSignIn(() => cCreate());
@@ -283,6 +297,8 @@ document.addEventListener('click', e => {
   else if (d.life) bringToLife(d.life);
   else if (d.next) continueScene(d.next);
   else if (d.join) joinScene(d.join);
+  else if (d.arch) manage(d.arch, S.jobs.find(x => x.id === d.arch)?.archived ? 'unarchive' : 'archive');
+  else if (d.del) manage(d.del, 'delete');
   else switch (t.id) {
     case 'go': case 'again': tryCreate(); break;
     case 'tovid': cs.tool = 'video'; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
@@ -295,6 +311,7 @@ document.addEventListener('click', e => {
       break; }
     case 'cPhoto': $('cFile').click(); break;
     case 'cGo': cCreate(); break;
+    case 'archTog': showArch = !showArch; renderMine(); break;
     case 'cWarnGo': cs.okWarn = true; cCreate(); break;
     case 'cWarnEdit': $('cWarn').hidden = true; $('cIdea').focus(); break;
     case 'cUnstart': if (cs.start) URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; crender(); break;
