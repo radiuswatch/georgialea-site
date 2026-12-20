@@ -190,6 +190,27 @@ if ($o === 'token') {
 /* ---------- the connector (MCP over HTTP, JSON replies) ---------- */
 $unauth = fn(string $why) => mcp_out(['jsonrpc' => '2.0', 'id' => null, 'error' => ['code' => -32001, 'message' => $why]], 401,
   ['WWW-Authenticate: Bearer resource_metadata="' . ST_SITE . '/.well-known/oauth-protected-resource", scope="studio"']);
+// Someone opened the connector address in a browser: show what it is for instead of the machine reply.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'text/html')) {
+  header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); $a = mcp_h(mcp_resource()); ?>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Spark Studios connector</title><link rel="icon" href="<?= mcp_h(ST_SITE) ?>/img/favicon.svg">
+<style>:root{--bg:#F6F8FC;--card:#fff;--ink:#0F172A;--mut:#475569;--line:#D5DCE8;--acc:#2563EB}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#111A2E;--ink:#F1F5F9;--mut:#A8B3C7;--line:#2A3754}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;padding:16px}
+.c{background:var(--card);border:2px solid var(--acc);border-radius:18px;max-width:520px;margin:24px auto;padding:24px}
+h1{font-size:23px;margin:0 0 10px}p,li{color:var(--mut)}b{color:var(--ink)}code{display:block;padding:12px;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere;color:var(--ink);margin:8px 0 6px}
+button,a.b{font:inherit;font-weight:700;border-radius:12px;padding:11px 16px;border:2px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+ol{padding-left:22px}li{margin:8px 0}.logo{font-weight:800;color:var(--acc);margin-bottom:12px}</style></head>
+<body><main class="c"><div class="logo">✦ Spark Studios</div><h1>This is the connector address</h1>
+<p>It doesn't open as a page. Copy it and paste it into your AI app, so you can make pictures and videos just by asking.</p>
+<code id="a"><?= $a ?></code><p><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('a').textContent).then(()=>this.textContent='Copied')">Copy address</button></p>
+<ol><li><b>Claude:</b> Settings → Connectors → Add custom connector. Name it <b>Spark Studios</b> and paste the address. Then tap Connect.</li>
+<li><b>ChatGPT:</b> Settings → Apps &amp; Connectors → Advanced → turn on Developer mode, then Create, and paste the address.</li>
+<li>Sign in with your email code and tap <b>Allow</b>. Then ask: "Make me a picture of a puppy in a teacup with Spark Studios."</li></ol>
+<p><a class="b" href="<?= mcp_h(ST_SITE) ?>/">Open Spark Studios</a></p></main></body></html>
+<?php exit;
+}
 if ($_SERVER['REQUEST_METHOD'] === 'GET' || $_SERVER['REQUEST_METHOD'] === 'DELETE') {
   if (!preg_match('/^Bearer\s+(\S+)/i', (string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''))) $unauth('Sign in needed');
   http_response_code(405); header('Allow: POST'); exit;
