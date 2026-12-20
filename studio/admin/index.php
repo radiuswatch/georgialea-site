@@ -116,6 +116,9 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <div>Failed (refunded)<b><?= count(array_filter($jobs, fn($j) => $j['status'] === 'failed')) ?></b></div>
 <?php $fb = st_fal_balance(120); $held = array_sum(array_map(fn($u) => $u['credits'] ?? 0, $users)) / 100; ?>
 <div>fal.ai balance<b<?= ($fb['usd'] !== null && ($fb['usd'] < $cfg['fal_low_usd'] || $fb['usd'] < $held)) ? ' class="no"' : '' ?>><?= $fb['usd'] === null ? '–' : '$' . number_format($fb['usd'], 2) ?></b><span class="mut"><?= $fb['usd'] === null ? ($fb['err'] === 'no admin key' ? 'add an Admin key in Settings' : $h($fb['err'])) : 'checked ' . date('g:i a', $fb['t']) . ($fb['usd'] < $held ? ' · less than credits people hold ($' . number_format($held, 2) . ')' : '') ?></span></div>
+<?php if ($fb['usd'] !== null): $spare = $fb['usd'] - $held; ?>
+<div>fal.ai minus credits people hold<b class="<?= $spare < 0 ? 'no' : 'yes' ?>"><?= $spare < 0 ? '−' : '' ?>$<?= number_format(abs($spare), 2) ?></b><span class="mut">$<?= number_format($fb['usd'], 2) ?> at fal.ai − $<?= number_format($held, 2) ?> held<?= $spare < 0 ? ' · add at least $' . number_format(-$spare, 2) . ' to fal.ai' : ' · spare for new sales' ?></span></div>
+<?php endif; ?>
 <div>AI spend today<b>$<?= number_format(st_spent_today() / 100, 2) ?></b><span class="mut">limit $<?= number_format($cfg['daily_spend_cap_cents'] / 100, 2) ?></span></div>
 <div>Credits used / AI cost<b>$<?= number_format($rev / 100, 2) ?> / $<?= number_format($whole / 100, 2) ?></b><span class="mut">estimated, all time</span></div>
 </div></div>
