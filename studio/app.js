@@ -216,6 +216,18 @@ $('cFile').addEventListener('change', crender);
 $('siEmail').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendCode(); } });
 $('siCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); verify(); } });
 
+/* Day / night switch: remembered on this device; otherwise follows the iPad's own setting. */
+const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+function themeLabel() { for (const b of document.querySelectorAll('[data-theme-toggle]')) b.textContent = isDark() ? '☀ Day' : '☾ Night'; }
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-theme-toggle]')) return;
+  const t = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('spark-theme', t); } catch (x) {}
+  themeLabel();
+});
+themeLabel();
+
 function route() { const c = location.hash === '#create'; $('create').hidden = !c; $('home').hidden = c; if (c) { scrollTo(0, 0); crender(); } }
 addEventListener('hashchange', route);
 

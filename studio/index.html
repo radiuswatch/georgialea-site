@@ -5,11 +5,12 @@
 <script>try{document.cookie="humans_21909=1; path=/; max-age=31536000; SameSite=Lax"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<script>try{var t=localStorage.getItem("spark-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <title>Spark Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0B1120);--soft:light-dark(#F8FAFC,#111A2E);--line:light-dark(#E2E8F0,#1E293B);--ink:light-dark(#0F172A,#F1F5F9);--mut:light-dark(#475569,#94A3B8);--acc:#2563EB;--acc2:light-dark(#1D4ED8,#60A5FA);--tint:light-dark(#EFF6FF,#172554);--ok:light-dark(#166534,#86EFAC);--okbg:light-dark(#F0FDF4,#052E16)}
+:root{color-scheme:light dark;--bg:#FFFFFF;--soft:#F8FAFC;--line:#E2E8F0;--ink:#0F172A;--mut:#475569;--acc:#2563EB;--acc2:#1D4ED8;--tint:#EFF6FF;--ok:#166534;--okbg:#F0FDF4}@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0B1120;--soft:#111A2E;--line:#334155;--ink:#F1F5F9;--mut:#94A3B8;--acc2:#60A5FA;--tint:#172554;--ok:#86EFAC;--okbg:#052E16}}:root[data-theme=dark]{color-scheme:dark;--bg:#0B1120;--soft:#111A2E;--line:#334155;--ink:#F1F5F9;--mut:#94A3B8;--acc2:#60A5FA;--tint:#172554;--ok:#86EFAC;--okbg:#052E16}:root[data-theme=light]{color-scheme:light}.thm{background:var(--soft);border:1px solid var(--line);color:var(--ink);border-radius:999px;min-height:40px;min-width:40px;padding:0 12px;font:inherit;font-weight:700;cursor:pointer}.bal:empty{display:none}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -112,7 +113,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
 .mode{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
 .mode button{border:0;border-radius:9px;min-height:40px;padding:0 20px;font-weight:700;background:transparent;color:var(--mut)}
-.mode button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.mode button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.25)}
 .bal{background:var(--okbg);color:var(--ok);padding:8px 14px;border-radius:999px;font-weight:700}
 .app{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(0,340px);background:var(--soft);min-height:80vh}
 .tools{background:var(--bg);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
@@ -141,7 +142,7 @@ dialog#signin::backdrop{background:rgba(2,6,23,.8)}dialog#signin input{font:inhe
 <header><div class="in band hd" style="padding-block:12px">
 <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2563EB"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studio</a>
 <nav class="nav"><a href="#pricing">Pricing</a><a href="#tools">What you can make</a><a href="#gallery">Examples</a><a href="#why">Why us</a></nav>
-<div style="display:flex;align-items:center;gap:14px"><span id="hdAcct"></span><a class="btn pri" href="#create">Start creating</a></div>
+<div style="display:flex;align-items:center;gap:14px"><span id="hdAcct"></span><button type="button" class="thm" data-theme-toggle aria-label="Switch day or night mode">☾ Night</button><a class="btn pri" href="#create">Start creating</a></div>
 </div></header>
 
 <section id="top" class="band"><div class="in hero">
@@ -239,7 +240,7 @@ dialog#signin::backdrop{background:rgba(2,6,23,.8)}dialog#signin input{font:inhe
 <header><div class="band hd" style="padding-block:12px;flex-wrap:wrap;gap:12px 20px">
 <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2563EB"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studio</a>
 <div class="mode" role="group" aria-label="Mode"><button type="button" id="mSimple" aria-pressed="true">Simple</button><button type="button" id="mPro" aria-pressed="false">Pro</button></div>
-<div style="display:flex;align-items:center;gap:14px;font-size:15px;flex-wrap:wrap"><span class="bal" id="bal"></span><a href="#pricing" style="font-weight:600">Top up</a><span id="cAcct"></span></div>
+<div style="display:flex;align-items:center;gap:14px;font-size:15px;flex-wrap:wrap"><button type="button" class="thm" data-theme-toggle aria-label="Switch day or night mode">☾ Night</button><span class="bal" id="bal"></span><a href="#pricing" style="font-weight:600">Top up</a><span id="cAcct"></span></div>
 </div></header>
 <div class="app">
 <nav class="tools" aria-label="Tools" id="ctools"></nav>
@@ -270,7 +271,7 @@ dialog#signin::backdrop{background:rgba(2,6,23,.8)}dialog#signin input{font:inhe
 </div>
 </div>
 
-<script src="app.js?v=1" defer></script>
+<script src="app.js?v=2" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>
