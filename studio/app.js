@@ -123,11 +123,19 @@ const T = [['image','Image','Make an image','Photos, art, logos and characters f
 const shapes = [['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
 /* The Emma & Bailey personalized movie has its own site and order flow; this tab sends people there. */
 const MOVIE = 'https://doglovers.space/movie/';
-let cs = {mode: 'simple', tool: 'image', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false};
+let cs = {mode: 'simple', tool: 'image', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false,
+  sb: false, shots: [{p: '', s: 5}, {p: '', s: 5}, {p: '', s: 5}], chars: new Set()};
 /* The model this creation will use, its lengths, and its price for the chosen length. */
 const cModelNow = tool => cs.mode === 'pro' ? (tool.models.find(x => x.id === cs.model) || tool.models[0]) : tool.models[0];
 const cSecs = m => !m.secs ? 0 : m.secs[cs.secs] !== undefined ? cs.secs : +Object.keys(m.secs)[0];
-const cPrice = m => m.secs ? m.secs[cSecs(m)] : m.price;
+const isKling = m => /^kling3/.test(m.id);
+const sbTotal = () => cs.shots.filter(x => x.p.trim()).reduce((a, x) => a + x.s, 0);
+const sbTier = t => t <= 5 ? 5 : t <= 10 ? 10 : 15;
+const cPrice = m => {
+  if (!m.secs) return m.price;
+  const k = isKling(m), base = k && cs.sb ? (m.secs[sbTier(sbTotal() || 10)] ?? m.secs[15]) : m.secs[cSecs(m)];
+  return base + (k && cs.chars.size && !cs.start ? 10 : 0);   // + the opening picture with the characters
+};
 /* "Is this too much for one clip?": counts the separate actions in a video idea. About one action per 5 seconds looks natural. */
 const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|stands|stood|enter|enters|entering|leave|leaves|leaving|come|comes|coming|came|go|goes|going|went|greet|greets|greeting|take|takes|taking|took|order|orders|ordering|talk|talks|talking|chat|chats|chatting|turn|turns|turning|open|opens|opening|close|closes|pick|picks|picking|hand|hands|hug|hugs|hugging|wave|waves|waving|dance|dances|dancing|jump|jumps|jumping|eat|eats|eating|drink|drinks|drinking|pour|pours|pouring|laugh|laughs|laughing|kiss|kisses|throw|throws|catch|catches|drive|drives|driving|climb|climbs|fly|flies|flying|fall|falls|serve|serves|serving|bring|brings|brought|give|gives|gave|hold|holds|look|looks|cook|cooks|write|writes|read|reads|play|plays|playing|continue|continues|arrive|arrives)\b/gi;
 function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
@@ -150,7 +158,20 @@ function crender() {
     : vid && cs.start ? 'What should move? For example: she smiles and slowly turns toward the window'
     : vid ? 'For example: two women walk slowly into a cozy coffee shop on a rainy evening' : 'For example: a cozy coffee shop on a rainy evening, warm lights';
   $('cTip').textContent = vid ? 'Tip: one moment per clip, and say the pace (slowly, gently).' : 'Tip: say what, where, and the mood.';
-  $('lenBox').hidden = !vid || !m.secs;
+  const kl = vid && isKling(m);
+  if (!kl) cs.sb = false;
+  $('sbMode').hidden = !kl;
+  for (const b of document.querySelectorAll('[data-sb]')) b.setAttribute('aria-pressed', (b.dataset.sb === '1') === cs.sb);
+  $('cIdea').hidden = cs.sb; $('cLabel').hidden = cs.sb; $('sbShots').hidden = !cs.sb;
+  if (cs.sb) renderShots();
+  $('charBox').hidden = !kl || !S.signedIn;
+  if (kl && S.signedIn) {
+    for (const id of [...cs.chars]) if (!(S.chars || []).some(c => c.id === id)) cs.chars.delete(id);
+    $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
+      + `<button type="button" class="chip" id="charAdd">+ Add a character from a photo</button>`
+      + (cs.chars.size && !cs.start ? `<p class="soft" style="flex-basis:100%;margin:4px 0 0">We'll first make the opening picture with your characters in it (+10 credits), then bring it to life.</p>` : '');
+  }
+  $('lenBox').hidden = !vid || !m.secs || cs.sb;
   if (m.secs) $('cLens').innerHTML = Object.entries(m.secs).map(([k, p]) => `<button type="button" class="chip" data-len="${k}" aria-pressed="${+k === cSecs(m)}">${k} seconds · ${money(p)}</button>`).join('');
   $('cStart').hidden = !(vid && cs.start);
   if (vid && cs.start) {
@@ -186,13 +207,28 @@ function renderMine() {
   pickLabels(can.length);
   $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
     ? `<div class="ph" style="--pic:${j.kind === 'video' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
-    : j.status === 'running' ? `<div class="ph"><div class="busy">Making it with ${esc(j.model)}…</div></div>`
+    : j.status === 'running' ? `<div class="ph"><div class="busy">${j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
     : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
 }
+/* Storyboard rows: one per shot, typed into directly (no redraw while typing). */
+function renderShots() {
+  const box = $('sbShots');
+  if (!box.dataset.built) {
+    box.innerHTML = cs.shots.map((x, i) => `<div class="shot"><b>Shot ${i + 1}${i === 2 ? ' <span class="soft">(optional)</span>' : ''}</b>
+      <textarea data-shot="${i}" placeholder="${['For example: two women walk slowly into a cozy coffee shop', 'For example: they sit down at a table by the window', 'For example: they smile and start chatting'][i]}"></textarea>
+      <div class="row"><label class="soft" for="ss${i}">Length</label><select id="ss${i}" data-shots="${i}">${[2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${n === x.s ? 'selected' : ''}>${n} seconds</option>`).join('')}</select></div></div>`).join('')
+      + `<p class="sbtot" id="sbTot"></p>`;
+    box.dataset.built = '1';
+  }
+  for (const t of box.querySelectorAll('[data-shot]')) if (t.value !== cs.shots[+t.dataset.shot].p) t.value = cs.shots[+t.dataset.shot].p;
+  const tot = sbTotal(), tool = S.catalog.tools.video, m = tool && cModelNow(tool);
+  $('sbTot').textContent = tot > 15 ? `Total ${tot} seconds: please keep it to 15 or less.` : `Total ${tot || 0} seconds${m ? ' · ' + money(cPrice(m)) : ''}. One clip, so the same people stay in every shot.`;
+  $('sbTot').style.color = tot > 15 ? '#EF4444' : '';
+}
 /* Buttons under each finished creation. */
 function acts(j) {
-  if (j.kind === 'image') return `<div class="acts"><button type="button" data-life="${j.id}">▶ Bring this to life</button></div>`;
+  if (j.kind === 'image') return `<div class="acts"><button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save as character</button></div>`;
   if (j.kind !== 'video') return '';
   return `<div class="acts"><button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}</div>`;
 }
@@ -265,6 +301,22 @@ function pickOne(btn) {
   btn.closest('figure').classList.toggle('picked', on);
   pickLabels();
 }
+async function saveChar(jobId, file) {
+  const name = (prompt('Name this character (for example: Mia, Grandpa, Woman in red):') || '').trim();
+  if (!name) return;
+  const f = form({name}); if (jobId) f.append('job', jobId); else f.append('photo', file);
+  const r = await api('char_add', f, true);
+  if (!r.ok) return toast(r.error, 1);
+  S.chars = r.chars; crender();
+  toast(`${name} is saved. Pick them under Characters when you make a video.`);
+}
+async function delChar(id) {
+  const c = (S.chars || []).find(x => x.id === id);
+  if (!c || !confirm(`Delete the character ${c.name}? Videos already made are not changed.`)) return;
+  const r = await api('char_del', {id});
+  if (!r.ok) return toast(r.error, 1);
+  S.chars = r.chars; cs.chars.delete(id); crender();
+}
 async function manageMany(how) {
   const ids = [...picked]; if (!ids.length) return;
   if (how === 'delete' && !confirm(`Delete ${ids.length} creation${ids.length > 1 ? 's' : ''} for good? They cannot be brought back. Download anything you want to keep first.`)) return;
@@ -280,13 +332,22 @@ async function cCreate() {
   const tool = S.catalog.tools[cs.tool], file = cs.tool === 'video' && cs.start ? cs.start.blob : $('cFile').files[0];
   if (tool.photo === 'required' && !file) return toast('Please add the photo you want to change.', 1);
   const m = cModelNow(tool), secs = cSecs(m);
+  const sb = cs.tool === 'video' && isKling(m) && cs.sb, shots = sb ? cs.shots.filter(x => x.p.trim()) : [];
+  if (sb) {
+    if (shots.length < 2) return toast('Describe at least 2 shots for a storyboard.', 1);
+    if (sbTotal() > 15) return toast('A storyboard can be 15 seconds at most. Shorten a shot.', 1);
+  }
   if (cs.tool === 'video' && !cs.okWarn) {
-    const n = countActs($('cIdea').value), ok = Math.ceil(secs / 5) + 1;
-    if (n > ok) { $('cWarnS').textContent = secs; $('cWarnN').textContent = n; $('cWarn').hidden = false; $('cWarn').scrollIntoView({block: 'center'}); return; }
+    const parts = sb ? shots.map(x => [x.p, x.s]) : [[$('cIdea').value, secs]];
+    for (const [t, sec] of parts) {
+      const n = countActs(t), ok = Math.ceil(sec / 5) + 1;
+      if (n > ok) { $('cWarnS').textContent = sec; $('cWarnN').textContent = n; $('cWarn').hidden = false; $('cWarn').scrollIntoView({block: 'center'}); return; }
+    }
   }
   $('cWarn').hidden = true; cs.okWarn = false;
   cs.busy = true; crender();
-  const f = form({tool: cs.tool, model: cs.mode === 'pro' ? cs.model : '', prompt: $('cIdea').value, style: cs.style, shape: cs.shape, secs, after: cs.tool === 'video' ? cs.after : ''});
+  const f = form({tool: cs.tool, model: cs.mode === 'pro' ? cs.model : '', prompt: sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value, style: cs.style, shape: cs.shape, secs,
+    after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: cs.tool === 'video' && isKling(m) ? [...cs.chars].join(',') : ''});
   if (file && tool.photo !== 'no') f.append('photo', file, 'start.jpg');
   const r = await api('create', f, true);
   cs.busy = false;
@@ -331,6 +392,9 @@ document.addEventListener('click', e => {
   else if (d.arch) manage(d.arch, S.jobs.find(x => x.id === d.arch)?.archived ? 'unarchive' : 'archive');
   else if (d.del) manage(d.del, 'delete');
   else if (d.pick) pickOne(t);
+  else if (d.savech) saveChar(d.savech);
+  else if (d.chdel) { e.stopPropagation(); delChar(d.chdel); }
+  else if (d.sb !== undefined) { cs.sb = d.sb === '1'; $('cWarn').hidden = true; crender(); }
   else switch (t.id) {
     case 'go': case 'again': tryCreate(); break;
     case 'tovid': cs.tool = 'video'; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
@@ -350,6 +414,7 @@ document.addEventListener('click', e => {
       for (const b of document.querySelectorAll('#mine [data-pick]')) { const on = picked.has(b.dataset.pick); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : ''; b.closest('figure').classList.toggle('picked', on); }
       pickLabels(can.length); break; }
     case 'pickDel': manageMany('delete'); break;
+    case 'charAdd': $('charFile').click(); break;
     case 'pickDone': picking = false; picked.clear(); renderMine(); break;
     case 'pickArch': manageMany(showArch ? 'unarchive' : 'archive'); break;
     case 'cWarnGo': cs.okWarn = true; cCreate(); break;
@@ -367,6 +432,21 @@ document.addEventListener('click', e => {
 $('cModel').addEventListener('change', e => { cs.model = e.target.value; crender(); });
 $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
 $('cIdea').addEventListener('input', () => { $('cWarn').hidden = true; });
+$('charFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveChar('', f); });
+$('sbShots').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.shot !== undefined) cs.shots[+t.dataset.shot].p = t.value;
+  $('cWarn').hidden = true; renderShots(); crenderPrice();
+});
+$('sbShots').addEventListener('change', e => { const t = e.target; if (t.dataset.shots !== undefined) { cs.shots[+t.dataset.shots].s = +t.value; renderShots(); crenderPrice(); } });
+function crenderPrice() { const tool = S.catalog.tools[cs.tool]; if (tool && !cs.busy && S.signedIn) $('cGo').textContent = `Create · ${money(cPrice(cModelNow(tool)))}`; }
+/* Character chips: tap to include in the video (up to 3). */
+$('cChars').addEventListener('click', e => {
+  const c = e.target.closest('[data-ch]'); if (!c || e.target.closest('[data-chdel]')) return;
+  const id = c.dataset.ch;
+  if (cs.chars.has(id)) cs.chars.delete(id); else if (cs.chars.size >= 3) return toast('Up to 3 characters in one video.', 1); else cs.chars.add(id);
+  crender();
+});
 $('siEmail').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendCode(); } });
 $('siCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); verify(); } });
 

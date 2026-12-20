@@ -77,6 +77,13 @@ function st_price(array $m, int $secs): array {
 }
 /* Added to every video prompt: the models rush and stiffen people unless told the pace. */
 const ST_VIDEO_PACE = 'natural realistic pace, smooth lifelike movement, people move independently';
+/* Characters (Kling 3 "elements"): saved people that keep the same face and clothes in every video.
+   Kling only takes them on picture-to-video, so without a starting picture the studio first makes one with
+   Nano Banana from the character pictures (ST_FRAME_PRICE extra). Storyboard: 2-3 shots in one clip (Kling 3 multi_prompt). */
+const ST_FRAME_FAL = 'fal-ai/nano-banana/edit';
+const ST_FRAME_PRICE = 10;
+const ST_FRAME_COST = 4;
+const ST_MAX_CHARS = 3;
 const ST_VIDEO_AVOID = 'blur, distort, low quality, fast jerky motion, robotic stiff movement, people moving in sync';
 /** The request body for fal.ai. $j has prompt, style, shape and photo (a data: URL or ''). */
 function st_model_input(array &$m, array $j): array {
@@ -85,17 +92,44 @@ function st_model_input(array &$m, array $j): array {
   $photo = $j['photo'] ?? '';
   if ($photo !== '' && isset($m['fal_photo'])) $m['fal'] = $m['fal_photo'];
   $secs = (string)st_secs($m, (int)($j['secs'] ?? 5));
-  if (in_array($m['in'], ['kling3', 'seedance'], true)) $prompt .= ', ' . ST_VIDEO_PACE;
+  if (!empty($j['shots'])) $secs = (string)array_sum(array_column($j['shots'], 's'));
+  $chars = $photo !== '' && $m['in'] === 'kling3' ? ($j['chars'] ?? []) : [];
+  if (in_array($m['in'], ['kling3', 'seedance'], true)) $prompt = st_char_refs($prompt, $chars) . ', ' . ST_VIDEO_PACE;
+  $styl = ST_STYLES[$j['style']] ?? '';
   return match ($m['in']) {
     'flux' => ['prompt' => $prompt, 'image_size' => $size, 'num_images' => 1, 'enable_safety_checker' => true],
     'nano' => ['prompt' => $prompt, 'num_images' => 1, 'aspect_ratio' => $ratio],
     'urls' => ['prompt' => $prompt, 'image_urls' => [$photo], 'num_images' => 1],
     'url' => ['prompt' => $prompt, 'image_url' => $photo],
     'seedance' => ['prompt' => $prompt, 'resolution' => '720p', 'duration' => $secs] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]),
-    'kling3' => ['prompt' => $prompt, 'duration' => $secs, 'generate_audio' => false, 'negative_prompt' => ST_VIDEO_AVOID]
-      + ($photo !== '' ? ['start_image_url' => $photo] : ['aspect_ratio' => $ratio]),
+    'kling3' => (empty($j['shots']) ? ['prompt' => $prompt]
+        : ['multi_prompt' => array_map(fn($x) => ['prompt' => mb_substr(st_char_refs($x['p'], $chars) . ($styl ? ", $styl" : '') . ', ' . ST_VIDEO_PACE, 0, 510), 'duration' => (string)$x['s']], $j['shots']),
+           'shot_type' => 'customize'])
+      + ['duration' => $secs, 'generate_audio' => false, 'negative_prompt' => ST_VIDEO_AVOID]
+      + ($photo !== '' ? ['start_image_url' => $photo] : ['aspect_ratio' => $ratio])
+      + ($chars ? ['elements' => array_map(fn($c) => ['frontal_image_url' => $c['url'], 'reference_image_urls' => [$c['url']]], $chars)] : []),
     'merge' => ['video_urls' => array_values($j['urls'] ?? [])],
   };
+}
+/** Points the AI at each character: their name in the words becomes @Element1, @Element2... (Kling's way of naming them). */
+function st_char_refs(string $text, array $chars): string {
+  $missing = [];
+  foreach (array_values($chars) as $i => $c) {
+    $tag = '@Element' . ($i + 1);
+    $n = 0;
+    if ($c['name'] !== '') $text = preg_replace('/\b' . preg_quote($c['name'], '/') . '\b/iu', $tag, $text, -1, $n);
+    if (!$n) $missing[] = $tag;
+  }
+  return $missing ? $text . ' (with ' . implode(' and ', $missing) . ')' : $text;
+}
+/** The opening picture for a video with characters but no starting picture: the characters placed in the first moment. */
+function st_frame_input(array $j): array {
+  $first = !empty($j['shots']) ? $j['shots'][0]['p'] : $j['prompt'];
+  $names = implode(', ', array_map(fn($c, $i) => 'person ' . ($i + 1) . ($c['name'] !== '' ? ' (' . $c['name'] . ')' : '') . ' is the person in picture ' . ($i + 1), $j['chars'], array_keys($j['chars'])));
+  [, $ratio] = ST_SHAPES[$j['shape']] ?? ST_SHAPES['wide'];
+  return ['prompt' => "The opening moment of a film scene: $first. $names. Keep each person's face, hair, body and clothing exactly as in their picture. Only these people are the main characters. "
+    . (ST_STYLES[$j['style']] ?? '' ?: 'realistic photo, natural light'),
+    'image_urls' => array_column($j['chars'], 'url'), 'num_images' => 1, 'aspect_ratio' => $ratio];
 }
 /** Demo mode (no AI key saved yet): a sample from the studio's own pictures. */
 function st_demo_sample(array $j): string {

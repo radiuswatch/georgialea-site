@@ -122,6 +122,13 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 #mine figure{position:relative}#mine figure.picked{outline:3px solid var(--acc);outline-offset:-3px}
 .pick{position:absolute;top:8px;left:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:2px solid #fff;background:rgba(15,23,42,.55);color:#fff;font-weight:800;font-size:18px;line-height:1;box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .pick[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.soft{font-weight:500;color:var(--mut);font-size:14px}
+.cchip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 6px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:15px}
+.cchip img{width:38px;height:38px;border-radius:50%;object-fit:cover}.cchip[aria-pressed=true]{border-color:var(--acc);background:var(--tint);color:var(--acc2);box-shadow:0 0 0 2px var(--acc)}
+.cchip .x{border:0;background:none;color:var(--mut);font-size:18px;padding:0 6px;cursor:pointer}
+.shot{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:var(--soft)}.shot b{font-size:15px}.shot textarea{min-height:64px;margin-top:8px}
+.shot .row{margin-top:8px;align-items:center}.shot select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:0 10px}
+.sbtot{margin-top:10px;font-weight:700}
 .keep{display:flex;gap:14px;padding:2px 12px 10px}.keep button{border:0;background:none;padding:4px 0;font:inherit;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer}.keep button[data-del]{color:#EF4444}
 .acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px}.acts button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--acc);background:var(--tint);color:var(--acc2);font-weight:800;font-size:14px}
 #mine figcaption a{font-weight:800}
@@ -264,12 +271,15 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <h1 id="cTitle" style="font-size:30px;margin:0"></h1><p id="cSub" style="color:var(--mut);margin:6px 0 0"></p>
 <div class="card" id="cSoon" hidden style="margin-top:20px"><p style="margin:0"><b>Coming soon.</b> This tool is being built. Images, videos and photo edits are ready now.</p></div>
 <div class="card" style="margin-top:20px" id="cForm">
+<div id="sbMode" class="row" hidden style="margin:0 0 14px"><button type="button" class="chip" data-sb="0">One shot</button><button type="button" class="chip" data-sb="1">Storyboard · 2–3 shots in one clip</button></div>
 <label for="cIdea" class="lbl" id="cLabel" style="display:block;margin:0"></label>
 <textarea id="cIdea" style="margin-top:8px;min-height:96px"></textarea>
+<div id="sbShots" hidden></div>
 <div class="row"><button class="chip" type="button" id="cHelp">Help me write it</button><button class="chip" type="button" id="cPhoto">Add a photo (optional)</button><input type="file" id="cFile" accept="image/jpeg,image/png,image/webp" hidden><span style="color:var(--mut);font-size:14px;align-self:center" id="cTip">Tip: say what, where, and the mood.</span></div>
 <div id="cStart" class="start" hidden><img id="cThumb" alt="Starting picture"><div><b id="cStartT"></b><p id="cStartP"></p><button type="button" class="lnk" id="cUnstart">Remove</button></div></div>
 <p class="lbl" id="cStyleLbl">Style</p><div class="row" id="cStyles"></div>
 <div id="shapeBox"><p class="lbl">Shape</p><div class="row" id="cShapes"></div></div>
+<div id="charBox" hidden><p class="lbl">Characters <span class="soft">· keeps the same people, faces and clothes in the video (up to 3)</span></p><div class="row" id="cChars"></div><input type="file" id="charFile" accept="image/jpeg,image/png,image/webp" hidden></div>
 <div id="lenBox" hidden><p class="lbl">Length</p><div class="row" id="cLens"></div></div>
 <div id="proBox" class="pro" hidden>
 <label>Model<select id="cModel"></select></label>
@@ -291,7 +301,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 </div>
 
-<script src="app.js?v=13" defer></script>
+<script src="app.js?v=14" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>

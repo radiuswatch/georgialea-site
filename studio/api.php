@@ -47,7 +47,7 @@ case 'me':
     foreach ($u['checkouts'] ?? [] as $c) if ($c['t'] > time() - 86400) st_settle_checkout($c['id']);   // a top-up whose return page was missed
     $u = st_user($u['id']);
   }
-  st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs,
+  st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs, 'chars' => $u ? st_char_list($u) : [],
     'catalog' => st_catalog(), 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
     'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site']]);
 
@@ -125,6 +125,28 @@ case 'free':
     if ($prev && $prev['uid'] === $u['id'] && $prev['kind'] === 'video' && $prev['status'] === 'done') $after = $aid;
   }
   $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
+  // Storyboard: 2-3 shots in one clip (Kling 3 only). Each shot 2-10 s, 15 s in all at most; priced at the next length up.
+  $shots = [];
+  if (!$free && $m['in'] === 'kling3' && ($raw = json_decode((string)($in['shots'] ?? ''), true)) && is_array($raw)) {
+    foreach (array_slice($raw, 0, 3) as $x) {
+      $p = trim(preg_replace('/\s+/', ' ', (string)($x['p'] ?? '')));
+      if ($p !== '') $shots[] = ['p' => mb_substr($p, 0, 400), 's' => max(2, min(10, (int)($x['s'] ?? 5)))];
+    }
+    if (count($shots) < 2) st_json(['ok' => false, 'error' => 'A storyboard needs at least 2 shots. Describe each one.'], 422);
+    $total = array_sum(array_column($shots, 's'));
+    if ($total > 15) st_json(['ok' => false, 'error' => 'A storyboard can be 15 seconds at most. Shorten a shot.'], 422);
+    $secs = $total <= 5 ? 5 : ($total <= 10 ? 10 : 15);
+    [$price, $cost] = st_price($m, $secs);
+    $secs = $total;
+    $prompt = implode(' → ', array_column($shots, 'p'));
+  }
+  // Characters: up to 3 of the person's saved people (Kling 3 only).
+  $chars = [];
+  if (!$free && $m['in'] === 'kling3' && ($ids = array_filter(explode(',', (string)($in['chars'] ?? ''))))) {
+    $mine = array_column($u['chars'] ?? [], null, 'id');
+    foreach (array_slice(array_unique($ids), 0, ST_MAX_CHARS) as $cid) if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file']))
+      $chars[] = ['name' => $mine[$cid]['name'], 'url' => ST_SITE . '/m/' . $mine[$cid]['file']];
+  }
   if (mb_strlen($prompt) < 3) st_json(['ok' => false, 'error' => 'Please describe what you want.'], 422);
   if (mb_strlen($prompt) > 1500) st_json(['ok' => false, 'error' => 'Please keep it under 1,500 characters.'], 422);
   $style = isset(ST_STYLES[$in['style'] ?? '']) ? (string)$in['style'] : 'none';
@@ -136,6 +158,7 @@ case 'free':
     if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
     $photo = 'data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']));
   }
+  if ($chars && $photo === '') { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }   // the opening picture with the characters
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
   // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
@@ -159,7 +182,7 @@ case 'free':
     if (!$ok) st_json(['ok' => false, 'error' => 'Today\'s free tries are all used. Sign in to create; new accounts get free credits.', 'signin' => true], 403);
   }
   $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
-    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after,
+    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'shots' => $shots, 'chars' => $chars,
     'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
   if (!$free) {
     $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : ''), 'job:' . $j['id']);
@@ -174,6 +197,38 @@ case 'free':
   st_log('job started', ['job' => $j['id'], 'tool' => $tool, 'model' => $mid, 'free' => $free, 'status' => $j['status']]);
   if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'The AI service did not take it. Your credits are back. Please try again.'], 502);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => $free ? 0 : st_user($u['id'])['credits']]);
+
+case 'char_add':
+  // Save a person as a character: from one of the person's finished pictures ('job') or an uploaded photo.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $name = trim(preg_replace('/[^\p{L}\p{N} \'-]/u', '', (string)($in['name'] ?? '')));
+  if ($name === '' || mb_strlen($name) > 24) st_json(['ok' => false, 'error' => 'Give the character a short name, like Mia or Grandpa.'], 422);
+  if (($jid = (string)($in['job'] ?? '')) !== '') {
+    $j = st_job($jid);
+    if (!$j || $j['uid'] !== $u['id'] || $j['kind'] !== 'image' || $j['status'] !== 'done' || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
+    $f = basename((string)$j['file']); $src = is_file(ST_PUB . "/$f") ? ST_PUB . "/$f" : ST_DATA . "/media/$f";
+    $ext = pathinfo($f, PATHINFO_EXTENSION);
+  } elseif (($f = $_FILES['photo'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+    if ($f['size'] > 8 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That photo is too big. Please use one under 8 MB.'], 422);
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
+    if ($info[0] < 300 || $info[1] < 300) st_json(['ok' => false, 'error' => 'Please use a bigger photo (at least 300 by 300).'], 422);
+    $src = $f['tmp_name']; $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2]];
+  } else st_json(['ok' => false, 'error' => 'Pick a picture.'], 422);
+  st_json(st_char_add($u['id'], $name, $src, $ext));
+
+case 'char_del':
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user(); $cid = (string)($in['id'] ?? '');
+  $list = st_locked('credits', function () use ($u, $cid) {
+    $x = st_user($u['id']);
+    foreach ($x['chars'] ?? [] as $c) if ($c['id'] === $cid) @unlink(ST_PUB . '/' . basename($c['file']));
+    $x['chars'] = array_values(array_filter($x['chars'] ?? [], fn($c) => $c['id'] !== $cid));
+    st_save_user($x);
+    return st_char_list($x);
+  });
+  st_json(['ok' => true, 'chars' => $list]);
 
 case 'manage':
   // Archive (hide from the main list), bring back, or delete creations for good (files removed; the ledger keeps the charges).

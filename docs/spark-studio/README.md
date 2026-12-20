@@ -40,3 +40,12 @@ Stripe tax category: every product has tax_code txcd_10000000 (general electroni
 - **Continue this scene**: the browser grabs the last frame of a finished video (free) and uses it to start the next clip; clips are linked.
 - **Join scene into one video**: 5 credits, fal `ffmpeg-api/merge-videos` on the linked clips.
 - **Prompt check**: warns when a video idea has more actions than about one per 5 seconds (+1).
+
+## Characters and Storyboard (2026-12-20)
+- **Characters**: "★ Save as character" on any finished picture, or "+ Add a character from a photo" (needs a name, 300 px+).
+  Up to 12 saved per account; up to 3 per video. Files are `studio/m/c_<id>.<ext>`; the list is `chars` in the user record.
+  Sent to Kling 3 as `elements` (frontal + reference image); names in the words become @Element1, @Element2...
+- Kling only takes characters on picture-to-video. With no starting picture the job runs in two steps:
+  Nano Banana edit makes the opening picture from the character pictures (+10 credits, ~4¢ cost), then Kling animates it.
+- **Storyboard**: 2-3 shots (2-10 s each, 15 s total at most) in one Kling 3 clip (`multi_prompt`, `shot_type: customize`),
+  so people and place stay the same in every shot. Priced at the next length up (5/10/15 s).

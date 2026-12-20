@@ -277,6 +277,18 @@ function st_fal(string $method, string $url, ?array $body = null): array {
 function st_submit(array $j): array {
   if ($j['demo']) { $j['status'] = 'running'; $j['ready_at'] = time() + ($j['kind'] === 'video' ? 8 : 4); return $j; }
   $m = st_model($j['tool'], $j['model']);
+  if (!empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame'])) {
+    // Step 1 of 2: the opening picture with the characters in it (step 2, the video, starts in st_advance).
+    $r = st_fal('POST', 'https://queue.fal.run/' . ST_FRAME_FAL, st_frame_input($j));
+    if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
+      $j['status'] = 'failed'; $j['error'] = 'Opening picture not taken (' . $r['code'] . '): ' . st_err_text($r['body']);
+      return $j;
+    }
+    st_add_spend(ST_FRAME_COST);
+    $j['status'] = 'running'; $j['stage'] = 'frame';
+    $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
+    return $j;
+  }
   $input = st_model_input($m, $j);
   $r = st_fal('POST', 'https://queue.fal.run/' . $m['fal'], $input);
   if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
@@ -315,6 +327,13 @@ function st_advance(string $id): array {
         $r = st_fal('GET', $j['fal']['response']);
         $url = (string)($r['body']['images'][0]['url'] ?? $r['body']['image']['url'] ?? $r['body']['video']['url'] ?? '');
         if ($r['code'] >= 300 || $url === '') { $j['status'] = 'failed'; $j['error'] = 'No result (' . $r['code'] . '): ' . st_err_text($r['body']); }
+        elseif (($j['stage'] ?? '') === 'frame') {
+          // The opening picture is ready: keep it, then start the video from it.
+          $j['frame'] = $url; $j['photo'] = $url; $j['stage'] = 'video'; $j['checked'] = 0;
+          $j = st_submit($j);
+          unset($j['photo']);
+          if ($j['status'] !== 'failed') { st_save_job($j); return $j; }
+        }
         elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; $j['src'] = $url; }
         else { $j['status'] = 'failed'; $j['error'] = 'Could not save the result.'; }
       } else { st_save_job($j); return $j; }
@@ -350,9 +369,25 @@ function st_media_url(array $j): string {
   if (is_file($old) && (!is_file(ST_PUB . "/$f") || filesize(ST_PUB . "/$f") !== filesize($old))) @copy($old, st_pub_dir() . "/$f");
   return is_file(ST_PUB . "/$f") ? 'm/' . $f : 'media.php?id=' . $j['id'];
 }
+/* ---------- characters (saved people for videos) ---------- */
+function st_char_list(array $u): array {
+  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file']] : null, $u['chars'] ?? [])));
+}
+/** Saves a picture file as a character. $src is a local file. */
+function st_char_add(string $uid, string $name, string $src, string $ext): array {
+  return st_locked('credits', function () use ($uid, $name, $src, $ext) {
+    $u = st_user($uid);
+    if (count($u['chars'] ?? []) >= 12) return ['ok' => false, 'error' => 'You can keep up to 12 characters. Delete one first.'];
+    $id = st_id(10); $file = "c_{$id}.$ext";
+    if (!@copy($src, st_pub_dir() . "/$file")) return ['ok' => false, 'error' => 'Could not save the picture.'];
+    $u['chars'][] = ['id' => $id, 'name' => $name, 'file' => $file, 'created' => date('c')];
+    st_save_user($u);
+    return ['ok' => true, 'chars' => st_char_list($u)];
+  });
+}
 /** What a person may see of their job. */
 function st_public_job(array $j): array {
   return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
     'prompt' => $j['prompt'], 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
-    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
+    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'stage' => (string)($j['stage'] ?? ''), 'chars' => array_column($j['chars'] ?? [], 'name'), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
 }
