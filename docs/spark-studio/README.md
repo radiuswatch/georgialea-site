@@ -49,3 +49,9 @@ Stripe tax category: every product has tax_code txcd_10000000 (general electroni
   Nano Banana edit makes the opening picture from the character pictures (+10 credits, ~4¢ cost), then Kling animates it.
 - **Storyboard**: 2-3 shots (2-10 s each, 15 s total at most) in one Kling 3 clip (`multi_prompt`, `shot_type: customize`),
   so people and place stay the same in every shot. Priced at the next length up (5/10/15 s).
+
+## Emma & Bailey look (added 2026-12-20)
+- **GPT Image 2** (Pro, Make a picture): 12 credits, medium quality (~4-6¢). With characters picked it draws from their pictures (openai/gpt-image-2/edit). Also in Change a photo.
+- **Grok Imagine** (Pro, Make a video): 720p, 5/10/15 s = 70/140/210 credits (cost 7¢/s). With characters, the opening picture is made with GPT Image 2 first (+10).
+- Characters now work on Kling 3, Kling 3 Pro, Grok Imagine and GPT Image 2 (models marked `'chars' => true` in models.php).
+- Movie production stays on Higgsfield until the studio has been tested more.

@@ -277,9 +277,10 @@ function st_fal(string $method, string $url, ?array $body = null): array {
 function st_submit(array $j): array {
   if ($j['demo']) { $j['status'] = 'running'; $j['ready_at'] = time() + ($j['kind'] === 'video' ? 8 : 4); return $j; }
   $m = st_model($j['tool'], $j['model']);
-  if (!empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame'])) {
+  if ($j['kind'] === 'video' && !empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame'])) {
     // Step 1 of 2: the opening picture with the characters in it (step 2, the video, starts in st_advance).
-    $r = st_fal('POST', 'https://queue.fal.run/' . ST_FRAME_FAL, st_frame_input($j));
+    $j['frame_model'] = $m['frame'] ?? '';
+    $r = st_fal('POST', 'https://queue.fal.run/' . ($j['frame_model'] === 'gpt' ? ST_FRAME_GPT : ST_FRAME_FAL), st_frame_input($j));
     if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
       $j['status'] = 'failed'; $j['error'] = 'Opening picture not taken (' . $r['code'] . '): ' . st_err_text($r['body']);
       return $j;

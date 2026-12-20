@@ -140,9 +140,9 @@ case 'free':
     $secs = $total;
     $prompt = implode(' → ', array_column($shots, 'p'));
   }
-  // Characters: up to 3 of the person's saved people (Kling 3 only).
+  // Characters: up to 3 of the person's saved people (models marked 'chars').
   $chars = [];
-  if (!$free && $m['in'] === 'kling3' && ($ids = array_filter(explode(',', (string)($in['chars'] ?? ''))))) {
+  if (!$free && !empty($m['chars']) && ($ids = array_filter(explode(',', (string)($in['chars'] ?? ''))))) {
     $mine = array_column($u['chars'] ?? [], null, 'id');
     foreach (array_slice(array_unique($ids), 0, ST_MAX_CHARS) as $cid) if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file']))
       $chars[] = ['name' => $mine[$cid]['name'], 'url' => ST_SITE . '/m/' . $mine[$cid]['file']];
@@ -158,7 +158,7 @@ case 'free':
     if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
     $photo = 'data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']));
   }
-  if ($chars && $photo === '') { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }   // the opening picture with the characters
+  if ($chars && $photo === '' && ST_TOOLS[$tool]['kind'] === 'video') { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }   // the opening picture with the characters
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
   // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);

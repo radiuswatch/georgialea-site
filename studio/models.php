@@ -23,19 +23,25 @@ const ST_TOOLS = [
     'flux'      => ['name' => 'FLUX', 'fal' => 'fal-ai/flux/schnell', 'price' => 5, 'cost' => 1, 'in' => 'flux'],
     'fluxpro'   => ['name' => 'FLUX Pro', 'fal' => 'fal-ai/flux-pro/v1.1', 'price' => 10, 'cost' => 4, 'in' => 'flux'],
     'nano'      => ['name' => 'Nano Banana', 'fal' => 'fal-ai/nano-banana', 'price' => 10, 'cost' => 4, 'in' => 'nano'],
+    /* GPT Image 2 (medium quality, ~4-6¢): the Emma & Bailey look. With characters it draws from their pictures (the edit endpoint). */
+    'gptimg'    => ['name' => 'GPT Image 2', 'fal' => 'openai/gpt-image-2', 'fal_chars' => 'openai/gpt-image-2/edit', 'price' => 12, 'cost' => 6, 'in' => 'gptimg', 'chars' => true],
   ]],
   'edit' => ['kind' => 'image', 'photo' => 'required', 'models' => [
     'nanoedit'  => ['name' => 'Nano Banana', 'fal' => 'fal-ai/nano-banana/edit', 'price' => 10, 'cost' => 4, 'in' => 'urls'],
     'kontext'   => ['name' => 'FLUX Kontext', 'fal' => 'fal-ai/flux-pro/kontext', 'price' => 10, 'cost' => 4, 'in' => 'url'],
+    'gptedit'   => ['name' => 'GPT Image 2', 'fal' => 'openai/gpt-image-2/edit', 'price' => 12, 'cost' => 6, 'in' => 'urls'],
     'seedream'  => ['name' => 'Seedream', 'fal' => 'fal-ai/bytedance/seedream/v4/edit', 'price' => 8, 'cost' => 3, 'in' => 'urls'],
   ]],
   /* Videos: 'secs' = length in seconds => [price in credits, our cost in cents]. Kling 3 costs 8.4¢/s (Standard)
      and 11.2¢/s (Pro) with sound off; prices are about 2x cost. Seedance Lite is marked old by its maker: Budget only. */
   'video' => ['kind' => 'video', 'photo' => 'optional', 'models' => [
     'kling3'    => ['name' => 'Kling 3', 'fal' => 'fal-ai/kling-video/v3/standard/text-to-video', 'fal_photo' => 'fal-ai/kling-video/v3/standard/image-to-video',
-                    'price' => 90, 'cost' => 42, 'in' => 'kling3', 'secs' => [5 => [90, 42], 10 => [170, 84], 15 => [250, 126]]],
+                    'price' => 90, 'cost' => 42, 'in' => 'kling3', 'secs' => [5 => [90, 42], 10 => [170, 84], 15 => [250, 126]], 'chars' => true],
     'kling3pro' => ['name' => 'Kling 3 Pro', 'fal' => 'fal-ai/kling-video/v3/pro/text-to-video', 'fal_photo' => 'fal-ai/kling-video/v3/pro/image-to-video',
-                    'price' => 120, 'cost' => 56, 'in' => 'kling3', 'secs' => [5 => [120, 56], 10 => [225, 112], 15 => [340, 168]]],
+                    'price' => 120, 'cost' => 56, 'in' => 'kling3', 'secs' => [5 => [120, 56], 10 => [225, 112], 15 => [340, 168]], 'chars' => true],
+    /* Grok Imagine 720p (7¢/s): the Emma & Bailey movie look. Characters go in through the opening picture (GPT Image 2). */
+    'grok'      => ['name' => 'Grok Imagine', 'fal' => 'xai/grok-imagine-video/text-to-video', 'fal_photo' => 'xai/grok-imagine-video/image-to-video',
+                    'price' => 70, 'cost' => 35, 'in' => 'grok', 'secs' => [5 => [70, 35], 10 => [140, 70], 15 => [210, 105]], 'chars' => true, 'frame' => 'gpt'],
     'seedance'  => ['name' => 'Seedance (budget)', 'fal' => 'fal-ai/bytedance/seedance/v1/lite/text-to-video', 'fal_photo' => 'fal-ai/bytedance/seedance/v1/lite/image-to-video',
                     'price' => 50, 'cost' => 18, 'in' => 'seedance', 'secs' => [5 => [50, 18], 10 => [100, 36]]],
   ]],
@@ -81,6 +87,7 @@ const ST_VIDEO_PACE = 'natural realistic pace, smooth lifelike movement, people 
    Kling only takes them on picture-to-video, so without a starting picture the studio first makes one with
    Nano Banana from the character pictures (ST_FRAME_PRICE extra). Storyboard: 2-3 shots in one clip (Kling 3 multi_prompt). */
 const ST_FRAME_FAL = 'fal-ai/nano-banana/edit';
+const ST_FRAME_GPT = 'openai/gpt-image-2/edit';
 const ST_FRAME_PRICE = 10;
 const ST_FRAME_COST = 4;
 const ST_MAX_CHARS = 3;
@@ -94,13 +101,17 @@ function st_model_input(array &$m, array $j): array {
   $secs = (string)st_secs($m, (int)($j['secs'] ?? 5));
   if (!empty($j['shots'])) $secs = (string)array_sum(array_column($j['shots'], 's'));
   $chars = $photo !== '' && $m['in'] === 'kling3' ? ($j['chars'] ?? []) : [];
-  if (in_array($m['in'], ['kling3', 'seedance'], true)) $prompt = st_char_refs($prompt, $chars) . ', ' . ST_VIDEO_PACE;
+  if ($m['in'] === 'gptimg' && !empty($j['chars'])) { $m['fal'] = $m['fal_chars']; $prompt = st_char_pics($prompt, $j['chars']); }
+  if (in_array($m['in'], ['kling3', 'seedance', 'grok'], true)) $prompt = st_char_refs($prompt, $chars) . ', ' . ST_VIDEO_PACE;
   $styl = ST_STYLES[$j['style']] ?? '';
   return match ($m['in']) {
     'flux' => ['prompt' => $prompt, 'image_size' => $size, 'num_images' => 1, 'enable_safety_checker' => true],
     'nano' => ['prompt' => $prompt, 'num_images' => 1, 'aspect_ratio' => $ratio],
     'urls' => ['prompt' => $prompt, 'image_urls' => [$photo], 'num_images' => 1],
     'url' => ['prompt' => $prompt, 'image_url' => $photo],
+    'gptimg' => ['prompt' => $prompt, 'image_size' => $size, 'quality' => 'medium', 'num_images' => 1, 'output_format' => 'jpeg']
+      + (!empty($j['chars']) ? ['image_urls' => array_column($j['chars'], 'url')] : []),
+    'grok' => ['prompt' => $prompt, 'duration' => (int)$secs, 'resolution' => '720p'] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]),
     'seedance' => ['prompt' => $prompt, 'resolution' => '720p', 'duration' => $secs] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]),
     'kling3' => (empty($j['shots']) ? ['prompt' => $prompt]
         : ['multi_prompt' => array_map(fn($x) => ['prompt' => mb_substr(st_char_refs($x['p'], $chars) . ($styl ? ", $styl" : '') . ', ' . ST_VIDEO_PACE, 0, 510), 'duration' => (string)$x['s']], $j['shots']),
@@ -122,14 +133,21 @@ function st_char_refs(string $text, array $chars): string {
   }
   return $missing ? $text . ' (with ' . implode(' and ', $missing) . ')' : $text;
 }
+/** For a picture with characters: says which reference picture is which person. */
+function st_char_pics(string $prompt, array $chars): string {
+  $who = implode('; ', array_map(fn($c, $i) => 'picture ' . ($i + 1) . ' shows ' . ($c['name'] !== '' ? $c['name'] : 'a character'), $chars, array_keys($chars)));
+  return "$prompt. Use the reference pictures for the characters ($who): keep each one's face, hair, body, fur and clothing exactly the same, drawn in the same style.";
+}
 /** The opening picture for a video with characters but no starting picture: the characters placed in the first moment. */
 function st_frame_input(array $j): array {
   $first = !empty($j['shots']) ? $j['shots'][0]['p'] : $j['prompt'];
-  $names = implode(', ', array_map(fn($c, $i) => 'person ' . ($i + 1) . ($c['name'] !== '' ? ' (' . $c['name'] . ')' : '') . ' is the person in picture ' . ($i + 1), $j['chars'], array_keys($j['chars'])));
+  $names = implode(', ', array_map(fn($c, $i) => 'character ' . ($i + 1) . ($c['name'] !== '' ? ' (' . $c['name'] . ')' : '') . ' is the one in picture ' . ($i + 1), $j['chars'], array_keys($j['chars'])));
   [, $ratio] = ST_SHAPES[$j['shape']] ?? ST_SHAPES['wide'];
-  return ['prompt' => "The opening moment of a film scene: $first. $names. Keep each person's face, hair, body and clothing exactly as in their picture. Only these people are the main characters. "
+  $gpt = ($j['frame_model'] ?? '') === 'gpt';
+  [$size] = ST_SHAPES[$j['shape']] ?? ST_SHAPES['wide'];
+  return ($gpt ? ['image_size' => $size, 'quality' => 'medium', 'output_format' => 'jpeg'] : []) + ['prompt' => "The opening moment of a film scene: $first. $names. Keep each character's face, hair, body, fur and clothing exactly as in their picture. Only these are the main characters. "
     . (ST_STYLES[$j['style']] ?? '' ?: 'realistic photo, natural light'),
-    'image_urls' => array_column($j['chars'], 'url'), 'num_images' => 1, 'aspect_ratio' => $ratio];
+    'image_urls' => array_column($j['chars'], 'url'), 'num_images' => 1] + ($gpt ? [] : ['aspect_ratio' => $ratio]);
 }
 /** Demo mode (no AI key saved yet): a sample from the studio's own pictures. */
 function st_demo_sample(array $j): string {
@@ -143,7 +161,7 @@ function st_catalog(): array {
   foreach (ST_TOOLS as $t => $d) {
     if (!empty($d['hidden'])) continue;
     $tools[$t] = ['photo' => $d['photo'], 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $m['price']]
-      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $x[0], $m['secs'])]), array_keys($d['models']), $d['models'])];
+      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true]), array_keys($d['models']), $d['models'])];
   }
   return ['tools' => $tools, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }
