@@ -276,3 +276,10 @@ by mistake (the rule since 2026-12-18 is YouTube direct only).
      ad in the $10/day ad set. Never raises the budget without his OK.
   3. Monday report: spend, clicks, previews, sales, cost per sale per ad; suggests pausing weak ads and remaking the winner.
   Runs as a daily scheduled task. Waiting for his go-ahead on step 1.
+
+## Landing page for ad visitors (2026-12-20)
+- Ads brought ~40 Facebook visitors in 2 days who all left without playing a clip or picking an adventure (tracker: only "view").
+- Hero rebuilt so a phone shows, without scrolling: "Your child + a lost baby dinosaur.", the big **Make my free preview →** button
+  (opens the order form with the dinosaur adventure picked), the price line ("Free preview first · $39.99 only when you order"),
+  then the dinosaur cartoon clip playing muted on a loop. "Or pick another adventure ↓" links to the cards.
+- Backup: site-backups/movie-2026-12-20-before-hero (index.php, movie.css, movie.js). Watch the tracker's card/begin/start counts.

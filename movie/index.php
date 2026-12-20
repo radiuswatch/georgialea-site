@@ -22,13 +22,13 @@ $advs = ADVENTURES;
 <a class="btn small" href="#adventures">Start</a></header>
 
 <section class="hero" id="home">
-  <div class="marquee">★ NOW STARRING ★</div>
-  <div class="hero-art"><img src="img/hero.png" alt="Emma waving with her puppy Bailey"></div>
-  <h1>Your child.<br><em>The big screen.</em></h1>
-  <p class="lead">A personalized Emma and Bailey movie, made from one photo. Your child joins Emma and her puppy Bailey, hears their own name and saves the day. Watch the free preview first, as a cartoon and as a real-looking movie.</p>
+  <h1>Your child + a lost<br><em>baby dinosaur.</em></h1>
+  <p class="lead short">Your child stars in their own Emma and Bailey movie, made from one photo, and hears their name on screen.</p>
+  <button type="button" class="btn big" id="heroGo" data-adv="dinosaur">Make my free preview →</button>
+  <p class="heroprice">Free preview first · $39.99 only when you order · No card needed</p>
+  <div class="hero-clip"><video src="img/adv-dinosaur-cartoon.mp4" poster="img/adv-dinosaur.jpg" autoplay muted loop playsinline preload="auto" aria-label="The Lost Baby Dinosaur, a scene from the movie"></video></div>
+  <a class="other" href="#adventures">Or pick another adventure ↓</a>
   <p class="giftline">🎁 <?= h(GIFTS_LINE) ?></p>
-  <a class="btn" href="#adventures">Cast your child →</a>
-  <ul class="trust"><li>✓ Free preview, no card needed</li><li>✓ See it before you pay</li><li>✓ Delivered by email</li></ul>
 </section>
 
 <section id="adventures" class="adventures">

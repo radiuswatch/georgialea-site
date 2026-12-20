@@ -27,6 +27,9 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
     document.getElementById('advname').textContent = '✦ ' + c.dataset.title;
     show(1); d.showModal();
   }));
+  // The big hero button: straight into the form with the dinosaur adventure (the one the ads show).
+  const hg = document.getElementById('heroGo');
+  if (hg) hg.addEventListener('click', () => { const c = document.querySelector('.card[data-adv="' + hg.dataset.adv + '"]'); if (c) c.click(); });
   document.getElementById('close').onclick = () => d.close();
   back.onclick = () => step > 1 && show(step - 1);
   const v = n => (f.elements[n]?.value || '').trim();
