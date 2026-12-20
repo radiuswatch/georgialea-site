@@ -84,7 +84,7 @@ case 'checkout':
   $mode = st_stripe_mode();
   if (!$pack) st_json(['ok' => false, 'error' => 'Pick a top-up.'], 422);
   if ($mode === '') st_json(['ok' => false, 'error' => 'Top-ups open soon.'], 503);
-  if (!st_rate_ok('checkout:' . $u['id'], 10)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait a few minutes.'], 429);
+  if (!st_rate_ok('topup:' . $u['id'], 20)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait a few minutes.'], 429);
   $key = array_search($pack, ST_PACKS, true);
   $p = ['mode' => 'payment', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',
     'customer_email' => $u['email'], 'client_reference_id' => $u['id'], 'metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'],

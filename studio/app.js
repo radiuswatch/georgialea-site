@@ -27,7 +27,7 @@ $('cmp').innerHTML = cmp.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><t
 const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Talking avatar','soon'],['Voiceover','soon'],['Books, cover to novel','soon']];
 $('costs').innerHTML = costs.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
 const packs = [['p10','$10','1,000 credits','','',100,''],['p25','$25','2,500 + 125 bonus credits','Most popular','pop',105,'5% bonus'],['p50','$50','5,000 + 500 bonus credits','','',110,'10% bonus'],['p100','$100','10,000 + 1,500 bonus credits','Best value','',115,'15% bonus']];
-$('packs').innerHTML = packs.map(([id, p, c, t, k, r, b]) => `<div class="card pack ${k}">${t ? `<span class="tag">${t}</span>` : ''}<div class="big">${p}</div><p class="rate"><b>${r}</b> credits per $1</p><p class="bonus${b ? '' : ' none'}">${b || 'Standard rate'}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn pri" data-pack="${id}" style="width:100%">Top up ${p}</button></div>`).join('');
+$('packs').innerHTML = packs.map(([id, p, c, t, k, r, b]) => `<div class="card pack ${k}"><span class="tag"${t ? '' : ' style="visibility:hidden" aria-hidden="true"'}>${t || 'Top-up'}</span><div class="big">${p}</div><p class="rate"><b>${r}</b> credits per $1</p><p class="bonus${b ? '' : ' none'}">${b || 'Standard rate'}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn pri" data-pack="${id}" style="width:100%">Top up ${p}</button><p class="packmsg" id="pm-${id}" role="status"></p></div>`).join('');
 
 /* ---------- messages ---------- */
 function toast(text, bad) {
@@ -65,11 +65,16 @@ async function verify() {
 }
 
 /* ---------- top-ups ---------- */
+let opening = false;
 async function topUp(pack) {
   if (!S.signedIn) return openSignIn(() => topUp(pack));
-  if (!S.payments) return toast('Top-ups open very soon.', 1);
+  const m = $('pm-' + pack), say = (t, bad) => { for (const x of document.querySelectorAll('.packmsg')) x.textContent = ''; m.textContent = t; m.className = 'packmsg' + (bad ? ' bad' : ''); };
+  if (!S.payments) return say('Top-ups open very soon.', 1);
+  if (opening) return;
+  opening = true; say('Opening the secure payment page…');
   const r = await api('checkout', {pack});
-  if (r.ok) location.href = r.url; else toast(r.error, 1);
+  opening = false;
+  if (r.ok) location.href = r.url; else say(r.error || 'Something went wrong. Please try again.', 1);
 }
 
 /* ---------- the free try (home page) ---------- */
