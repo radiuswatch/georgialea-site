@@ -80,6 +80,11 @@ textarea{width:100%;font:inherit;font-size:16px;padding:14px;border-radius:12px;
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin-top:28px}
 .tool h3{font-size:19px}.tool p{color:var(--mut);margin:8px 0 14px;font-size:15px}
 .price{font-weight:700;color:var(--acc2)}
+[hidden]{display:none!important}
+#toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#toolgrid .wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+#toolgrid .wide .pair{margin:0;padding:0}
+@media(max-width:640px){#toolgrid{grid-template-columns:minmax(0,1fr)}#toolgrid .wide{grid-template-columns:minmax(0,1fr)}}
 .why h3{font-size:22px}.why p{color:var(--mut);margin:8px 0 0;font-size:15px}
 .scroll{overflow-x:auto;margin-top:28px}
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -167,7 +172,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 
 <section id="tools" class="band"><div class="in">
 <h2>Everything you can make</h2>
-<p class="lead">Images, videos, photo edits, talking avatars, voiceovers and more, all in one place with one balance.</p>
+<p class="lead">Images, videos, photo edits, talking avatars, voiceovers, whole books and more, all in one place with one balance.</p>
 <div class="grid" id="toolgrid"></div>
 </div></section>
 
@@ -229,8 +234,9 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 <label for="cIdea" class="lbl" id="cLabel" style="display:block;margin:0"></label>
 <textarea id="cIdea" style="margin-top:8px;min-height:96px"></textarea>
 <div class="row"><button class="chip" type="button" id="cHelp">Help me write it</button><button class="chip" type="button" id="cPhoto">Add a photo (optional)</button><span style="color:var(--mut);font-size:14px;align-self:center">Tip: say what, where, and the mood.</span></div>
-<p class="lbl">Style</p><div class="row" id="cStyles"></div>
-<p class="lbl">Shape</p><div class="row" id="cShapes"></div>
+<div id="bookBox" hidden><p class="lbl">Kind of book</p><div class="row" id="cKinds"></div></div>
+<p class="lbl" id="cStyleLbl">Style</p><div class="row" id="cStyles"></div>
+<div id="shapeBox"><p class="lbl">Shape</p><div class="row" id="cShapes"></div></div>
 <div id="proBox" class="pro" hidden>
 <label>Model<select id="cModel"></select></label>
 <label>Quality<select><option>Standard</option><option>High</option><option>Ultra 4K</option></select></label>
@@ -294,8 +300,8 @@ document.addEventListener('click',e=>{
  else if(t.id==='help'){const p=$('prompt');if(!p.value.includes('golden hour'))p.value=p.value.trim()+', golden hour light, rich detail, sharp focus, cinematic color'}
  else if(t.id==='photo'){t.textContent='Photo added ✓'}
 });
-const tools=[['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip, with sound if you like.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Talking avatars','Add a face photo, type or record the words, and it talks with natural lip sync. Powered by Hedra.','From 70¢ for 10 seconds'],['Voiceovers and music','Natural voices in many languages, plus background music for your videos.','From 20¢'],['Upscale and clean up','Make pictures sharp up to 4K and remove backgrounds in one click.','From 4¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Price on each']];
-$('toolgrid').innerHTML=tools.map(([h,p,c])=>`<div class="card tool">${h==='Talking avatars'?'<div class="pair" style="margin-bottom:14px"><figure><div class="ph" style="--pic:url(img/avatar2-poster.jpg)"><video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline preload="none"></video></div><figcaption>Voice: Pixie</figcaption></figure><figure><div class="ph" style="--pic:url(img/avatar3-poster.jpg)"><video src="img/avatar3.mp4" poster="img/avatar3-poster.jpg" controls playsinline preload="none"></video></div><figcaption>Voice: Zoe</figcaption></figure></div>':''}<h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
+const tools=[['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip, with sound if you like.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices in many languages, plus background music for your videos.','From 20¢'],['Talking avatars','Add a face photo, type or record the words, and it talks with natural lip sync. Powered by Hedra.','From 70¢ for 10 seconds'],['Upscale and clean up','Make pictures sharp up to 4K and remove backgrounds in one click.','From 4¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['Book author','Novels, kids\' picture books and coloring books. Answer a few questions and get the plan, every chapter, the cover and the pictures, in a print-ready file for Amazon KDP.','Cover $3 · Coloring book $7 · Picture book $9.50 · Novel $29.50'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Price on each']];
+$('toolgrid').innerHTML=tools.map(([h,p,c])=>`<div class="card tool${h==='Talking avatars'?' wide':''}">${h==='Talking avatars'?'<div class="pair"><figure><div class="ph" style="--pic:url(img/avatar2-poster.jpg)"><video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline preload="none"></video></div><figcaption>Voice: Pixie</figcaption></figure><figure><div class="ph" style="--pic:url(img/avatar3-poster.jpg)"><video src="img/avatar3.mp4" poster="img/avatar3-poster.jpg" controls playsinline preload="none"></video></div><figcaption>Voice: Zoe</figcaption></figure></div><div>':''}<h3>${h}</h3><p>${p}</p><span class="price">${c}</span>${h==='Talking avatars'?'</div>':''}</div>`).join('');
 const why=[['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing what a credit is worth.'],['$0 a month','No subscription. Top up only when you want to create.'],['Failed? Free.','If a creation fails, your credits come back automatically.'],['Simple mode','Just say what you want. We choose the model and settings for you.'],['Pro mode','Pick the model, quality, seed and more when you want full control.'],['A real person to ask','Stuck? Ask a person and get help from someone who knows the tools.']];
 $('whygrid').innerHTML=why.map(([h,p])=>`<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
 const cmp=[['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
@@ -304,23 +310,27 @@ const costs=[['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','f
 $('costs').innerHTML=costs.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('');
 const packs=[['$10','1,000 credits','',''],['$25','2,500 + 125 bonus credits','Most popular','pop'],['$50','5,000 + 500 bonus credits','','']];
 $('packs').innerHTML=packs.map(([p,c,t,k])=>`<div class="card pack ${k}">${t?`<span class="tag">${t}</span>`:''}<div class="big">${p}</div><p style="color:var(--mut);margin:6px 0 16px">${c}</p><a class="btn ${k?'pri':'sec'}" href="#try" style="width:100%">Top up ${p}</a></div>`).join('');
-const T=[['image','Image','Make an image','Photos, art, logos and characters from your words.',5,['FLUX','GPT Image','Nano Banana']],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type or record what it should say. About 7¢ a second.',70,['Hedra Character-3','Hedra Character-3 HD','Lip sync only']],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life.',50,['Kling','Seedance','Veo']],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.',8,['Nano Banana','GPT Image','Seedream']],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.',20,['Natural voice','Song maker','Sound effects']],['upscale','Upscale','Upscale a photo or video','Sharpen to 4K and fix blur.',4,['Standard','Detailed','Video upscale']],['cutout','Remove background','Remove a background','Get a clean cut-out in one tap.',4,['Standard','Hair detail','Product']],['templates','Templates','Start from a template','Pick one, add a photo, done.',80,['Holiday card','Home tour','Product set']]];
+const T=[['image','Image','Make an image','Photos, art, logos and characters from your words.',5,['FLUX','GPT Image','Nano Banana']],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type or record what it should say. About 7¢ a second.',70,['Hedra Character-3','Hedra Character-3 HD','Lip sync only']],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life.',50,['Kling','Seedance','Veo']],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.',8,['Nano Banana','GPT Image','Seedream']],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.',20,['Natural voice','Song maker','Sound effects']],['upscale','Upscale','Upscale a photo or video','Sharpen to 4K and fix blur.',4,['Standard','Detailed','Video upscale']],['cutout','Remove background','Remove a background','Get a clean cut-out in one tap.',4,['Standard','Hair detail','Product']],['book','Book author','Write a book','Pick the kind of book and answer a few questions. You get a plan to approve, then the chapters, the cover and a print-ready file.',300,['Best quality','Faster draft']],['templates','Templates','Start from a template','Pick one, add a photo, done.',80,['Holiday card','Home tour','Product set']]];
+const bookKinds=[['coloring','Coloring book · 20 pages',700],['picture','Kids\' picture book',950],['novel','Novel',2950],['cover','Cover only',300]];
 const shapes=[['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
-let cs={mode:'simple',tool:'image',style:'photo',shape:'wide',credits:912,busy:false,mine:['img/interior.jpg','img/character3d.jpg','img/cinematic.jpg','img/product-blue.jpg','img/animation.jpg']};
+let cs={kind:'coloring',mode:'simple',tool:'image',style:'photo',shape:'wide',credits:912,busy:false,mine:['img/interior.jpg','img/character3d.jpg','img/cinematic.jpg','img/product-blue.jpg','img/animation.jpg']};
 const sayIt='Hi! Welcome to our shop. This week every order ships free, so come see what is new.',shop='A cozy coffee shop on a rainy evening, warm lights, people reading by the window';
 function crender(keepText){
  const c=T.find(t=>t[0]===cs.tool);
  $('ctools').innerHTML=T.map(t=>`<button type="button" data-t="${t[0]}" aria-current="${t[0]===cs.tool?'page':'false'}">${t[1]}</button>`).join('');
  $('cTitle').textContent=c[2];$('cSub').textContent=c[3];
- $('cLabel').textContent=cs.tool==='avatar'?'What should it say?':cs.tool==='voice'?'Type the words or describe the music':'Describe what you want';
- if(!keepText)$('cIdea').value=cs.tool==='avatar'?sayIt:shop;
+ $('cLabel').textContent=cs.tool==='avatar'?'What should it say?':cs.tool==='voice'?'Type the words or describe the music':cs.tool==='book'?'What is your book about?':'Describe what you want';
+ if(!keepText)$('cIdea').value=cs.tool==='avatar'?sayIt:cs.tool==='book'?'A coloring book for ages 4 to 7 about a baby dinosaur who gets lost and finds his way home':shop;
  $('cStyles').innerHTML=styles.map(([id,n])=>`<button type="button" class="chip" data-cs="${id}" aria-pressed="${cs.style===id}">${n}</button>`).join('');
+ const book=cs.tool==='book',price=book?bookKinds.find(k=>k[0]===cs.kind)[2]:c[4];
+ $('bookBox').hidden=!book;$('shapeBox').hidden=book;$('cStyleLbl').textContent=book?'Picture style':'Style';
+ $('cKinds').innerHTML=bookKinds.map(([id,n,pr])=>`<button type="button" class="chip" data-bk="${id}" aria-pressed="${cs.kind===id}">${n} · $${(pr/100).toFixed(2)}</button>`).join('');
  $('cShapes').innerHTML=shapes.map(([id,n])=>`<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape===id}">${n}</button>`).join('');
  $('mSimple').setAttribute('aria-pressed',cs.mode==='simple');$('mPro').setAttribute('aria-pressed',cs.mode==='pro');
  $('proBox').hidden=cs.mode!=='pro';$('simpleBox').hidden=cs.mode==='pro';
  $('cModel').innerHTML=c[5].map(m=>`<option>${m}</option>`).join('');
- $('simpleBox').innerHTML=`We'll pick the best model for this, <b>${c[5][0]}</b>. Want to choose yourself? Switch to Pro at the top.`;
- $('cGo').textContent=cs.busy?'Creating…':`Create · ${c[4]}¢`;$('cGo').disabled=cs.busy;
+ $('simpleBox').innerHTML=book?'First you get a title, a blurb and an outline to approve. Nothing is written until you say go.':`We'll pick the best model for this, <b>${c[5][0]}</b>. Want to choose yourself? Switch to Pro at the top.`;
+ $('cGo').textContent=cs.busy?'Creating…':`Create · ${price>=100?'$'+(price/100).toFixed(2):price+'¢'}`;$('cGo').disabled=cs.busy;
  $('bal').textContent=`$${(cs.credits/100).toFixed(2)} · ${cs.credits} credits`;
  $('mine').innerHTML=(cs.busy?`<figure><div class="ph"><div class="busy">Making it with ${c[5][0]}…</div></div></figure>`:'')+cs.mine.map(src=>`<figure><div class="ph" style="--pic:url(${src})"><img src="${src}" alt="Your creation"></div></figure>`).join('');
 }
@@ -328,11 +338,12 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.t){cs.tool=t.dataset.t;crender()}
  else if(t.dataset.cs){cs.style=t.dataset.cs;crender(1)}
+ else if(t.dataset.bk){cs.kind=t.dataset.bk;crender(1)}
  else if(t.dataset.sh){cs.shape=t.dataset.sh;crender(1)}
  else if(t.id==='mSimple'||t.id==='mPro'){cs.mode=t.id==='mPro'?'pro':'simple';crender(1)}
  else if(t.id==='cHelp'){const p=$('cIdea');if(!p.value.includes('golden hour'))p.value=p.value.trim()+', golden hour light, rich detail, sharp focus'}
  else if(t.id==='cPhoto'){t.textContent='Photo added ✓'}
- else if(t.id==='cGo'){const c=T.find(x=>x[0]===cs.tool);cs.busy=true;crender(1);setTimeout(()=>{cs.busy=false;cs.credits-=c[4];cs.mine.unshift(styles.find(x=>x[0]===cs.style)[2]);crender(1)},1600)}
+ else if(t.id==='cGo'){const c=T.find(x=>x[0]===cs.tool);cs.busy=true;crender(1);setTimeout(()=>{cs.busy=false;cs.credits-=c[0]==='book'?bookKinds.find(k=>k[0]===cs.kind)[2]:c[4];cs.mine.unshift(styles.find(x=>x[0]===cs.style)[2]);crender(1)},1600)}
 });
 function route(){const c=location.hash==='#create';$('create').hidden=!c;$('home').hidden=c;if(c)scrollTo(0,0)}
 addEventListener('hashchange',route);
