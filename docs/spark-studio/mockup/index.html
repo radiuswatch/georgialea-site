@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{document.cookie="humans_21909=1; path=/; max-age=31536000; SameSite=Lax"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Spark Studio mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#0B1120);--soft:light-dark(#F8FAFC,#111A2E);--line:light-dark(#E2E8F0,#1E293B);--ink:light-dark(#0F172A,#F1F5F9);--mut:light-dark(#475569,#94A3B8);--acc:#2563EB;--acc2:light-dark(#1D4ED8,#60A5FA);--tint:light-dark(#EFF6FF,#172554);--ok:light-dark(#166534,#86EFAC);--okbg:light-dark(#F0FDF4,#052E16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif;line-height:1.1;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+a{color:var(--acc2)}
+img,video{display:block;max-width:100%;height:auto}
+.in{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.soft{background:var(--soft)}
+.lead{color:var(--mut);font-size:17px;max-width:640px;margin:12px 0 0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none;border:0}
+.pri{background:var(--acc);color:#fff}
+.sec{background:var(--tint);color:var(--acc2)}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--tint);border-color:var(--acc);color:var(--acc2)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.hd{display:flex;align-items:center;gap:20px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px 'Plus Jakarta Sans',sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.nav{display:flex;gap:20px}.nav a{color:var(--mut);text-decoration:none;font-weight:600;font-size:15px}
+@media(max-width:860px){.nav{display:none}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.badge{display:inline-block;background:var(--tint);color:var(--acc2);font-weight:700;font-size:14px;padding:6px 14px;border-radius:999px}
+h1{font-size:clamp(36px,5.4vw,56px);margin:18px 0 0}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:22px 0 0;padding:0;list-style:none;color:var(--mut);font-weight:600;font-size:15px}
+.checks li::before{content:"✓ ";color:var(--acc)}
+.ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.mas{columns:2 220px;column-gap:12px}
+.mas figure{break-inside:avoid;margin:0 0 12px;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.mas figure img,.mas figure video{width:100%}
+.mas figcaption{font-size:13px;color:var(--mut);padding:8px 12px}
+.gal{columns:3 240px}
+.try{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:28px}
+@media(max-width:900px){.try{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
+.tab small{font-weight:500;color:var(--mut);margin-left:6px}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}.tab[aria-pressed=true] small{color:#DBEAFE}
+textarea{width:100%;font:inherit;font-size:16px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:110px;margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lbl{font-weight:700;font-size:15px;margin:18px 0 0}
+.pick{font-size:14px;color:var(--mut);margin:14px 0 0}
+.res{background:#0F172A;color:#E2E8F0;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;min-height:420px}
+.res .stage{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px;background:#1E293B;min-height:300px;overflow:hidden}
+.res .stage img,.res .stage video{max-height:460px;width:auto;margin:0 auto}
+.bar{width:70%;height:8px;border-radius:9px;background:#334155;overflow:hidden;margin:14px auto 0}
+.bar i{display:block;height:100%;width:0;background:#60A5FA;animation:fill 1.6s linear forwards}
+@keyframes fill{to{width:100%}}
+@media(prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
+.res .btn{min-height:44px;font-size:14px}
+.dk{background:#1E293B;color:#E2E8F0}
+.models{background:#0F172A;color:#CBD5E1}
+.models .in{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;font-weight:700}
+.models span:first-child{color:#94A3B8;font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin-top:28px}
+.tool h3{font-size:19px}.tool p{color:var(--mut);margin:8px 0 14px;font-size:15px}
+.price{font-weight:700;color:var(--acc2)}
+.why h3{font-size:22px}.why p{color:var(--mut);margin:8px 0 0;font-size:15px}
+.scroll{overflow-x:auto;margin-top:28px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut)}td:last-child{font-weight:600}
+.costs{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:0 32px}
+.costs li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.costs b{color:var(--acc2)}
+.pack{text-align:center}.pack .big{font:800 44px 'Plus Jakarta Sans',sans-serif}
+.pack.pop{border:2px solid var(--acc)}
+.tag{display:inline-block;background:var(--acc);color:#fff;font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details p{color:var(--mut);margin:10px 0 0}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.mode{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.mode button{border:0;border-radius:9px;min-height:40px;padding:0 20px;font-weight:700;background:transparent;color:var(--mut)}
+.mode button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(15,23,42,.15)}
+.bal{background:var(--okbg);color:var(--ok);padding:8px 14px;border-radius:999px;font-weight:700}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(0,340px);background:var(--soft);min-height:80vh}
+.tools{background:var(--bg);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.tools button{border:0;border-radius:10px;min-height:44px;padding:0 14px;text-align:left;background:transparent;color:var(--ink);font-weight:500;font-size:15px}
+.tools button[aria-current=page]{background:var(--tint);color:var(--acc2);font-weight:700}
+.cmain{padding:28px}.cside{padding:28px 24px 28px 0}
+.pro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
+.pro label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
+.pro select,.pro input{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hint{margin:18px 0 0;padding:14px 16px;background:var(--soft);border-radius:12px;color:var(--mut);font-size:15px}
+.busy{display:flex;align-items:center;justify-content:center;aspect-ratio:1;background:#0F172A;color:#E2E8F0;font-size:13px;text-align:center;padding:10px}
+@media(max-width:1000px){.app{grid-template-columns:200px minmax(0,1fr)}.cside{grid-column:2;padding:0 28px 28px}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.tools{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;gap:6px}.tools button{flex:none;white-space:nowrap}.cmain{padding:18px 16px}.cside{grid-column:auto;padding:0 16px 24px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:500;color:var(--mut)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div id="home">
+<header><div class="in band hd" style="padding-block:12px">
+<a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2563EB"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studio</a>
+<nav class="nav"><a href="#tools">What you can make</a><a href="#gallery">Examples</a><a href="#why">Why us</a><a href="#pricing">Pricing</a></nav>
+<a class="btn pri" href="#create">Start creating</a>
+</div></header>
+
+<section id="top" class="band"><div class="in hero">
+<div>
+<span class="badge">Every top AI model in one simple studio</span>
+<h1>Create any image or video you can imagine.</h1>
+<p class="lead">Type a few words or add a photo. Spark Studio picks the best AI model for the job and makes it for you, whether it's your first time or your thousandth.</p>
+<div class="ctas"><a class="btn pri" href="#try">Try it free, right here</a><a class="btn sec" href="#gallery">See examples</a></div>
+<ul class="checks"><li>1 credit = 1 cent</li><li>No subscription</li><li>Credits never expire</li></ul>
+</div>
+<div class="mas">
+<figure><img src="img/cinematic.jpg" alt="Cinematic forest scene" width="504" height="900"><figcaption>Cinematic still · from 5¢</figcaption></figure>
+<figure><img src="img/character3d.jpg" alt="3D cartoon character" width="900" height="900"><figcaption>3D character · from 5¢</figcaption></figure>
+<figure><video src="img/video-real.mp4" poster="img/video-poster.jpg" autoplay muted loop playsinline width="480" height="640"></video><figcaption>Photo to video · from 50¢</figcaption></figure>
+</div>
+</div></section>
+
+<section id="try" class="band soft"><div class="in">
+<h2>Try it right here</h2>
+<p class="lead">Your first creation is free. No sign-up needed for one try. <b id="left"></b></p>
+<div class="try">
+<div class="card">
+<div class="tabs" id="kinds"></div>
+<label for="prompt" class="lbl" id="plabel" style="display:block">Describe what you want</label>
+<textarea id="prompt" style="margin-top:8px">A girl and her puppy find a baby dinosaur in a sunny forest, movie still</textarea>
+<div class="row"><button class="chip" id="surprise" type="button">Surprise me</button><button class="chip" id="help" type="button">Help me write it</button><button class="chip" type="button" id="photo">Add a photo</button></div>
+<p class="lbl">Style</p>
+<div class="row" id="styles"></div>
+<p class="pick">Best model picked for you: <b id="model"></b></p>
+<button class="btn pri" id="go" type="button" style="width:100%;margin-top:14px"></button>
+<p class="note">Sample results in this mockup. The real studio makes a new one each time.</p>
+</div>
+<div class="res" aria-live="polite">
+<div class="stage" id="stage"></div>
+<div class="row" id="after" style="margin:0"><span class="btn dk">Download</span><button class="btn dk" id="tovid" type="button">Turn into a video</button><button class="btn dk" id="again" type="button">Try again</button></div>
+</div>
+</div>
+</div></section>
+
+<section class="band models" style="padding-block:22px"><div class="in"><span>Powered by</span><span>Kling</span><span>Veo</span><span>Seedance</span><span>Hailuo</span><span>Wan</span><span>FLUX</span><span>GPT Image</span><span>Nano Banana</span><span>Seedream</span><span>Hedra</span><span style="color:#94A3B8;font-weight:500">+ new ones as they launch</span></div></section>
+
+<section id="tools" class="band"><div class="in">
+<h2>Everything you can make</h2>
+<p class="lead">Images, videos, photo edits, talking avatars, voiceovers and more, all in one place with one balance.</p>
+<div class="grid" id="toolgrid"></div>
+</div></section>
+
+<section id="gallery" class="band soft"><div class="in">
+<h2>Made in Spark Studio</h2>
+<p class="lead">Every picture shown whole, the way it came out.</p>
+<div class="mas gal" style="margin-top:28px">
+<figure><img src="img/interior.jpg" alt="Bright living room interior" width="900" height="504"><figcaption>Room design · image</figcaption></figure>
+<figure><img src="img/animation.jpg" alt="Animated scene" width="480" height="600"><figcaption>Animation style · image</figcaption></figure>
+<figure><img src="img/product-hero.jpg" alt="Product photo" width="900" height="900"><figcaption>Product shot · image</figcaption></figure>
+<figure><img src="img/illustration.jpg" alt="Storybook illustration" width="679" height="900"><figcaption>Illustration · image</figcaption></figure>
+<figure><img src="img/product-blue.jpg" alt="Product photo on blue" width="900" height="900"><figcaption>Product ad · image</figcaption></figure>
+<figure><img src="img/cinematic.jpg" alt="Cinematic forest scene" width="504" height="900"><figcaption>Movie still · image</figcaption></figure>
+<figure><img src="img/character3d.jpg" alt="3D character" width="900" height="900"><figcaption>3D character · image</figcaption></figure>
+</div>
+</div></section>
+
+<section id="why" class="band"><div class="in">
+<h2>Same power. Honest prices. Real help.</h2>
+<p class="lead">You get the same top models the big studios use, without the monthly plan or the confusing credit math.</p>
+<div class="grid" id="whygrid"></div>
+<div class="scroll"><table class="stack"><thead><tr><th></th><th>Big AI studios (often)</th><th>Spark Studio</th></tr></thead><tbody id="cmp"></tbody></table></div>
+</div></section>
+
+<section id="pricing" class="band soft"><div class="in">
+<h2>Pay only for what you make</h2>
+<p class="lead">Top up from $10. Bigger top-ups get bonus credits. Every new account starts with free credits.</p>
+<ul class="costs" id="costs"></ul>
+<div class="grid" id="packs"></div>
+</div></section>
+
+<section class="band"><div class="in" style="max-width:820px">
+<h2>Questions</h2>
+<div style="margin-top:16px">
+<details><summary>I've never used AI before. Can I do this?</summary><p>Yes. Simple mode asks only what you want to make. We pick the model and settings, and "Help me write it" fills in the details for you.</p></details>
+<details><summary>What happens if a creation fails?</summary><p>Your credits come back automatically. You only pay for results.</p></details>
+<details><summary>Do my credits expire?</summary><p>No. There's no subscription, and your balance stays until you use it.</p></details>
+<details><summary>Can I use what I make for my business?</summary><p>Yes, you can use your creations for ads, products and social posts.</p></details>
+</div>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="in" style="display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between">
+<span>Spark Studio (working name) · website mockup</span><span>Pricing · Help · Terms · Privacy</span>
+</div></footer>
+</div>
+
+<div id="create" hidden>
+<header><div class="band hd" style="padding-block:12px;flex-wrap:wrap;gap:12px 20px">
+<a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2563EB"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studio</a>
+<div class="mode" role="group" aria-label="Mode"><button type="button" id="mSimple" aria-pressed="true">Simple</button><button type="button" id="mPro" aria-pressed="false">Pro</button></div>
+<div style="display:flex;align-items:center;gap:14px;font-size:15px;flex-wrap:wrap"><span class="bal" id="bal"></span><a href="#pricing" style="font-weight:600">Top up</a><a href="#help" style="font-weight:600;color:var(--mut)">Ask a person</a></div>
+</div></header>
+<div class="app">
+<nav class="tools" aria-label="Tools" id="ctools"></nav>
+<main class="cmain">
+<h1 id="cTitle" style="font-size:30px;margin:0"></h1><p id="cSub" style="color:var(--mut);margin:6px 0 0"></p>
+<div class="card" style="margin-top:20px">
+<label for="cIdea" class="lbl" id="cLabel" style="display:block;margin:0"></label>
+<textarea id="cIdea" style="margin-top:8px;min-height:96px"></textarea>
+<div class="row"><button class="chip" type="button" id="cHelp">Help me write it</button><button class="chip" type="button" id="cPhoto">Add a photo (optional)</button><span style="color:var(--mut);font-size:14px;align-self:center">Tip: say what, where, and the mood.</span></div>
+<p class="lbl">Style</p><div class="row" id="cStyles"></div>
+<p class="lbl">Shape</p><div class="row" id="cShapes"></div>
+<div id="proBox" class="pro" hidden>
+<label>Model<select id="cModel"></select></label>
+<label>Quality<select><option>Standard</option><option>High</option><option>Ultra 4K</option></select></label>
+<label>How many<select><option>1</option><option>2</option><option>4</option></select></label>
+<label>Seed<input placeholder="Random"></label>
+<label style="grid-column:1/-1">Leave out<input placeholder="For example: text, watermarks, extra fingers"></label>
+</div>
+<p id="simpleBox" class="hint"></p>
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-top:18px;margin-top:18px">
+<p style="margin:0;color:var(--mut);font-size:15px">If it fails, your credits come back automatically.</p>
+<button class="btn pri" type="button" id="cGo" style="font-size:18px;padding:0 28px;min-height:54px"></button>
+</div>
+</div>
+</main>
+<aside class="cside" aria-label="Your creations">
+<h2 style="font-size:18px">Your creations</h2>
+<div class="mas" id="mine" style="columns:2 130px;margin-top:14px"></div>
+<p class="note">Sample results in this mockup.</p>
+</aside>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const kinds=[['image','Image','FLUX',5],['video','Video','Kling',50],['edit','Edit a photo','Nano Banana',8],['avatar','Talking avatar','Hedra',70]];
+const styles=[['photo','Photo','img/product-hero.jpg'],['cinematic','Cinematic','img/cinematic.jpg'],['d3','3D cartoon','img/character3d.jpg'],['anime','Anime','img/animation.jpg'],['illus','Illustration','img/illustration.jpg'],['product','Product','img/product-blue.jpg']];
+const ideas=['A cozy coffee shop on a rainy evening, warm lights, people reading by the window','A red sports car on a mountain road at sunset','A golden retriever astronaut floating in space, playful','A modern living room with big windows and plants, bright morning','A fantasy castle on a cliff above the clouds'];
+let st={kind:'image',style:'cinematic',stage:'done',made:0,idea:0};
+const say="Hi! I was made from one picture and a few words. Now it's your turn.";
+const left=()=>Math.max(0,1-st.made);
+function render(){
+ const k=kinds.find(x=>x[0]===st.kind);
+ $('kinds').innerHTML=kinds.map(([id,n,,c])=>`<button type="button" class="tab" data-k="${id}" aria-pressed="${st.kind===id}">${n}<small>${c}¢</small></button>`).join('');
+ $('styles').innerHTML=styles.map(([id,n])=>`<button type="button" class="chip" data-s="${id}" aria-pressed="${st.style===id}">${n}</button>`).join('');
+ $('model').textContent=k[2];
+ $('plabel').textContent=st.kind==='avatar'?'What should it say?':'Describe what you want';
+ $('left').textContent=left()?'1 free try left.':'Free try used. Create a free account to keep going.';
+ $('go').textContent=st.stage==='busy'?'Creating…':(left()?'Create · free':`Create · ${k[3]}¢`);
+ $('go').disabled=st.stage==='busy';
+ const img=styles.find(x=>x[0]===st.style)[2];
+ $('after').hidden=st.stage!=='done';
+ $('stage').innerHTML=st.stage==='busy'?`<div><b>Making your ${st.kind==='video'?'video':st.kind==='avatar'?'talking avatar':'image'} with ${k[2]}…</b><div class="bar"><i style="animation-duration:${st.kind==='video'?2.6:1.6}s"></i></div></div>`
+  :st.kind==='avatar'?`<video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline autoplay></video>`
+  :st.kind==='video'?`<video src="img/video-real.mp4" poster="img/video-poster.jpg" autoplay muted loop playsinline></video>`
+  :`<img src="${img}" alt="Sample result">`;
+}
+function create(kind){
+ if(kind)st.kind=kind;
+ st.stage='busy';render();
+ if(st.kind==='avatar')$('prompt').value=say;
+ setTimeout(()=>{st.stage='done';st.made++;render()},st.kind==='video'||st.kind==='avatar'?2600:1600);
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.k){st.kind=t.dataset.k;if(st.kind==='avatar')$('prompt').value=say;render()}
+ else if(t.dataset.s){st.style=t.dataset.s;render()}
+ else if(t.id==='go'||t.id==='again')create();
+ else if(t.id==='tovid')create('video');
+ else if(t.id==='surprise'){$('prompt').value=ideas[st.idea++%ideas.length]}
+ else if(t.id==='help'){const p=$('prompt');if(!p.value.includes('golden hour'))p.value=p.value.trim()+', golden hour light, rich detail, sharp focus, cinematic color'}
+ else if(t.id==='photo'){t.textContent='Photo added ✓'}
+});
+const tools=[['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip, with sound if you like.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Talking avatars','Add a face photo, type or record the words, and it talks with natural lip sync. Powered by Hedra.','From 70¢ for 10 seconds'],['Voiceovers and music','Natural voices in many languages, plus background music for your videos.','From 20¢'],['Upscale and clean up','Make pictures sharp up to 4K and remove backgrounds in one click.','From 4¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Price on each']];
+$('toolgrid').innerHTML=tools.map(([h,p,c])=>`<div class="card tool">${h==='Talking avatars'?'<video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline preload="none" style="width:100%;border-radius:12px;margin-bottom:14px"></video>':''}<h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
+const why=[['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing what a credit is worth.'],['$0 a month','No subscription. Top up only when you want to create.'],['Failed? Free.','If a creation fails, your credits come back automatically.'],['Simple mode','Just say what you want. We choose the model and settings for you.'],['Pro mode','Pick the model, quality, seed and more when you want full control.'],['A real person to ask','Stuck? Ask a person and get help from someone who knows the tools.']];
+$('whygrid').innerHTML=why.map(([h,p])=>`<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
+const cmp=[['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
+$('cmp').innerHTML=cmp.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const costs=[['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Video with sound and voices','from 60¢'],['Talking avatar, 10 seconds','from 70¢'],['1 minute of voiceover','from 20¢'],['Upscale to 4K','from 4¢']];
+$('costs').innerHTML=costs.map(([a,b])=>`<li><span>${a}</span><b>${b}</b></li>`).join('');
+const packs=[['$10','1,000 credits','',''],['$25','2,500 + 125 bonus credits','Most popular','pop'],['$50','5,000 + 500 bonus credits','','']];
+$('packs').innerHTML=packs.map(([p,c,t,k])=>`<div class="card pack ${k}">${t?`<span class="tag">${t}</span>`:''}<div class="big">${p}</div><p style="color:var(--mut);margin:6px 0 16px">${c}</p><a class="btn ${k?'pri':'sec'}" href="#try" style="width:100%">Top up ${p}</a></div>`).join('');
+const T=[['image','Image','Make an image','Photos, art, logos and characters from your words.',5,['FLUX','GPT Image','Nano Banana']],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type or record what it should say. About 7¢ a second.',70,['Hedra Character-3','Hedra Character-3 HD','Lip sync only']],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life.',50,['Kling','Seedance','Veo']],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.',8,['Nano Banana','GPT Image','Seedream']],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.',20,['Natural voice','Song maker','Sound effects']],['upscale','Upscale','Upscale a photo or video','Sharpen to 4K and fix blur.',4,['Standard','Detailed','Video upscale']],['cutout','Remove background','Remove a background','Get a clean cut-out in one tap.',4,['Standard','Hair detail','Product']],['templates','Templates','Start from a template','Pick one, add a photo, done.',80,['Holiday card','Home tour','Product set']]];
+const shapes=[['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
+let cs={mode:'simple',tool:'image',style:'photo',shape:'wide',credits:912,busy:false,mine:['img/interior.jpg','img/character3d.jpg','img/cinematic.jpg','img/product-blue.jpg','img/animation.jpg']};
+const sayIt='Hi! Welcome to our shop. This week every order ships free, so come see what is new.',shop='A cozy coffee shop on a rainy evening, warm lights, people reading by the window';
+function crender(keepText){
+ const c=T.find(t=>t[0]===cs.tool);
+ $('ctools').innerHTML=T.map(t=>`<button type="button" data-t="${t[0]}" aria-current="${t[0]===cs.tool?'page':'false'}">${t[1]}</button>`).join('');
+ $('cTitle').textContent=c[2];$('cSub').textContent=c[3];
+ $('cLabel').textContent=cs.tool==='avatar'?'What should it say?':cs.tool==='voice'?'Type the words or describe the music':'Describe what you want';
+ if(!keepText)$('cIdea').value=cs.tool==='avatar'?sayIt:shop;
+ $('cStyles').innerHTML=styles.map(([id,n])=>`<button type="button" class="chip" data-cs="${id}" aria-pressed="${cs.style===id}">${n}</button>`).join('');
+ $('cShapes').innerHTML=shapes.map(([id,n])=>`<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape===id}">${n}</button>`).join('');
+ $('mSimple').setAttribute('aria-pressed',cs.mode==='simple');$('mPro').setAttribute('aria-pressed',cs.mode==='pro');
+ $('proBox').hidden=cs.mode!=='pro';$('simpleBox').hidden=cs.mode==='pro';
+ $('cModel').innerHTML=c[5].map(m=>`<option>${m}</option>`).join('');
+ $('simpleBox').innerHTML=`We'll pick the best model for this, <b>${c[5][0]}</b>. Want to choose yourself? Switch to Pro at the top.`;
+ $('cGo').textContent=cs.busy?'Creating…':`Create · ${c[4]}¢`;$('cGo').disabled=cs.busy;
+ $('bal').textContent=`$${(cs.credits/100).toFixed(2)} · ${cs.credits} credits`;
+ $('mine').innerHTML=(cs.busy?`<figure><div class="busy">Making it with ${c[5][0]}…</div></figure>`:'')+cs.mine.map(src=>`<figure><img src="${src}" alt="Your creation"></figure>`).join('');
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.t){cs.tool=t.dataset.t;crender()}
+ else if(t.dataset.cs){cs.style=t.dataset.cs;crender(1)}
+ else if(t.dataset.sh){cs.shape=t.dataset.sh;crender(1)}
+ else if(t.id==='mSimple'||t.id==='mPro'){cs.mode=t.id==='mPro'?'pro':'simple';crender(1)}
+ else if(t.id==='cHelp'){const p=$('cIdea');if(!p.value.includes('golden hour'))p.value=p.value.trim()+', golden hour light, rich detail, sharp focus'}
+ else if(t.id==='cPhoto'){t.textContent='Photo added ✓'}
+ else if(t.id==='cGo'){const c=T.find(x=>x[0]===cs.tool);cs.busy=true;crender(1);setTimeout(()=>{cs.busy=false;cs.credits-=c[4];cs.mine.unshift(styles.find(x=>x[0]===cs.style)[2]);crender(1)},1600)}
+});
+function route(){const c=location.hash==='#create';$('create').hidden=!c;$('home').hidden=c;if(c)scrollTo(0,0)}
+addEventListener('hashchange',route);
+crender();route();
+render();
+}
+</script>
+
+</body>
+</html>
