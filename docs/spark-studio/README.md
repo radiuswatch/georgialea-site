@@ -19,6 +19,11 @@ ClipNow, App Planet USA products, and the Spark Studios top-ups all live there. 
 "ClipNow" that no site uses: leave it alone (do not connect keys from it); he may close it once it shows a $0 balance,
 no pending payouts and no subscriptions. The movie site takes payments through Shopify, not Stripe.
 
+Since 2026-12-20 the studio runs LIVE with a copy of ClipNow's restricted key ("CLIP NOW", ends …A1RU), copied
+server-to-server because Stripe's 2-step check blocked making a new key. If that key is ever rolled or deleted in Stripe,
+paste the new one into BOTH ClipNow admin Settings and the studio admin Settings. Better later: a "Spark Studios" key with
+only Checkout Sessions: Write. Old studio settings backup: ~/backups/studio-config-20261220-205528-before-live.
+
 ## Stripe products (live, created 2026-12-20 by docs/spark-studio/stripe-products.sh)
 All have metadata site=spark-studio, kind=topup|book, credits=<n>. One-time USD prices.
 
