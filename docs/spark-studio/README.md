@@ -9,6 +9,6 @@
   the environment's api.hedra.com network secret sends the key in the Authorization header; Hedra needs X-API-Key.
 
 ## Book author (added 2026-12-20)
-- Tool card and Create screen "Book author" with Kind of book: Cover $3, Coloring book (20 pages) $7, Kids' picture book $9.50, Novel $29.50 (half of the top of the first suggested ranges).
+- Tool card and Create screen "Book author" with Kind of book: Cover $3, Coloring book (20 pages) $6, Kids' picture book $9.50, Novel $29.50 (half of the top of the first suggested ranges).
 - Writing runs on the Claude API behind the scenes; customers never see the provider name, but the terms say books are made with AI.
 - Talking avatars card now spans the full width so the tools grid has no gap.
