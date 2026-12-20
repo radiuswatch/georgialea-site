@@ -316,7 +316,9 @@ case 'tools/call':
     if (!isset(ST_TOOLS[$tool]['models'][$mid])) $mid = array_key_first(ST_TOOLS[$tool]['models']);
     // Saved characters: keep them the same in every creation (pictures use GPT Image 2 with their reference pictures).
     $chars = [];
-    $want = array_slice(array_values(array_filter(array_map(fn($x) => trim((string)$x), (array)($args['characters'] ?? [])))), 0, ST_MAX_CHARS);
+    $raw = $args['characters'] ?? [];
+    if (is_string($raw)) $raw = is_array($d = json_decode($raw, true)) ? $d : [$raw];   // some apps send the list as text
+    $want = array_slice(array_values(array_filter(array_map(fn($x) => trim((string)$x), (array)$raw))), 0, ST_MAX_CHARS);
     if ($want && $tool !== 'edit') {
       $mine = [];
       foreach ($u['chars'] ?? [] as $c) if (is_file(ST_PUB . '/' . $c['file'])) $mine[mb_strtolower($c['name'])] = $c;
