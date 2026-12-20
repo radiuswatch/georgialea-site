@@ -7,3 +7,10 @@ Free to remake, no AI credits: 8 HTML slides rendered with Playwright, joined wi
 3. Join (seconds per slide 4 5 6 6 5 5 6 6, 0.5 s fades), as done on 2026-12-20:
    ffmpeg -loop 1 -t 4 -i s1.png … -filter_complex "[0:v][1:v]xfade=transition=fade:duration=0.5:offset=3.5[v1];…" -r 30 -c:v libx264 -pix_fmt yuv420p -crf 26 -movflags +faststart connect-mcp.mp4
 4. Poster: s1.png saved as connect-mcp-poster.jpg. Bump app.js?v= in index.html and sw.js if the page changes.
+
+## Voiceover (added 2026-12-20)
+Higgsfield seed_audio, preset voice Brielle (a00bc7f3-0236-5e76-ac65-90137ce0f5a4), about 3.6 credits. Script:
+"Connect Spark Studios to Claude or ChatGPT, and make pictures and videos just by asking. Step one: tap Connect MCP, then tap Copy. Step two, in Claude: open Settings, then Connectors, then Add custom connector. Name it Spark Studios and paste the address. Or in ChatGPT: open Settings, Apps and Connectors, Advanced. Turn on Developer mode, then tap Create and paste. Step three: sign in with the code we email you. Step four: tap Allow. Now just ask! It always tells you the price first, and your picture is saved in My creations."
+Audio: 1.5 s of silence added at 27.95 s (after "Now just ask!"), 2.4 s tail, loudnorm -16 LUFS.
+Slide seconds 3.8 3.0 5.9 8.3 2.7 2.7 3.2 7.9 with 0.4 s fades (offsets = running sums). crf 31, aac 64k.
+Live file: studio/img/connect-mcp-v2.mp4 (new name so browsers don't keep the silent one).

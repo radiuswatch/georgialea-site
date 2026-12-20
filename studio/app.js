@@ -88,7 +88,7 @@ function openApps() {
     }); }
   const apps = S.apps || [];
   d.innerHTML = `<h2>Use Spark Studios in Claude or ChatGPT</h2>
-<video class="howvid" src="img/connect-mcp.mp4" poster="img/connect-mcp-poster.jpg" controls playsinline preload="none"></video>
+<video class="howvid" src="img/connect-mcp-v2.mp4" poster="img/connect-mcp-poster.jpg" controls playsinline preload="none"></video>
 <p>Make pictures and videos just by asking your AI assistant. It uses your Spark Studios credits and always tells you the price first.</p>
 <p><b>Your connector address</b></p><div class="cpy"><code>${esc(S.mcp || '')}</code><button type="button" class="btn" data-copy>Copy</button></div>
 <ol><li><b>Claude:</b> Settings → Connectors → Add custom connector. Name it Spark Studios and paste the address.</li>
