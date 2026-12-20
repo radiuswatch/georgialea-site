@@ -18,6 +18,7 @@ AddType application/manifest+json .webmanifest
   RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
   RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
   RewriteRule ^mcp/?$ mcp.php [L,QSA]
+  RewriteRule ^hook$ hook.php [L,QSA]
   RewriteRule ^oauth/(register|authorize|token)$ mcp.php?oauth=$1 [L,QSA]
   RewriteRule ^\.well-known/(oauth-protected-resource|oauth-authorization-server|openid-configuration)(/.*)?$ mcp.php?wk=$1 [L,QSA]
   RewriteCond %{HTTP:Authorization} .

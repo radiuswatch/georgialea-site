@@ -95,3 +95,6 @@ People use Spark Studios from Claude, ChatGPT and other apps with "custom connec
   Ledger lines say "via <app name>". Tokens are kept only as hashes in studio-data/oauth/ (7-day access, 180-day refresh).
 - Tested 2026-12-20 on a local copy end to end (register, sign-in redirect, Allow, wrong PKCE refused, token, tools, price
   check, creation, refresh, disconnect) and live (all discovery addresses, 401 with sign-in pointer, register, token errors).
+- Background saving (2026-12-20): each job is sent with `fal_webhook` = <site>/hook?job=<id>&k=<key>, so the AI service calls
+  `studio/hook.php` the moment it finishes and the result is saved without anyone checking. The key is an HMAC of the job id;
+  the hook only nudges st_advance(), which asks the AI service itself. Checking (site page, connector) still works as before.

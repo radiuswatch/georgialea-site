@@ -304,6 +304,13 @@ function st_fal_balance(int $maxAge = 900): array {
   st_write($f, $b);
   return $b;
 }
+/** The AI service's queue address for a model, asking it to call hook.php the moment the job is finished
+ *  (so results are saved in the background, without waiting for someone to check). 2026-12-20. */
+function st_hook_key(string $id): string { return substr(hash_hmac('sha256', $id, st_config()['fal_key'] . 'hook'), 0, 20); }
+function st_queue_url(string $model, string $id): string {
+  if (str_starts_with(ST_SITE, 'http://')) return 'https://queue.fal.run/' . $model;   // local tests: the service can't reach us
+  return 'https://queue.fal.run/' . $model . '?fal_webhook=' . rawurlencode(ST_SITE . '/hook?job=' . $id . '&k=' . st_hook_key($id));
+}
 /** Send a job to the AI service (or the sample maker in demo mode). Updates and returns the job. */
 function st_submit(array $j): array {
   if ($j['demo']) { $j['status'] = 'running'; $j['ready_at'] = time() + ($j['kind'] === 'video' ? 8 : 4); return $j; }
@@ -311,7 +318,7 @@ function st_submit(array $j): array {
   if ($j['kind'] === 'video' && !empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame'])) {
     // Step 1 of 2: the opening picture with the characters in it (step 2, the video, starts in st_advance).
     $j['frame_model'] = $m['frame'] ?? '';
-    $r = st_fal('POST', 'https://queue.fal.run/' . ($j['frame_model'] === 'gpt' ? ST_FRAME_GPT : ST_FRAME_FAL), st_frame_input($j));
+    $r = st_fal('POST', st_queue_url($j['frame_model'] === 'gpt' ? ST_FRAME_GPT : ST_FRAME_FAL, $j['id']), st_frame_input($j));
     if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
       $j['status'] = 'failed'; $j['error'] = 'Opening picture not taken (' . $r['code'] . '): ' . st_err_text($r['body']);
       return $j;
@@ -322,7 +329,7 @@ function st_submit(array $j): array {
     return $j;
   }
   $input = st_model_input($m, $j);
-  $r = st_fal('POST', 'https://queue.fal.run/' . $m['fal'], $input);
+  $r = st_fal('POST', st_queue_url($m['fal'], $j['id']), $input);
   if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
     $j['status'] = 'failed'; $j['error'] = 'The AI service would not take it (' . $r['code'] . '): ' . st_err_text($r['body']);
     return $j;
