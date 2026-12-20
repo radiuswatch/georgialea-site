@@ -4,7 +4,11 @@
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 $j = st_job((string)($_GET['id'] ?? ''));
-$path = $j && $j['status'] === 'done' ? st_dir('media') . '/' . basename((string)$j['file']) : '';
+$path = '';
+if ($j && $j['status'] === 'done') {
+  $f = basename((string)$j['file']);
+  $path = is_file(ST_PUB . "/$f") ? ST_PUB . "/$f" : st_dir('media') . "/$f";   // older creations are in studio-data/media
+}
 if ($path === '' || !is_file($path)) { http_response_code(404); exit('Not found'); }
 $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 $type = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp', 'mp4' => 'video/mp4'][$ext] ?? 'application/octet-stream';

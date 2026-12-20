@@ -102,7 +102,7 @@ function renderTry() {
     : j && j.status === 'done' ? (j.kind === 'video' ? `<video src="${j.url}#t=0.1" autoplay muted loop playsinline controls preload="metadata"></video>` : `<img src="${j.url}" alt="${esc(j.prompt)}">`)
     : j && j.status === 'failed' ? `<div><b>It didn't work this time.</b><p class="note">${S.signedIn ? 'Your credits are back. ' : ''}Try different words.</p></div>`
     : `<img src="img/cinematic.jpg" alt="Example: cinematic forest scene">`;
-  if (j && j.status === 'done') { $('dl').href = j.url + '&dl=1'; }
+  if (j && j.status === 'done') { $('dl').href = j.dl || j.url; }
 }
 async function tryCreate() {
   const free = st.kind === 'image' && S.freeLeft && !S.signedIn;
@@ -174,7 +174,7 @@ function crender() {
 function renderMine() {
   const jobs = S.jobs;
   $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure>${j.status === 'done'
-    ? `<div class="ph" style="--pic:${j.kind === 'video' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.url}&dl=1">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
+    ? `<div class="ph" style="--pic:${j.kind === 'video' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'running' ? `<div class="ph"><div class="busy">Making it with ${esc(j.model)}…</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}</figure>`).join('')
     : `<p class="note">${S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;

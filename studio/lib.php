@@ -25,6 +25,13 @@ function st_dir(string $sub): string {
   if (!is_dir($d)) @mkdir($d, 0750, true);
   return $d;
 }
+/* Finished creations are plain files in studio/m/ (long random names). The host's bot check blocks PHP pages for
+   requests without its cookie, and the iPad's video player sends none, so videos must not go through media.php. */
+const ST_PUB = __DIR__ . '/m';
+function st_pub_dir(): string {
+  if (!is_dir(ST_PUB)) @mkdir(ST_PUB, 0755, true);
+  return ST_PUB;
+}
 function st_read(string $path, $default = []) {
   if (!is_file($path)) return $default;
   $j = json_decode((string)file_get_contents($path), true);
@@ -296,7 +303,7 @@ function st_advance(string $id): array {
       if (time() < $j['ready_at']) return $j;
       $src = __DIR__ . '/img/' . st_demo_sample($j);
       $ext = pathinfo($src, PATHINFO_EXTENSION);
-      if (@copy($src, st_dir('media') . "/{$j['id']}.$ext")) { $j['status'] = 'done'; $j['file'] = "{$j['id']}.$ext"; }
+      if (@copy($src, st_pub_dir() . "/{$j['id']}.$ext")) { $j['status'] = 'done'; $j['file'] = "{$j['id']}.$ext"; }
       else { $j['status'] = 'failed'; $j['error'] = 'Sample file missing.'; }
     } else {
       if (time() - (int)($j['checked'] ?? 0) < 2) return $j;
@@ -326,7 +333,7 @@ function st_download(string $url, string $id, string $kind): string {
   if (!preg_match('#^https://#', $url)) return '';
   $ext = $kind === 'video' ? 'mp4' : (preg_match('/\.(png|webp|jpe?g)(\?|$)/i', $url, $m) ? strtolower($m[1]) : 'png');
   if ($ext === 'jpeg') $ext = 'jpg';
-  $path = st_dir('media') . "/$id.$ext";
+  $path = st_pub_dir() . "/$id.$ext";
   $fh = fopen($path, 'w');
   $ch = curl_init($url);
   curl_setopt_array($ch, [CURLOPT_FILE => $fh, CURLOPT_TIMEOUT => 120, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXFILESIZE => 200 * 1024 * 1024]);
@@ -335,9 +342,17 @@ function st_download(string $url, string $id, string $kind): string {
   if (!$ok || filesize($path) < 100) { @unlink($path); return ''; }
   return "$id.$ext";
 }
+function st_media_url(array $j): string {
+  $f = basename((string)($j['file'] ?? ''));
+  if ($f === '') return 'media.php?id=' . $j['id'];
+  // Creations made before 2026-12-20 are in studio-data/media: copy each to the public folder the first time it is shown.
+  $old = ST_DATA . '/media/' . $f;
+  if (is_file($old) && (!is_file(ST_PUB . "/$f") || filesize(ST_PUB . "/$f") !== filesize($old))) @copy($old, st_pub_dir() . "/$f");
+  return is_file(ST_PUB . "/$f") ? 'm/' . $f : 'media.php?id=' . $j['id'];
+}
 /** What a person may see of their job. */
 function st_public_job(array $j): array {
   return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
     'prompt' => $j['prompt'], 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
-    'url' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
+    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
 }
