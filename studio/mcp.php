@@ -13,6 +13,7 @@
  *
  * Safety: every creation needs `max_credits` (what the person agreed to spend); a connection can spend at most
  * mcp_daily_credits a day (config, default 2000); credits come off and failed creations are refunded exactly as on the site.
+ * Saved characters (`characters` on create_image/create_video) use the same reference-picture method as the site.
  * Tokens are stored only as hashes in studio-data/oauth/. People see and disconnect apps on the studio page (api.php?a=apps). */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
@@ -251,6 +252,7 @@ function mcp_tools(): array {
         'prompt' => ['type' => 'string', 'description' => 'What to draw, in plain words (up to 1,500 characters).'],
         'model' => ['type' => 'string', 'enum' => $models('image'), 'description' => 'Default: ' . $models('image')[0]],
         'style' => ['type' => 'string', 'enum' => $styles], 'shape' => ['type' => 'string', 'enum' => $shapes, 'description' => 'square, tall (9:16) or wide (16:9)'],
+        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Optional: names of the person\'s saved characters (see my_characters) to keep them looking exactly the same. Pictures with characters use GPT Image 2; videos add 10 credits for the opening picture.'],
         'max_credits' => $agree]]],
     ['name' => 'edit_photo', 'title' => 'Change a photo', 'description' => 'Change a photo the way the person describes (new background, outfit, style...). Prices: ' . $price('edit') . '. The photo must be a public https link to a JPG, PNG or WebP. Then call check_creation.',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
@@ -262,7 +264,11 @@ function mcp_tools(): array {
         'model' => ['type' => 'string', 'enum' => $models('video'), 'description' => 'Default: ' . $models('video')[0]],
         'seconds' => ['type' => 'integer', 'enum' => [5, 10, 15], 'description' => 'Length. Default 5. Budget model: 5 or 10.'],
         'shape' => ['type' => 'string', 'enum' => $shapes], 'style' => ['type' => 'string', 'enum' => $styles],
-        'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'], 'max_credits' => $agree]]],
+        'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'],
+        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Optional: names of the person\'s saved characters (see my_characters) to keep them looking exactly the same. Pictures with characters use GPT Image 2; videos add 10 credits for the opening picture.'],
+        'max_credits' => $agree]]],
+    ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots). Pass their names in `characters` on create_image or create_video so they look the same every time.",
+      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
     ['name' => 'check_creation', 'title' => 'Check a creation', 'description' => 'Status of a creation: running, done (with the link to the picture or video) or failed (credits are given back automatically).',
       'inputSchema' => ['type' => 'object', 'required' => ['id'], 'properties' => ['id' => ['type' => 'string']]], 'annotations' => ['readOnlyHint' => true]],
     ['name' => 'my_creations', 'title' => 'My creations', 'description' => "The person's latest creations with links.",
@@ -308,6 +314,19 @@ case 'tools/call':
     $tool = ['create_image' => 'image', 'edit_photo' => 'edit', 'create_video' => 'video'][$name];
     $mid = (string)($args['model'] ?? '');
     if (!isset(ST_TOOLS[$tool]['models'][$mid])) $mid = array_key_first(ST_TOOLS[$tool]['models']);
+    // Saved characters: keep them the same in every creation (pictures use GPT Image 2 with their reference pictures).
+    $chars = [];
+    $want = array_slice(array_values(array_filter(array_map(fn($x) => trim((string)$x), (array)($args['characters'] ?? [])))), 0, ST_MAX_CHARS);
+    if ($want && $tool !== 'edit') {
+      $mine = [];
+      foreach ($u['chars'] ?? [] as $c) if (is_file(ST_PUB . '/' . $c['file'])) $mine[mb_strtolower($c['name'])] = $c;
+      foreach ($want as $n) {
+        $c = $mine[mb_strtolower($n)] ?? null;
+        if (!$c) $text('No saved character called "' . $n . '". Saved: ' . ($mine ? implode(', ', array_map(fn($c) => $c['name'], $mine)) : 'none yet (add them on ' . ST_SITE . '/)') . '.', true);
+        $chars[] = ['name' => $c['name'], 'url' => ST_SITE . '/m/' . $c['file']];
+      }
+      if (empty(ST_TOOLS[$tool]['models'][$mid]['chars'])) foreach (ST_TOOLS[$tool]['models'] as $k => $mm) if (!empty($mm['chars'])) { $mid = $k; break; }
+    }
     $m = st_model($tool, $mid);
     $secs = st_secs($m, (int)($args['seconds'] ?? 5));
     [$price, $cost] = st_price($m, $secs);
@@ -317,6 +336,7 @@ case 'tools/call':
     if ($photo !== '' && (!preg_match('#^https://#i', $photo) || strlen($photo) > 2000 || ST_TOOLS[$tool]['photo'] === 'no')) $text('photo_url must be a public https link to a picture.', true);
     if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') $text('Please give photo_url, the photo to change.', true);
     $max = (int)($args['max_credits'] ?? 0);
+    if ($chars && $photo === '' && $tool === 'video') { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
     if ($max < $price) $text("This costs $price credits ({$m['name']}" . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
     if (mcp_spent_today($u, $client) + $price > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
     if ((int)$u['credits'] < $price) $text("This needs $price credits and the person has " . number_format((int)$u['credits']) . '. Top up at ' . ST_SITE . '/#pricing', true, ['price' => $price, 'credits' => (int)$u['credits']]);
@@ -326,7 +346,7 @@ case 'tools/call':
     $shape = isset(ST_SHAPES[$args['shape'] ?? '']) ? (string)$args['shape'] : ($tool === 'video' ? 'wide' : 'square');
     $appName = $u['apps'][$client]['name'] ?? 'AI app';
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
-      'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '', 'shots' => [], 'chars' => [],
+      'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '', 'shots' => [], 'chars' => $chars,
       'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
     if (!st_credit($u['id'], -$price, $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : '') . ' via ' . $appName, 'job:' . $j['id']))
       $text("This needs $price credits. Top up at " . ST_SITE . '/#pricing', true);
@@ -344,6 +364,9 @@ case 'tools/call':
     $left = (int)st_user($u['id'])['credits'];
     $text("Started ($price credits; " . number_format($left) . " left). Creation id: {$j['id']}. Call check_creation with this id " . ($j['kind'] === 'video' ? 'every 20-30 seconds; videos take 1-6 minutes.' : 'in a few seconds.'),
       false, ['id' => $j['id'], 'status' => 'running', 'credits_used' => $price, 'credits_left' => $left]);
+  case 'my_characters':
+    $list = array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['name' => $c['name'], 'picture' => ST_SITE . '/m/' . $c['file']] : null, $u['chars'] ?? [])));
+    $text($list ? 'Saved characters: ' . implode(', ', array_column($list, 'name')) . '. Pass the names in `characters`.' : 'No saved characters yet. Add them on ' . ST_SITE . '/ (Characters, in the picture or video tool).', false, ['characters' => $list]);
   case 'check_creation':
     $j = st_job((string)($args['id'] ?? ''));
     if (!$j || $j['uid'] !== $u['id']) $text('No creation with that id on this account.', true);
