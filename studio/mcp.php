@@ -252,7 +252,7 @@ function mcp_tools(): array {
         'prompt' => ['type' => 'string', 'description' => 'What to draw, in plain words (up to 1,500 characters).'],
         'model' => ['type' => 'string', 'enum' => $models('image'), 'description' => 'Default: ' . $models('image')[0]],
         'style' => ['type' => 'string', 'enum' => $styles], 'shape' => ['type' => 'string', 'enum' => $shapes, 'description' => 'square, tall (9:16) or wide (16:9)'],
-        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Optional: names of the person\'s saved characters (see my_characters) to keep them looking exactly the same. Pictures with characters use GPT Image 2; videos add 10 credits for the opening picture.'],
+        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Optional: names of the person\'s saved characters (see my_characters) to keep them looking exactly the same. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
         'max_credits' => $agree]]],
     ['name' => 'edit_photo', 'title' => 'Change a photo', 'description' => 'Change a photo the way the person describes (new background, outfit, style...). Prices: ' . $price('edit') . '. The photo must be a public https link to a JPG, PNG or WebP. Then call check_creation.',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
@@ -262,10 +262,10 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'What happens in the video: who, where, what moves, camera.'],
         'model' => ['type' => 'string', 'enum' => $models('video'), 'description' => 'Default: ' . $models('video')[0]],
-        'seconds' => ['type' => 'integer', 'enum' => [5, 10, 15], 'description' => 'Length. Default 5. Budget model: 5 or 10.'],
+        'seconds' => ['type' => 'integer', 'enum' => [5, 10, 15, 20, 30], 'description' => 'Length. Default 5. Kling: 5, 10 or 15. Budget model: 5 or 10. Seedance (talking scenes, with sound and speech): 5, 10, 15, 20 or 30.'],
         'shape' => ['type' => 'string', 'enum' => $shapes], 'style' => ['type' => 'string', 'enum' => $styles],
         'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'],
-        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Optional: names of the person\'s saved characters (see my_characters) to keep them looking exactly the same. Pictures with characters use GPT Image 2; videos add 10 credits for the opening picture.'],
+        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Optional: names of the person\'s saved characters (see my_characters) to keep them looking exactly the same. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
         'max_credits' => $agree]]],
     ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots). Pass their names in `characters` on create_image or create_video so they look the same every time.",
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
@@ -338,7 +338,8 @@ case 'tools/call':
     if ($photo !== '' && (!preg_match('#^https://#i', $photo) || strlen($photo) > 2000 || ST_TOOLS[$tool]['photo'] === 'no')) $text('photo_url must be a public https link to a picture.', true);
     if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') $text('Please give photo_url, the photo to change.', true);
     $max = (int)($args['max_credits'] ?? 0);
-    if ($chars && $photo === '' && $tool === 'video') { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
+    if ($chars && $photo === '' && $tool === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
+    if (st_at_cost($u)) $price = max(1, $cost);
     if ($max < $price) $text("This costs $price credits ({$m['name']}" . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
     if (mcp_spent_today($u, $client) + $price > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
     if ((int)$u['credits'] < $price) $text("This needs $price credits and the person has " . number_format((int)$u['credits']) . '. Top up at ' . ST_SITE . '/#pricing', true, ['price' => $price, 'credits' => (int)$u['credits']]);

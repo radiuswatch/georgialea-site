@@ -315,7 +315,7 @@ function st_queue_url(string $model, string $id): string {
 function st_submit(array $j): array {
   if ($j['demo']) { $j['status'] = 'running'; $j['ready_at'] = time() + ($j['kind'] === 'video' ? 8 : 4); return $j; }
   $m = st_model($j['tool'], $j['model']);
-  if ($j['kind'] === 'video' && !empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame'])) {
+  if ($j['kind'] === 'video' && !empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame']) && empty($m['noframe'])) {
     // Step 1 of 2: the opening picture with the characters in it (step 2, the video, starts in st_advance).
     $j['frame_model'] = $m['frame'] ?? '';
     $r = st_fal('POST', st_queue_url($j['frame_model'] === 'gpt' ? ST_FRAME_GPT : ST_FRAME_FAL, $j['id']), st_frame_input($j));

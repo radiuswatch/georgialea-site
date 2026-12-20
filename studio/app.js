@@ -180,7 +180,7 @@ const sbTier = t => t <= 5 ? 5 : t <= 10 ? 10 : 15;
 const cPrice = m => {
   if (!m.secs) return m.price;
   const k = isKling(m), base = k && cs.sb ? (m.secs[sbTier(sbTotal() || 10)] ?? m.secs[15]) : m.secs[cSecs(m)];
-  return base + (m.chars && cs.chars.size && !cs.start ? 10 : 0);   // + the opening picture with the characters
+  return base + (m.chars && !m.noframe && cs.chars.size && !cs.start ? (S.catalog.frame ?? 10) : 0);   // + the opening picture with the characters
 };
 /* "Is this too much for one clip?": counts the separate actions in a video idea. About one action per 5 seconds looks natural. */
 const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|stands|stood|enter|enters|entering|leave|leaves|leaving|come|comes|coming|came|go|goes|going|went|greet|greets|greeting|take|takes|taking|took|order|orders|ordering|talk|talks|talking|chat|chats|chatting|turn|turns|turning|open|opens|opening|close|closes|pick|picks|picking|hand|hands|hug|hugs|hugging|wave|waves|waving|dance|dances|dancing|jump|jumps|jumping|eat|eats|eating|drink|drinks|drinking|pour|pours|pouring|laugh|laughs|laughing|kiss|kisses|throw|throws|catch|catches|drive|drives|driving|climb|climbs|fly|flies|flying|fall|falls|serve|serves|serving|bring|brings|brought|give|gives|gave|hold|holds|look|looks|cook|cooks|write|writes|read|reads|play|plays|playing|continue|continues|arrive|arrives)\b/gi;
@@ -220,7 +220,7 @@ function crender() {
     for (const id of [...cs.chars]) if (!(S.chars || []).some(c => c.id === id)) cs.chars.delete(id);
     $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
       + `<button type="button" class="chip" id="charAdd">+ Add a character from a photo</button>`
-      + (vid && cs.chars.size && !cs.start ? `<p class="soft" style="flex-basis:100%;margin:4px 0 0">We'll first make the opening picture with your characters in it (+10 credits), then bring it to life.</p>` : '');
+      + (vid && cs.chars.size && !cs.start ? `<p class="soft" style="flex-basis:100%;margin:4px 0 0">${m.noframe ? 'Your characters go straight into the scene. Write what each one says in quotes to hear them talk.' : `We'll first make the opening picture with your characters in it (+${S.catalog.frame ?? 10} credits), then bring it to life.`}</p>` : '');
   }
   $('lenBox').hidden = !vid || !m.secs || cs.sb;
   if (m.secs) $('cLens').innerHTML = Object.entries(m.secs).map(([k, p]) => `<button type="button" class="chip" data-len="${k}" aria-pressed="${+k === cSecs(m)}">${k} seconds · ${money(p)}</button>`).join('');

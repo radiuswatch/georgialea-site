@@ -46,6 +46,12 @@ const ST_TOOLS = [
                     'price' => 90, 'cost' => 42, 'in' => 'kling3', 'secs' => [5 => [90, 42], 10 => [170, 84], 15 => [250, 126]], 'chars' => true],
     'kling3pro' => ['name' => 'Kling 3 Pro', 'fal' => 'fal-ai/kling-video/v3/pro/text-to-video', 'fal_photo' => 'fal-ai/kling-video/v3/pro/image-to-video',
                     'price' => 120, 'cost' => 56, 'in' => 'kling3', 'secs' => [5 => [120, 56], 10 => [225, 112], 15 => [340, 168]], 'chars' => true],
+    /* Seedance 2.5 with references: characters go straight in as pictures (no opening picture needed), with sound and
+       lip-synced speech. 720p costs 47.3¢/s (Flash 30.2¢/s); prices are about 1.5x cost (Joseph, 2026-12-20). */
+    'seed25'    => ['name' => 'Seedance 2.5 (talking scenes)', 'fal' => 'bytedance/seedance-2.5/reference-to-video', 'price' => 360, 'cost' => 237, 'in' => 'seedref',
+                    'secs' => [5 => [360, 237], 10 => [710, 473], 15 => [1070, 710], 20 => [1420, 946], 30 => [2130, 1419]], 'chars' => true, 'noframe' => true],
+    'seed25f'   => ['name' => 'Seedance 2.5 Flash (talking scenes)', 'fal' => 'bytedance/seedance-2.5/flash/reference-to-video', 'price' => 230, 'cost' => 151, 'in' => 'seedref',
+                    'secs' => [5 => [230, 151], 10 => [455, 302], 15 => [680, 454], 20 => [910, 605], 30 => [1360, 907]], 'chars' => true, 'noframe' => true],
     /* Grok Imagine 720p (7¢/s): the Emma & Bailey movie look. Characters go in through the opening picture (GPT Image 2). */
     'grok'      => ['name' => 'Grok Imagine', 'fal' => 'xai/grok-imagine-video/text-to-video', 'fal_photo' => 'xai/grok-imagine-video/image-to-video',
                     'price' => 70, 'cost' => 35, 'in' => 'grok', 'secs' => [5 => [70, 35], 10 => [140, 70], 15 => [210, 105]], 'chars' => true, 'frame' => 'gpt'],
@@ -109,6 +115,8 @@ function st_model_input(array &$m, array $j): array {
   if (!empty($j['shots'])) $secs = (string)array_sum(array_column($j['shots'], 's'));
   $chars = $photo !== '' && $m['in'] === 'kling3' ? ($j['chars'] ?? []) : [];
   if ($m['in'] === 'gptimg' && !empty($j['chars'])) { $m['fal'] = $m['fal_chars']; $prompt = st_char_pics($prompt, $j['chars']); }
+  $refs = [];
+  if ($m['in'] === 'seedref') [$prompt, $refs] = st_seed_refs($prompt, $photo, $j['chars'] ?? []);
   if (in_array($m['in'], ['kling3', 'seedance', 'grok'], true)) $prompt = st_char_refs($prompt, $chars) . ', ' . ST_VIDEO_PACE;
   $styl = ST_STYLES[$j['style']] ?? '';
   return match ($m['in']) {
@@ -127,6 +135,8 @@ function st_model_input(array &$m, array $j): array {
       + ['duration' => $secs, 'generate_audio' => false, 'negative_prompt' => ST_VIDEO_AVOID]
       + ($photo !== '' ? ['start_image_url' => $photo] : ['aspect_ratio' => $ratio])
       + ($chars ? ['elements' => array_map(fn($c) => ['frontal_image_url' => $c['url'], 'reference_image_urls' => [$c['url']]], $chars)] : []),
+    'seedref' => ['prompt' => rtrim($prompt, '., ') . '. ' . ucfirst(ST_VIDEO_PACE) . '.', 'duration' => $secs, 'resolution' => '720p', 'aspect_ratio' => $ratio, 'generate_audio' => true]
+      + ($refs ? ['image_urls' => $refs] : []),
     'merge' => ['video_urls' => array_values($j['urls'] ?? [])],
   };
 }
@@ -141,6 +151,21 @@ function st_char_refs(string $text, array $chars): string {
   }
   return $missing ? $text . ' (with ' . implode(' and ', $missing) . ')' : $text;
 }
+/** Seedance references: the starting picture is @Image1, then each character; names in the words become their @ImageN. */
+function st_seed_refs(string $prompt, string $photo, array $chars): array {
+  $refs = $photo !== '' ? [$photo] : [];
+  if ($photo !== '') $prompt = "Starting scene: @Image1. $prompt";
+  $missing = [];
+  foreach (array_values($chars) as $c) {
+    $refs[] = $c['url']; $tag = '@Image' . count($refs); $n = 0;
+    if ($c['name'] !== '') $prompt = preg_replace('/\b' . preg_quote($c['name'], '/') . '\b/iu', $tag, $prompt, -1, $n);
+    if (!$n) $missing[] = $tag;
+  }
+  if ($chars) $prompt .= ($missing ? ' (with ' . implode(' and ', $missing) . ')' : '') . '. Keep each character\'s face, hair, body, fur and clothing exactly as in their picture.';
+  return [$prompt, $refs];
+}
+/** People charged at cost (the owner's own account): they pay only what the AI service charges. */
+function st_at_cost(?array $u): bool { return !empty($u['at_cost']); }
 /** For a picture with characters: says which reference picture is which person. */
 function st_char_pics(string $prompt, array $chars): string {
   $who = implode('; ', array_map(fn($c, $i) => 'picture ' . ($i + 1) . ' shows ' . ($c['name'] !== '' ? $c['name'] : 'a character'), $chars, array_keys($chars)));
@@ -164,12 +189,12 @@ function st_demo_sample(array $j): string {
     'illus' => 'illustration.jpg', 'product' => 'product-blue.jpg'][$j['style']] ?? 'interior.jpg';
 }
 /** The price list the page shows. */
-function st_catalog(): array {
+function st_catalog(bool $atCost = false): array {
   $tools = [];
   foreach (ST_TOOLS as $t => $d) {
     if (!empty($d['hidden'])) continue;
-    $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $m['price']]
-      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true]), array_keys($d['models']), $d['models'])];
+    $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $atCost ? max(1, (int)$m['cost']) : $m['price']]
+      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true]) + (empty($m['noframe']) ? [] : ['noframe' => true]), array_keys($d['models']), $d['models'])];
   }
-  return ['tools' => $tools, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
+  return ['tools' => $tools, 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }
