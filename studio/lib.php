@@ -14,7 +14,9 @@ declare(strict_types=1);
 
 define('ST_HOME', getenv('STUDIO_HOME') ?: dirname(__DIR__, 3));
 define('ST_DATA', ST_HOME . '/studio-data');
-define('ST_SITE', getenv('STUDIO_SITE') ?: 'https://appplanetusa.com/studio');
+// Two addresses serve this same folder: sparkstudiosai.com (its own domain) and appplanetusa.com/studio (the first test home).
+define('ST_OWN_DOMAIN', (bool)preg_match('/^(www\.)?sparkstudiosai\.com$/i', $_SERVER['HTTP_HOST'] ?? ''));
+define('ST_SITE', getenv('STUDIO_SITE') ?: (ST_OWN_DOMAIN ? 'https://sparkstudiosai.com' : 'https://appplanetusa.com/studio'));
 define('ST_FROM', 'studio@appplanetusa.com');
 define('ST_BRAND', 'Spark Studios');
 require __DIR__ . '/models.php';
@@ -144,7 +146,7 @@ function st_session_start(): void {
   if (session_status() === PHP_SESSION_ACTIVE) return;
   session_save_path(st_dir('sessions'));
   session_name('spark');
-  session_set_cookie_params(['lifetime' => 60 * 86400, 'path' => '/studio', 'secure' => !empty($_SERVER['HTTPS']) || getenv('STUDIO_HOME') === false, 'httponly' => true, 'samesite' => 'Lax']);
+  session_set_cookie_params(['lifetime' => 60 * 86400, 'path' => ST_OWN_DOMAIN ? '/' : '/studio', 'secure' => !empty($_SERVER['HTTPS']) || getenv('STUDIO_HOME') === false, 'httponly' => true, 'samesite' => 'Lax']);
   ini_set('session.gc_maxlifetime', (string)(60 * 86400));
   @session_start();
 }
