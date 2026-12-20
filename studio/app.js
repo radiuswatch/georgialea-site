@@ -84,10 +84,11 @@ function openApps() {
       const off = e.target.closest('[data-off]');
       if (off) { off.disabled = true; const r = await api('app_off', {id: off.dataset.off}); if (r.ok) { toast('Disconnected.'); await load(); openApps(); } else toast(r.error || 'Please try again.', 1); }
       if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText(S.mcp).then(() => toast('Copied.')); }
-      if (e.target.closest('[data-close]') || e.target === d) d.close();
+      if (e.target.closest('[data-close]') || e.target === d) { d.querySelector('video')?.pause(); d.close(); }
     }); }
   const apps = S.apps || [];
   d.innerHTML = `<h2>Use Spark Studios in Claude or ChatGPT</h2>
+<video class="howvid" src="img/connect-mcp.mp4" poster="img/connect-mcp-poster.jpg" controls playsinline preload="none"></video>
 <p>Make pictures and videos just by asking your AI assistant. It uses your Spark Studios credits and always tells you the price first.</p>
 <p><b>Your connector address</b></p><div class="cpy"><code>${esc(S.mcp || '')}</code><button type="button" class="btn" data-copy>Copy</button></div>
 <ol><li><b>Claude:</b> Settings → Connectors → Add custom connector. Name it Spark Studios and paste the address.</li>
@@ -188,7 +189,8 @@ function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]
 function crender() {
   const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], soon = !tool;
   $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
-    + (t[0] === 'edit' ? `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>` : '')).join('');
+    + (t[0] === 'edit' ? `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>` : '')).join('')
+    + '<button type="button" id="mcpTab" class="mcptab">Connect MCP</button>';
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   $('cForm').hidden = soon; $('cSoon').hidden = !soon;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
@@ -486,7 +488,7 @@ document.addEventListener('click', e => {
     case 'siBack': $('siStep1').hidden = false; $('siStep2').hidden = true; break;
     case 'siClose': $('signin').close(); break;
     case 'signin1': case 'signin2': openSignIn(); break;
-    case 'aiApps': openApps(); break;
+    case 'aiApps': case 'mcpTab': openApps(); break;
     case 'signout': api('logout', {}).then(() => { location.hash = '#top'; load(); }); break;
   }
 });
