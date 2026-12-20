@@ -38,8 +38,12 @@ function toast(text, bad) {
 /* ---------- sign-in ---------- */
 let afterSignIn = null, human = {};
 function needHuman(where) {
-  if (!S.human || !window.turnstile || human[where] !== undefined) return;
-  human[where] = window.turnstile.render('#' + where, {sitekey: S.human, callback: t => human[where + 'Tok'] = t});
+  if (!S.human || !window.turnstile) return;
+  // Already on the page: start over if the pass is old, so the first tap always carries a fresh one.
+  if (human[where] !== undefined) { if (!human[where + 'Tok'] || Date.now() - (human[where + 'At'] || 0) > 240000) { human[where + 'Tok'] = ''; window.turnstile.reset(human[where]); } return; }
+  // A pass lasts 5 minutes; when it runs out, clear it and let Cloudflare make a new one by itself.
+  human[where] = window.turnstile.render('#' + where, {sitekey: S.human, callback: t => { human[where + 'Tok'] = t; human[where + 'At'] = Date.now(); },
+    'expired-callback': () => { human[where + 'Tok'] = ''; }, 'refresh-expired': 'auto'});
 }
 function openSignIn(then) {
   afterSignIn = then || null;
@@ -50,6 +54,7 @@ function openSignIn(then) {
 async function sendCode() {
   const email = $('siEmail').value.trim();
   $('siSend').disabled = true;
+  if (S.human && human.siHumanTok && Date.now() - (human.siHumanAt || 0) > 240000) { human.siHumanTok = ''; if (window.turnstile && human.siHuman !== undefined) window.turnstile.reset(human.siHuman); }
   if (S.human && !human.siHumanTok) { $('siErr').textContent = 'One moment: the "I am human" check is still running. Tap again when it shows Success.'; $('siSend').disabled = false; return; }
   const r = await api('send_code', {email, human: human.siHumanTok || ''});
   $('siSend').disabled = false;

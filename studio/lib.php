@@ -244,8 +244,10 @@ function st_human_ok(string $token): bool {
   $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
   curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_POST => true,
     CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token, 'remoteip' => st_ip()])]);
-  $j = json_decode((string)curl_exec($ch), true);
+  $raw = curl_exec($ch); $err = curl_error($ch);
   curl_close($ch);
+  $j = json_decode((string)$raw, true);
+  if (empty($j['success'])) st_log('human check failed', ['codes' => $j['error-codes'] ?? [], 'net' => $err, 'host' => $j['hostname'] ?? '']);
   return !empty($j['success']);
 }
 
