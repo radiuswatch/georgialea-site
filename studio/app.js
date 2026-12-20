@@ -138,7 +138,9 @@ const MOVIE = 'https://doglovers.space/movie/';
 let cs = {mode: 'simple', tool: 'image', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false,
   sb: false, shots: [{p: '', s: 5}, {p: '', s: 5}, {p: '', s: 5}], chars: new Set()};
 /* The model this creation will use, its lengths, and its price for the chosen length. */
-const cModelNow = tool => cs.mode === 'pro' ? (tool.models.find(x => x.id === cs.model) || tool.models[0]) : tool.models[0];
+// Simple mode: the first model, or with characters picked, the first model that can use them.
+const cModelNow = tool => cs.mode === 'pro' ? (tool.models.find(x => x.id === cs.model) || tool.models[0])
+  : (cs.chars.size && !tool.models[0].chars && tool.models.find(x => x.chars)) || tool.models[0];
 const cSecs = m => !m.secs ? 0 : m.secs[cs.secs] !== undefined ? cs.secs : +Object.keys(m.secs)[0];
 const isKling = m => /^kling3/.test(m.id);
 const sbTotal = () => cs.shots.filter(x => x.p.trim()).reduce((a, x) => a + x.s, 0);
@@ -176,7 +178,7 @@ function crender() {
   for (const b of document.querySelectorAll('[data-sb]')) b.setAttribute('aria-pressed', (b.dataset.sb === '1') === cs.sb);
   $('cIdea').hidden = cs.sb; $('cLabel').hidden = cs.sb; $('sbShots').hidden = !cs.sb;
   if (cs.sb) renderShots();
-  const ch = !!m.chars && (vid || cs.tool === 'image');
+  const ch = (cs.mode === 'simple' ? tool.models.some(x => x.chars) : !!m.chars) && (vid || cs.tool === 'image');
   $('charBox').hidden = !ch || !S.signedIn;
   if (ch && S.signedIn) {
     for (const id of [...cs.chars]) if (!(S.chars || []).some(c => c.id === id)) cs.chars.delete(id);
@@ -200,7 +202,7 @@ function crender() {
   $('mSimple').setAttribute('aria-pressed', cs.mode === 'simple'); $('mPro').setAttribute('aria-pressed', cs.mode === 'pro');
   $('proBox').hidden = cs.mode !== 'pro'; $('simpleBox').hidden = cs.mode === 'pro';
   $('cModel').innerHTML = tool.models.map(x => `<option value="${x.id}" ${x.id === cs.model ? 'selected' : ''}>${esc(x.name)} · ${x.secs ? 'from ' : ''}${money(x.secs ? Math.min(...Object.values(x.secs)) : x.price)}</option>`).join('');
-  $('simpleBox').innerHTML = `We'll use <b>${esc(tool.models[0].name)}</b>, a great pick for this. Want to choose yourself? Switch to Pro at the top.`;
+  $('simpleBox').innerHTML = `We'll use <b>${esc(m.name)}</b>, a great pick for this. Want to choose yourself? Switch to Pro at the top.`;
   $('cGo').textContent = cs.busy ? 'Starting…' : S.signedIn ? `Create · ${money(cPrice(m))}` : 'Sign in to create';
   $('cGo').disabled = cs.busy;
   renderMine();
@@ -314,14 +316,26 @@ function pickOne(btn) {
   btn.closest('figure').classList.toggle('picked', on);
   pickLabels();
 }
+/* Characters named in the idea are picked by themselves (up to 3), so "Emma and Bailey at the beach" uses the saved Emma and Bailey. */
+function autoChars() {
+  const text = cs.sb ? cs.shots.map(x => x.p).join(' ') : $('cIdea').value;
+  let changed = false;
+  for (const c of S.chars || []) {
+    if (cs.chars.size >= 3 || cs.chars.has(c.id) || !c.name) continue;
+    if (new RegExp('\\b' + c.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text)) { cs.chars.add(c.id); changed = true; }
+  }
+  return changed;
+}
 async function saveChar(jobId, file) {
   const name = (prompt('Name this character (for example: Mia, Grandpa, Woman in red):') || '').trim();
   if (!name) return;
   const f = form({name}); if (jobId) f.append('job', jobId); else f.append('photo', file);
   const r = await api('char_add', f, true);
   if (!r.ok) return toast(r.error, 1);
-  S.chars = r.chars; crender();
-  toast(`${name} is saved. Pick them under Characters when you make a video.`);
+  S.chars = r.chars;
+  const added = r.chars.find(c => c.name === name); if (added && cs.chars.size < 3) cs.chars.add(added.id);
+  crender();
+  toast(`${name} is saved. Write "${name}" in your idea and they'll be in it.`);
 }
 async function delChar(id) {
   const c = (S.chars || []).find(x => x.id === id);
@@ -345,6 +359,7 @@ async function cCreate() {
   const tool = S.catalog.tools[cs.tool], file = cs.tool === 'video' && cs.start ? cs.start.blob : $('cFile').files[0];
   if (tool.photo === 'required' && !file) return toast('Please add the photo you want to change.', 1);
   const m = cModelNow(tool), secs = cSecs(m);
+  if (m.chars && autoChars()) { crender(); toast('Your characters named in the idea are added. Check the price, then tap Create.'); return; }
   const sb = cs.tool === 'video' && isKling(m) && cs.sb, shots = sb ? cs.shots.filter(x => x.p.trim()) : [];
   if (sb) {
     if (shots.length < 2) return toast('Describe at least 2 shots for a storyboard.', 1);
@@ -359,7 +374,7 @@ async function cCreate() {
   }
   $('cWarn').hidden = true; cs.okWarn = false;
   cs.busy = true; crender();
-  const f = form({tool: cs.tool, model: cs.mode === 'pro' ? cs.model : '', prompt: sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value, style: cs.style, shape: cs.shape, secs,
+  const f = form({tool: cs.tool, model: m.id, prompt: sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value, style: cs.style, shape: cs.shape, secs,
     after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: m.chars ? [...cs.chars].join(',') : ''});
   if (file && tool.photo !== 'no') f.append('photo', file, 'start.jpg');
   const r = await api('create', f, true);
@@ -444,12 +459,13 @@ document.addEventListener('click', e => {
 });
 $('cModel').addEventListener('change', e => { cs.model = e.target.value; crender(); });
 $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
-$('cIdea').addEventListener('input', () => { $('cWarn').hidden = true; });
+const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
+$('cIdea').addEventListener('input', () => { $('cWarn').hidden = true; charsLive(); });
 $('charFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveChar('', f); });
 $('sbShots').addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.shot !== undefined) cs.shots[+t.dataset.shot].p = t.value;
-  $('cWarn').hidden = true; renderShots(); crenderPrice();
+  $('cWarn').hidden = true; renderShots(); crenderPrice(); charsLive();
 });
 $('sbShots').addEventListener('change', e => { const t = e.target; if (t.dataset.shots !== undefined) { cs.shots[+t.dataset.shots].s = +t.value; renderShots(); crenderPrice(); } });
 function crenderPrice() { const tool = S.catalog.tools[cs.tool]; if (tool && !cs.busy && S.signedIn) $('cGo').textContent = `Create · ${money(cPrice(cModelNow(tool)))}`; }
