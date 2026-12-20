@@ -1,5 +1,5 @@
 <?php
-/* Spark Studio: shared code for the working studio (appplanetusa.com/studio/, test home while it is built).
+/* Spark Studios: shared code for the working studio (appplanetusa.com/studio/, test home while it is built).
  *
  * Private data lives OUTSIDE public_html, in STUDIO_HOME/studio-data/ (server: /home1/thrypjmy/studio-data/):
  *   config.json   keys and settings, entered by the owner on the admin Settings page (never in this repo)
@@ -16,7 +16,7 @@ define('ST_HOME', getenv('STUDIO_HOME') ?: dirname(__DIR__, 3));
 define('ST_DATA', ST_HOME . '/studio-data');
 define('ST_SITE', getenv('STUDIO_SITE') ?: 'https://appplanetusa.com/studio');
 define('ST_FROM', 'studio@appplanetusa.com');
-define('ST_BRAND', 'Spark Studio');
+define('ST_BRAND', 'Spark Studios');
 require __DIR__ . '/models.php';
 
 /* ---------- files ---------- */
@@ -125,11 +125,11 @@ function st_send_code(string $email): bool {
   $code = (string)random_int(100000, 999999);
   st_write(st_dir('codes') . '/' . hash('sha256', $email) . '.json',
     ['hash' => password_hash($code, PASSWORD_DEFAULT), 'until' => time() + 900, 'tries' => 0]);
-  $t = "Your Spark Studio sign-in code is $code\n\nIt works for 15 minutes. If you didn't ask for it, you can ignore this email.";
-  $h = '<div style="font-family:Arial,sans-serif;font-size:16px;color:#0F172A"><p>Your Spark Studio sign-in code is</p>'
+  $t = "Your Spark Studios sign-in code is $code\n\nIt works for 15 minutes. If you didn't ask for it, you can ignore this email.";
+  $h = '<div style="font-family:Arial,sans-serif;font-size:16px;color:#0F172A"><p>Your Spark Studios sign-in code is</p>'
      . '<p style="font-size:32px;font-weight:700;letter-spacing:6px">' . $code . '</p><p style="color:#64748B">It works for 15 minutes. '
      . 'If you didn\'t ask for it, you can ignore this email.</p></div>';
-  return st_mail($email, "$code is your Spark Studio code", $t, $h);
+  return st_mail($email, "$code is your Spark Studios code", $t, $h);
 }
 /** True if $code is right for $email (5 tries, then the code is spent). */
 function st_check_code(string $email, string $code): bool {

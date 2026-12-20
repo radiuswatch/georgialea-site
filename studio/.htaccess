@@ -1,4 +1,4 @@
-# Spark Studio: only the page, the API and the media links are public. Not in search results while it is tested.
+# Spark Studios: only the page, the API and the media links are public. Not in search results while it is tested.
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>

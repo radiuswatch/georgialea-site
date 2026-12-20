@@ -1,4 +1,4 @@
-/* Spark Studio page: sign-in, balance, top-ups, the free try and the Create screen, all talking to api.php. */
+/* Spark Studios page: sign-in, balance, top-ups, the free try and the Create screen, all talking to api.php. */
 (() => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

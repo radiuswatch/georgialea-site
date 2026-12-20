@@ -1,5 +1,5 @@
 <?php
-/* Spark Studio admin: appplanetusa.com/studio/admin/
+/* Spark Studios admin: appplanetusa.com/studio/admin/
  * Sign in with a 6-digit code sent to an owner email (config.json → admin_emails, kept on the server only).
  * Settings: the Stripe, fal.ai and Turnstile keys are pasted here by the owner and saved to the private config.
  * They are never shown again, only their last 4 characters. */
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $keyshow = fn($k) => $cfg[$k] === '' ? '<span class="no">not saved</span>' : '<span class="yes">saved, ends in ' . $h(substr($cfg[$k], -4)) . '</span>';
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Spark Studio admin</title>
+<title>Spark Studios admin</title>
 <style>
 :root{--ink:#0F172A;--mut:#64748B;--line:#E2E8F0;--acc:#2563EB;--soft:#F8FAFC;--bg:#fff}
 body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--soft)}
@@ -77,7 +77,7 @@ button.sec{background:var(--line);color:var(--ink)}.msg{background:#DCFCE7;paddi
 .tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line)}.b-done{background:#DCFCE7}.b-failed{background:#FEE2E2}.b-running{background:#DBEAFE}
 </style></head><body><main>
-<h1>Spark Studio admin</h1>
+<h1>Spark Studios admin</h1>
 <?php if ($msg) echo '<p class="msg">' . $h($msg) . '</p>'; if ($err) echo '<p class="err">' . $h($err) . '</p>'; ?>
 <?php if (!st_is_admin()): ?>
 <div class="card">

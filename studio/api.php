@@ -1,5 +1,5 @@
 <?php
-/* Spark Studio API. Every call: api.php?a=<action>. POSTs only from this site.
+/* Spark Studios API. Every call: api.php?a=<action>. POSTs only from this site.
  *   me (GET)         who is signed in, balance, creations, price list, free try left
  *   send_code        {email, human}     email a 6-digit sign-in code
  *   verify           {email, code}      sign in
@@ -90,7 +90,7 @@ case 'checkout':
   $p = ['mode' => 'payment', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',
     'customer_email' => $u['email'], 'client_reference_id' => $u['id'], 'metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'],
     'line_items' => [[ 'quantity' => 1] + ($mode === 'live' ? ['price' => $pack['price']]
-      : ['price_data' => ['currency' => 'usd', 'unit_amount' => $pack['cents'], 'product_data' => ['name' => 'Spark Studio ' . $pack['label'] . ' top-up (' . number_format($pack['credits']) . ' credits)', 'tax_code' => ST_TAX_CODE]]])]];
+      : ['price_data' => ['currency' => 'usd', 'unit_amount' => $pack['cents'], 'product_data' => ['name' => 'Spark Studios ' . $pack['label'] . ' top-up (' . number_format($pack['credits']) . ' credits)', 'tax_code' => ST_TAX_CODE]]])]];
   $s = st_stripe('POST', '/v1/checkout/sessions', $p);
   if (empty($s['url'])) { st_log('checkout failed', ['error' => $s['error']['message'] ?? '?']); st_json(['ok' => false, 'error' => 'We could not open the payment page. Please try again.'], 502); }
   st_locked('credits', function () use ($u, $s) {

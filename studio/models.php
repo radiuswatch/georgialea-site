@@ -1,5 +1,5 @@
 <?php
-/* Spark Studio price list and AI models. 1 credit = 1 cent.
+/* Spark Studios price list and AI models. 1 credit = 1 cent.
  * 'price' = what the customer pays in credits; 'cost' = our estimated wholesale cost in cents (fal.ai list price),
  * used for the daily safety limit and the admin profit view. Check real costs on fal.ai's usage page and adjust here.
  * Model ids are fal.ai endpoint names (https://fal.ai/models). If one is renamed, jobs fail and are refunded,

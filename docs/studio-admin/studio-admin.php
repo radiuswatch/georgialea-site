@@ -1,6 +1,6 @@
 <?php
 // Admin → Studio (Joseph 2026-12-20: "I need to see this in my app planet admin area").
-// Read-only view of Spark Studio (appplanetusa.com/studio/): status, money in, AI cost, accounts, creations and credit history.
+// Read-only view of Spark Studios (appplanetusa.com/studio/): status, money in, AI cost, accounts, creations and credit history.
 // Data is read from the studio's private folder; nothing here writes to it. Keys, limits and giving credits stay on the
 // studio's own admin page (button at the top), which keeps the keys in one place.
 const SSA_DATA = '/home1/thrypjmy/studio-data';
