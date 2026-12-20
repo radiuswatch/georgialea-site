@@ -12,3 +12,19 @@
 - Tool card and Create screen "Book author" with Kind of book: Cover $3, Coloring book (20 pages) $6, Kids' picture book $9.50, Novel $29.50 (half of the top of the first suggested ranges).
 - Writing runs on the Claude API behind the scenes; customers never see the provider name, but the terms say books are made with AI.
 - Talking avatars card now spans the full width so the tools grid has no gap.
+
+## Stripe products (live, created 2026-12-20 by docs/spark-studio/stripe-products.sh)
+All have metadata site=spark-studio, kind=topup|book, credits=<n>. One-time USD prices.
+
+| Product | Price | Product id | Price id |
+|---|---|---|---|
+| $10 top-up, 1,000 credits | $10.00 | prod_VqMdUJ5bOkLYti | price_1UofuCDdMQizXorWOdlDQqZC |
+| $25 top-up, 2,625 credits | $25.00 | prod_VqMdE53wVnyaDe | price_1UofuDDdMQizXorWNRu3Z3yV |
+| $50 top-up, 5,500 credits | $50.00 | prod_VqMdJoLdqe5kxW | price_1UofuDDdMQizXorWl7IJRvth |
+| $100 top-up, 11,500 credits | $100.00 | prod_VqMdBeLirOY4HC | price_1UofuDDdMQizXorWi6Vwh8th |
+| Book: Cover only | $3.00 | prod_VqMdcknhwtmUay | price_1UofuEDdMQizXorWtBUMnVe6 |
+| Book: Coloring book (20 pages) | $6.00 | prod_VqMdvbKT632LQt | price_1UofuEDdMQizXorW9jEz9IMY |
+| Book: Kids' picture book | $9.50 | prod_VqMdcgcwbJ0VoZ | price_1UofuEDdMQizXorWS7FsH9Oo |
+| Book: Novel | $29.50 | prod_VqMdV4QTvzUtEc | price_1UofuEDdMQizXorWsBbfkEu9 |
+
+Book products are for buying a single book directly; inside the studio, books are paid from the credit balance.
