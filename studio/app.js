@@ -183,11 +183,7 @@ function renderMine() {
   if (!can.length) picking = false;
   $('pickTog').hidden = !can.length; $('pickTog').textContent = picking ? 'Cancel' : 'Select';
   $('pickBar').hidden = !picking;
-  if (picking) {
-    $('pickAll').textContent = picked.size === can.length ? 'Unselect all' : `Select all (${can.length})`;
-    $('pickDel').textContent = `Delete (${picked.size})`; $('pickDel').disabled = !picked.size;
-    $('pickArch').textContent = `${showArch ? 'Unarchive' : 'Archive'} (${picked.size})`; $('pickArch').disabled = !picked.size;
-  }
+  pickLabels(can.length);
   $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
     ? `<div class="ph" style="--pic:${j.kind === 'video' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'running' ? `<div class="ph"><div class="busy">Making it with ${esc(j.model)}…</div></div>`
@@ -254,6 +250,21 @@ async function manage(id, how) {
   renderMine();
   toast(how === 'delete' ? 'Deleted.' : how === 'archive' ? 'Archived. Find it under "Archived".' : 'Back in your creations.');
 }
+/* The Select bar's labels. Ticking a box only changes that box and these labels, so the list never jumps. */
+function pickLabels(total) {
+  if (!picking) return;
+  if (total === undefined) total = S.jobs.filter(j => !!j.archived === showArch && j.status !== 'running').length;
+  $('pickAll').textContent = picked.size === total ? 'Unselect all' : `Select all (${total})`;
+  $('pickDel').textContent = `Delete (${picked.size})`; $('pickDel').disabled = !picked.size;
+  $('pickArch').textContent = `${showArch ? 'Unarchive' : 'Archive'} (${picked.size})`; $('pickArch').disabled = !picked.size;
+}
+function pickOne(btn) {
+  const id = btn.dataset.pick, on = !picked.has(id);
+  on ? picked.add(id) : picked.delete(id);
+  btn.setAttribute('aria-pressed', on); btn.textContent = on ? '✓' : '';
+  btn.closest('figure').classList.toggle('picked', on);
+  pickLabels();
+}
 async function manageMany(how) {
   const ids = [...picked]; if (!ids.length) return;
   if (how === 'delete' && !confirm(`Delete ${ids.length} creation${ids.length > 1 ? 's' : ''} for good? They cannot be brought back. Download anything you want to keep first.`)) return;
@@ -319,7 +330,7 @@ document.addEventListener('click', e => {
   else if (d.join) joinScene(d.join);
   else if (d.arch) manage(d.arch, S.jobs.find(x => x.id === d.arch)?.archived ? 'unarchive' : 'archive');
   else if (d.del) manage(d.del, 'delete');
-  else if (d.pick) { picked.has(d.pick) ? picked.delete(d.pick) : picked.add(d.pick); renderMine(); }
+  else if (d.pick) pickOne(t);
   else switch (t.id) {
     case 'go': case 'again': tryCreate(); break;
     case 'tovid': cs.tool = 'video'; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
@@ -333,10 +344,13 @@ document.addEventListener('click', e => {
     case 'cPhoto': $('cFile').click(); break;
     case 'cGo': cCreate(); break;
     case 'archTog': showArch = !showArch; picked.clear(); picking = false; renderMine(); break;
-    case 'pickTog': picking = !picking; picked.clear(); renderMine(); break;
-    case 'pickAll': { const can = S.jobs.filter(j => !!j.archived === showArch && j.status !== 'running');
-      if (picked.size === can.length) picked.clear(); else for (const j of can) picked.add(j.id); renderMine(); break; }
+    case 'pickTog': picking = !picking; picked.clear(); hdh(); renderMine(); break;
+    case 'pickAll': { const can = S.jobs.filter(j => !!j.archived === showArch && j.status !== 'running'), all = picked.size !== can.length;
+      picked.clear(); if (all) for (const j of can) picked.add(j.id);
+      for (const b of document.querySelectorAll('#mine [data-pick]')) { const on = picked.has(b.dataset.pick); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : ''; b.closest('figure').classList.toggle('picked', on); }
+      pickLabels(can.length); break; }
     case 'pickDel': manageMany('delete'); break;
+    case 'pickDone': picking = false; picked.clear(); renderMine(); break;
     case 'pickArch': manageMany(showArch ? 'unarchive' : 'archive'); break;
     case 'cWarnGo': cs.okWarn = true; cCreate(); break;
     case 'cWarnEdit': $('cWarn').hidden = true; $('cIdea').focus(); break;
@@ -393,5 +407,7 @@ const q = new URLSearchParams(location.search);
 if (q.get('paid') === '1') toast('Thank you! Your credits are in your account.');
 if (q.get('paid') === 'wait') { toast('Thank you! Your credits will show in a minute.'); setTimeout(load, 15000); }
 if (q.has('paid')) history.replaceState(null, '', location.pathname + location.hash);
+const hdh = () => document.documentElement.style.setProperty('--hdh', (document.querySelector('#create header')?.offsetHeight || 120) + 'px');
+addEventListener('resize', hdh); setTimeout(hdh, 300);
 route(); load();
 })();
