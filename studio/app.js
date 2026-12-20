@@ -50,9 +50,16 @@ function openSignIn(then) {
 async function sendCode() {
   const email = $('siEmail').value.trim();
   $('siSend').disabled = true;
+  if (S.human && !human.siHumanTok) { $('siErr').textContent = 'One moment: the "I am human" check is still running. Tap again when it shows Success.'; $('siSend').disabled = false; return; }
   const r = await api('send_code', {email, human: human.siHumanTok || ''});
   $('siSend').disabled = false;
-  if (!r.ok) { $('siErr').textContent = r.error; return; }
+  // The human check's pass works once: get a fresh one for the next tap.
+  human.siHumanTok = ''; if (window.turnstile && human.siHuman !== undefined) window.turnstile.reset(human.siHuman);
+  if (!r.ok) {
+    $('siErr').textContent = r.error;
+    if (r.have_code) { $('siStep1').hidden = true; $('siStep2').hidden = false; $('siTo').textContent = email; $('siCode').value = ''; $('siCode').focus(); $('siErr').textContent = r.error; }
+    return;
+  }
   $('siStep1').hidden = true; $('siStep2').hidden = false; $('siErr').textContent = ''; $('siTo').textContent = email; $('siCode').value = ''; $('siCode').focus();
 }
 async function verify() {
