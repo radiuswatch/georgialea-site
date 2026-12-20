@@ -65,7 +65,7 @@ textarea::placeholder{color:var(--mut);opacity:1;font-weight:500}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) textarea{color:#fff}:root:not([data-theme=light]) textarea::placeholder{color:#CBD5E1}}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .lbl{font-weight:700;font-size:15px;margin:18px 0 0}
-.pick{font-size:14px;color:var(--mut);margin:14px 0 0}
+.mpick{font-size:14px;color:var(--mut);margin:14px 0 0}
 .res{background:#0F172A;color:#E2E8F0;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;min-height:420px}
 .res .stage{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px;background:#1E293B;min-height:300px;overflow:hidden}
 .res .stage img,.res .stage video{max-height:460px;width:auto;margin:0 auto}
@@ -202,7 +202,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <div class="row"><button class="chip" id="surprise" type="button">Surprise me</button><button class="chip" id="help" type="button">Help me write it</button><button class="chip" type="button" id="photo" hidden>Add a photo</button></div>
 <p class="lbl">Style</p>
 <div class="row" id="styles"></div>
-<p class="pick">Best model picked for you: <b id="model"></b></p>
+<p class="mpick">Best model picked for you: <b id="model"></b></p>
 <button class="btn pri" id="go" type="button" style="width:100%;margin-top:14px"></button>
 <div id="tryHuman" hidden style="margin-top:12px"></div>
 <p class="note" id="demoNote" hidden>Test mode: results are sample pictures until the AI service is switched on.</p>
