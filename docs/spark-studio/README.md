@@ -66,3 +66,15 @@ Stripe tax category: every product has tax_code txcd_10000000 (general electroni
 - **Grok Imagine** (Pro, Make a video): 720p, 5/10/15 s = 70/140/210 credits (cost 7¢/s). With characters, the opening picture is made with GPT Image 2 first (+10).
 - Characters now work on Kling 3, Kling 3 Pro, Grok Imagine and GPT Image 2 (models marked `'chars' => true` in models.php).
 - Movie production stays on Higgsfield until the studio has been tested more.
+
+## To do (saved 2026-12-20, Joseph: "Save these for later task put it in the to do list")
+- **Spark Studios ad:** pick one of the 3 scripts in `ad-scripts.md` ("The Fine Print", "Day Eight", "The Magician") and make it
+  (about 50-80 Higgsfield credits, quote first). Then post as a Shop Now ad only with his OK.
+- **Own domain:** sparkstudiosai.com is set up in cPanel (addon, same folder) but public DNS still showed the parking page on
+  2026-12-20. When it points at 50.6.108.209, run AutoSSL, test https and sign-in there, then switch links and ads to it.
+- **MCP connector** so Claude/ChatGPT users can use studio credits: after more testing, when Joseph says go.
+- **Top-up buttons:** decide whether to say "plus tax" (Stripe adds about 6%; $10 became $10.60). Check why he paid twice on
+  2026-12-20 (both kept on purpose) and stop accidental double payments if the page allows it.
+- **Stripe key:** the studio uses a copy of ClipNow's restricted key; later make a "Spark Studios" key with only Checkout
+  Sessions: Write and paste it in both admin Settings pages.
+- Decided 2026-12-20: keep both $10 test top-ups (2,007 credits stay on his account). fal.ai topped up to $65.91.
