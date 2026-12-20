@@ -121,6 +121,8 @@ async function tryCreate() {
 /* ---------- Create screen ---------- */
 const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo or video','Sharpen to 4K and fix blur.'],['cutout','Remove background','Remove a background','Get a clean cut-out in one tap.'],['book','Book author','Write a book','Novels, picture books and coloring books, with the cover and a print-ready file.'],['templates','Templates','Start from a template','Pick one, add a photo, done.']];
 const shapes = [['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
+/* The Emma & Bailey personalized movie has its own site and order flow; this tab sends people there. */
+const MOVIE = 'https://doglovers.space/movie/';
 let cs = {mode: 'simple', tool: 'image', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false};
 /* The model this creation will use, its lengths, and its price for the chosen length. */
 const cModelNow = tool => cs.mode === 'pro' ? (tool.models.find(x => x.id === cs.model) || tool.models[0]) : tool.models[0];
@@ -132,7 +134,8 @@ function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) |
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
   const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], soon = !tool;
-  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`).join('');
+  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
+    + (t[0] === 'edit' ? `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>` : '')).join('');
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   $('cForm').hidden = soon; $('cSoon').hidden = !soon;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
