@@ -72,9 +72,26 @@ Stripe tax category: every product has tax_code txcd_10000000 (general electroni
   (about 50-80 Higgsfield credits, quote first). Then post as a Shop Now ad only with his OK.
 - **Own domain:** sparkstudiosai.com is set up in cPanel (addon, same folder) but public DNS still showed the parking page on
   2026-12-20. When it points at 50.6.108.209, run AutoSSL, test https and sign-in there, then switch links and ads to it.
-- **MCP connector** so Claude/ChatGPT users can use studio credits: after more testing, when Joseph says go.
+- **MCP connector:** built and live 2026-12-20 (see below). Next: Joseph connects it in Claude and ChatGPT and tries a picture;
+  then list it in Claude's and ChatGPT's directories once sparkstudiosai.com is live.
 - **Top-up buttons:** decide whether to say "plus tax" (Stripe adds about 6%; $10 became $10.60). Check why he paid twice on
   2026-12-20 (both kept on purpose) and stop accidental double payments if the page allows it.
 - **Stripe key:** the studio uses a copy of ClipNow's restricted key; later make a "Spark Studios" key with only Checkout
   Sessions: Write and paste it in both admin Settings pages.
 - Decided 2026-12-20: keep both $10 test top-ups (2,007 credits stay on his account). fal.ai topped up to $65.91.
+
+## AI app connector (MCP), live 2026-12-20
+People use Spark Studios from Claude, ChatGPT and other apps with "custom connectors", paying with their own credits.
+- Address: **https://appplanetusa.com/studio/mcp** (later https://sparkstudiosai.com/mcp). Shown on the studio page under
+  "Use in Claude or ChatGPT", with setup steps and the person's connected apps (Disconnect stops the app at once).
+- Code: `studio/mcp.php` (connector + sign-in). Sign-in is OAuth 2.1 with PKCE and app self-registration: the app opens
+  `/studio/oauth/authorize`, the person signs in with their email code and taps Allow.
+- Addresses have no ".php" (studio `.htaccess`), because the host's bot check blocks servers at .php addresses. App Planet's
+  root `.htaccess` sends `/.well-known/oauth-*` and `/.well-known/openid-configuration` to the studio (backup
+  ~/backups/appplanetusa-root-htaccess-20261220-mcp).
+- Tools: get_balance, list_prices, create_image, edit_photo, create_video, check_creation, my_creations, top_up.
+- Safety: each creation needs `max_credits` (the price the person agreed to), else it only returns the price; each app can spend
+  at most `mcp_daily_credits` a day (config.json, default 2,000); same refunds, rate limits and daily AI spend cap as the site.
+  Ledger lines say "via <app name>". Tokens are kept only as hashes in studio-data/oauth/ (7-day access, 180-day refresh).
+- Tested 2026-12-20 on a local copy end to end (register, sign-in redirect, Allow, wrong PKCE refused, token, tools, price
+  check, creation, refresh, disconnect) and live (all discovery addresses, 401 with sign-in pointer, register, token errors).

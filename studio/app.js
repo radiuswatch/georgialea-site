@@ -76,6 +76,37 @@ async function verify() {
   if (afterSignIn) { const f = afterSignIn; afterSignIn = null; f(); }
 }
 
+/* ---------- AI apps (the connector, mcp.php) ---------- */
+function openApps() {
+  let d = $('appsDlg');
+  if (!d) { d = document.createElement('dialog'); d.id = 'appsDlg'; d.className = 'appsdlg'; document.body.appendChild(d);
+    d.addEventListener('click', async e => {
+      const off = e.target.closest('[data-off]');
+      if (off) { off.disabled = true; const r = await api('app_off', {id: off.dataset.off}); if (r.ok) { toast('Disconnected.'); await load(); openApps(); } else toast(r.error || 'Please try again.', 1); }
+      if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText(S.mcp).then(() => toast('Copied.')); }
+      if (e.target.closest('[data-close]') || e.target === d) d.close();
+    }); }
+  const apps = S.apps || [];
+  d.innerHTML = `<h2>Use Spark Studios in Claude or ChatGPT</h2>
+<p>Make pictures and videos just by asking your AI assistant. It uses your Spark Studios credits and always tells you the price first.</p>
+<p><b>Your connector address</b></p><div class="cpy"><code>${esc(S.mcp || '')}</code><button type="button" class="btn" data-copy>Copy</button></div>
+<ol><li><b>Claude:</b> Settings → Connectors → Add custom connector. Name it Spark Studios and paste the address.</li>
+<li><b>ChatGPT:</b> Settings → Apps &amp; Connectors → Advanced → turn on Developer mode, then Create, and paste the address.</li>
+<li>Sign in with your email code and tap <b>Allow</b>. Then ask: "Make me a picture of a puppy in a teacup with Spark Studios."</li></ol>
+${S.signedIn ? `<p><b>Connected apps</b></p>${apps.length ? apps.map(a => `<div class="approw"><span>${esc(a.name)}<small> since ${esc((a.since || '').slice(0, 10))}</small></span><button type="button" class="btn" data-off="${esc(a.id)}">Disconnect</button></div>`).join('') : '<p class="mut">None yet.</p>'}` : ''}
+<p style="text-align:right;margin-top:16px"><button type="button" class="btn" data-close>Close</button></p>`;
+  if (!d.open) d.showModal();
+}
+let nextDone = false;
+function goNext() {   // came from "Connect" in an AI app: sign in, then back to the Allow page
+  const n = new URLSearchParams(location.search).get('next') || '';
+  if (nextDone || !n.startsWith('oauth/authorize?')) return;
+  nextDone = true;
+  if (S.signedIn) { location.href = n; return; }
+  toast('Sign in to connect your AI app.');
+  openSignIn(() => { location.href = n; });
+}
+
 /* ---------- top-ups ---------- */
 let opening = false;
 async function topUp(pack) {
@@ -161,7 +192,8 @@ function crender() {
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   $('cForm').hidden = soon; $('cSoon').hidden = !soon;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
-  $('cAcct').innerHTML = S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`;
+  $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`)
+    + ` <button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` (${S.apps.length} connected)` : ''}</button>`;
   if (soon) return renderMine();
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
   const m = cModelNow(tool), vid = cs.tool === 'video';
@@ -454,6 +486,7 @@ document.addEventListener('click', e => {
     case 'siBack': $('siStep1').hidden = false; $('siStep2').hidden = true; break;
     case 'siClose': $('signin').close(); break;
     case 'signin1': case 'signin2': openSignIn(); break;
+    case 'aiApps': openApps(); break;
     case 'signout': api('logout', {}).then(() => { location.hash = '#top'; load(); }); break;
   }
 });
@@ -506,6 +539,7 @@ async function load() {
   $('demoNote').hidden = !S.demo;
   renderTry(); crender();
   for (const j of S.jobs) if (j.status === 'running') watch(j.id);
+  goNext();
   if (S.human && !window.turnstile && !document.getElementById('tsjs')) {
     const s = document.createElement('script'); s.id = 'tsjs'; s.async = true;
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=sparkTs&render=explicit';

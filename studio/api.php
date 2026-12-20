@@ -7,7 +7,8 @@
  *   checkout         {pack}             Stripe Checkout link for a top-up
  *   create           form: tool, model, prompt, style, shape, photo (file)   start a creation (credits come off now)
  *   job (GET id)     check a creation; finished results are saved, failed ones refunded
- *   free             {prompt, style, shape, human, device}   the one free picture for visitors */
+ *   free             {prompt, style, shape, human, device}   the one free picture for visitors
+ *   app_off          {id}   disconnect an AI app that uses the connector (mcp.php) */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
 
@@ -49,7 +50,8 @@ case 'me':
   }
   st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs, 'chars' => $u ? st_char_list($u) : [],
     'catalog' => st_catalog(), 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
-    'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site']]);
+    'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
+    'apps' => $u ? array_values(array_map(fn($k, $a) => ['id' => $k, 'name' => $a['name'], 'since' => $a['since'], 'last' => $a['last'] ?? ''], array_keys($u['apps'] ?? []), $u['apps'] ?? [])) : []]);
 
 case 'send_code':
   if (!$post) st_json(['ok' => false], 405);
@@ -71,6 +73,14 @@ case 'verify':
   session_regenerate_id(true);
   $_SESSION['uid'] = $u['id'];
   st_json(['ok' => true, 'credits' => $u['credits'], 'gift' => $u['gift_skipped'] ? 0 : (int)$cfg['signup_credits']]);
+
+case 'app_off':   // disconnect an AI app (Claude, ChatGPT...) from this account: its tokens stop working at once
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $cid = (string)($in['id'] ?? '');
+  st_locked('credits', function () use ($u, $cid) { $x = st_user($u['id']); unset($x['apps'][$cid]); st_save_user($x); });
+  st_log('mcp app disconnected', ['uid' => $u['id']]);
+  st_json(['ok' => true]);
 
 case 'logout':
   st_session_start();

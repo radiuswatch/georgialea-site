@@ -161,6 +161,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 @media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.tools{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px;gap:6px}.tools button,.tools a.mvtab{flex:none;white-space:nowrap}.cmain{padding:18px 16px}.cside{grid-column:auto;padding:0 16px 24px}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:500;color:var(--mut)}}
 dialog#signin{border:1px solid #CBD5E1;border-radius:16px;padding:24px;width:min(420px,calc(100vw - 32px));box-sizing:border-box;color:#0F172A;background:#FFFFFF;box-shadow:0 20px 60px rgba(0,0,0,.45)}dialog#signin input{background:#FFFFFF !important;color:#0F172A !important;border-color:#94A3B8 !important}dialog#signin p{color:#475569}@media (prefers-color-scheme:dark){dialog#signin{background:#111A2E;color:#F1F5F9;border-color:#334155}dialog#signin input{background:#0B1120 !important;color:#F1F5F9 !important;border-color:#475569 !important}dialog#signin p{color:#CBD5E1}}
+dialog.appsdlg{border:2px solid var(--acc);border-radius:16px;padding:22px;width:min(520px,calc(100vw - 32px));box-sizing:border-box;color:var(--ink);background:var(--bg)}dialog.appsdlg::backdrop{background:rgba(2,6,23,.8)}dialog.appsdlg h2{margin:0 0 10px;font-size:21px}dialog.appsdlg ol{padding-left:20px}dialog.appsdlg li{margin:6px 0}.cpy{display:flex;gap:8px;align-items:center;margin-bottom:12px}.cpy code{flex:1;overflow-wrap:anywhere;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px}.approw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.approw small{color:var(--mut);margin-left:6px}
 dialog#signin::backdrop{background:rgba(2,6,23,.8)}dialog#signin input{font:inherit;font-size:18px;width:100%;box-sizing:border-box;min-height:50px;padding:0 14px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--bg);color:var(--ink)}
 .lnk{background:none;border:0;font:inherit;font-weight:600;color:var(--acc);cursor:pointer;padding:0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}#toast.bad{background:#B91C1C}
@@ -310,7 +311,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 </div>
 
-<script src="app.js?v=19" defer></script>
+<script src="app.js?v=20" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>

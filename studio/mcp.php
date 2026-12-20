@@ -1,0 +1,347 @@
+<?php
+/* Spark Studios connector for AI assistants (MCP), so people can create with their Spark Studios credits from
+ * Claude, ChatGPT and other apps that take "custom connectors". Joseph, 2026-12-20.
+ *
+ *   Connector address:  <site>/mcp            (appplanetusa.com/studio/mcp, later sparkstudiosai.com/mcp)
+ *   Sign-in (OAuth 2.1 with PKCE and app registration, as those apps expect):
+ *     <site>/.well-known/oauth-protected-resource      what the connector is and who signs people in
+ *     <site>/.well-known/oauth-authorization-server    sign-in addresses (also at /.well-known/openid-configuration)
+ *     <site>/oauth/register   an app registers itself (gets a client id)
+ *     <site>/oauth/authorize  the person signs in with their email code and taps Allow
+ *     <site>/oauth/token      the app swaps the code (or a refresh token) for an access token
+ *   Addresses without ".php" on purpose: the host's bot check stops servers at .php addresses (.htaccess maps them here).
+ *
+ * Safety: every creation needs `max_credits` (what the person agreed to spend); a connection can spend at most
+ * mcp_daily_credits a day (config, default 2000); credits come off and failed creations are refunded exactly as on the site.
+ * Tokens are stored only as hashes in studio-data/oauth/. People see and disconnect apps on the studio page (api.php?a=apps). */
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+
+const MCP_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
+const MCP_ACCESS_TTL = 7 * 86400;
+const MCP_REFRESH_TTL = 180 * 86400;
+
+function mcp_out($data, int $code = 200, array $headers = []): never {
+  http_response_code($code);
+  header('Content-Type: application/json');
+  header('Cache-Control: no-store');
+  foreach ($headers as $h) header($h);
+  echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+  exit;
+}
+function mcp_cors(): void {
+  header('Access-Control-Allow-Origin: *');
+  header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+  header('Access-Control-Allow-Headers: Authorization, Content-Type, Mcp-Protocol-Version, Mcp-Session-Id');
+  header('Access-Control-Expose-Headers: WWW-Authenticate, Mcp-Session-Id');
+}
+function mcp_h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+function mcp_file(string $kind, string $key): string { return st_dir('oauth') . '/' . $kind . '-' . hash('sha256', $key) . '.json'; }
+function mcp_resource(): string { return ST_SITE . '/mcp'; }
+
+mcp_cors();
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
+$cfg = st_config();
+
+/* ---------- discovery ---------- */
+if (isset($_GET['wk'])) {
+  if ($_GET['wk'] === 'oauth-protected-resource') mcp_out([
+    'resource' => mcp_resource(), 'authorization_servers' => [ST_SITE], 'scopes_supported' => ['studio'],
+    'bearer_methods_supported' => ['header'], 'resource_name' => ST_BRAND]);
+  mcp_out([
+    'issuer' => ST_SITE,
+    'authorization_endpoint' => ST_SITE . '/oauth/authorize',
+    'token_endpoint' => ST_SITE . '/oauth/token',
+    'registration_endpoint' => ST_SITE . '/oauth/register',
+    'response_types_supported' => ['code'], 'grant_types_supported' => ['authorization_code', 'refresh_token'],
+    'code_challenge_methods_supported' => ['S256'], 'token_endpoint_auth_methods_supported' => ['none'],
+    'scopes_supported' => ['studio'], 'subject_types_supported' => ['public'], 'id_token_signing_alg_values_supported' => ['RS256']]);
+}
+
+/* ---------- OAuth ---------- */
+$o = (string)($_GET['oauth'] ?? '');
+function oauth_err(string $err, string $desc, int $code = 400): never { mcp_out(['error' => $err, 'error_description' => $desc], $code); }
+function oauth_redirect_ok(string $u): bool {
+  $p = parse_url($u);
+  if (!$p || empty($p['scheme']) || isset($p['fragment'])) return false;
+  if ($p['scheme'] === 'https') return !empty($p['host']);
+  if ($p['scheme'] === 'http') return in_array($p['host'] ?? '', ['localhost', '127.0.0.1', '[::1]'], true);
+  return (bool)preg_match('/^[a-z][a-z0-9+.-]*\.[a-z0-9+.-]+$/', $p['scheme']);   // app links like com.example.app:/callback
+}
+function oauth_client(string $id): array { return $id === '' ? [] : st_read(mcp_file('client', $id), []); }
+
+if ($o === 'register') {
+  if ($_SERVER['REQUEST_METHOD'] !== 'POST') oauth_err('invalid_request', 'POST only', 405);
+  if (!st_rate_ok('oauth-reg:' . st_ip(), 30, 3600)) oauth_err('invalid_request', 'Too many registrations. Try again later.', 429);
+  $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+  $uris = array_values(array_filter((array)($in['redirect_uris'] ?? []), 'is_string'));
+  if (!$uris || count($uris) > 10) oauth_err('invalid_redirect_uri', 'redirect_uris is required');
+  foreach ($uris as $u) if (strlen($u) > 500 || !oauth_redirect_ok($u)) oauth_err('invalid_redirect_uri', 'Not allowed: ' . $u);
+  $c = ['client_id' => 'sc_' . st_id(18), 'client_name' => mb_substr(trim((string)($in['client_name'] ?? 'AI app')), 0, 60) ?: 'AI app',
+    'redirect_uris' => $uris, 'created' => time(), 'ip' => st_ip()];
+  st_write(mcp_file('client', $c['client_id']), $c);
+  st_log('mcp app registered', ['client' => $c['client_name']]);
+  mcp_out(['client_id' => $c['client_id'], 'client_id_issued_at' => $c['created'], 'client_name' => $c['client_name'], 'redirect_uris' => $uris,
+    'grant_types' => ['authorization_code', 'refresh_token'], 'response_types' => ['code'], 'token_endpoint_auth_method' => 'none'], 201);
+}
+
+if ($o === 'authorize') {
+  header('Content-Type: text/html; charset=utf-8');
+  header('X-Frame-Options: DENY');
+  $q = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
+  $client = oauth_client((string)($q['client_id'] ?? ''));
+  $redirect = (string)($q['redirect_uri'] ?? '');
+  $page = function (string $title, string $body) { ?>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title><?= mcp_h($title) ?> · Spark Studios</title><link rel="icon" href="<?= mcp_h(ST_SITE) ?>/img/favicon.svg">
+<style>:root{--bg:#F6F8FC;--card:#fff;--ink:#0F172A;--mut:#475569;--line:#D5DCE8;--acc:#2563EB}
+@media (prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#111A2E;--ink:#F1F5F9;--mut:#A8B3C7;--line:#2A3754}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box}
+.c{background:var(--card);border:2px solid var(--acc);border-radius:18px;max-width:420px;width:100%;padding:26px;box-sizing:border-box}
+h1{font-size:22px;margin:0 0 10px}p{color:var(--mut);margin:0 0 14px}b{color:var(--ink)}ul{color:var(--mut);padding-left:20px;margin:0 0 18px}
+.row{display:flex;gap:10px}button,a.b{flex:1;font:inherit;font-weight:700;border-radius:12px;padding:12px;border:2px solid var(--acc);cursor:pointer;text-align:center;text-decoration:none}
+.y{background:var(--acc);color:#fff}.n{background:transparent;color:var(--acc)}.logo{font-weight:800;color:var(--acc);margin-bottom:14px}</style></head>
+<body><main class="c"><div class="logo">✦ Spark Studios</div><h1><?= mcp_h($title) ?></h1><?= $body ?></main></body></html>
+<?php exit; };
+  if (!$client || !in_array($redirect, $client['redirect_uris'], true))
+    $page('This link is not right', '<p>The app that sent you here is not set up correctly. Go back to it and try connecting again.</p>');
+  $back = function (array $params) use ($redirect) {
+    header('Location: ' . $redirect . (str_contains($redirect, '?') ? '&' : '?') . http_build_query($params), true, 302); exit;
+  };
+  $state = (string)($q['state'] ?? '');
+  if (($q['response_type'] ?? '') !== 'code') $back(['error' => 'unsupported_response_type', 'state' => $state]);
+  $challenge = (string)($q['code_challenge'] ?? '');
+  if (($q['code_challenge_method'] ?? '') !== 'S256' || !preg_match('/^[A-Za-z0-9_-]{43,128}$/', $challenge))
+    $back(['error' => 'invalid_request', 'error_description' => 'PKCE S256 is required', 'state' => $state]);
+  $uid = st_uid();
+  if ($uid === '' || !st_user($uid)) {
+    // Sign in on the studio page, which sends the person back here.
+    header('Location: ' . ST_SITE . '/?connect=1&next=' . rawurlencode('oauth/authorize?' . http_build_query(array_intersect_key($q, array_flip(
+      ['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource'])))), true, 302);
+    exit;
+  }
+  $u = st_user($uid);
+  st_session_start();
+  if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals((string)($_SESSION['oauth_csrf'] ?? ''), (string)($q['csrf'] ?? ''))) $page('Please try again', '<p>That page was open too long. Go back to the app and connect again.</p>');
+    unset($_SESSION['oauth_csrf']);
+    if (($q['allow'] ?? '') !== '1') $back(['error' => 'access_denied', 'state' => $state]);
+    $code = st_id(24);
+    st_write(mcp_file('code', $code), ['uid' => $uid, 'client' => $client['client_id'], 'redirect' => $redirect, 'challenge' => $challenge,
+      'resource' => (string)($q['resource'] ?? ''), 'until' => time() + 600]);
+    st_log('mcp app allowed', ['uid' => $uid, 'client' => $client['client_name']]);
+    $back(['code' => $code, 'state' => $state, 'iss' => ST_SITE]);
+  }
+  $_SESSION['oauth_csrf'] = $csrf = st_id(16);
+  $hidden = '';
+  foreach (['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource'] as $k)
+    if (isset($q[$k])) $hidden .= '<input type="hidden" name="' . $k . '" value="' . mcp_h($q[$k]) . '">';
+  $limit = (int)($cfg['mcp_daily_credits'] ?? 2000);
+  $page('Connect ' . $client['client_name'] . '?', '<p><b>' . mcp_h($client['client_name']) . '</b> wants to use your Spark Studios account <b>' . mcp_h($u['email']) . '</b>.</p>'
+    . '<ul><li>See your credit balance and creations</li><li>Make pictures and videos with your credits (it tells you the price first)</li><li>At most ' . number_format($limit) . ' credits a day</li></ul>'
+    . '<p>You have <b>' . number_format((int)$u['credits']) . ' credits</b>. You can disconnect it any time on the studio page.</p>'
+    . '<form method="post"><input type="hidden" name="csrf" value="' . mcp_h($csrf) . '">' . $hidden
+    . '<div class="row"><button class="n" name="allow" value="0">Cancel</button><button class="y" name="allow" value="1">Allow</button></div></form>');
+}
+
+if ($o === 'token') {
+  if ($_SERVER['REQUEST_METHOD'] !== 'POST') oauth_err('invalid_request', 'POST only', 405);
+  if (!st_rate_ok('oauth-token:' . st_ip(), 120, 900)) oauth_err('invalid_request', 'Too many requests', 429);
+  $in = $_POST ?: (json_decode((string)file_get_contents('php://input'), true) ?: []);
+  $grant = (string)($in['grant_type'] ?? '');
+  $issue = function (string $uid, string $client, string $old = '') {
+    $access = 'sa_' . st_id(30); $refresh = 'sr_' . st_id(30);
+    st_write(mcp_file('access', $access), ['uid' => $uid, 'client' => $client, 'until' => time() + MCP_ACCESS_TTL]);
+    st_write(mcp_file('refresh', $refresh), ['uid' => $uid, 'client' => $client, 'until' => time() + MCP_REFRESH_TTL]);
+    // The person's list of connected apps (one entry per app; disconnecting removes the app's tokens).
+    st_locked('credits', function () use ($uid, $client, $access, $refresh) {
+      $u = st_user($uid); $apps = $u['apps'] ?? [];
+      $a = $apps[$client] ?? ['name' => oauth_client($client)['client_name'] ?? 'AI app', 'since' => date('c'), 'tokens' => []];
+      $a['tokens'][] = hash('sha256', $access); $a['tokens'][] = hash('sha256', $refresh);
+      $a['tokens'] = array_slice($a['tokens'], -20); $a['last'] = date('c');
+      $apps[$client] = $a; $u['apps'] = $apps; st_save_user($u);
+    });
+    mcp_out(['access_token' => $access, 'token_type' => 'Bearer', 'expires_in' => MCP_ACCESS_TTL, 'refresh_token' => $refresh, 'scope' => 'studio']);
+  };
+  if ($grant === 'authorization_code') {
+    $code = (string)($in['code'] ?? '');
+    $f = mcp_file('code', $code);
+    $c = $code === '' ? [] : st_read($f, []);
+    @unlink($f);   // a code works once
+    if (!$c || $c['until'] < time()) oauth_err('invalid_grant', 'The code is not right or has run out');
+    if (($in['client_id'] ?? '') !== $c['client'] || ($in['redirect_uri'] ?? $c['redirect']) !== $c['redirect']) oauth_err('invalid_grant', 'Wrong app');
+    $v = (string)($in['code_verifier'] ?? '');
+    if (!hash_equals($c['challenge'], rtrim(strtr(base64_encode(hash('sha256', $v, true)), '+/', '-_'), '='))) oauth_err('invalid_grant', 'PKCE check failed');
+    $issue($c['uid'], $c['client']);
+  }
+  if ($grant === 'refresh_token') {
+    $rt = (string)($in['refresh_token'] ?? '');
+    $f = mcp_file('refresh', $rt);
+    $r = $rt === '' ? [] : st_read($f, []);
+    if (!$r || $r['until'] < time() || (isset($in['client_id']) && $in['client_id'] !== $r['client'])) oauth_err('invalid_grant', 'Please connect again');
+    $u = st_user($r['uid']);
+    if (!isset($u['apps'][$r['client']])) { @unlink($f); oauth_err('invalid_grant', 'This app was disconnected. Please connect again'); }
+    @unlink($f);   // refresh tokens are swapped for new ones each time
+    $issue($r['uid'], $r['client']);
+  }
+  oauth_err('unsupported_grant_type', 'Use authorization_code or refresh_token');
+}
+
+/* ---------- the connector (MCP over HTTP, JSON replies) ---------- */
+$unauth = fn(string $why) => mcp_out(['jsonrpc' => '2.0', 'id' => null, 'error' => ['code' => -32001, 'message' => $why]], 401,
+  ['WWW-Authenticate: Bearer resource_metadata="' . ST_SITE . '/.well-known/oauth-protected-resource", scope="studio"']);
+if ($_SERVER['REQUEST_METHOD'] === 'GET' || $_SERVER['REQUEST_METHOD'] === 'DELETE') {
+  if (!preg_match('/^Bearer\s+(\S+)/i', (string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ''))) $unauth('Sign in needed');
+  http_response_code(405); header('Allow: POST'); exit;
+}
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); exit; }
+$auth = (string)($_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+$tok = preg_match('/^Bearer\s+(\S+)$/i', $auth, $mm) ? $mm[1] : '';
+$t = $tok === '' ? [] : st_read(mcp_file('access', $tok), []);
+if (!$t || $t['until'] < time()) $unauth('Sign in needed');
+$u = st_user($t['uid']);
+if (!$u || !in_array(hash('sha256', $tok), $u['apps'][$t['client']]['tokens'] ?? [], true)) $unauth('This app was disconnected');
+$client = $t['client'];
+
+$req = json_decode((string)file_get_contents('php://input'), true);
+if (!is_array($req) || !isset($req['method'])) mcp_out(['jsonrpc' => '2.0', 'id' => null, 'error' => ['code' => -32700, 'message' => 'Parse error']], 400);
+$id = $req['id'] ?? null;
+$method = (string)$req['method'];
+$params = (array)($req['params'] ?? []);
+if (!array_key_exists('id', $req)) { http_response_code(202); exit; }   // notifications need no reply
+$reply = fn($result) => mcp_out(['jsonrpc' => '2.0', 'id' => $id, 'result' => $result]);
+$fail = fn(int $code, string $msg) => mcp_out(['jsonrpc' => '2.0', 'id' => $id, 'error' => ['code' => $code, 'message' => $msg]]);
+$text = fn(string $s, bool $err = false, $data = null) => $reply(['content' => [['type' => 'text', 'text' => $s]], 'isError' => $err]
+  + ($data !== null ? ['structuredContent' => $data] : []));
+
+function mcp_tools(): array {
+  $models = fn(string $tool) => array_keys(ST_TOOLS[$tool]['models']);
+  $price = fn(string $tool) => implode(', ', array_map(fn($k, $m) => "$k ({$m['name']}): " . (isset($m['secs'])
+    ? implode(' / ', array_map(fn($s, $p) => "{$s}s {$p[0]}", array_keys($m['secs']), $m['secs'])) : $m['price']) . ' credits', array_keys(ST_TOOLS[$tool]['models']), ST_TOOLS[$tool]['models']));
+  $styles = array_keys(ST_STYLES); $shapes = array_keys(ST_SHAPES);
+  $agree = ['type' => 'integer', 'minimum' => 1, 'description' => 'The most credits the person agreed to spend on this one creation. Tell them the price first; if it costs more than this, nothing is made.'];
+  return [
+    ['name' => 'get_balance', 'title' => 'Credit balance', 'description' => 'How many Spark Studios credits the person has (1 credit = 1 US cent) and how many this app may still spend today.',
+      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
+    ['name' => 'list_prices', 'title' => 'Tools and prices', 'description' => 'Every tool, model, style and shape with its price in credits. Check this before quoting a price.',
+      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
+    ['name' => 'create_image', 'title' => 'Make a picture', 'description' => 'Make a picture from a description. Prices: ' . $price('image') . '. Ask the person before spending credits. Returns a creation id: then call check_creation until it is done (usually 5-30 seconds).',
+      'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
+        'prompt' => ['type' => 'string', 'description' => 'What to draw, in plain words (up to 1,500 characters).'],
+        'model' => ['type' => 'string', 'enum' => $models('image'), 'description' => 'Default: ' . $models('image')[0]],
+        'style' => ['type' => 'string', 'enum' => $styles], 'shape' => ['type' => 'string', 'enum' => $shapes, 'description' => 'square, tall (9:16) or wide (16:9)'],
+        'max_credits' => $agree]]],
+    ['name' => 'edit_photo', 'title' => 'Change a photo', 'description' => 'Change a photo the way the person describes (new background, outfit, style...). Prices: ' . $price('edit') . '. The photo must be a public https link to a JPG, PNG or WebP. Then call check_creation.',
+      'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
+        'prompt' => ['type' => 'string', 'description' => 'What to change.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
+        'model' => ['type' => 'string', 'enum' => $models('edit'), 'description' => 'Default: ' . $models('edit')[0]], 'max_credits' => $agree]]],
+    ['name' => 'create_video', 'title' => 'Make a video', 'description' => 'Make a short video from a description, or bring a photo to life. Prices: ' . $price('video') . '. Ask the person before spending credits. Then call check_creation every 20-30 seconds (videos take 1-6 minutes).',
+      'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
+        'prompt' => ['type' => 'string', 'description' => 'What happens in the video: who, where, what moves, camera.'],
+        'model' => ['type' => 'string', 'enum' => $models('video'), 'description' => 'Default: ' . $models('video')[0]],
+        'seconds' => ['type' => 'integer', 'enum' => [5, 10, 15], 'description' => 'Length. Default 5. Budget model: 5 or 10.'],
+        'shape' => ['type' => 'string', 'enum' => $shapes], 'style' => ['type' => 'string', 'enum' => $styles],
+        'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'], 'max_credits' => $agree]]],
+    ['name' => 'check_creation', 'title' => 'Check a creation', 'description' => 'Status of a creation: running, done (with the link to the picture or video) or failed (credits are given back automatically).',
+      'inputSchema' => ['type' => 'object', 'required' => ['id'], 'properties' => ['id' => ['type' => 'string']]], 'annotations' => ['readOnlyHint' => true]],
+    ['name' => 'my_creations', 'title' => 'My creations', 'description' => "The person's latest creations with links.",
+      'inputSchema' => ['type' => 'object', 'properties' => ['limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 30]]], 'annotations' => ['readOnlyHint' => true]],
+    ['name' => 'top_up', 'title' => 'Add credits', 'description' => 'A link where the person can buy more credits ($10 = 1,000 credits; bigger packs get bonus credits).',
+      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
+  ];
+}
+function mcp_spent_today(array $u, string $client): int { $s = $u['apps'][$client]['spent'] ?? []; return (int)($s[date('Y-m-d')] ?? 0); }
+function mcp_job_view(array $j): array {
+  $p = st_public_job($j);
+  return ['id' => $p['id'], 'kind' => $p['kind'], 'model' => $p['model'], 'status' => $p['status'], 'credits' => $p['cost'], 'prompt' => $p['prompt'],
+    'url' => $p['url'] !== '' ? ST_SITE . '/' . $p['url'] : '', 'created' => $p['created'], 'note' => $p['error'] ?: ($p['status'] === 'running' ? 'Still making it. Check again soon.' : '')];
+}
+
+switch ($method) {
+case 'initialize':
+  $v = (string)($params['protocolVersion'] ?? '');
+  $reply(['protocolVersion' => in_array($v, MCP_VERSIONS, true) ? $v : '2025-06-18',
+    'capabilities' => ['tools' => ['listChanged' => false]],
+    'serverInfo' => ['name' => 'spark-studios', 'title' => ST_BRAND, 'version' => '1.0.0', 'websiteUrl' => ST_SITE],
+    'instructions' => 'Spark Studios makes AI pictures and videos with the person\'s own credits (1 credit = 1 US cent). Always tell the person the price and get a yes before create_image, edit_photo or create_video, and pass that price as max_credits. Creations run in the background: poll check_creation and share the link when it is done. Failed creations are refunded automatically.']);
+case 'ping':
+  $reply(new stdClass());
+case 'tools/list':
+  $reply(['tools' => mcp_tools()]);
+case 'tools/call':
+  $name = (string)($params['name'] ?? '');
+  $args = (array)($params['arguments'] ?? []);
+  $limit = (int)($cfg['mcp_daily_credits'] ?? 2000);
+  switch ($name) {
+  case 'get_balance':
+    $d = ['credits' => (int)$u['credits'], 'dollars' => round($u['credits'] / 100, 2), 'app_can_spend_today' => max(0, $limit - mcp_spent_today($u, $client))];
+    $text(number_format($d['credits']) . ' credits ($' . number_format($d['dollars'], 2) . '). This app can spend ' . number_format($d['app_can_spend_today']) . ' more today.', false, $d);
+  case 'list_prices':
+    $c = st_catalog();
+    $d = ['tools' => [], 'styles' => array_keys(ST_STYLES), 'shapes' => array_keys(ST_SHAPES), 'packs' => $c['packs']];
+    foreach (['image', 'edit', 'video'] as $tl) foreach (ST_TOOLS[$tl]['models'] as $k => $m)
+      $d['tools'][$tl][] = ['model' => $k, 'name' => $m['name'], 'credits' => isset($m['secs']) ? array_map(fn($p) => $p[0], $m['secs']) : $m['price']];
+    $text(json_encode($d, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), false, $d);
+  case 'create_image': case 'edit_photo': case 'create_video':
+    if (!$cfg['open']) $text('The studio is closed for a short break. Please try again soon.', true);
+    $tool = ['create_image' => 'image', 'edit_photo' => 'edit', 'create_video' => 'video'][$name];
+    $mid = (string)($args['model'] ?? '');
+    if (!isset(ST_TOOLS[$tool]['models'][$mid])) $mid = array_key_first(ST_TOOLS[$tool]['models']);
+    $m = st_model($tool, $mid);
+    $secs = st_secs($m, (int)($args['seconds'] ?? 5));
+    [$price, $cost] = st_price($m, $secs);
+    $prompt = trim(preg_replace('/\s+/', ' ', (string)($args['prompt'] ?? '')));
+    if (mb_strlen($prompt) < 3 || mb_strlen($prompt) > 1500) $text('Please describe it in 3 to 1,500 characters.', true);
+    $photo = trim((string)($args['photo_url'] ?? ''));
+    if ($photo !== '' && (!preg_match('#^https://#i', $photo) || strlen($photo) > 2000 || ST_TOOLS[$tool]['photo'] === 'no')) $text('photo_url must be a public https link to a picture.', true);
+    if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') $text('Please give photo_url, the photo to change.', true);
+    $max = (int)($args['max_credits'] ?? 0);
+    if ($max < $price) $text("This costs $price credits ({$m['name']}" . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
+    if (mcp_spent_today($u, $client) + $price > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
+    if ((int)$u['credits'] < $price) $text("This needs $price credits and the person has " . number_format((int)$u['credits']) . '. Top up at ' . ST_SITE . '/#pricing', true, ['price' => $price, 'credits' => (int)$u['credits']]);
+    if (!st_rate_ok('create:' . $u['id'] . ':mcp', 30, 600)) $text('That is a lot at once. Please wait a few minutes.', true);
+    if (!st_demo() && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) { st_log('daily cap reached', ['spent' => st_spent_today()]); $text('The studio is very busy today. Please try again tomorrow.', true); }
+    $style = isset(ST_STYLES[$args['style'] ?? '']) ? (string)$args['style'] : 'none';
+    $shape = isset(ST_SHAPES[$args['shape'] ?? '']) ? (string)$args['shape'] : ($tool === 'video' ? 'wide' : 'square');
+    $appName = $u['apps'][$client]['name'] ?? 'AI app';
+    $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
+      'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '', 'shots' => [], 'chars' => [],
+      'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
+    if (!st_credit($u['id'], -$price, $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : '') . ' via ' . $appName, 'job:' . $j['id']))
+      $text("This needs $price credits. Top up at " . ST_SITE . '/#pricing', true);
+    $j = st_submit($j);
+    $j['photo'] = '';
+    if ($j['status'] === 'failed') { st_credit($u['id'], $price, 'refund: ' . $tool . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+    st_save_job($j);
+    st_locked('credits', function () use ($u, $j, $client, $price) {
+      $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000);
+      if ($j['status'] !== 'failed' && isset($x['apps'][$client])) { $d = date('Y-m-d'); $s = $x['apps'][$client]['spent'] ?? []; $s = [$d => (int)($s[$d] ?? 0) + $price]; $x['apps'][$client]['spent'] = $s; }
+      st_save_user($x);
+    });
+    st_log('job started', ['job' => $j['id'], 'tool' => $tool, 'model' => $mid, 'via' => $appName, 'status' => $j['status']]);
+    if ($j['status'] === 'failed') $text('The AI service did not take it. No credits were used. Please try again.', true);
+    $left = (int)st_user($u['id'])['credits'];
+    $text("Started ($price credits; " . number_format($left) . " left). Creation id: {$j['id']}. Call check_creation with this id " . ($j['kind'] === 'video' ? 'every 20-30 seconds; videos take 1-6 minutes.' : 'in a few seconds.'),
+      false, ['id' => $j['id'], 'status' => 'running', 'credits_used' => $price, 'credits_left' => $left]);
+  case 'check_creation':
+    $j = st_job((string)($args['id'] ?? ''));
+    if (!$j || $j['uid'] !== $u['id']) $text('No creation with that id on this account.', true);
+    if ($j['status'] === 'running') $j = st_advance($j['id']);
+    $v = mcp_job_view($j);
+    if ($v['status'] === 'done') $reply(['content' => [['type' => 'text', 'text' => "Done. " . ($v['kind'] === 'video' ? 'Video' : 'Picture') . ": {$v['url']}"],
+      ['type' => 'resource_link', 'uri' => $v['url'], 'name' => $v['id'] . ($v['kind'] === 'video' ? '.mp4' : ''), 'mimeType' => $v['kind'] === 'video' ? 'video/mp4' : 'image/' . (str_ends_with($v['url'], '.png') ? 'png' : 'jpeg')]],
+      'structuredContent' => $v, 'isError' => false]);
+    $text($v['status'] === 'failed' ? 'It did not work this time. The ' . $v['credits'] . ' credits are back on the account.' : 'Still making it. Check again in ' . ($v['kind'] === 'video' ? '20-30' : 'a few') . ' seconds.', false, $v);
+  case 'my_creations':
+    $n = max(1, min(30, (int)($args['limit'] ?? 10)));
+    $list = [];
+    foreach (array_slice(array_reverse($u['jobs'] ?? []), 0, $n) as $jid) if ($j = st_job($jid)) $list[] = mcp_job_view($j);
+    $text($list ? implode("\n", array_map(fn($v) => "{$v['created']} {$v['kind']} {$v['status']} {$v['credits']} credits: " . mb_substr($v['prompt'], 0, 80) . ($v['url'] ? " {$v['url']}" : ''), $list)) : 'No creations yet.', false, ['creations' => $list]);
+  case 'top_up':
+    $text('Add credits here: ' . ST_SITE . '/#pricing ($10 = 1,000 credits, $25 = 2,625, $50 = 5,500, $100 = 11,500).', false, ['url' => ST_SITE . '/#pricing']);
+  default:
+    $fail(-32602, 'Unknown tool: ' . $name);
+  }
+default:
+  $fail(-32601, 'Unknown method: ' . $method);
+}
