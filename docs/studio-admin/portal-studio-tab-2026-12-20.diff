@@ -6,3 +6,5 @@
 > }
 370a371
 >     . $t('admin.php?tab=studio', 'Studio' . (($ssN = (function () { if (!is_file(__DIR__ . '/studio-admin.php')) return 0; require_once __DIR__ . '/studio-admin.php'; return ssa_failed_today(); })()) ? ' <span class="tab-n">' . $ssN . '</span>' : ''), $active === 'studio')   // Spark Studio (2026-12-20)
+370a371
+>     . $t('admin.php?tab=studio', 'Studio' . (($ssN = (function () { if (!is_file(__DIR__ . '/studio-admin.php')) return 0; require_once __DIR__ . '/studio-admin.php'; return ssa_failed_today(); })()) ? ' <span class="tab-n">' . $ssN . '</span>' : ''), $active === 'studio')   // Spark Studio (2026-12-20)
