@@ -112,10 +112,18 @@ case 'free':
   } else {
     $u = need_user();
     $tool = (string)($in['tool'] ?? ''); $mid = (string)($in['model'] ?? '');
-    if (!isset(ST_TOOLS[$tool])) st_json(['ok' => false, 'error' => isset(ST_SOON[$tool]) ? 'This one is coming soon.' : 'Pick a tool.'], 422);
+    if (!isset(ST_TOOLS[$tool]) || !empty(ST_TOOLS[$tool]['hidden'])) st_json(['ok' => false, 'error' => isset(ST_SOON[$tool]) ? 'This one is coming soon.' : 'Pick a tool.'], 422);
     if ($mid === '' || !isset(ST_TOOLS[$tool]['models'][$mid])) $mid = array_key_first(ST_TOOLS[$tool]['models']);
   }
   $m = st_model($tool, $mid);
+  $secs = st_secs($m, (int)($in['secs'] ?? 5));
+  [$price, $cost] = st_price($m, $secs);
+  // "Continue this scene": the clip this one follows (one of the person's own finished videos).
+  $after = '';
+  if (!$free && ($aid = (string)($in['after'] ?? '')) !== '') {
+    $prev = st_job($aid);
+    if ($prev && $prev['uid'] === $u['id'] && $prev['kind'] === 'video' && $prev['status'] === 'done') $after = $aid;
+  }
   $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
   if (mb_strlen($prompt) < 3) st_json(['ok' => false, 'error' => 'Please describe what you want.'], 422);
   if (mb_strlen($prompt) > 1500) st_json(['ok' => false, 'error' => 'Please keep it under 1,500 characters.'], 422);
@@ -131,7 +139,7 @@ case 'free':
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
   // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
-  if (!st_demo() && st_spent_today() + $m['cost'] > (int)$cfg['daily_spend_cap_cents']) {
+  if (!st_demo() && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) {
     st_log('daily cap reached', ['spent' => st_spent_today()]);
     st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
   }
@@ -151,10 +159,10 @@ case 'free':
     if (!$ok) st_json(['ok' => false, 'error' => 'Today\'s free tries are all used. Sign in to create; new accounts get free credits.', 'signin' => true], 403);
   }
   $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
-    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : (int)$m['price'], 'wholesale' => (int)$m['cost'],
+    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after,
     'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
   if (!$free) {
-    $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'], 'job:' . $j['id']);
+    $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : ''), 'job:' . $j['id']);
     if (!$paid) st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
   }
   $j = st_submit($j);
@@ -166,6 +174,37 @@ case 'free':
   st_log('job started', ['job' => $j['id'], 'tool' => $tool, 'model' => $mid, 'free' => $free, 'status' => $j['status']]);
   if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'The AI service did not take it. Your credits are back. Please try again.'], 502);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => $free ? 0 : st_user($u['id'])['credits']]);
+
+case 'join':
+  // Joins a longer scene into one video: the clip given, plus every clip before it ("Continue this scene" links).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $chain = []; $id = (string)($in['id'] ?? '');
+  while ($id !== '' && count($chain) < 12) {
+    $c = st_job($id);
+    if (!$c || $c['uid'] !== $u['id'] || $c['kind'] !== 'video' || $c['status'] !== 'done' || isset($chain[$id])) break;
+    $chain[$id] = $c; $id = (string)($c['after'] ?? '');
+  }
+  $chain = array_reverse($chain, true);
+  if (count($chain) < 2) st_json(['ok' => false, 'error' => 'Make at least two clips with "Continue this scene" first.'], 422);
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  $m = st_model('join', 'merge');
+  $urls = array_map(fn($c) => (string)($c['src'] ?? '') !== '' ? $c['src'] : ST_SITE . '/media.php?id=' . $c['id'], array_values($chain));
+  $secs = array_sum(array_map(fn($c) => (int)($c['secs'] ?? 5), $chain));
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'join', 'model' => 'merge', 'kind' => 'video',
+    'prompt' => 'Full scene: ' . count($chain) . ' clips joined', 'style' => 'none', 'shape' => 'wide', 'photo' => '', 'urls' => $urls,
+    'parts' => array_keys($chain), 'cost' => (int)$m['price'], 'wholesale' => (int)$m['cost'], 'secs' => $secs, 'after' => '',
+    'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  if (!st_credit($u['id'], -$j['cost'], 'join a scene (' . count($chain) . ' clips)', 'job:' . $j['id']))
+    st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
+  $j = st_submit($j);
+  if ($j['status'] === 'failed') { st_credit($u['id'], $j['cost'], 'refund: join not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => 'join', 'clips' => count($chain), 'status' => $j['status']]);
+  if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'The joiner did not take it. Your credits are back. Please try again.'], 502);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
 
 case 'job':
   $id = (string)($_GET['id'] ?? '');

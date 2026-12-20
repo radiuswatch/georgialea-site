@@ -29,11 +29,19 @@ const ST_TOOLS = [
     'kontext'   => ['name' => 'FLUX Kontext', 'fal' => 'fal-ai/flux-pro/kontext', 'price' => 10, 'cost' => 4, 'in' => 'url'],
     'seedream'  => ['name' => 'Seedream', 'fal' => 'fal-ai/bytedance/seedream/v4/edit', 'price' => 8, 'cost' => 3, 'in' => 'urls'],
   ]],
+  /* Videos: 'secs' = length in seconds => [price in credits, our cost in cents]. Kling 3 costs 8.4¢/s (Standard)
+     and 11.2¢/s (Pro) with sound off; prices are about 2x cost. Seedance Lite is marked old by its maker: Budget only. */
   'video' => ['kind' => 'video', 'photo' => 'optional', 'models' => [
-    'seedance'  => ['name' => 'Seedance', 'fal' => 'fal-ai/bytedance/seedance/v1/lite/text-to-video', 'fal_photo' => 'fal-ai/bytedance/seedance/v1/lite/image-to-video',
-                    'price' => 50, 'cost' => 18, 'in' => 'seedance'],
-    'kling'     => ['name' => 'Kling', 'fal' => 'fal-ai/kling-video/v2.5-turbo/pro/text-to-video', 'fal_photo' => 'fal-ai/kling-video/v2.5-turbo/pro/image-to-video',
-                    'price' => 90, 'cost' => 35, 'in' => 'kling'],
+    'kling3'    => ['name' => 'Kling 3', 'fal' => 'fal-ai/kling-video/v3/standard/text-to-video', 'fal_photo' => 'fal-ai/kling-video/v3/standard/image-to-video',
+                    'price' => 90, 'cost' => 42, 'in' => 'kling3', 'secs' => [5 => [90, 42], 10 => [170, 84], 15 => [250, 126]]],
+    'kling3pro' => ['name' => 'Kling 3 Pro', 'fal' => 'fal-ai/kling-video/v3/pro/text-to-video', 'fal_photo' => 'fal-ai/kling-video/v3/pro/image-to-video',
+                    'price' => 120, 'cost' => 56, 'in' => 'kling3', 'secs' => [5 => [120, 56], 10 => [225, 112], 15 => [340, 168]]],
+    'seedance'  => ['name' => 'Seedance (budget)', 'fal' => 'fal-ai/bytedance/seedance/v1/lite/text-to-video', 'fal_photo' => 'fal-ai/bytedance/seedance/v1/lite/image-to-video',
+                    'price' => 50, 'cost' => 18, 'in' => 'seedance', 'secs' => [5 => [50, 18], 10 => [100, 36]]],
+  ]],
+  /* Joins the clips of a longer scene into one video (not picked on the Create screen; see api.php 'join'). */
+  'join' => ['kind' => 'video', 'photo' => 'no', 'hidden' => true, 'models' => [
+    'merge'     => ['name' => 'Scene joiner', 'fal' => 'fal-ai/ffmpeg-api/merge-videos', 'price' => 5, 'cost' => 1, 'in' => 'merge'],
   ]],
 ];
 /* Shown in the studio as "coming soon" until they are built. */
@@ -58,19 +66,35 @@ function st_model(string $tool, string $model): array {
   $m = ST_TOOLS[$tool]['models'][$model] ?? null;
   return $m ? $m + ['id' => $model] : [];
 }
+/** A video's length: one the model offers, else its shortest. */
+function st_secs(array $m, int $secs): int {
+  if (empty($m['secs'])) return 0;
+  return isset($m['secs'][$secs]) ? $secs : (int)array_key_first($m['secs']);
+}
+/** [price in credits, our cost in cents] for this model and length. */
+function st_price(array $m, int $secs): array {
+  return isset($m['secs'][$secs]) ? $m['secs'][$secs] : [(int)$m['price'], (int)$m['cost']];
+}
+/* Added to every video prompt: the models rush and stiffen people unless told the pace. */
+const ST_VIDEO_PACE = 'natural realistic pace, smooth lifelike movement, people move independently';
+const ST_VIDEO_AVOID = 'blur, distort, low quality, fast jerky motion, robotic stiff movement, people moving in sync';
 /** The request body for fal.ai. $j has prompt, style, shape and photo (a data: URL or ''). */
 function st_model_input(array &$m, array $j): array {
   $prompt = trim($j['prompt'] . (ST_STYLES[$j['style']] ?? '' ? ', ' . ST_STYLES[$j['style']] : ''));
   [$size, $ratio] = ST_SHAPES[$j['shape']] ?? ST_SHAPES['square'];
   $photo = $j['photo'] ?? '';
   if ($photo !== '' && isset($m['fal_photo'])) $m['fal'] = $m['fal_photo'];
+  $secs = (string)st_secs($m, (int)($j['secs'] ?? 5));
+  if (in_array($m['in'], ['kling3', 'seedance'], true)) $prompt .= ', ' . ST_VIDEO_PACE;
   return match ($m['in']) {
     'flux' => ['prompt' => $prompt, 'image_size' => $size, 'num_images' => 1, 'enable_safety_checker' => true],
     'nano' => ['prompt' => $prompt, 'num_images' => 1, 'aspect_ratio' => $ratio],
     'urls' => ['prompt' => $prompt, 'image_urls' => [$photo], 'num_images' => 1],
     'url' => ['prompt' => $prompt, 'image_url' => $photo],
-    'seedance' => ['prompt' => $prompt, 'resolution' => '720p', 'duration' => '5'] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]),
-    'kling' => ['prompt' => $prompt, 'duration' => '5'] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]),
+    'seedance' => ['prompt' => $prompt, 'resolution' => '720p', 'duration' => $secs] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]),
+    'kling3' => ['prompt' => $prompt, 'duration' => $secs, 'generate_audio' => false, 'negative_prompt' => ST_VIDEO_AVOID]
+      + ($photo !== '' ? ['start_image_url' => $photo] : ['aspect_ratio' => $ratio]),
+    'merge' => ['video_urls' => array_values($j['urls'] ?? [])],
   };
 }
 /** Demo mode (no AI key saved yet): a sample from the studio's own pictures. */
@@ -83,7 +107,9 @@ function st_demo_sample(array $j): string {
 function st_catalog(): array {
   $tools = [];
   foreach (ST_TOOLS as $t => $d) {
-    $tools[$t] = ['photo' => $d['photo'], 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $m['price']], array_keys($d['models']), $d['models'])];
+    if (!empty($d['hidden'])) continue;
+    $tools[$t] = ['photo' => $d['photo'], 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $m['price']]
+      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $x[0], $m['secs'])]), array_keys($d['models']), $d['models'])];
   }
   return ['tools' => $tools, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }

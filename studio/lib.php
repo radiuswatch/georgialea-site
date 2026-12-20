@@ -276,7 +276,7 @@ function st_submit(array $j): array {
     $j['status'] = 'failed'; $j['error'] = 'The AI service would not take it (' . $r['code'] . '): ' . st_err_text($r['body']);
     return $j;
   }
-  st_add_spend((int)$m['cost']);
+  st_add_spend((int)($j['wholesale'] ?? $m['cost']));
   $j['status'] = 'running';
   $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
   return $j;
@@ -308,7 +308,7 @@ function st_advance(string $id): array {
         $r = st_fal('GET', $j['fal']['response']);
         $url = (string)($r['body']['images'][0]['url'] ?? $r['body']['image']['url'] ?? $r['body']['video']['url'] ?? '');
         if ($r['code'] >= 300 || $url === '') { $j['status'] = 'failed'; $j['error'] = 'No result (' . $r['code'] . '): ' . st_err_text($r['body']); }
-        elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; }
+        elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; $j['src'] = $url; }
         else { $j['status'] = 'failed'; $j['error'] = 'Could not save the result.'; }
       } else { st_save_job($j); return $j; }
     }
@@ -339,5 +339,5 @@ function st_download(string $url, string $id, string $kind): string {
 function st_public_job(array $j): array {
   return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
     'prompt' => $j['prompt'], 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
-    'url' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] : '', 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
+    'url' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
 }

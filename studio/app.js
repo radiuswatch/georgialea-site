@@ -121,7 +121,14 @@ async function tryCreate() {
 /* ---------- Create screen ---------- */
 const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo or video','Sharpen to 4K and fix blur.'],['cutout','Remove background','Remove a background','Get a clean cut-out in one tap.'],['book','Book author','Write a book','Novels, picture books and coloring books, with the cover and a print-ready file.'],['templates','Templates','Start from a template','Pick one, add a photo, done.']];
 const shapes = [['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
-let cs = {mode: 'simple', tool: 'image', model: '', style: 'photo', shape: 'wide', busy: false};
+let cs = {mode: 'simple', tool: 'image', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false};
+/* The model this creation will use, its lengths, and its price for the chosen length. */
+const cModelNow = tool => cs.mode === 'pro' ? (tool.models.find(x => x.id === cs.model) || tool.models[0]) : tool.models[0];
+const cSecs = m => !m.secs ? 0 : m.secs[cs.secs] !== undefined ? cs.secs : +Object.keys(m.secs)[0];
+const cPrice = m => m.secs ? m.secs[cSecs(m)] : m.price;
+/* "Is this too much for one clip?": counts the separate actions in a video idea. About one action per 5 seconds looks natural. */
+const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|stands|stood|enter|enters|entering|leave|leaves|leaving|come|comes|coming|came|go|goes|going|went|greet|greets|greeting|take|takes|taking|took|order|orders|ordering|talk|talks|talking|chat|chats|chatting|turn|turns|turning|open|opens|opening|close|closes|pick|picks|picking|hand|hands|hug|hugs|hugging|wave|waves|waving|dance|dances|dancing|jump|jumps|jumping|eat|eats|eating|drink|drinks|drinking|pour|pours|pouring|laugh|laughs|laughing|kiss|kisses|throw|throws|catch|catches|drive|drives|driving|climb|climbs|fly|flies|flying|fall|falls|serve|serves|serving|bring|brings|brought|give|gives|gave|hold|holds|look|looks|cook|cooks|write|writes|read|reads|play|plays|playing|continue|continues|arrive|arrives)\b/gi;
+function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
   const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], soon = !tool;
@@ -132,42 +139,113 @@ function crender() {
   $('cAcct').innerHTML = S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`;
   if (soon) return renderMine();
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
-  const m = cs.mode === 'pro' ? tool.models.find(x => x.id === cs.model) : tool.models[0];
+  const m = cModelNow(tool), vid = cs.tool === 'video';
+  if (!vid) { cs.start = null; cs.after = ''; $('cWarn').hidden = true; }
   $('cLabel').textContent = cs.tool === 'edit' ? 'What should change?' : 'Describe what you want';
-  $('cIdea').placeholder = cs.tool === 'edit' ? 'For example: make it a snowy winter day' : 'For example: a cozy coffee shop on a rainy evening, warm lights';
+  $('cIdea').placeholder = cs.tool === 'edit' ? 'For example: make it a snowy winter day'
+    : vid && cs.after ? 'What happens next? For example: they sit down slowly at a table by the window'
+    : vid && cs.start ? 'What should move? For example: she smiles and slowly turns toward the window'
+    : vid ? 'For example: two women walk slowly into a cozy coffee shop on a rainy evening' : 'For example: a cozy coffee shop on a rainy evening, warm lights';
+  $('cTip').textContent = vid ? 'Tip: one moment per clip, and say the pace (slowly, gently).' : 'Tip: say what, where, and the mood.';
+  $('lenBox').hidden = !vid || !m.secs;
+  if (m.secs) $('cLens').innerHTML = Object.entries(m.secs).map(([k, p]) => `<button type="button" class="chip" data-len="${k}" aria-pressed="${+k === cSecs(m)}">${k} seconds · ${money(p)}</button>`).join('');
+  $('cStart').hidden = !(vid && cs.start);
+  if (vid && cs.start) {
+    if (cs.start.url !== $('cThumb').dataset.u) { $('cThumb').src = cs.start.url; $('cThumb').dataset.u = cs.start.url; }
+    $('cStartT').textContent = cs.after ? 'Continuing your scene' : 'Starting picture added';
+    $('cStartP').textContent = cs.after ? 'The new clip starts from the last moment of your video.' : 'Your video starts from this picture.';
+  }
   $('cStyles').innerHTML = [['none','No style'], ...styles].map(([id, n]) => `<button type="button" class="chip" data-cs="${id}" aria-pressed="${cs.style === id}">${n}</button>`).join('');
   $('cShapes').innerHTML = shapes.map(([id, n]) => `<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape === id}">${n}</button>`).join('');
   $('shapeBox').hidden = cs.tool === 'edit';
-  $('cPhoto').hidden = tool.photo === 'no';
+  $('cPhoto').hidden = tool.photo === 'no' || (vid && !!cs.start);
   $('cPhoto').textContent = $('cFile').files[0] ? 'Photo added ✓ (tap to change)' : tool.photo === 'required' ? 'Add the photo to change' : 'Add a photo (optional)';
   $('mSimple').setAttribute('aria-pressed', cs.mode === 'simple'); $('mPro').setAttribute('aria-pressed', cs.mode === 'pro');
   $('proBox').hidden = cs.mode !== 'pro'; $('simpleBox').hidden = cs.mode === 'pro';
-  $('cModel').innerHTML = tool.models.map(x => `<option value="${x.id}" ${x.id === cs.model ? 'selected' : ''}>${esc(x.name)} · ${money(x.price)}</option>`).join('');
+  $('cModel').innerHTML = tool.models.map(x => `<option value="${x.id}" ${x.id === cs.model ? 'selected' : ''}>${esc(x.name)} · ${x.secs ? 'from ' : ''}${money(x.secs ? Math.min(...Object.values(x.secs)) : x.price)}</option>`).join('');
   $('simpleBox').innerHTML = `We'll use <b>${esc(tool.models[0].name)}</b>, a great pick for this. Want to choose yourself? Switch to Pro at the top.`;
-  $('cGo').textContent = cs.busy ? 'Starting…' : S.signedIn ? `Create · ${money(m.price)}` : 'Sign in to create';
+  $('cGo').textContent = cs.busy ? 'Starting…' : S.signedIn ? `Create · ${money(cPrice(m))}` : 'Sign in to create';
   $('cGo').disabled = cs.busy;
   renderMine();
 }
 function renderMine() {
   const jobs = S.jobs;
   $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure>${j.status === 'done'
-    ? `<div class="ph" style="--pic:${j.kind === 'video' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.url}&dl=1">Download</a> · ${esc(j.model)}${j.demo ? ' · sample' : ''}</figcaption>`
+    ? `<div class="ph" style="--pic:${j.kind === 'video' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.url}&dl=1">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'running' ? `<div class="ph"><div class="busy">Making it with ${esc(j.model)}…</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}</figure>`).join('')
     : `<p class="note">${S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
 }
+/* Buttons under each finished creation. */
+function acts(j) {
+  if (j.kind === 'image') return `<div class="acts"><button type="button" data-life="${j.id}">▶ Bring this to life</button></div>`;
+  if (j.kind !== 'video') return '';
+  return `<div class="acts"><button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}</div>`;
+}
+/* The last moment of a finished video, as a picture (made on this device, free). */
+function lastFrame(url) {
+  return new Promise((ok, no) => {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', '');
+    v.style.cssText = 'position:fixed;left:-9999px;width:2px;height:2px';
+    document.body.appendChild(v);
+    const done = (f, x) => { v.remove(); clearTimeout(t); f(x); }, t = setTimeout(() => done(no, new Error('timeout')), 25000);
+    v.addEventListener('loadedmetadata', () => { v.currentTime = Math.max(0, v.duration - 0.08); }, {once: true});
+    v.addEventListener('seeked', () => {
+      try {
+        const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        c.toBlob(b => b ? done(ok, b) : done(no, new Error('empty')), 'image/jpeg', 0.92);
+      } catch (e) { done(no, e); }
+    }, {once: true});
+    v.addEventListener('error', () => done(no, new Error('load')), {once: true});
+    v.src = url; v.load();
+  });
+}
+function useStart(blob, after) {
+  if (cs.start) URL.revokeObjectURL(cs.start.url);
+  cs.start = {blob, url: URL.createObjectURL(blob)}; cs.after = after || '';
+  cs.tool = 'video'; $('cFile').value = ''; $('cIdea').value = ''; cs.okWarn = false;
+  if (location.hash !== '#create') location.hash = '#create'; else crender();
+  scrollTo(0, 0); setTimeout(() => $('cIdea').focus(), 300);
+}
+async function bringToLife(id) {
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  try { const r = await fetch(j.url); if (!r.ok) throw 0; useStart(await r.blob()); toast('Picture added. Now describe what should move.'); }
+  catch (e) { toast('Could not load that picture. Please try again.', 1); }
+}
+async function continueScene(id) {
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  toast('Getting the last moment of your video…');
+  try { useStart(await lastFrame(j.url), id); toast('Ready. Describe what happens next.'); }
+  catch (e) { toast('Could not read the end of that video on this device. Please try again.', 1); }
+}
+async function joinScene(id) {
+  if (!confirm('Join all the clips of this scene into one video? It costs 5 credits.')) return;
+  const r = await api('join', {id});
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+  toast('Joining your scene. It takes about a minute.');
+}
 async function cCreate() {
   if (!S.signedIn) return openSignIn(() => cCreate());
-  const tool = S.catalog.tools[cs.tool], file = $('cFile').files[0];
+  const tool = S.catalog.tools[cs.tool], file = cs.tool === 'video' && cs.start ? cs.start.blob : $('cFile').files[0];
   if (tool.photo === 'required' && !file) return toast('Please add the photo you want to change.', 1);
+  const m = cModelNow(tool), secs = cSecs(m);
+  if (cs.tool === 'video' && !cs.okWarn) {
+    const n = countActs($('cIdea').value), ok = Math.ceil(secs / 5) + 1;
+    if (n > ok) { $('cWarnS').textContent = secs; $('cWarnN').textContent = n; $('cWarn').hidden = false; $('cWarn').scrollIntoView({block: 'center'}); return; }
+  }
+  $('cWarn').hidden = true; cs.okWarn = false;
   cs.busy = true; crender();
-  const f = form({tool: cs.tool, model: cs.mode === 'pro' ? cs.model : '', prompt: $('cIdea').value, style: cs.style, shape: cs.shape});
-  if (file && tool.photo !== 'no') f.append('photo', file);
+  const f = form({tool: cs.tool, model: cs.mode === 'pro' ? cs.model : '', prompt: $('cIdea').value, style: cs.style, shape: cs.shape, secs, after: cs.tool === 'video' ? cs.after : ''});
+  if (file && tool.photo !== 'no') f.append('photo', file, 'start.jpg');
   const r = await api('create', f, true);
   cs.busy = false;
   if (!r.ok) { crender(); toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
-  S.credits = r.credits; S.jobs.unshift(r.job); crender();
-  watch(r.job.id);
+  S.credits = r.credits; S.jobs.unshift(r.job);
+  if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; }
+  crender(); watch(r.job.id);
 }
 /* Keep checking a running creation until it is done or failed. */
 const watching = new Set();
@@ -198,15 +276,25 @@ document.addEventListener('click', e => {
   else if (d.t) { cs.tool = d.t; crender(); }
   else if (d.cs) { cs.style = d.cs; crender(); }
   else if (d.sh) { cs.shape = d.sh; crender(); }
+  else if (d.len) { cs.secs = +d.len; $('cWarn').hidden = true; crender(); }
+  else if (d.life) bringToLife(d.life);
+  else if (d.next) continueScene(d.next);
+  else if (d.join) joinScene(d.join);
   else switch (t.id) {
     case 'go': case 'again': tryCreate(); break;
     case 'tovid': cs.tool = 'video'; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
     case 'surprise': $('prompt').value = ideas[st.idea++ % ideas.length]; break;
     case 'help': { const p = $('prompt'); if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus'; break; }
     case 'photo': cs.tool = st.kind; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
-    case 'cHelp': { const p = $('cIdea'); if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus'; break; }
+    case 'cHelp': { const p = $('cIdea');
+      if (cs.tool === 'video') { if (!p.value.includes('slowly')) p.value = p.value.trim().replace(/[.,]$/, '') + ', moving slowly and naturally, relaxed real-life pace, gentle steady camera'; }
+      else if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus';
+      break; }
     case 'cPhoto': $('cFile').click(); break;
     case 'cGo': cCreate(); break;
+    case 'cWarnGo': cs.okWarn = true; cCreate(); break;
+    case 'cWarnEdit': $('cWarn').hidden = true; $('cIdea').focus(); break;
+    case 'cUnstart': if (cs.start) URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; crender(); break;
     case 'mSimple': case 'mPro': cs.mode = t.id === 'mPro' ? 'pro' : 'simple'; crender(); break;
     case 'siSend': sendCode(); break;
     case 'siVerify': verify(); break;
@@ -217,7 +305,8 @@ document.addEventListener('click', e => {
   }
 });
 $('cModel').addEventListener('change', e => { cs.model = e.target.value; crender(); });
-$('cFile').addEventListener('change', crender);
+$('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
+$('cIdea').addEventListener('input', () => { $('cWarn').hidden = true; });
 $('siEmail').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendCode(); } });
 $('siCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); verify(); } });
 

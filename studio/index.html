@@ -111,6 +111,11 @@ summary{font-weight:700;cursor:pointer;min-height:28px}
 details p{color:var(--mut);margin:10px 0 0}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .note{font-size:13px;color:var(--mut);margin-top:14px}
+.start{display:flex;gap:14px;align-items:center;margin-top:14px;padding:12px;border:1px solid var(--acc);border-radius:14px;background:var(--tint)}
+.start img{width:96px;height:72px;object-fit:cover;border-radius:10px;flex:none;background:var(--soft)}.start p{margin:2px 0 4px;color:var(--mut);font-size:14px}
+.warn{margin-top:18px;padding:14px 16px;border-radius:14px;border:1px solid #F59E0B;background:#FFFBEB;color:#78350F}.warn p{margin:6px 0 0;font-size:15px}
+:root[data-theme=dark] .warn{background:#2A1F05;color:#FDE68A}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .warn{background:#2A1F05;color:#FDE68A}}
+.acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px}.acts button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--acc);background:var(--tint);color:var(--acc2);font-weight:700;font-size:13px}
 .mode{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
 .mode button{border:0;border-radius:9px;min-height:40px;padding:0 20px;font-weight:700;background:transparent;color:var(--mut)}
 .mode button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.25)}
@@ -251,13 +256,16 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <div class="card" style="margin-top:20px" id="cForm">
 <label for="cIdea" class="lbl" id="cLabel" style="display:block;margin:0"></label>
 <textarea id="cIdea" style="margin-top:8px;min-height:96px"></textarea>
-<div class="row"><button class="chip" type="button" id="cHelp">Help me write it</button><button class="chip" type="button" id="cPhoto">Add a photo (optional)</button><input type="file" id="cFile" accept="image/jpeg,image/png,image/webp" hidden><span style="color:var(--mut);font-size:14px;align-self:center">Tip: say what, where, and the mood.</span></div>
+<div class="row"><button class="chip" type="button" id="cHelp">Help me write it</button><button class="chip" type="button" id="cPhoto">Add a photo (optional)</button><input type="file" id="cFile" accept="image/jpeg,image/png,image/webp" hidden><span style="color:var(--mut);font-size:14px;align-self:center" id="cTip">Tip: say what, where, and the mood.</span></div>
+<div id="cStart" class="start" hidden><img id="cThumb" alt="Starting picture"><div><b id="cStartT"></b><p id="cStartP"></p><button type="button" class="lnk" id="cUnstart">Remove</button></div></div>
 <p class="lbl" id="cStyleLbl">Style</p><div class="row" id="cStyles"></div>
 <div id="shapeBox"><p class="lbl">Shape</p><div class="row" id="cShapes"></div></div>
+<div id="lenBox" hidden><p class="lbl">Length</p><div class="row" id="cLens"></div></div>
 <div id="proBox" class="pro" hidden>
 <label>Model<select id="cModel"></select></label>
 </div>
 <p id="simpleBox" class="hint"></p>
+<div id="cWarn" class="warn" hidden role="alert"><b>That's a lot for <span id="cWarnS"></span> seconds.</b><p>Your idea has about <span id="cWarnN"></span> separate actions. Videos look rushed and robotic when too much happens in one clip. Pick one moment, choose a longer length, or make it as two clips with "Continue this scene".</p><div class="row" style="margin-top:8px"><button type="button" class="chip" id="cWarnEdit">Change my words</button><button type="button" class="chip" id="cWarnGo">Create anyway</button></div></div>
 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;border-top:1px solid var(--line);padding-top:18px;margin-top:18px">
 <p style="margin:0;color:var(--mut);font-size:15px">If it fails, your credits come back automatically.</p>
 <button class="btn pri" type="button" id="cGo" style="font-size:18px;padding:0 28px;min-height:54px"></button>
@@ -272,7 +280,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 </div>
 
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=8" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>

@@ -30,3 +30,13 @@ All have metadata site=spark-studio, kind=topup|book, credits=<n>. One-time USD 
 Book products are for buying a single book directly; inside the studio, books are paid from the credit balance.
 
 Stripe tax category: every product has tax_code txcd_10000000 (general electronically supplied services), set 2026-12-20, because Managed Payments (on by default) refuses checkouts without one. Test top-ups send the same code inline (ST_TAX_CODE in models.php).
+
+## Videos: lengths and prices (2026-12-20)
+- Kling 3 (Simple mode): 5 s 90, 10 s 170, 15 s 250 credits. Our cost 8.4¢/s (sound off).
+- Kling 3 Pro: 5 s 120, 10 s 225, 15 s 340 credits. Our cost 11.2¢/s.
+- Seedance Lite (budget): 5 s 50, 10 s 100. Marked old by its maker; remove if fal drops it.
+- Every video prompt gets pace words added and a "no robotic/jerky movement" negative prompt.
+- **Bring this to life**: any finished image becomes the starting picture of a video.
+- **Continue this scene**: the browser grabs the last frame of a finished video (free) and uses it to start the next clip; clips are linked.
+- **Join scene into one video**: 5 credits, fal `ffmpeg-api/merge-videos` on the linked clips.
+- **Prompt check**: warns when a video idea has more actions than about one per 5 seconds (+1).
