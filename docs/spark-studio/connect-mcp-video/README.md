@@ -14,3 +14,10 @@ Higgsfield seed_audio, preset voice Brielle (a00bc7f3-0236-5e76-ac65-90137ce0f5a
 Audio: 1.5 s of silence added at 27.95 s (after "Now just ask!"), 2.4 s tail, loudnorm -16 LUFS.
 Slide seconds 3.8 3.0 5.9 8.3 2.7 2.7 3.2 7.9 with 0.4 s fades (offsets = running sums). crf 31, aac 64k.
 Live file: studio/img/connect-mcp-v2.mp4 (new name so browsers don't keep the silent one).
+
+## Evie version (preview, 2026-12-20; not in the studio yet)
+studio/img/connect-mcp-v3.mp4, shown at appplanetusa.com/concepts/connect-mcp/ for Joseph to approve.
+Evie (Emma & Bailey narrator, seed_audio preset 7a6845a2), speech_rate -8, one clip per slide; gaps.py shortens pauses
+over 0.45 s; each slide = 0.6 s lead + clip + 1.2 s (last 2.8 s). Slide seconds 9.3 10.04 17.17 14.53 10.49 4.32 8.67 9.78.
+To switch the studio to it: point app.js at connect-mcp-v3.mp4 and bump app.js?v= in index.html and sw.js.
+Voice samples for choosing: appplanetusa.com/concepts/voices/.
