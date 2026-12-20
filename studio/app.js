@@ -520,3 +520,29 @@ const hdh = () => document.documentElement.style.setProperty('--hdh', (document.
 addEventListener('resize', hdh); setTimeout(hdh, 300);
 route(); load();
 })();
+
+/* Home-screen app: register the service worker, and show a one-time tip on how to install. */
+(function () {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let seen = false; try { seen = localStorage.getItem('installTip') === 'no'; } catch (e) {}
+  if (standalone || seen) return;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const safari = ios && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+  let promptEv = null;
+  function show(msg, btn) {
+    if (document.getElementById('installTip')) return;
+    const d = document.createElement('div'); d.id = 'installTip';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;background:var(--bg);color:var(--ink);border:2px solid var(--acc);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(15,23,42,.18);font-size:15px';
+    d.innerHTML = '<img src="img/apple-touch-icon.png" alt="" width="36" height="36" style="border-radius:9px;flex:none"><div style="flex:1"><b>Get the Spark Studios app</b><br><span style="color:var(--mut)">' + msg + '</span></div>'
+      + (btn ? '<button type="button" id="installGo" style="background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer">Install</button>' : '')
+      + '<button type="button" id="installNo" aria-label="Close" style="background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer;padding:4px 6px">×</button>';
+    document.body.appendChild(d);
+    const close = () => { d.remove(); try { localStorage.setItem('installTip', 'no'); } catch (e) {} };
+    d.querySelector('#installNo').onclick = close;
+    const go = d.querySelector('#installGo');
+    if (go) go.onclick = () => { if (promptEv) { promptEv.prompt(); promptEv.userChoice.finally(close); } };
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEv = e; show('Open it from your home screen, like any app.', true); });
+  if (safari) setTimeout(() => show('Tap the Share button <b>⬆︎</b>, then <b>Add to Home Screen</b>.', false), 4000);
+})();
