@@ -21,3 +21,8 @@ Evie (Emma & Bailey narrator, seed_audio preset 7a6845a2), speech_rate -8, one c
 over 0.45 s; each slide = 0.6 s lead + clip + 1.2 s (last 2.8 s). Slide seconds 9.3 10.04 17.17 14.53 10.49 4.32 8.67 9.78.
 To switch the studio to it: point app.js at connect-mcp-v3.mp4 and bump app.js?v= in index.html and sw.js.
 Voice samples for choosing: appplanetusa.com/concepts/voices/.
+
+## Step-by-step version (v4, preview)
+slides2.html reveals and highlights each part as Evie names it. ev.json = seconds into each clip when each step starts
+(found from her pauses). shot2.js renders f2/s<slide>_<step>.png; frames are joined with ffmpeg's concat demuxer using
+those times (plus 0.6 s lead, 0.5 on slide 1) over evie/vo.wav. Replaces v3 (removed).
