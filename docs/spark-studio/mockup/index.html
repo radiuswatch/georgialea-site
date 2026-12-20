@@ -41,10 +41,15 @@ h1{font-size:clamp(36px,5.4vw,56px);margin:18px 0 0}
 .checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin:22px 0 0;padding:0;list-style:none;color:var(--mut);font-weight:600;font-size:15px}
 .checks li::before{content:"✓ ";color:var(--acc)}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
-.mas{columns:2 220px;column-gap:12px}
-.mas figure{break-inside:avoid;margin:0 0 12px;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
-.mas figure img,.mas figure video{width:100%}
-.mas figcaption{font-size:13px;color:var(--mut);padding:8px 12px}
+.mas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gal{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:700px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mas figure{margin:0;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line);display:flex;flex-direction:column}
+.ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#0F172A}
+.ph::before{content:"";position:absolute;inset:-24px;background:var(--pic) center/cover;filter:blur(20px) brightness(.75)}
+.ph img,.ph video{position:relative;display:block;width:100%;height:100%;object-fit:contain}
+.ph .busy{position:relative;height:100%;aspect-ratio:auto}
+.mas figcaption{margin-top:auto;font-size:13px;color:var(--mut);padding:8px 12px}
 .gal{columns:3 240px}
 .try{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;margin-top:28px}
 @media(max-width:900px){.try{grid-template-columns:minmax(0,1fr)}}
@@ -129,9 +134,10 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 <ul class="checks"><li>1 credit = 1 cent</li><li>No subscription</li><li>Credits never expire</li></ul>
 </div>
 <div class="mas">
-<figure><img src="img/cinematic.jpg" alt="Cinematic forest scene" width="504" height="900"><figcaption>Cinematic still · from 5¢</figcaption></figure>
-<figure><img src="img/character3d.jpg" alt="3D cartoon character" width="900" height="900"><figcaption>3D character · from 5¢</figcaption></figure>
-<figure><video src="img/video-real.mp4" poster="img/video-poster.jpg" autoplay muted loop playsinline width="480" height="640"></video><figcaption>Photo to video · from 50¢</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/cinematic.jpg)"><img src="img/cinematic.jpg" alt="Cinematic forest scene"></div><figcaption>Cinematic still · from 5¢</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/character3d.jpg)"><img src="img/character3d.jpg" alt="3D cartoon character"></div><figcaption>3D character · from 5¢</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/video-poster.jpg)"><video src="img/video-real.mp4" poster="img/video-poster.jpg" autoplay muted loop playsinline></video></div><figcaption>Photo to video · from 50¢</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/avatar2-poster.jpg)"><video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline preload="none"></video></div><figcaption>Talking avatar · from 70¢</figcaption></figure>
 </div>
 </div></section>
 
@@ -169,13 +175,14 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 <h2>Made in Spark Studio</h2>
 <p class="lead">Every picture shown whole, the way it came out.</p>
 <div class="mas gal" style="margin-top:28px">
-<figure><img src="img/interior.jpg" alt="Bright living room interior" width="900" height="504"><figcaption>Room design · image</figcaption></figure>
-<figure><img src="img/animation.jpg" alt="Animated scene" width="480" height="600"><figcaption>Animation style · image</figcaption></figure>
-<figure><img src="img/product-hero.jpg" alt="Product photo" width="900" height="900"><figcaption>Product shot · image</figcaption></figure>
-<figure><img src="img/illustration.jpg" alt="Storybook illustration" width="679" height="900"><figcaption>Illustration · image</figcaption></figure>
-<figure><img src="img/product-blue.jpg" alt="Product photo on blue" width="900" height="900"><figcaption>Product ad · image</figcaption></figure>
-<figure><img src="img/cinematic.jpg" alt="Cinematic forest scene" width="504" height="900"><figcaption>Movie still · image</figcaption></figure>
-<figure><img src="img/character3d.jpg" alt="3D character" width="900" height="900"><figcaption>3D character · image</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/interior.jpg)"><img src="img/interior.jpg" alt="Bright living room interior"></div><figcaption>Room design · image</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/animation.jpg)"><img src="img/animation.jpg" alt="Animated scene"></div><figcaption>Animation style · image</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/product-hero.jpg)"><img src="img/product-hero.jpg" alt="Product photo"></div><figcaption>Product shot · image</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/illustration.jpg)"><img src="img/illustration.jpg" alt="Storybook illustration"></div><figcaption>Illustration · image</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/product-blue.jpg)"><img src="img/product-blue.jpg" alt="Product photo on blue"></div><figcaption>Product ad · image</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/cinematic.jpg)"><img src="img/cinematic.jpg" alt="Cinematic forest scene"></div><figcaption>Movie still · image</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/character3d.jpg)"><img src="img/character3d.jpg" alt="3D character"></div><figcaption>3D character · image</figcaption></figure>
+<figure><div class="ph" style="--pic:url(img/video-poster.jpg)"><video src="img/video-real.mp4" poster="img/video-poster.jpg" muted loop playsinline preload="none" controls></video></div><figcaption>Photo to video · video</figcaption></figure>
 </div>
 </div></section>
 
@@ -240,7 +247,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 </main>
 <aside class="cside" aria-label="Your creations">
 <h2 style="font-size:18px">Your creations</h2>
-<div class="mas" id="mine" style="columns:2 130px;margin-top:14px"></div>
+<div class="mas" id="mine" style="margin-top:14px"></div>
 <p class="note">Sample results in this mockup.</p>
 </aside>
 </div>
@@ -267,7 +274,7 @@ function render(){
  const img=styles.find(x=>x[0]===st.style)[2];
  $('after').hidden=st.stage!=='done';
  $('stage').innerHTML=st.stage==='busy'?`<div><b>Making your ${st.kind==='video'?'video':st.kind==='avatar'?'talking avatar':'image'} with ${k[2]}…</b><div class="bar"><i style="animation-duration:${st.kind==='video'?2.6:1.6}s"></i></div></div>`
-  :st.kind==='avatar'?`<div class="pair"><figure><video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline></video><figcaption>Voice: Pixie</figcaption></figure><figure><video src="img/avatar3.mp4" poster="img/avatar3-poster.jpg" controls playsinline></video><figcaption>Voice: Zoe</figcaption></figure></div>`
+  :st.kind==='avatar'?`<div class="pair"><figure><div class="ph" style="--pic:url(img/avatar2-poster.jpg)"><video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline></video></div><figcaption>Voice: Pixie</figcaption></figure><figure><div class="ph" style="--pic:url(img/avatar3-poster.jpg)"><video src="img/avatar3.mp4" poster="img/avatar3-poster.jpg" controls playsinline></video></div><figcaption>Voice: Zoe</figcaption></figure></div>`
   :st.kind==='video'?`<video src="img/video-real.mp4" poster="img/video-poster.jpg" autoplay muted loop playsinline></video>`
   :`<img src="${img}" alt="Sample result">`;
 }
@@ -288,7 +295,7 @@ document.addEventListener('click',e=>{
  else if(t.id==='photo'){t.textContent='Photo added ✓'}
 });
 const tools=[['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip, with sound if you like.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Talking avatars','Add a face photo, type or record the words, and it talks with natural lip sync. Powered by Hedra.','From 70¢ for 10 seconds'],['Voiceovers and music','Natural voices in many languages, plus background music for your videos.','From 20¢'],['Upscale and clean up','Make pictures sharp up to 4K and remove backgrounds in one click.','From 4¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Price on each']];
-$('toolgrid').innerHTML=tools.map(([h,p,c])=>`<div class="card tool">${h==='Talking avatars'?'<div class="pair" style="margin-bottom:14px"><figure><video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline preload="none"></video><figcaption>Voice: Pixie</figcaption></figure><figure><video src="img/avatar3.mp4" poster="img/avatar3-poster.jpg" controls playsinline preload="none"></video><figcaption>Voice: Zoe</figcaption></figure></div>':''}<h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
+$('toolgrid').innerHTML=tools.map(([h,p,c])=>`<div class="card tool">${h==='Talking avatars'?'<div class="pair" style="margin-bottom:14px"><figure><div class="ph" style="--pic:url(img/avatar2-poster.jpg)"><video src="img/avatar2.mp4" poster="img/avatar2-poster.jpg" controls playsinline preload="none"></video></div><figcaption>Voice: Pixie</figcaption></figure><figure><div class="ph" style="--pic:url(img/avatar3-poster.jpg)"><video src="img/avatar3.mp4" poster="img/avatar3-poster.jpg" controls playsinline preload="none"></video></div><figcaption>Voice: Zoe</figcaption></figure></div>':''}<h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
 const why=[['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing what a credit is worth.'],['$0 a month','No subscription. Top up only when you want to create.'],['Failed? Free.','If a creation fails, your credits come back automatically.'],['Simple mode','Just say what you want. We choose the model and settings for you.'],['Pro mode','Pick the model, quality, seed and more when you want full control.'],['A real person to ask','Stuck? Ask a person and get help from someone who knows the tools.']];
 $('whygrid').innerHTML=why.map(([h,p])=>`<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
 const cmp=[['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
@@ -315,7 +322,7 @@ function crender(keepText){
  $('simpleBox').innerHTML=`We'll pick the best model for this, <b>${c[5][0]}</b>. Want to choose yourself? Switch to Pro at the top.`;
  $('cGo').textContent=cs.busy?'Creating…':`Create · ${c[4]}¢`;$('cGo').disabled=cs.busy;
  $('bal').textContent=`$${(cs.credits/100).toFixed(2)} · ${cs.credits} credits`;
- $('mine').innerHTML=(cs.busy?`<figure><div class="busy">Making it with ${c[5][0]}…</div></figure>`:'')+cs.mine.map(src=>`<figure><img src="${src}" alt="Your creation"></figure>`).join('');
+ $('mine').innerHTML=(cs.busy?`<figure><div class="ph"><div class="busy">Making it with ${c[5][0]}…</div></div></figure>`:'')+cs.mine.map(src=>`<figure><div class="ph" style="--pic:url(${src})"><img src="${src}" alt="Your creation"></div></figure>`).join('');
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
