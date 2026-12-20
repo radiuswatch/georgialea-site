@@ -27,7 +27,7 @@ $('cmp').innerHTML = cmp.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><t
 const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Talking avatar','soon'],['Voiceover','soon'],['Books, cover to novel','soon']];
 $('costs').innerHTML = costs.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
 const packs = [['p10','$10','1,000 credits','','',100,''],['p25','$25','2,500 + 125 bonus credits','Most popular','pop',105,'5% bonus'],['p50','$50','5,000 + 500 bonus credits','','',110,'10% bonus'],['p100','$100','10,000 + 1,500 bonus credits','Best value','',115,'15% bonus']];
-$('packs').innerHTML = packs.map(([id, p, c, t, k, r, b]) => `<div class="card pack ${k}">${t ? `<span class="tag">${t}</span>` : ''}<div class="big">${p}</div><p class="rate"><b>${r}</b> credits per $1</p><p class="bonus${b ? '' : ' none'}">${b || 'Standard rate'}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn ${k ? 'pri' : 'sec'}" data-pack="${id}" style="width:100%">Top up ${p}</button></div>`).join('');
+$('packs').innerHTML = packs.map(([id, p, c, t, k, r, b]) => `<div class="card pack ${k}">${t ? `<span class="tag">${t}</span>` : ''}<div class="big">${p}</div><p class="rate"><b>${r}</b> credits per $1</p><p class="bonus${b ? '' : ' none'}">${b || 'Standard rate'}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn pri" data-pack="${id}" style="width:100%">Top up ${p}</button></div>`).join('');
 
 /* ---------- messages ---------- */
 function toast(text, bad) {

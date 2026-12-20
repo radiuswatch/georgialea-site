@@ -133,7 +133,7 @@ dialog#signin::backdrop{background:rgba(2,6,23,.8)}dialog#signin input{font:inhe
 .lnk{background:none;border:0;font:inherit;font-weight:600;color:var(--acc);cursor:pointer;padding:0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0F172A;color:#fff;padding:12px 18px;border-radius:12px;z-index:50;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}#toast.bad{background:#B91C1C}
 .err{color:#B91C1C;min-height:1.4em;margin:10px 0 0}
-</style>
+section[id]{scroll-margin-top:84px}</style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -271,7 +271,7 @@ dialog#signin::backdrop{background:rgba(2,6,23,.8)}dialog#signin input{font:inhe
 </div>
 </div>
 
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>
