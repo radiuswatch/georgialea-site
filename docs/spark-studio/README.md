@@ -1,8 +1,8 @@
 # Spark Studio (working name): AI studio website mockup
 
-- **Plain page (opens on any iPad/phone):** https://georgialea.com/preview/sparkstudio/ (server folder
-  public_html/preview/sparkstudio, noindex). Source: `mockup/` here.
-- **Design canvas mockup:** https://claude.ai/artifact/LhSuJ4SfwgtMcRT6mcTmsh (needs iPadOS 26.2+ on iPad).
+- **Preview (send this link):** https://appplanetusa.com/concepts/sparkstudio/ (server folder
+  public_html/appplanetusa/concepts/sparkstudio, noindex). Source: `mockup/` here. An older copy is at georgialea.com/preview/sparkstudio/.
+- Internal only (Joseph's iPad can't open claude.ai links): design canvas https://claude.ai/artifact/LhSuJ4SfwgtMcRT6mcTmsh (needs iPadOS 26.2+ on iPad).
 - **Plan doc:** https://claude.ai/artifact/5GWxrDofbzUHSvQ6bAAwQU
 - Home page + Create screen (open with `#create`). The try box allows **one** free try (Joseph, 2026-12-20).
 - Talking avatar sample: 3D dinosaur, Higgsfield Intone 720p, voice "Pixie" (Joseph picked it). Hedra is blocked here because

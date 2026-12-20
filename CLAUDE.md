@@ -29,6 +29,8 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
 5. Bump `VERSION` in `clipper/sw.js` when pages change so phones load the new version.
 6. **Never disable a digital business card** (Joseph, 2026-12-02): cards are property the customer paid for. Never take one
    offline, replace it with a notice, delete it or roll it back, even when a related site is being turned off.
+7. **Never give Joseph a claude.ai link to view work** (Joseph, 2026-12-20): his iPad can't open them. Put previews on
+   App Planet USA (`appplanetusa.com/concepts/<name>/`, server folder `public_html/appplanetusa/concepts/`, noindex).
 
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
