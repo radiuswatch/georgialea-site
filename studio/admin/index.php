@@ -110,14 +110,14 @@ Human check: <?= $cfg['turnstile_secret'] ? '<span class="yes">on</span>' : '<sp
 Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">closed</span>' ?></p>
 <div class="stats">
 <div>Accounts<b><?= count($users) ?></b></div>
-<div>Credits people hold<b><?= number_format(array_sum(array_map(fn($u) => $u['credits'] ?? 0, $users))) ?></b></div>
+<div>Credits people hold<b><?= number_format(array_sum(array_map(fn($u) => $u['credits'] ?? 0, $users))) ?> credits</b><span class="mut">$<?= number_format(array_sum(array_map(fn($u) => $u['credits'] ?? 0, $users)) / 100, 2) ?></span></div>
 <div>Top-ups<b><?= count($topups) ?></b><span class="mut"><?= number_format(array_sum(array_map(fn($l) => $l['delta'], $topups))) ?> credits</span></div>
 <div>Creations today<b><?= count(array_filter($jobs, fn($j) => str_starts_with($j['created'], $today))) ?></b></div>
 <div>Failed (refunded)<b><?= count(array_filter($jobs, fn($j) => $j['status'] === 'failed')) ?></b></div>
 <?php $fb = st_fal_balance(120); $held = array_sum(array_map(fn($u) => $u['credits'] ?? 0, $users)) / 100; ?>
-<div>fal.ai balance<b<?= ($fb['usd'] !== null && ($fb['usd'] < $cfg['fal_low_usd'] || $fb['usd'] < $held)) ? ' class="no"' : '' ?>><?= $fb['usd'] === null ? '–' : '$' . number_format($fb['usd'], 2) ?></b><span class="mut"><?= $fb['usd'] === null ? ($fb['err'] === 'no admin key' ? 'add an Admin key in Settings' : $h($fb['err'])) : 'checked ' . date('g:i a', $fb['t']) . ($fb['usd'] < $held ? ' · less than credits people hold ($' . number_format($held, 2) . ')' : '') ?></span></div>
+<div>fal.ai balance<b<?= ($fb['usd'] !== null && ($fb['usd'] < $cfg['fal_low_usd'] || $fb['usd'] < $held)) ? ' class="no"' : '' ?>><?= $fb['usd'] === null ? '–' : number_format(round($fb['usd'] * 100)) . ' credits' ?></b><?php if ($fb['usd'] !== null): ?><span class="mut">$<?= number_format($fb['usd'], 2) ?></span><?php endif; ?><span class="mut"><?= $fb['usd'] === null ? ($fb['err'] === 'no admin key' ? 'add an Admin key in Settings' : $h($fb['err'])) : 'checked ' . date('g:i a', $fb['t']) . ($fb['usd'] < $held ? ' · less than credits people hold ($' . number_format($held, 2) . ')' : '') ?></span></div>
 <?php if ($fb['usd'] !== null): $spare = $fb['usd'] - $held; ?>
-<div>fal.ai minus credits people hold<b class="<?= $spare < 0 ? 'no' : 'yes' ?>"><?= $spare < 0 ? '−' : '' ?>$<?= number_format(abs($spare), 2) ?></b><span class="mut">$<?= number_format($fb['usd'], 2) ?> at fal.ai − $<?= number_format($held, 2) ?> held<?= $spare < 0 ? ' · add at least $' . number_format(-$spare, 2) . ' to fal.ai' : ' · spare for new sales' ?></span></div>
+<div>fal.ai minus credits people hold<b class="<?= $spare < 0 ? 'no' : 'yes' ?>"><?= $spare < 0 ? '−' : '' ?><?= number_format(round(abs($spare) * 100)) ?> credits</b><span class="mut"><?= $spare < 0 ? '−' : '' ?>$<?= number_format(abs($spare), 2) ?></span><span class="mut">$<?= number_format($fb['usd'], 2) ?> at fal.ai − $<?= number_format($held, 2) ?> held<?= $spare < 0 ? ' · add at least $' . number_format(-$spare, 2) . ' to fal.ai' : ' · spare for new sales' ?></span></div>
 <?php endif; ?>
 <div>AI spend today<b>$<?= number_format(st_spent_today() / 100, 2) ?></b><span class="mut">limit $<?= number_format($cfg['daily_spend_cap_cents'] / 100, 2) ?></span></div>
 <div>Credits used / AI cost<b>$<?= number_format($rev / 100, 2) ?> / $<?= number_format($whole / 100, 2) ?></b><span class="mut">estimated, all time</span></div>

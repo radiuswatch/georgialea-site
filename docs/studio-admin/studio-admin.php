@@ -64,15 +64,15 @@ function ssa_admin_view(): void {
   $box = fn($n, $l) => '<div class="lv-st"><b>' . $n . '</b><span>' . $l . '</span></div>';
   echo '<section class="q" id="sales"><h3>Money</h3><div class="lv-sts">' . $box(h(money($cash($live, $d0))), 'Top-ups today') . $box(h(money($cash($live, time() - 7 * 86400))), 'Last 7 days')
     . $box(h(money($cash($live, $m0))), 'This month') . $box(h(money($cash($live, 0))), 'All time') . $box(count($live), 'Live top-ups') . $box(count($tops) - count($live), 'Test top-ups')
-    . $box(h(money($used)), 'Credits used') . $box(h(money($aiCost)), 'AI cost (est.)') . $box(h(money($held)), 'Credits people still hold')
+    . $box(h(money($used)), 'Credits used') . $box(h(money($aiCost)), 'AI cost (est.)') . $box(h(money($held)) . '<br><small>' . number_format(round($held * 100)) . ' credits</small>', 'Credits people still hold')
     . (function () use ($box, $held) { $fb = ssa_json('fal-balance.json');
         if (!isset($fb['usd']) || $fb['usd'] === null) return $box('–', 'fal.ai balance (add the Admin key in studio Settings)');
         $warn = $fb['usd'] < ($fb['low'] ?? 20) || $fb['usd'] < $held;
-        return $box('<span style="color:' . ($warn ? '#b91c1c' : '#15803d') . '">' . h(money($fb['usd'])) . '</span>', 'fal.ai balance, checked ' . h(ssa_et(date('c', (int)$fb['t'])))); })()
+        return $box('<span style="color:' . ($warn ? '#b91c1c' : '#15803d') . '">' . h(money($fb['usd'])) . '</span>' . '<br><small>' . number_format(round($fb['usd'] * 100)) . ' credits</small>', 'fal.ai balance, checked ' . h(ssa_et(date('c', (int)$fb['t'])))); })()
     . (function () use ($box, $held) { $fb = ssa_json('fal-balance.json');
         if (!isset($fb['usd']) || $fb['usd'] === null) return '';
         $spare = $fb['usd'] - $held;
-        return $box('<span style="color:' . ($spare < 0 ? '#b91c1c' : '#15803d') . '">' . ($spare < 0 ? '−' : '') . h(money(abs($spare))) . '</span>',
+        return $box('<span style="color:' . ($spare < 0 ? '#b91c1c' : '#15803d') . '">' . ($spare < 0 ? '−' : '') . h(money(abs($spare))) . '</span><br><small>' . ($spare < 0 ? '−' : '') . number_format(round(abs($spare) * 100)) . ' credits</small>',
           'fal.ai minus credits people hold (' . h(money($fb['usd'])) . ' − ' . h(money($held)) . ')' . ($spare < 0 ? ': add at least ' . h(money(-$spare)) . ' to fal.ai' : '')); })()
     . $box(h(money($today)), 'AI spend today (limit ' . h(money(((int)($cfg['daily_spend_cap_cents'] ?? 2000)) / 100)) . ')') . '</div>'
     . '<p class="hint">Top-up money is paid out by Stripe like your other sales. "Credits people still hold" is money already paid for creations not made yet: keep at least that much in fal.ai.</p></section>';
