@@ -473,12 +473,20 @@ function st_media_url(array $j): string {
 }
 /* ---------- characters (saved people for videos) ---------- */
 function st_char_list(array $u): array {
-  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c) !== '', 'kind' => ($c['kind'] ?? '') === 'prop' ? 'prop' : 'char'] : null, $u['chars'] ?? [])));
+  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c), 'kind' => ($c['kind'] ?? '') === 'prop' ? 'prop' : 'char'] : null, $u['chars'] ?? [])));
 }
 /** A character's saved voice recording (public link), or '' if it has none. Seedance always speaks for them in this voice. */
 function st_char_voice(array $c): string {
   $v = (string)($c['voice'] ?? '');
   return $v !== '' && is_file(ST_PUB . '/' . basename($v)) ? ST_SITE . '/m/' . basename($v) : '';
+}
+/** The voice for a voiceover or lip-sync: a stock voice id, or a saved character's own voice ("c:<id>" on the site,
+    or the character's name from an AI app). Returns [voice id, recording link ('' for stock voices)]. */
+function st_pick_voice(array $u, string $v): array {
+  if (isset(ST_VOICES[$v])) return [$v, ''];
+  foreach ($u['chars'] ?? [] as $c)
+    if (($v === 'c:' . $c['id'] || mb_strtolower($v) === mb_strtolower($c['name'])) && ($url = st_char_voice($c)) !== '') return ['c:' . $c['id'], $url];
+  return ['evie', ''];
 }
 /** What a creation needs to know about a saved character: name, picture and (if saved) voice. */
 function st_char_ref(array $c): array {

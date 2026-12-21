@@ -271,7 +271,7 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
         'kind' => ['type' => 'string', 'enum' => $models('voice'), 'description' => 'speech = voiceover of the exact words; music = song or music described in prompt; sfx = a sound effect. Default: speech.'],
         'prompt' => ['type' => 'string', 'description' => 'speech: the exact words to say. music or sfx: what it should sound like.'],
-        'voice' => ['type' => 'string', 'enum' => array_keys(ST_VOICES), 'description' => 'speech only. ' . implode(', ', array_map(fn($k, $v) => "$k = {$v[0]}", array_keys(ST_VOICES), ST_VOICES))],
+        'voice' => ['type' => 'string', 'description' => 'speech only. The name of a saved character that has a voice (see my_characters) speaks in their own saved voice. Or a stock voice: ' . implode(', ', array_map(fn($k, $v) => "$k = {$v[0]}", array_keys(ST_VOICES), ST_VOICES))],
         'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS), 'description' => 'speech only. Default normal.'],
         'seconds' => ['type' => 'integer', 'enum' => [30, 60, 120], 'description' => 'music only: length. Default 30.'],
         'max_credits' => $agree]]],
@@ -280,7 +280,7 @@ function mcp_tools(): array {
         'prompt' => ['type' => 'string', 'description' => 'The exact words the person in the photo says.'],
         'photo_url' => ['type' => 'string', 'description' => 'Public https link to a clear, front-facing face photo.'],
         'model' => ['type' => 'string', 'enum' => $models('avatar'), 'description' => 'omni = most lifelike (default); klingav = cheaper.'],
-        'voice' => ['type' => 'string', 'enum' => array_keys(ST_VOICES), 'description' => 'Default evie.'], 'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS)],
+        'voice' => ['type' => 'string', 'description' => 'Default evie. A stock voice id (' . implode(', ', array_keys(ST_VOICES)) . ') or the name of a saved character with a voice.'], 'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS)],
         'seconds' => ['type' => 'integer', 'enum' => [15, 30, 60], 'description' => 'Longest the video can be. Default 15.'],
         'max_credits' => $agree]]],
     ['name' => 'fix_photo', 'title' => 'Upscale a photo or remove its background', 'description' => 'upscale = bigger and sharper; cutout = remove the background (see-through PNG). Prices: upscale ' . ST_TOOLS['upscale']['models']['crisp']['price'] . ', cutout ' . ST_TOOLS['cutout']['models']['bria']['price'] . ' credits. Ask the person before spending credits.',
@@ -361,7 +361,7 @@ case 'tools/call':
     if (!empty($m['maxlens'][$secs]) && mb_strlen($prompt) > $m['maxlens'][$secs]) $text("For $secs seconds the words must be under {$m['maxlens'][$secs]} characters. Use a longer length or fewer words.", true);
     if (!empty($m['maxlen']) && mb_strlen($prompt) > $m['maxlen']) $text("Please keep the words under {$m['maxlen']} characters.", true);
     if (($m['in'] ?? '') === 'avatar' && mb_strlen($prompt) < 40) $text('Give at least one full sentence (40 characters or more) to say.', true);
-    $voice = isset(ST_VOICES[$args['voice'] ?? '']) ? (string)$args['voice'] : 'evie';
+    [$voice, $voiceUrl] = st_pick_voice($u, (string)($args['voice'] ?? ''));
     $speed = isset(ST_SPEEDS[$args['speed'] ?? '']) ? (string)$args['speed'] : 'normal';
     $photo = trim((string)($args['photo_url'] ?? ''));
     if ($photo !== '' && (!preg_match('#^https://#i', $photo) || strlen($photo) > 2000 || ST_TOOLS[$tool]['photo'] === 'no')) $text('photo_url must be a public https link to a picture.', true);
@@ -379,7 +379,7 @@ case 'tools/call':
     $appName = $u['apps'][$client]['name'] ?? 'AI app';
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
       'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '', 'shots' => [], 'chars' => $chars,
-      'voice' => $voice, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
+      'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
     if (!st_credit($u['id'], -$price, $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : '') . ' via ' . $appName, 'job:' . $j['id']))
       $text("This needs $price credits. Top up at " . ST_SITE . '/#pricing', true);
     $j = st_submit($j);

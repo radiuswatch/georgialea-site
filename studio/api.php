@@ -165,7 +165,7 @@ case 'free':
   if (!empty($m['maxlens'][$secs]) && mb_strlen($prompt) > $m['maxlens'][$secs]) st_json(['ok' => false, 'error' => "For $secs seconds, please keep the words under {$m['maxlens'][$secs]} characters, or pick a longer length."], 422);
   if (($m['in'] ?? '') === 'avatar' && mb_strlen($prompt) < 40) st_json(['ok' => false, 'error' => 'Please type at least one full sentence (40 characters or more) for them to say.'], 422);
   if (!empty($m['maxlen']) && mb_strlen($prompt) > $m['maxlen']) st_json(['ok' => false, 'error' => 'Please keep a voiceover under ' . number_format($m['maxlen']) . ' characters (about a minute). Make longer ones in parts.'], 422);
-  $voice = isset(ST_VOICES[$in['voice'] ?? '']) ? (string)$in['voice'] : 'evie';
+  [$voice, $voiceUrl] = st_pick_voice($u ?: [], (string)($in['voice'] ?? ''));
   $speed = isset(ST_SPEEDS[$in['speed'] ?? '']) ? (string)$in['speed'] : 'normal';
   if (mb_strlen($prompt) > 1500) st_json(['ok' => false, 'error' => 'Please keep it under 1,500 characters.'], 422);
   $style = isset(ST_STYLES[$in['style'] ?? '']) ? (string)$in['style'] : 'none';
@@ -203,7 +203,7 @@ case 'free':
   }
   $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
     'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'shots' => $shots, 'chars' => $chars,
-    'voice' => $voice, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
+    'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
   if (!$free) {
     $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : ''), 'job:' . $j['id']);
     if (!$paid) st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
@@ -320,20 +320,20 @@ case 'vfix':
   if (!$c || !empty($c['deleted']) || $c['uid'] !== $u['id'] || $c['kind'] !== 'video' || $c['status'] !== 'done') st_json(['ok' => false, 'error' => 'Not found.'], 404);
   $secs = max(1, min(60, (int)($c['secs'] ?? 5)));
   $prompt = 'Sharpened: ' . mb_substr((string)$c['prompt'], 0, 300);
-  $voice = 'evie'; $speed = 'normal';
+  $voice = 'evie'; $voiceUrl = ''; $speed = 'normal';
   if ($do === 'voicek' && $secs > 10) st_json(['ok' => false, 'error' => 'The budget lip-sync works on videos up to 10 seconds. Please pick Best quality.'], 422);
   if ($do === 'voice' || $do === 'voicek') {
     $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
     $max = $secs * 16;
     if (mb_strlen($prompt) < 10) st_json(['ok' => false, 'error' => 'Please type what they should say (a full sentence).'], 422);
     if (mb_strlen($prompt) > $max) st_json(['ok' => false, 'error' => "This video is $secs seconds, so please keep the words under $max characters."], 422);
-    $voice = isset(ST_VOICES[$in['voice'] ?? '']) ? (string)$in['voice'] : 'evie';
+    [$voice, $voiceUrl] = st_pick_voice($u, (string)($in['voice'] ?? ''));
     $speed = isset(ST_SPEEDS[$in['speed'] ?? '']) ? (string)$in['speed'] : 'normal';
   }
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
   [$price, $cost] = st_vfix_price($do, $secs, st_at_cost($u));
   $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'vfix', 'model' => $do, 'kind' => 'video', 'prompt' => $prompt,
-    'style' => 'none', 'shape' => (string)($c['shape'] ?? 'wide'), 'photo' => '', 'voice' => $voice, 'speed' => $speed,
+    'style' => 'none', 'shape' => (string)($c['shape'] ?? 'wide'), 'photo' => '', 'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed,
     // The AI service's own copy first: the web host's filter refuses some services' downloads (406).
     'src_url' => (string)($c['src'] ?? '') ?: ST_SITE . '/m/' . basename((string)($c['file'] ?? '')), 'from' => $c['id'],
     'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '',

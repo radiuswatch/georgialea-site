@@ -368,7 +368,7 @@ function crender() {
   if (au) $('kindBox').innerHTML = tool.models.map(x => `<button type="button" class="chip" data-kd="${x.id}" aria-pressed="${x.id === m.id}">${esc(x.name)}</button>`).join('');
   $('voiceBox').hidden = !m.voices;
   if (m.voices) {
-    if (!$('cVoice').options.length) $('cVoice').innerHTML = (S.catalog.voices || []).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('');
+    const vk = voiceKey(); if ($('cVoice').dataset.k !== vk) { $('cVoice').innerHTML = voiceOptions(cs.voice); $('cVoice').dataset.k = vk; }
     $('cVoice').value = cs.voice;
     $('cSpeeds').innerHTML = [['slow', 'A bit slower'], ['normal', 'Normal'], ['fast', 'A bit faster']].map(([id, n]) => `<button type="button" class="chip" data-spd="${id}" aria-pressed="${cs.speed === id}">${n}</button>`).join('');
   }
@@ -461,7 +461,7 @@ function acts(j) {
   if (j.kind === 'image') return `<div class="acts"><button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save as character</button></div>`;
   if (j.kind !== 'video') return '';
   const scene = j.tool === 'avatar' || j.tool === 'vfix' ? '' : `<button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}`;
-  const max = Math.max(1, j.secs || 5) * 16, vo = (S.catalog?.voices || []).map(([id, n]) => `<option value="${id}"${nvOpen[j.id]?.voice === id ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  const max = Math.max(1, j.secs || 5) * 16, vo = voiceOptions(nvOpen[j.id]?.voice);
   return `<div class="acts">${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button></div>
 <div class="nvp" id="nv-${j.id}"${nvOpen[j.id] ? '' : ' hidden'}><textarea maxlength="${max}" rows="3" placeholder="What should they say? Their lips will follow your words. (up to ${max} characters)">${esc(nvOpen[j.id]?.text || '')}</textarea>
 <div class="nvr"><select aria-label="Voice">${vo}</select><select class="nvm" aria-label="Quality">${(j.secs || 5) <= 10 ? [['voice', 'Best quality'], ['voicek', 'Budget']] .map(([k, n]) => `<option value="${k}"${(nvOpen[j.id]?.model || 'voice') === k ? ' selected' : ''}>${n} · ${money(vfixPrice(k, j.secs))}</option>`).join('') : `<option value="voice">Best quality · ${money(vfixPrice('voice', j.secs))}</option>`}</select><button type="button" data-nvgo="${j.id}">Make it</button></div></div>`;
@@ -704,10 +704,20 @@ document.addEventListener('click', e => {
 });
 $('cModel').addEventListener('change', e => { cs.model = e.target.value; crender(); });
 let voiceAud = null;
+/* Voice list: the person's own characters with a saved voice first ("c:<id>"), then the stock voices. */
+const myVoices = () => (S.chars || []).filter(c => c.voice);
+const voiceKey = () => myVoices().map(c => c.id).join(',') + '|' + (S.catalog?.voices || []).length;
+function voiceOptions(sel) {
+  const o = (id, n) => `<option value="${id}"${sel === id ? ' selected' : ''}>${esc(n)}</option>`;
+  const mine = myVoices().map(c => o('c:' + c.id, c.name + ' (their own voice)')).join('');
+  const stock = (S.catalog?.voices || []).map(([id, n]) => o(id, n)).join('');
+  return mine ? `<optgroup label="Your characters">${mine}</optgroup><optgroup label="Voices">${stock}</optgroup>` : stock;
+}
+const voiceSample = id => id.startsWith('c:') ? ((S.chars || []).find(c => 'c:' + c.id === id)?.voice || '') : 'img/voices/' + encodeURIComponent(id) + '.mp3';
 $('cVoice').addEventListener('change', e => { cs.voice = e.target.value; if (voiceAud) { voiceAud.pause(); voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; } });
 $('voicePlay').addEventListener('click', () => {
   if (voiceAud) { voiceAud.pause(); voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; return; }
-  voiceAud = new Audio('img/voices/' + encodeURIComponent(cs.voice) + '.mp3');
+  voiceAud = new Audio(voiceSample(cs.voice));
   voiceAud.onended = () => { voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; };
   voiceAud.play().catch(() => {}); $('voicePlay').textContent = '■ Stop';
 });

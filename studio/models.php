@@ -229,6 +229,7 @@ function st_seed_refs(string $prompt, string $photo, array $chars): array {
 function st_tts_input(array $j): array {
   $v = isset(ST_VOICES[$j['voice'] ?? '']) ? $j['voice'] : 'evie';
   $in = ['speed' => ST_SPEEDS[$j['speed'] ?? 'normal'] ?? 1.0, 'output_format' => 'mp3', 'sample_rate' => 44100];
+  if (!empty($j['voice_url'])) return $in + ['audio_urls' => [$j['voice_url']], 'prompt' => ST_TTS_COPY . $j['prompt']];   // a saved character's own voice
   if (ST_VOICES[$v][1] === '') return $in + ['voice' => $v, 'prompt' => $j['prompt']];
   return $in + ['audio_urls' => [ST_SITE . '/' . ST_VOICES[$v][1]], 'prompt' => ST_TTS_COPY . $j['prompt']];
 }
