@@ -103,3 +103,12 @@ Joseph: "add that book to the dog store for sale $3.69". Made in Spark Studios w
 to color), built from the studio's KDP files. Cover and 5 PREVIEW pictures are in portal-data/store. Backups:
 site-backups/creators.json-2026-12-21-before-emma-coloring and creator-store.json-2026-12-21-before-emma-coloring.
 The KDP interior and cover PDFs (8.5x11, 42 pages) are at appplanetusa.com/studio/m/j1bbof5m9lcTu3l9-interior.pdf and -cover.pdf.
+
+## Picture Books tab + Emma and Bailey and the Runaway Kite (2026-12-21)
+Joseph: "All coloring books $9.99 and reading picture books $3.69", then "Yes" to a Picture Books tab.
+- Live portal: new category `'picture' => 'Picture Books'` in ST_CATS (creator-store.php); Dog Lovers CS_PAGES cats are now
+  coloring, picture, posters (creator-shop.php). Backups: site-backups/creator-{store,shop}.php-2026-12-21-before-picture-tab.
+- Store item `dlkite1`, $3.69, cats ['picture'], media `d548b82ed0.pdf` (24 pages: cover, title, copyright, 20 story pages, The End),
+  made from studio job 0bXTJL9HqBTeUTqy. The card picture is 900x1200: the square cover on a blurred background, because store cards are tall.
+- Page 14 said "his tail... he agreed" (Bailey is a girl). It was fixed in the studio job and the book rebuilt on the server, so the KDP files are correct too.
+- Backups of the store lists: site-backups/{creators,creator-store}.json-2026-12-21-before-kite.
