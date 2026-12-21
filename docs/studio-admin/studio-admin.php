@@ -25,6 +25,42 @@ function ssa_failed_today(): int {
 }
 function ssa_et(string $iso, string $fmt = 'M j, g:i A'): string { $t = strtotime($iso); if (!$t) return ''; $d = new DateTime('@' . $t); $d->setTimezone(new DateTimeZone('America/New_York')); return $d->format($fmt); }
 
+/** Site visitors card (Joseph, 2026-12-21). Visitors come from the studio's cookie-free counter (studio/track.php, stats/<day>.json);
+ *  sign-ups, creations and paid top-ups are counted from the studio's own records for the same days. */
+function ssa_visitors_html(array $users, array $jobs, array $led): string {
+  $days = in_array((int)($_GET['days'] ?? 30), [7, 30, 90], true) ? (int)($_GET['days'] ?? 30) : 30;
+  $names = ['google' => 'Google', 'bing' => 'Bing', 'yahoo' => 'Yahoo', 'duckduckgo' => 'DuckDuckGo', 'facebook' => 'Facebook', 'instagram' => 'Instagram',
+    'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'x' => 'X', 'linkedin' => 'LinkedIn', 'pinterest' => 'Pinterest', 'snapchat' => 'Snapchat', 'reddit' => 'Reddit',
+    'email' => 'Email', 'claude' => 'Claude', 'chatgpt' => 'ChatGPT', 'direct' => 'Direct / typed in'];
+  $dir = ssa_dir() . '/stats'; $vis = 0; $views = 0; $src = []; $host = []; $daily = []; $today = 0;
+  $from = gmdate('Y-m-d', strtotime('-' . ($days - 1) . ' days'));
+  for ($t = strtotime($from . ' 12:00:00 UTC'); gmdate('Y-m-d', $t) <= gmdate('Y-m-d'); $t += 86400) {
+    $day = gmdate('Y-m-d', $t); $j = json_decode((string)@file_get_contents("$dir/$day.json"), true) ?: [];
+    $u = count($j['u'] ?? []); $vis += $u; $views += (int)($j['v'] ?? 0); $daily[$day] = $u; if ($day === gmdate('Y-m-d')) $today = $u;
+    foreach (($j['src'] ?? []) as $k => $n) $src[$k] = ($src[$k] ?? 0) + $n;
+    foreach (($j['host'] ?? []) as $k => $n) $host[$k] = ($host[$k] ?? 0) + $n;
+  }
+  $since = strtotime($from . ' 00:00:00 UTC');
+  $signups = count(array_filter($users, fn($u) => strtotime($u['created'] ?? '') >= $since));
+  $made = count(array_filter($jobs, fn($j) => empty($j['demo']) && ($j['status'] ?? '') !== 'failed' && strtotime($j['created'] ?? '') >= $since));
+  $paid = count(array_filter($led, fn($l) => strpos($l['why'] ?? '', 'top-up') === 0 && strpos($l['why'], '(live)') !== false && strtotime($l['t'] ?? '') >= $since));
+  $n = fn($v) => number_format((float)$v); $box = fn($v, $l) => '<div class="lv-st"><b>' . $v . '</b><span>' . $l . '</span></div>';
+  $per = fn($x) => $vis ? round(100 * $x / $vis, 1) : 0;
+  $o = '<section class="q" id="visitors"><h3>Site visitors <small>· last ' . $days . ' days · ' . implode(' ', array_map(fn($d) => $d === $days ? "<b>$d</b>" : '<a href="admin.php?tab=studio&days=' . $d . '#visitors">' . $d . '</a>', [7, 30, 90])) . ' days</small></h3>'
+    . '<p class="hint">People who opened the studio (sparkstudiosai.com or appplanetusa.com/studio), counted once a day with no cookies. Bots are left out. Sign-ups, creations and top-ups come from the studio\'s own records.</p><div class="lv-sts">'
+    . $box($n($today), 'Visitors today') . $box($n($vis), 'Visitors') . $box($n($views), 'Page views') . $box($n($signups), 'New accounts')
+    . $box($n($made), 'Creations made') . $box($n($paid), 'Paid top-ups') . $box($per($signups), 'Sign-ups per 100 visitors') . $box($per($paid), 'Top-ups per 100 visitors') . '</div>';
+  $mx = max(1, max($daily ?: [0]));
+  $o .= '<p class="hint" style="margin-top:14px"><b>Visitors per day</b></p><div style="display:flex;align-items:flex-end;gap:2px;height:70px">';
+  foreach ($daily as $day => $v) $o .= '<div title="' . h(date('M j', strtotime($day)) . ': ' . $v . ' visitors') . '" style="flex:1;min-width:2px;background:#31C971;border-radius:2px 2px 0 0;height:' . max(2, round(66 * $v / $mx)) . 'px;opacity:' . ($v ? 1 : .25) . '"></div>';
+  $o .= '</div>';
+  arsort($src); arsort($host);
+  $o .= $src ? '<p class="hint" style="margin-top:14px"><b>Where visitors came from:</b> ' . implode(' · ', array_map(fn($k, $v) => h(strpos($k, 'site:') === 0 ? substr($k, 5) : ($names[$k] ?? ucfirst($k))) . ' ' . $v, array_keys(array_slice($src, 0, 10, true)), array_slice($src, 0, 10, true))) . '</p>'
+    : '<p class="hint" style="margin-top:14px">No visitors counted yet. Counting started Dec 21, 2026.</p>';
+  if ($host) $o .= '<p class="hint"><b>Address used:</b> ' . implode(' · ', array_map(fn($k, $v) => h($k) . ' ' . $v, array_keys($host), $host)) . '</p>';
+  return $o . '<p class="hint">Tip: add <code>?s=facebook</code> (or instagram, tiktok, youtube, email) to links you share, so those visits are named even when the app hides where they came from.</p></section>';
+}
+
 function ssa_admin_view(): void {
   $cfg = ssa_json('config.json');
   $users = ssa_all('users'); $jobs = ssa_all('jobs'); $led = ssa_ledger();
@@ -50,6 +86,7 @@ function ssa_admin_view(): void {
     . ($falC === null ? '' : $st(($falC - $heldC < 0 ? '−' : '+') . h($cr(abs($falC - $heldC))), $falC - $heldC < 0 ? '#b91c1c' : '#15803d',
         $falC - $heldC < 0 ? 'Short: add at least ' . h(money(($heldC - $falC) / 100)) . ' to fal.ai' : 'Spare at fal.ai (' . h(money(($falC - $heldC) / 100)) . ')'))
     . '</div><p class="hint">1 credit = 1¢, so fal.ai dollars are shown as credits too.</p></section>';
+  echo ssa_visitors_html($users, $jobs, $led);
   // Money
   $tops = array_filter($led, fn($l) => strpos($l['why'] ?? '', 'top-up') === 0);
   $live = array_filter($tops, fn($l) => strpos($l['why'], '(live)') !== false);
