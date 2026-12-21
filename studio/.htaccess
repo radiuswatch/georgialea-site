@@ -2,11 +2,12 @@
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>
-<FilesMatch "^(lib|models)\.php$">
+<FilesMatch "^(lib|models|book|novel)\.php$">
   Require all denied
 </FilesMatch>
 Options -Indexes
 AddType application/manifest+json .webmanifest
+AddType application/epub+zip .epub
 
 # AI app connector (mcp.php): addresses without .php, because the host's bot check stops servers at .php addresses (2026-12-20)
 <IfModule mod_rewrite.c>

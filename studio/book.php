@@ -8,12 +8,17 @@
  * KDP sizes: kdp.amazon.com/help/topic/G201834180 (cover), G201834190 (interior). The PDFs hold one picture a page,
  * so there are no fonts to embed. Text is drawn with the Liberation fonts in fonts/ (SIL Open Font License). */
 declare(strict_types=1);
+require_once __DIR__ . '/novel.php';
 
 const ST_BOOK_KINDS = [
   'cover'    => ['name' => 'Book cover', 'price' => 300, 'cost' => 12],
   'coloring' => ['name' => 'Coloring book (20 pages)', 'price' => 600, 'cost' => 170, 'pages' => 20],
   'picture'  => ['name' => 'Kids\' picture book (20 pages)', 'price' => 950, 'cost' => 220, 'pages' => 20],
+  'novel'    => ['name' => 'Novel (16 chapters, about 40,000 words)', 'price' => 2950, 'cost' => 150, 'chapters' => 16, 'words' => 2500],
 ];
+const ST_NOVEL_GENRES = ['Mystery', 'Thriller', 'Romance', 'Fantasy', 'Science fiction', 'Adventure', 'Historical', 'Literary', 'Horror', 'Comedy', 'Family drama', 'Inspirational'];
+const ST_NOVEL_READERS = ['adults' => 'adult readers', 'teens' => 'teenage readers (13 to 17), nothing explicit', 'kids' => 'children aged 8 to 12 (a middle-grade novel), gentle and age-appropriate'];
+const ST_FPDF_DEFAULT = '/home1/thrypjmy/php-lib/fpdf/fpdf.php';   // FPDF 1.9 (outside the website); STUDIO_FPDF overrides it for tests
 /* Picture books: the art style of every page. */
 const ST_BOOK_STYLES = [
   'story'   => 'soft painted storybook illustration, warm gentle colors, hand-drawn picture-book look',
@@ -23,7 +28,7 @@ const ST_BOOK_STYLES = [
 const ST_BOOK_EDIT = 'openai/gpt-image-2/edit';   // pages drawn from the character pictures, so everyone looks the same on every page
 const ST_SPINE_COLOR_IN = 0.002347;              // inches a page, premium color paper
 /* Trim sizes in inches (width, height). Coloring books are always 8.5 x 11. */
-const ST_TRIMS = ['5x8' => [5, 8], '6x9' => [6, 9], '8x10' => [8, 10], '8.5x8.5' => [8.5, 8.5], '8.5x11' => [8.5, 11]];
+const ST_TRIMS = ['5x8' => [5, 8], '5.5x8.5' => [5.5, 8.5], '6x9' => [6, 9], '8x10' => [8, 10], '8.5x8.5' => [8.5, 8.5], '8.5x11' => [8.5, 11]];
 const ST_LLM_FAL = 'openrouter/router';
 const ST_LLM_MODEL = 'anthropic/claude-sonnet-5';
 const ST_BOOK_ART = 'openai/gpt-image-2';
@@ -60,6 +65,20 @@ function st_book_llm_input(array $j): array {
     return ['model' => ST_LLM_MODEL, 'prompt' => $ask, 'system_prompt' => 'You write and plan children\'s picture books for self-publishers. Reply with valid JSON only, no other text.',
       'temperature' => 0.8, 'max_tokens' => 5000];
   }
+  if ($j['model'] === 'novel') {
+    $n = ST_BOOK_KINDS['novel']['chapters'];
+    $ask = "Plan a novel of about 40,000 words in $n chapters.\n$head" . 'Genre: ' . ($b['genre'] ?: 'any that fits') . "\nReaders: " . ST_NOVEL_READERS[$b['audience']] . "\n"
+      . ($names ? 'The main characters include ' . implode(' and ', $names) . ".\n" : '')
+      . "Reply with JSON only, exactly this shape: {\"characters\": \"...\", \"setting\": \"...\", \"cover\": \"...\", \"chapters\": [{\"title\": \"...\", \"summary\": \"...\"}, ... $n items], \"blurb\": \"...\"}\n"
+      . "characters: every important character: name, age, look, what they want, how they speak. Keep the names fixed.\n"
+      . "setting: where and when the story happens, and its tone.\n"
+      . "chapters: exactly $n chapters that make one complete story with rising stakes, a climax and a satisfying ending. "
+      . "title: a short chapter title. summary: 60 to 110 words saying exactly what happens in that chapter, in order, so a writer can write it without seeing the others.\n"
+      . "cover: two or three sentences describing the front cover picture, fitting the genre and mood. Describe only the picture, no words in it.\n"
+      . "blurb: back-cover text of 100 to 150 words that makes a reader want the book. No spoilers of the ending. No made-up awards, reviews or claims.";
+    return ['model' => ST_LLM_MODEL, 'prompt' => $ask, 'system_prompt' => 'You are a skilled novelist and story editor planning a book for a self-publisher. Reply with valid JSON only, no other text.',
+      'temperature' => 0.9, 'max_tokens' => 8000];
+  }
   if ($j['model'] === 'coloring') {
     $who = $b['audience'] === 'adults' ? 'adults' : 'children aged 4 to 8';
     $ask = "Plan a coloring book for $who.\n$head" . $stars
@@ -76,11 +95,22 @@ function st_book_llm_input(array $j): array {
   return ['model' => ST_LLM_MODEL, 'prompt' => $ask, 'system_prompt' => 'You plan printed books for self-publishers. Reply with valid JSON only, no other text.',
     'temperature' => 0.8, 'max_tokens' => 2500];
 }
-function st_book_parse(string $text, bool $coloring, bool $picture = false): array {
+function st_book_parse(string $text, bool $coloring, bool $picture = false, bool $novel = false): array {
   $a = strpos($text, '{'); $z = strrpos($text, '}');
   if ($a === false || $z === false) return [];
   $d = json_decode(substr($text, $a, $z - $a + 1), true);
   if (!is_array($d) || trim((string)($d['cover'] ?? '')) === '') return [];
+  if ($novel) {
+    $ch = [];
+    foreach ((array)($d['chapters'] ?? []) as $c) {
+      $t = trim((string)($c['title'] ?? '')); $sum = trim((string)($c['summary'] ?? ''));
+      if ($t !== '' && $sum !== '') $ch[] = ['title' => mb_substr($t, 0, 80), 'text' => mb_substr($sum, 0, 1000)];
+    }
+    if (count($ch) < 10) return [];
+    return ['cover' => mb_substr(trim((string)$d['cover']), 0, 800), 'blurb' => mb_substr(trim((string)($d['blurb'] ?? '')), 0, 1500),
+      'cast' => mb_substr(trim((string)($d['characters'] ?? '')), 0, 3000), 'setting' => mb_substr(trim((string)($d['setting'] ?? '')), 0, 1000),
+      'story' => array_slice($ch, 0, ST_BOOK_KINDS['novel']['chapters'])];
+  }
   if ($picture) {
     $pages = [];
     foreach ((array)($d['pages'] ?? []) as $p) {
@@ -135,8 +165,18 @@ function st_pic_look(array $j): string {
 }
 /** Starts the pictures for an approved story. $texts: the page words as the person left them. */
 function st_book_approve(array $j, array $texts): array {
-  foreach ($j['plan']['story'] as $i => $p) if (isset($texts[$i]) && trim((string)$texts[$i]) !== '') $j['plan']['story'][$i]['text'] = mb_substr(trim((string)$texts[$i]), 0, 400);
+  $max = $j['model'] === 'novel' ? 1000 : 400;
+  foreach ($j['plan']['story'] as $i => $p) if (isset($texts[$i]) && trim((string)$texts[$i]) !== '') $j['plan']['story'][$i]['text'] = mb_substr(trim((string)$texts[$i]), 0, $max);
   $b = $j['book'];
+  if ($j['model'] === 'novel') {
+    // The cover picture and every chapter at once; each chapter is written from the whole approved outline.
+    [$tw, $th] = ST_TRIMS[$b['trim']];
+    $j['parts'] = [['p' => st_book_cover_prompt($j, $j['plan']['cover']), 'size' => st_art_size(($tw + ST_BLEED) / ($th + 2 * ST_BLEED)), 'st' => 'new']];
+    foreach ($j['plan']['story'] as $i => $c) $j['parts'][] = ['t' => 'text', 'ch' => $i, 'st' => 'new'];
+    $j['status'] = 'running'; $j['stage'] = 'art'; $j['art_t'] = time(); $j['checked'] = 0;
+    if ($j['demo']) $j['ready_at'] = time() + 4;
+    return $j;
+  }
   [$tw, $th] = ST_TRIMS[$b['trim']];
   $look = st_pic_look($j);
   $pageSize = st_art_size(($tw + ST_BLEED) / ($th + 2 * ST_BLEED));
@@ -189,7 +229,7 @@ function st_book_set_parts(array &$j, array $plan): void {
   $b = $j['book'];
   [$tw, $th] = ST_TRIMS[$b['trim']];
   if (empty($b['blurb_own'])) $j['book']['blurb'] = $plan['blurb'];
-  if ($j['model'] === 'picture') {
+  if ($j['model'] === 'picture' || $j['model'] === 'novel') {
     // The story waits for the person to read and approve it; the pictures come after (st_book_approve).
     $j['plan'] = $plan;
     return;
@@ -201,7 +241,8 @@ function st_book_set_parts(array &$j, array $plan): void {
 function st_book_submit_part(array &$j, int $i): void {
   $p = $j['parts'][$i];
   $refs = $j['refs'] ?? [];
-  $r = st_fal('POST', st_queue_url($refs ? ST_BOOK_EDIT : ST_BOOK_ART, $j['id']),
+  if (($p['t'] ?? '') === 'text') $r = st_fal('POST', st_queue_url(ST_LLM_FAL, $j['id']), st_novel_chapter_input($j, (int)$p['ch']));
+  else $r = st_fal('POST', st_queue_url($refs ? ST_BOOK_EDIT : ST_BOOK_ART, $j['id']),
     ['prompt' => $p['p'], 'image_size' => $p['size'], 'quality' => 'medium', 'num_images' => 1, 'output_format' => 'jpeg'] + ($refs ? ['image_urls' => $refs] : []));
   $j['parts'][$i]['tries'] = (int)($p['tries'] ?? 0) + 1;
   if ($r['code'] >= 300 || empty($r['body']['status_url'])) { $j['parts'][$i]['err'] = 'not taken (' . $r['code'] . '): ' . st_err_text($r['body']); return; }
@@ -226,7 +267,7 @@ function st_book_step(array $j): array {
   if ($j['demo']) return st_book_demo($j);
   if (time() - (int)($j['checked'] ?? 0) < 2) return $j;
   $j['checked'] = time();
-  $pic = $j['model'] === 'picture';
+  $pic = $j['model'] === 'picture' || $j['model'] === 'novel';   // both wait for the person to approve the plan
   if ($j['stage'] === 'plan') {
     $s = st_fal('GET', $j['fal']['status']);
     $state = (string)($s['body']['status'] ?? '');
@@ -235,14 +276,18 @@ function st_book_step(array $j): array {
     elseif ($state !== 'COMPLETED') return $j;
     else {
       $r = st_fal('GET', $j['fal']['response']);
-      $plan = st_book_parse((string)($r['body']['output'] ?? ''), $j['model'] === 'coloring', $pic);
+      $plan = st_book_parse((string)($r['body']['output'] ?? ''), $j['model'] === 'coloring', $j['model'] === 'picture', $j['model'] === 'novel');
       $said = mb_substr((string)($r['body']['output'] ?? st_err_text($r['body'])), 0, 200);
     }
     if (!$plan) {
       st_log('book plan unreadable', ['job' => $j['id'], 'said' => $said]);
       if (!$pic) $plan = st_book_fallback($j);
       elseif ((int)($j['plan_tries'] ?? 0) < 2) { $j['plan_tries'] = (int)($j['plan_tries'] ?? 0) + 1; return st_book_start($j); }
-      else { $j['status'] = 'failed'; $j['error'] = 'The story could not be written.'; return $j; }
+      else {
+        $j['status'] = 'failed'; $j['error'] = 'The story could not be written.';
+        if (empty($j['refunded']) && $j['cost'] > 0) { st_credit($j['uid'], $j['cost'], 'refund: book not written', 'refund:' . $j['id']); $j['refunded'] = true; }
+        return $j;
+      }
     }
     st_book_set_parts($j, $plan);
     if ($pic) { $j['status'] = 'review'; $j['stage'] = 'review'; unset($j['fal']); return $j; }
@@ -274,7 +319,10 @@ function st_book_step(array $j): array {
     $checks = 0;
     foreach ($j['parts'] as $i => $p) {
       if ($p['st'] === 'new') {
-        if ((int)($p['tries'] ?? 0) >= 3) { $j['status'] = 'failed'; $j['error'] = 'Picture ' . ($i + 1) . ' failed: ' . ($p['err'] ?? '?'); return $j; }
+        if ((int)($p['tries'] ?? 0) >= 3) {
+          $j['status'] = 'failed'; $j['error'] = (($p['t'] ?? '') === 'text' ? 'Chapter ' . ((int)$p['ch'] + 1) : 'Picture ' . ($i + 1)) . ' failed: ' . ($p['err'] ?? '?');
+          return $j;
+        }
         st_book_submit_part($j, $i);
         continue;
       }
@@ -284,6 +332,16 @@ function st_book_step(array $j): array {
       if ($s['code'] >= 400 && $s['code'] !== 404) { $j['parts'][$i]['st'] = 'new'; $j['parts'][$i]['err'] = 'status ' . $s['code']; continue; }
       if (($s['body']['status'] ?? '') !== 'COMPLETED') continue;
       $r = st_fal('GET', $p['fal']['response']);
+      if (($p['t'] ?? '') === 'text') {
+        $txt = st_novel_clean((string)($r['body']['output'] ?? ''));
+        $words = str_word_count($txt);
+        // Too short: write it again (twice at most); after that a shorter chapter is kept rather than failing the book.
+        if ($words >= 1300 || ($words >= 500 && (int)($p['tries'] ?? 0) >= 3)) {
+          file_put_contents(st_book_dir($j['id']) . '/ch' . (int)$p['ch'] . '.txt', $txt);
+          $j['parts'][$i]['st'] = 'done'; $j['parts'][$i]['words'] = $words; unset($j['parts'][$i]['fal']);
+        } else { $j['parts'][$i]['st'] = 'new'; $j['parts'][$i]['err'] = "chapter too short ($words words): " . mb_substr(st_err_text($r['body']), 0, 120); }
+        continue;
+      }
       $url = (string)($r['body']['images'][0]['url'] ?? '');
       $file = st_book_dir($j['id']) . "/part$i.jpg";
       if ($url !== '' && st_fetch_to($url, $file)) { $j['parts'][$i]['st'] = 'done'; unset($j['parts'][$i]['fal']); }
@@ -297,6 +355,26 @@ function st_book_step(array $j): array {
 /** Demo mode (no AI key): the studio's sample pictures, so the files can be tested. */
 function st_book_demo(array $j): array {
   if (time() < (int)$j['ready_at']) return $j;
+  if ($j['model'] === 'novel') {
+    if ($j['stage'] === 'plan') {
+      $ch = [];
+      for ($i = 1; $i <= ST_BOOK_KINDS['novel']['chapters']; $i++) $ch[] = ['title' => "The Sample Chapter $i", 'text' => "In chapter $i the heroes follow a new clue and learn something that changes their plan."];
+      st_book_set_parts($j, ['cover' => 'sample', 'blurb' => 'A sample back cover. ' . str_repeat('This is where the words about your novel go. ', 5), 'cast' => 'Ada, 30, a curious engineer.', 'setting' => 'A small harbor town.', 'story' => $ch]);
+      $j['status'] = 'review'; $j['stage'] = 'review';
+      return $j;
+    }
+    $dir = st_book_dir($j['id']);
+    copy(__DIR__ . '/img/book-novel.jpg', "$dir/part0.jpg");
+    foreach ($j['parts'] as $i => $p) {
+      if (($p['t'] ?? '') === 'text') {
+        $paras = [];
+        for ($k = 0; $k < 30; $k++) $paras[] = ($k === 12 ? "* * *\n\n" : '') . "\u{201C}Sample words,\u{201D} Ada said \u{2014} the café door creaked. " . str_repeat('This is a sample sentence of the novel, so the page layout can be checked. ', 6);
+        file_put_contents("$dir/ch{$p['ch']}.txt", implode("\n\n", $paras));
+      }
+      $j['parts'][$i]['st'] = 'done';
+    }
+    return st_book_build($j);
+  }
   if ($j['model'] === 'picture' && $j['stage'] === 'plan') {
     $story = [];
     for ($i = 1; $i <= ST_BOOK_KINDS['picture']['pages']; $i++) $story[] = ['text' => "Page $i of the sample story. Here the friends find something new and smile at each other.", 'picture' => "Scene $i"];
@@ -321,6 +399,10 @@ function st_book_progress(array $j): string {
   if (($j['stage'] ?? '') === 'plan') return 'Planning your book';
   if (($j['stage'] ?? '') === 'build') return 'Putting the files together';
   if (($j['stage'] ?? '') === 'cast') return 'Drawing your characters';
+  if ($j['model'] === 'novel') {
+    $ch = array_filter($j['parts'] ?? [], fn($p) => ($p['t'] ?? '') === 'text');
+    return 'Writing your novel: ' . count(array_filter($ch, fn($p) => $p['st'] === 'done')) . ' of ' . count($ch) . ' chapters done';
+  }
   $n = count($j['parts'] ?? []);
   $done = count(array_filter($j['parts'] ?? [], fn($p) => $p['st'] === 'done'));
   return "Making the pictures: $done of $n done";
@@ -510,9 +592,10 @@ function st_book_cover(array $j, string $dir, int $pages): array {
 function st_book_build(array $j): array {
   @set_time_limit(300); ignore_user_abort(true);
   $b = $j['book']; $id = $j['id']; $dir = st_book_dir($id); $pub = st_pub_dir();
-  $coloring = $j['model'] === 'coloring'; $picture = $j['model'] === 'picture';
+  $coloring = $j['model'] === 'coloring'; $picture = $j['model'] === 'picture'; $novel = $j['model'] === 'novel';
   try {
-    $pages = $coloring ? st_book_interior($j, $dir) : ($j['model'] === 'picture' ? st_book_picture_interior($j, $dir) : (int)$b['pages']);
+    $pages = $coloring ? st_book_interior($j, $dir) : ($picture ? st_book_picture_interior($j, $dir) : ($novel ? st_novel_interior($j, $dir) : (int)$b['pages']));
+    if ($novel) { st_novel_epub($j, $dir); st_novel_manuscript($j, $dir); }
     $cv = st_book_cover($j, $dir, $pages);
   } catch (Throwable $e) {
     st_log('book build failed', ['job' => $id, 'error' => $e->getMessage()]);
@@ -525,12 +608,16 @@ function st_book_build(array $j): array {
     . "PAPERBACK on Amazon KDP (kdp.amazon.com):\n"
     . "- Trim size: $trim\n"
     . ($coloring ? "- Bleed settings: No bleed\n- Paper and ink: White paper, black ink\n- Manuscript: upload interior.pdf ($pages pages)\n"
-      : ($picture ? "- Bleed settings: Bleed (PDF only)\n- Paper and ink: Premium color ink, white paper\n- Manuscript: upload interior.pdf ($pages pages)\n" : "- Paper: White\n"))
+      : ($picture ? "- Bleed settings: Bleed (PDF only)\n- Paper and ink: Premium color ink, white paper\n- Manuscript: upload interior.pdf ($pages pages)\n"
+      : ($novel ? "- Bleed settings: No bleed\n- Paper and ink: Black & white interior, white paper\n- Manuscript: upload interior.pdf ($pages pages)\n" : "- Paper: White\n")))
     . "- Cover: choose \"Upload a cover you already have\" and upload paperback-cover.pdf.\n"
     . "  It is made for $pages pages on " . ($picture ? 'premium color' : 'white') . " paper (spine " . number_format($cv['spine'], 3) . " in, full size " . number_format($cv['w'], 3) . ' x ' . number_format($cv['h'], 3) . " in).\n"
     . "  If your page count or paper is different, make the cover again with the right page count.\n"
     . "  The white box on the back is where Amazon prints the barcode.\n\n"
-    . "KINDLE EBOOK: upload ebook-cover.jpg as the cover (1600 x 2560).\n\n"
+    . ($novel ? "KINDLE EBOOK: upload book.epub as the manuscript and ebook-cover.jpg as the cover (1600 x 2560).\n"
+      . "manuscript.txt has the whole story as plain text, if you want to edit it in your own program.\n\n"
+      . "Please read the whole book before you publish. It was written by AI from your outline: check names, facts and that each chapter follows on from the one before.\n"
+      : "KINDLE EBOOK: upload ebook-cover.jpg as the cover (1600 x 2560).\n\n")
     . "Before you publish, check everything in KDP's previewer, including the spelling of the title and your name on the cover art.\n"
     . "You can redo any file in the studio.\n";
   file_put_contents("$dir/HOW-TO-UPLOAD.txt", $how);
@@ -538,13 +625,15 @@ function st_book_build(array $j): array {
   $zip = new ZipArchive();
   $zip->open("$pub/$id.zip", ZipArchive::CREATE | ZipArchive::OVERWRITE);
   $in = ['HOW-TO-UPLOAD.txt' => 'HOW-TO-UPLOAD.txt', 'paperback-cover.pdf' => 'cover.pdf', 'ebook-cover.jpg' => 'ebook-cover.jpg', 'front-cover-art.jpg' => 'front-cover-art.jpg'];
-  if ($coloring || $picture) $in['interior.pdf'] = 'interior.pdf';
+  if ($coloring || $picture || $novel) $in['interior.pdf'] = 'interior.pdf';
+  if ($novel) { $in['book.epub'] = 'book.epub'; $in['manuscript.txt'] = 'manuscript.txt'; }
   foreach ($in as $name => $f) $zip->addFile("$dir/$f", $name);
   $zip->close();
   // Each file also on its own, so it opens straight away on a phone or iPad
   copy("$dir/cover.pdf", "$pub/$id-cover.pdf");
   copy("$dir/ebook-cover.jpg", "$pub/$id-ebook.jpg");
-  if ($coloring || $picture) copy("$dir/interior.pdf", "$pub/$id-interior.pdf");
+  if ($coloring || $picture || $novel) copy("$dir/interior.pdf", "$pub/$id-interior.pdf");
+  if ($novel) copy("$dir/book.epub", "$pub/$id.epub");
   // The picture in the list: the front cover art, smaller
   $art = imagecreatefromjpeg("$dir/part0.jpg");
   $t = imagecreatetruecolor(900, (int)(900 * imagesy($art) / imagesx($art)));
@@ -552,7 +641,8 @@ function st_book_build(array $j): array {
   file_put_contents("$pub/$id.jpg", st_jpeg($t, 85)); imagedestroy($t); imagedestroy($art);
   $j['status'] = 'done'; $j['file'] = "$id.jpg"; $j['pages'] = $pages;
   $j['files'] = array_values(array_filter([
-    $coloring || $picture ? ['Inside pages (PDF)', "m/$id-interior.pdf"] : null,
+    $coloring || $picture || $novel ? ['Inside pages (PDF)', "m/$id-interior.pdf"] : null,
+    $novel ? ['Kindle eBook (EPUB)', "m/$id.epub"] : null,
     ['Paperback cover (PDF)', "m/$id-cover.pdf"],
     ['eBook cover', "m/$id-ebook.jpg"],
     ['Everything + upload steps (zip)', "m/$id.zip"],

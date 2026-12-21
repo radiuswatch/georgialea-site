@@ -16,7 +16,7 @@ const api = async (a, body, isForm) => {
 const tools = [['Book author','Book covers and 20-page coloring books, ready to upload to Amazon KDP: the inside pages, the paperback cover with spine, and the eBook cover. Kids\' picture books and novels are next.','From $3'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
 const fig = (src, alt, cap, vid) => `<figure><div class="ph" style="--pic:url(${src})">${vid ? `<video src="${vid}" poster="${src}" controls playsinline preload="none"></video>` : `<img src="${src}" alt="${alt}">`}</div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 $('toolgrid').innerHTML = tools.map(([h, p, c]) => h === 'Book author'
-  ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">New</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>soon</b></li><li>Novel <b>soon</b></li></ul></div></div>`
+  ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">New</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>$9.50</b></li><li>Novel <b>$29.50</b></li></ul></div></div>`
   : h === 'One-click templates' ? `<div class="card tool wide slim"><div><h3>${h}</h3><p>${p}</p></div><span class="price">${c}</span></div>`
   : h === 'Talking avatars' ? `<div class="card tool wide"><div class="pair">${fig('img/avatar2-poster.jpg','','Voice: Pixie','img/avatar2.mp4')}${fig('img/avatar3-poster.jpg','','Voice: Zoe','img/avatar3.mp4')}</div><div><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div></div>`
   : `<div class="card tool"><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
@@ -198,19 +198,23 @@ const TPL = [
 ];
 /* ---------- Book author (book.php): a cover or a coloring book, as KDP files ---------- */
 let bk = {kind: 'picture', busy: false, chars: new Set()};
+const GENRES = ['Mystery', 'Thriller', 'Romance', 'Fantasy', 'Science fiction', 'Adventure', 'Historical', 'Literary', 'Horror', 'Comedy', 'Family drama', 'Inspirational'];
 const TRIMS = [['5x8', '5 x 8 in'], ['6x9', '6 x 9 in (most novels)'], ['8x10', '8 x 10 in'], ['8.5x8.5', '8.5 x 8.5 in (picture books)'], ['8.5x11', '8.5 x 11 in (workbooks)']];
 function renderBook() {
   const box = $('bookBox');
   if (!box.dataset.built) {
     box.dataset.built = 1;
     box.innerHTML = `<div class="bk">
-      <div class="row" role="group" aria-label="What to make"><button type="button" class="chip" data-bk="picture">Kids' picture book</button><button type="button" class="chip" data-bk="coloring">Coloring book (20 pages)</button><button type="button" class="chip" data-bk="cover">Book cover</button></div>
+      <div class="row" role="group" aria-label="What to make"><button type="button" class="chip" data-bk="picture">Kids' picture book</button><button type="button" class="chip" data-bk="novel">Novel</button><button type="button" class="chip" data-bk="coloring">Coloring book (20 pages)</button><button type="button" class="chip" data-bk="cover">Book cover</button></div>
       <p class="bkn" id="bkWhat" style="margin:0"></p>
       <div class="two"><label>Book title<input id="bkTitle" maxlength="120" placeholder="For example: Ocean Friends to Color"></label>
       <label>Author name (as it shows on the cover)<input id="bkAuthor" maxlength="80" placeholder="For example: Joseph Smith"></label></div>
       <label>What is it about?<textarea id="bkAbout" maxlength="800" placeholder="For example: friendly sea animals for little kids: dolphins, turtles, octopus, a whale, under-the-sea scenes."></textarea></label>
       <label id="bkStyleL">Art style<select id="bkStyle"><option value="story">Storybook painting</option><option value="d3">3D animated movie</option><option value="cartoon">Bright cartoon</option></select></label>
       <div id="bkCharsL"><b>Your characters</b> <span class="bkn">(optional: tap up to 3 so they look the same on every page. Save characters from any picture with ★ Save as character.)</span><div class="cchips" id="bkChars" style="margin-top:8px"></div></div>
+      <div class="two" id="bkNov"><label>Genre<select id="bkGenre">${GENRES.map(g => `<option>${g}</option>`).join('')}</select></label>
+      <label>Readers<select id="bkReaders"><option value="adults">Adults</option><option value="teens">Teens (13 to 17)</option><option value="kids">Kids (8 to 12)</option></select></label>
+      <label>Book size<select id="bkNTrim"><option value="5x8">5 x 8 in</option><option value="5.5x8.5">5.5 x 8.5 in</option><option value="6x9" selected>6 x 9 in (most novels)</option></select></label></div>
       <label id="bkAud">Who is it for?<select id="bkAudience"><option value="kids">Kids (big, simple pictures)</option><option value="adults">Adults (detailed patterns)</option></select></label>
       <div class="two" id="bkSize"><label>Book size<select id="bkTrim">${TRIMS.map(([v, l]) => `<option value="${v}"${v === '6x9' ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Number of pages<input id="bkPages" type="number" min="24" max="828" value="200" inputmode="numeric"><span class="bkn">Sets the spine width. Use your book's real page count.</span></label></div>
@@ -220,11 +224,12 @@ function renderBook() {
   }
   const kinds = S.catalog.book || {cover: 300, coloring: 600};
   box.querySelectorAll('[data-bk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bk === bk.kind));
-  const col = bk.kind === 'coloring', pic = bk.kind === 'picture';
-  $('bkAud').hidden = !col; $('bkSize').hidden = col || pic; $('bkStyleL').hidden = !pic;
+  const col = bk.kind === 'coloring', pic = bk.kind === 'picture', nov = bk.kind === 'novel';
+  $('bkAud').hidden = !col; $('bkSize').hidden = col || pic || nov; $('bkStyleL').hidden = !pic; $('bkNov').hidden = !nov;
   for (const id of [...bk.chars]) if (!(S.chars || []).some(c => c.id === id)) bk.chars.delete(id);
   $('bkChars').innerHTML = (S.chars || []).length ? S.chars.map(c => `<span class="cchip" role="button" tabindex="0" data-bkch="${c.id}" aria-pressed="${bk.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}</span>`).join('') : '<span class="bkn">No saved characters yet. We\'ll draw the characters from your story.</span>';
-  $('bkWhat').textContent = pic ? 'You get: a 24-page full-color picture book, 8.5 x 8.5 in: 20 story pages with a picture on every page, a title page and "The End", plus the paperback cover and an eBook cover. You read the story first and can change any words before the pictures are made.'
+  $('bkWhat').textContent = nov ? 'You get: a complete novel of about 40,000 words in 16 chapters, as a print-ready paperback interior (PDF), a Kindle eBook (EPUB), the paperback cover with spine and an eBook cover. You read and change the chapter plan first; then every chapter is written. Your characters (optional) go on the cover.'
+    : pic ? 'You get: a 24-page full-color picture book, 8.5 x 8.5 in: 20 story pages with a picture on every page, a title page and "The End", plus the paperback cover and an eBook cover. You read the story first and can change any words before the pictures are made.'
     : col ? 'You get: 20 pictures to color on 8.5 x 11 in pages (each on its own page with a blank back), a title page, the paperback cover with spine, and an eBook cover.'
     : 'You get: the paperback cover (back, spine and front, sized for your page count) and an eBook cover, with the back cover words.';
   $('bkGo').disabled = bk.busy;
@@ -237,18 +242,19 @@ async function bookGo() {
   if (v('bkAuthor').length < 2) return toast('Please type the author name for the cover.', 1);
   if (v('bkAbout').length < 10) return toast('Please say in a sentence or two what the book is about.', 1);
   bk.busy = true; renderBook();
-  const r = await api('book', {kind: bk.kind, title: v('bkTitle'), author: v('bkAuthor'), about: v('bkAbout'), audience: $('bkAudience').value,
-    trim: $('bkTrim').value, pages: $('bkPages').value, blurb: $('bkBlurb').value, style: $('bkStyle').value, chars: [...bk.chars].join(',')});
+  const nov = bk.kind === 'novel';
+  const r = await api('book', {kind: bk.kind, title: v('bkTitle'), author: v('bkAuthor'), about: v('bkAbout'), audience: nov ? $('bkReaders').value : $('bkAudience').value,
+    genre: $('bkGenre').value, trim: nov ? $('bkNTrim').value : $('bkTrim').value, pages: $('bkPages').value, blurb: $('bkBlurb').value, style: $('bkStyle').value, chars: [...bk.chars].join(',')});
   bk.busy = false; renderBook();
   if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
   S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
-  toast(bk.kind === 'picture' ? 'Writing your story. In about a minute you can read it under Your creations.' : 'Started. Your book shows up under Your creations in a few minutes.');
+  toast(nov ? 'Planning your novel. In a minute or two you can read the chapter plan under Your creations.' : bk.kind === 'picture' ? 'Writing your story. In about a minute you can read it under Your creations.' : 'Started. Your book shows up under Your creations in a few minutes.');
 }
 /* A picture book's story, waiting to be read: every page's words can be changed before the pictures are made. */
 const bkEdits = {};
-const reviewTile = j => `<div class="bkrev"><b>${esc(j.kindName)}: read your story</b><p class="bkn">Change any words you like, then make the pictures. ${esc(j.prompt.split(' · ')[0])}</p>`
-  + j.story.map((t, i) => `<label>Page ${i + 1}<textarea data-bkrev="${j.id}" data-i="${i}" maxlength="400">${esc((bkEdits[j.id] || {})[i] ?? t)}</textarea></label>`).join('')
-  + `<div class="row"><button type="button" class="btn pri" data-bkgo="${j.id}">Make the pictures</button>${j.redos > 0 ? `<button type="button" class="chip" data-bkredo="${j.id}">Write it again (free, ${j.redos} left)</button>` : ''}<button type="button" class="chip" data-bkcancel="${j.id}">Cancel and refund</button></div></div>`;
+const reviewTile = j => { const nov = (j.labels || []).length > 0; return `<div class="bkrev"><b>${esc(j.kindName)}: ${nov ? 'read your chapter plan' : 'read your story'}</b><p class="bkn">${nov ? 'Change anything you like: each chapter is written from these words.' : 'Change any words you like, then make the pictures.'} ${esc(j.prompt.split(' · ')[0])}</p>`
+  + j.story.map((t, i) => `<label>${nov ? esc(j.labels[i]) : `Page ${i + 1}`}<textarea data-bkrev="${j.id}" data-i="${i}" maxlength="${nov ? 1000 : 400}">${esc((bkEdits[j.id] || {})[i] ?? t)}</textarea></label>`).join('')
+  + `<div class="row"><button type="button" class="btn pri" data-bkgo="${j.id}" data-nov="${nov ? 1 : ''}">${nov ? 'Write the book' : 'Make the pictures'}</button>${j.redos > 0 ? `<button type="button" class="chip" data-bkredo="${j.id}">Write it again (free, ${j.redos} left)</button>` : ''}<button type="button" class="chip" data-bkcancel="${j.id}">Cancel and refund</button></div></div>`; };
 async function bookReview(id, d) {
   if (d === 'cancel' && !confirm('Cancel this book and get your credits back?')) return;
   const texts = d === 'go' ? [...document.querySelectorAll(`[data-bkrev="${id}"]`)].map(t => t.value) : [];
@@ -257,7 +263,7 @@ async function bookReview(id, d) {
   delete bkEdits[id]; S.credits = r.credits;
   const i = S.jobs.findIndex(j => j.id === id); if (i >= 0) S.jobs[i] = r.job;
   crender(); if (r.job.status === 'running') watch(id);
-  toast(d === 'go' ? 'Making the pictures. It takes about 3 to 5 minutes.' : d === 'redo' ? 'Writing a new story…' : 'Cancelled. Your credits are back.');
+  toast(d === 'go' ? (r.job.model === 'novel' || /Novel/.test(r.job.kindName || '') ? 'Writing your novel. It takes about 5 to 10 minutes.' : 'Making the pictures. It takes about 3 to 5 minutes.') : d === 'redo' ? 'Writing a new story…' : 'Cancelled. Your credits are back.');
 }
 const bookTile = j => `<div class="ph" style="--pic:url(${j.url})"><a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a></div>`
   + `<figcaption><b>${esc(j.kindName || 'Book')}</b>${j.demo ? ' · sample' : ''}<div class="bkf">${(j.files || []).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></figcaption>`;

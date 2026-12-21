@@ -364,6 +364,12 @@ case 'book':
     $book['trim'] = '8.5x8.5'; $book['pages'] = 24; $book['audience'] = 'kids';
     $book['style'] = isset(ST_BOOK_STYLES[$in['style'] ?? '']) ? (string)$in['style'] : 'story';
   }
+  if ($kind === 'novel') {
+    $book['audience'] = isset(ST_NOVEL_READERS[$in['audience'] ?? '']) ? (string)$in['audience'] : 'adults';
+    $book['trim'] = in_array($in['trim'] ?? '', ['5x8', '5.5x8.5', '6x9'], true) ? (string)$in['trim'] : '6x9';
+    $book['genre'] = in_array($in['genre'] ?? '', ST_NOVEL_GENRES, true) ? (string)$in['genre'] : '';
+    $book['pages'] = 0;
+  }
   // Saved characters (any kind of book): every picture is drawn from their reference pictures, so they look the same throughout.
   $book['chars'] = [];
   $mine = array_column($u['chars'] ?? [], null, 'id');
