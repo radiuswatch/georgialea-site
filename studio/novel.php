@@ -1,14 +1,33 @@
 <?php
 /* Spark Studios Book author: the novel (2026-12-21).
- * After the person approves the outline, every chapter is written at once by the writing AI, each from the whole outline,
- * so the chapters follow on from each other. Then:
+ * After the person approves the outline, every chapter is drafted at once from the whole outline, then edited in order (see the
+ * writing-quality note below). Then:
  *   interior.pdf   real text (FPDF, Liberation Serif embedded), mirrored margins for KDP, running heads, page numbers;
  *   book.epub      EPUB 3 for Kindle;
  *   manuscript.txt the whole story as plain text.
  * KDP margins: kdp.amazon.com/help/topic/G201834190 (no bleed; a 0.75" gutter covers books up to 700 pages). */
 declare(strict_types=1);
 
-/** The request that writes one chapter. */
+/* Writing quality (reader feedback on The Lighthouse Key, 2026-12-21: "stiff and repetitive, over-explaining, rule-of-three
+ * lists, forced metaphors, pacing doesn't flow, too much telling, clunky dialogue"). Three changes:
+ *   1. a stronger writing model (ST_NOVEL_MODEL, reasoning on);
+ *   2. a craft brief every chapter is written to (ST_NOVEL_CRAFT);
+ *   3. an editor pass: once a chapter's draft is in, an editor revises it against the same faults, in order, seeing the end of
+ *      the chapter before it so the voice and pacing carry over. Drafts are written side by side; edits go one after another. */
+const ST_NOVEL_MODEL = 'anthropic/claude-opus-5.5';
+const ST_NOVEL_CRAFT = <<<'TXT'
+How to write it:
+- Dramatize, don't summarize. Put the reader inside each scene as it happens: a place, a time, people doing things. Enter scenes late and leave early. Summary only to skip time, in a sentence or two.
+- Show feelings through what people do, notice, say and leave unsaid. Never name an emotion the scene already shows, and never explain what a moment means. Trust the reader; do not restate a point or recap what the reader already knows.
+- Stay close to one viewpoint character per scene (close third person, past tense). Only write what that character could notice or think, in words they would use.
+- Dialogue: real people interrupt, dodge, answer the wrong question, and leave things out. Let the important thing sit under the words. Keep lines short. Use contractions. Use "said" or no tag at all, or a small action beat. No speeches that explain backstory or plot to someone who already knows it.
+- Sentences: vary the length; mostly plain, concrete words. Let a short sentence land on its own, but do not fall into a choppy run of short sentences or fragments: let some sentences run long and flow, carrying the reader through a moment. Do not stack descriptions in threes (no "X, Y, and Z" lists of adjectives, images or clauses); one exact detail beats three general ones.
+- Figurative language: rarely, and only when it comes from the viewpoint character's own world. Never two in a row. When a plain sentence works, use it.
+- Pacing: give quiet moments room and keep tense moments quick. Not every paragraph needs a hook. End the chapter on a turn or a question, never on a summary, a moral or a character reflecting on what it all means.
+- Avoid these worn phrases and their cousins: a testament to; tapestry; symphony; dance (as a metaphor); the weight of; palpable; electric; couldn't help but; a sense of; something shifted; a breath she didn't know she was holding; the silence was deafening; in that moment; little did she know; it was as if; every fiber; a whisper of; a mix of X and Y; eyes widened; heart pounded; jaw clenched; a flicker of; a wave of; the air was thick with; somewhere deep inside; for the first time in a long time. Use dashes sparingly (a few per chapter at most).
+TXT;
+
+/** The request that drafts one chapter. */
 function st_novel_chapter_input(array $j, int $n): array {
   $b = $j['book']; $plan = $j['plan']; $ch = $plan['story'];
   $words = ST_BOOK_KINDS['novel']['words'];
@@ -19,12 +38,41 @@ function st_novel_chapter_input(array $j, int $n): array {
     . "Characters:\n" . ($plan['cast'] ?? '') . "\n\nSetting:\n" . ($plan['setting'] ?? '') . "\n\nThe whole outline:\n$outline\n"
     . 'Now write Chapter ' . ($n + 1) . ' ("' . $ch[$n]['title'] . '") in full, about ' . $words . " words.\n"
     . 'What happens in it: ' . $ch[$n]['text'] . "\n"
-    . ($n > 0 ? 'It follows straight on from Chapter ' . $n . ': ' . $ch[$n - 1]['text'] . "\n" : "It is the opening chapter: hook the reader from the first line.\n")
+    . ($n > 0 ? 'It follows straight on from Chapter ' . $n . ': ' . $ch[$n - 1]['text'] . "\n" : "It is the opening chapter: start inside a scene, with a character doing something, and make the reader curious without explaining the premise.\n")
     . ($n < count($ch) - 1 ? 'Do not tell what happens in later chapters; end so the reader wants to turn the page.' . "\n" : "It is the last chapter: bring the story to a satisfying ending.\n")
-    . "Write vivid scenes with dialogue, in the past tense, keeping every name and fact the same as in the outline.\n"
+    . "Keep every name and fact the same as in the outline. Readers of this age should find it natural.\n\n" . ST_NOVEL_CRAFT . "\n\n"
     . "Reply with the chapter's text only: no chapter number or title, no notes, no markdown. Separate paragraphs with a blank line. Mark a scene break with a line that is only * * *";
-  return ['model' => ST_LLM_MODEL, 'prompt' => $ask, 'system_prompt' => 'You are an accomplished novelist. You write polished, engaging prose that is ready to print.',
-    'temperature' => 0.85, 'max_tokens' => 7000];
+  return ['model' => ST_NOVEL_MODEL, 'reasoning' => true, 'prompt' => $ask,
+    'system_prompt' => 'You are a published novelist known for clean, specific, unshowy prose, natural dialogue and scenes that move. You never pad, never explain the obvious, and never sound like a machine.',
+    'max_tokens' => 12000];
+}
+/** The request that edits one drafted chapter. $prevEnd: the last part of the chapter before it, as finally edited. */
+function st_novel_edit_input(array $j, int $n, string $draft, string $prevEnd): array {
+  $b = $j['book']; $ch = $j['plan']['story'];
+  $ask = "You are the line editor of a novel" . ($b['genre'] ? " ({$b['genre']})" : '') . " for " . ST_NOVEL_READERS[$b['audience']] . ". Below is the draft of Chapter " . ($n + 1)
+    . ' ("' . $ch[$n]['title'] . '"). What happens in it: ' . $ch[$n]['text'] . "\n\nCharacters:\n" . ($j['plan']['cast'] ?? '') . "\n\n"
+    . ($prevEnd !== '' ? "This is how the chapter before it ends (already final; do not repeat it, just make this chapter pick up naturally from it):\n<<<\n$prevEnd\n>>>\n\n" : '')
+    . "Revise the draft so it reads like a strong human-written published novel. Go through it line by line and fix:\n"
+    . "- over-explaining: cut sentences that tell the reader what a moment means or repeat what was just shown;\n"
+    . "- telling instead of showing: replace named emotions and summaries with action, detail and dialogue;\n"
+    . "- lists of three and stacked descriptions: break them up, keep the single best detail;\n"
+    . "- forced or stacked metaphors and similes: cut them or make them plain;\n"
+    . "- stiff or on-the-nose dialogue: make it natural, shorter, with subtext; people should not explain things they both know;\n"
+    . "- repetitive sentence shapes and openings: vary rhythm and length;\n"
+    . "- pacing: trim slack, let key beats breathe, and end the chapter on a turn, not a reflection;\n"
+    . "- any of the worn phrases listed below.\n"
+    . "Keep the same events, order, names, facts and viewpoint, and keep it about the same length (cut what's weak, but write new lines where a scene needs them). Do not add a chapter heading.\n\n"
+    . ST_NOVEL_CRAFT . "\n\nThe draft:\n<<<\n$draft\n>>>\n\n"
+    . "Reply with the full revised chapter only: no notes, no markdown. Separate paragraphs with a blank line. Mark a scene break with a line that is only * * *";
+  return ['model' => ST_NOVEL_MODEL, 'reasoning' => true, 'prompt' => $ask,
+    'system_prompt' => 'You are an exacting fiction editor. You make prose specific, natural and alive, and you cut anything that sounds generated.',
+    'max_tokens' => 12000];
+}
+/** The last ~500 words of a finished chapter, for the next chapter's editor. */
+function st_novel_tail(string $dir, int $n): string {
+  if ($n < 0 || !is_file("$dir/ch$n.txt")) return '';
+  $w = preg_split('/\s+/', trim((string)file_get_contents("$dir/ch$n.txt")));
+  return implode(' ', array_slice($w, -500));
 }
 /** Tidies a chapter as the AI wrote it: no headings or markdown, one blank line between paragraphs. */
 function st_novel_clean(string $t): string {

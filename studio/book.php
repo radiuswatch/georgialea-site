@@ -14,7 +14,7 @@ const ST_BOOK_KINDS = [
   'cover'    => ['name' => 'Book cover', 'price' => 300, 'cost' => 12],
   'coloring' => ['name' => 'Coloring book (20 pages)', 'price' => 600, 'cost' => 170, 'pages' => 20],
   'picture'  => ['name' => 'Kids\' picture book (20 pages)', 'price' => 950, 'cost' => 220, 'pages' => 20],
-  'novel'    => ['name' => 'Novel (16 chapters, about 40,000 words)', 'price' => 2950, 'cost' => 150, 'chapters' => 16, 'words' => 2500],
+  'novel'    => ['name' => 'Novel (16 chapters, about 40,000 words)', 'price' => 2950, 'cost' => 600, 'chapters' => 16, 'words' => 2500],
 ];
 const ST_NOVEL_GENRES = ['Mystery', 'Thriller', 'Romance', 'Fantasy', 'Science fiction', 'Adventure', 'Historical', 'Literary', 'Horror', 'Comedy', 'Family drama', 'Inspirational'];
 const ST_NOVEL_READERS = ['adults' => 'adult readers', 'teens' => 'teenage readers (13 to 17), nothing explicit', 'kids' => 'children aged 8 to 12 (a middle-grade novel), gentle and age-appropriate'];
@@ -241,12 +241,17 @@ function st_book_set_parts(array &$j, array $plan): void {
 function st_book_submit_part(array &$j, int $i): void {
   $p = $j['parts'][$i];
   $refs = $j['refs'] ?? [];
-  if (($p['t'] ?? '') === 'text') $r = st_fal('POST', st_queue_url(ST_LLM_FAL, $j['id']), st_novel_chapter_input($j, (int)$p['ch']));
+  if (($p['t'] ?? '') === 'text') {
+    $dir = st_book_dir($j['id']); $n = (int)$p['ch'];
+    $r = st_fal('POST', st_queue_url(ST_LLM_FAL, $j['id']), ($p['phase'] ?? 'draft') === 'edit'
+      ? st_novel_edit_input($j, $n, (string)@file_get_contents("$dir/ch$n.draft.txt"), st_novel_tail($dir, $n - 1))
+      : st_novel_chapter_input($j, $n));
+  }
   else $r = st_fal('POST', st_queue_url($refs ? ST_BOOK_EDIT : ST_BOOK_ART, $j['id']),
     ['prompt' => $p['p'], 'image_size' => $p['size'], 'quality' => 'medium', 'num_images' => 1, 'output_format' => 'jpeg'] + ($refs ? ['image_urls' => $refs] : []));
   $j['parts'][$i]['tries'] = (int)($p['tries'] ?? 0) + 1;
   if ($r['code'] >= 300 || empty($r['body']['status_url'])) { $j['parts'][$i]['err'] = 'not taken (' . $r['code'] . '): ' . st_err_text($r['body']); return; }
-  st_add_spend(ST_BOOK_PART_COST);
+  st_add_spend(($p['t'] ?? '') === 'text' ? 12 : ST_BOOK_PART_COST);
   $j['parts'][$i]['st'] = 'run';
   $j['parts'][$i]['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url']];
 }
@@ -319,6 +324,13 @@ function st_book_step(array $j): array {
     $checks = 0;
     foreach ($j['parts'] as $i => $p) {
       if ($p['st'] === 'new') {
+        // A chapter's edit waits until the chapter before it is final, so it can pick up from its ending.
+        if (($p['phase'] ?? '') === 'edit' && (int)$p['ch'] > 0 && !array_filter($j['parts'], fn($q) => ($q['t'] ?? '') === 'text' && (int)$q['ch'] === (int)$p['ch'] - 1 && $q['st'] === 'done')) continue;
+        if (($p['phase'] ?? '') === 'edit' && (int)($p['tries'] ?? 0) >= 3) {
+          // The editor failed three times: keep the draft rather than failing the book.
+          $d = st_book_dir($j['id']); @copy("$d/ch{$p['ch']}.draft.txt", "$d/ch{$p['ch']}.txt");
+          $j['parts'][$i]['st'] = 'done'; $j['parts'][$i]['edited'] = false; continue;
+        }
         if ((int)($p['tries'] ?? 0) >= 3) {
           $j['status'] = 'failed'; $j['error'] = (($p['t'] ?? '') === 'text' ? 'Chapter ' . ((int)$p['ch'] + 1) : 'Picture ' . ($i + 1)) . ' failed: ' . ($p['err'] ?? '?');
           return $j;
@@ -336,9 +348,17 @@ function st_book_step(array $j): array {
         $txt = st_novel_clean((string)($r['body']['output'] ?? ''));
         $words = str_word_count($txt);
         // Too short: write it again (twice at most); after that a shorter chapter is kept rather than failing the book.
-        if ($words >= 1300 || ($words >= 500 && (int)($p['tries'] ?? 0) >= 3)) {
-          file_put_contents(st_book_dir($j['id']) . '/ch' . (int)$p['ch'] . '.txt', $txt);
-          $j['parts'][$i]['st'] = 'done'; $j['parts'][$i]['words'] = $words; unset($j['parts'][$i]['fal']);
+        $d = st_book_dir($j['id']); $n = (int)$p['ch'];
+        if (($p['phase'] ?? 'draft') === 'edit') {
+          // The edit must keep most of the chapter (a much shorter reply means the editor cut it off or summarized).
+          if ($words >= 0.75 * (int)($p['words'] ?? 0)) {
+            file_put_contents("$d/ch$n.txt", $txt);
+            $j['parts'][$i]['st'] = 'done'; $j['parts'][$i]['edited'] = true; $j['parts'][$i]['words'] = $words; unset($j['parts'][$i]['fal']);
+          } else { $j['parts'][$i]['st'] = 'new'; $j['parts'][$i]['err'] = "edit too short ($words words)"; }
+        } elseif ($words >= 1300 || ($words >= 500 && (int)($p['tries'] ?? 0) >= 3)) {
+          // Draft in: keep it, then send it to the editor.
+          file_put_contents("$d/ch$n.draft.txt", $txt);
+          $j['parts'][$i] = ['t' => 'text', 'ch' => $n, 'st' => 'new', 'phase' => 'edit', 'words' => $words, 'tries' => 0];
         } else { $j['parts'][$i]['st'] = 'new'; $j['parts'][$i]['err'] = "chapter too short ($words words): " . mb_substr(st_err_text($r['body']), 0, 120); }
         continue;
       }
@@ -401,7 +421,9 @@ function st_book_progress(array $j): string {
   if (($j['stage'] ?? '') === 'cast') return 'Drawing your characters';
   if ($j['model'] === 'novel') {
     $ch = array_filter($j['parts'] ?? [], fn($p) => ($p['t'] ?? '') === 'text');
-    return 'Writing your novel: ' . count(array_filter($ch, fn($p) => $p['st'] === 'done')) . ' of ' . count($ch) . ' chapters done';
+    $drafted = count(array_filter($ch, fn($p) => ($p['phase'] ?? '') === 'edit'));
+    $final = count(array_filter($ch, fn($p) => $p['st'] === 'done'));
+    return $drafted < count($ch) ? 'Writing your novel: ' . $drafted . ' of ' . count($ch) . ' chapters drafted' : 'Editing your novel: ' . $final . ' of ' . count($ch) . ' chapters polished';
   }
   $n = count($j['parts'] ?? []);
   $done = count(array_filter($j['parts'] ?? [], fn($p) => $p['st'] === 'done'));

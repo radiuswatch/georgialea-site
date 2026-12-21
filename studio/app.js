@@ -263,7 +263,7 @@ async function bookReview(id, d) {
   delete bkEdits[id]; S.credits = r.credits;
   const i = S.jobs.findIndex(j => j.id === id); if (i >= 0) S.jobs[i] = r.job;
   crender(); if (r.job.status === 'running') watch(id);
-  toast(d === 'go' ? (r.job.model === 'novel' || /Novel/.test(r.job.kindName || '') ? 'Writing your novel. It takes about 5 to 10 minutes.' : 'Making the pictures. It takes about 3 to 5 minutes.') : d === 'redo' ? 'Writing a new story…' : 'Cancelled. Your credits are back.');
+  toast(d === 'go' ? (r.job.model === 'novel' || /Novel/.test(r.job.kindName || '') ? 'Writing your novel: every chapter is drafted, then edited. It takes about 20 to 40 minutes.' : 'Making the pictures. It takes about 3 to 5 minutes.') : d === 'redo' ? 'Writing a new story…' : 'Cancelled. Your credits are back.');
 }
 const bookTile = j => `<div class="ph" style="--pic:url(${j.url})"><a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a></div>`
   + `<figcaption><b>${esc(j.kindName || 'Book')}</b>${j.demo ? ' · sample' : ''}<div class="bkf">${(j.files || []).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></figcaption>`;

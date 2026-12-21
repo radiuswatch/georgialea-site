@@ -128,6 +128,18 @@ People use Spark Studios from Claude, ChatGPT and other apps with "custom connec
   the hook only nudges st_advance(), which asks the AI service itself. Checking (site page, connector) still works as before.
 
 ### Novels (live 2026-12-21)
+**Writing quality upgrade (2026-12-21).** Reader feedback on The Lighthouse Key ch. 1: "stiff & repetitive, over-explaining,
+rule of three lists, forced metaphors, pacing doesn't flow, too much telling, clunky dialogue". Fix in `studio/novel.php`:
+- model `anthropic/claude-opus-5.5` (via fal openrouter/router, `reasoning: true` is required);
+- craft brief `ST_NOVEL_CRAFT` in every chapter request (scene not summary, show don't tell, subtext dialogue, no lists of
+  three, rare metaphors, varied rhythm without choppy runs, worn-phrase list, few dashes);
+- editor pass: drafts are written side by side, then each chapter is edited in order, seeing the last ~500 words of the
+  final previous chapter. An edit shorter than 75% of the draft is retried; after 3 failed edits the draft is kept.
+- Cost about 25 cents of AI per chapter (draft + edit), so the novel's at-cost price is now 600 credits; customer price
+  unchanged ($29.50). Takes about 20 to 40 minutes.
+- Test on ch. 1: similes 7 -> 5, dashes 18 -> 0, "felt" 6 -> 1, opens inside a scene. Before/after page:
+  appplanetusa.com/concepts/lighthouse-ch1/ (noindex).
+
 Book author's fourth kind: **Novel, 16 chapters, about 40,000 words, $29.50** (cost about $1.50; Joseph's account pays cost, 150 credits).
 - Steps: the writing AI (Claude through fal's `openrouter/router`) plans characters, setting, cover, blurb and 16 chapter outlines.
   The person reads and edits the chapter plan (same review screen as picture books: rewrite free 3 times, cancel = refund).
