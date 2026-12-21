@@ -89,7 +89,7 @@ const ST_TOOLS = [
   ]],
 ];
 /* Shown in the studio as "coming soon" until they are built. */
-const ST_SOON = ['book' => 'Book author'];
+const ST_SOON = [];
 
 /* Voiceover voices: id => [name, sample file]. A sample file means the voice is copied from that recording
    (Evie is the Emma & Bailey narrator); the others are the voice model's own preset voices.
@@ -259,5 +259,5 @@ function st_catalog(bool $atCost = false): array {
     $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $atCost ? max(1, (int)$m['cost']) : $m['price']]
       + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
   }
-  return ['tools' => $tools, 'vfix' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_VFIX), 'voices' => array_map(fn($k, $v) => [$k, $v[0]], array_keys(ST_VOICES), ST_VOICES), 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
+  return ['tools' => $tools, 'vfix' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_VFIX), 'book' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_BOOK_KINDS), 'voices' => array_map(fn($k, $v) => [$k, $v[0]], array_keys(ST_VOICES), ST_VOICES), 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }

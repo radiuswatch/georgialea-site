@@ -20,6 +20,7 @@ define('ST_SITE', getenv('STUDIO_SITE') ?: (ST_OWN_DOMAIN ? 'https://sparkstudio
 define('ST_FROM', 'studio@appplanetusa.com');
 define('ST_BRAND', 'Spark Studios');
 require __DIR__ . '/models.php';
+require __DIR__ . '/book.php';
 
 /* ---------- files ---------- */
 function st_dir(string $sub): string {
@@ -361,7 +362,11 @@ function st_advance(string $id): array {
   return st_locked('job-' . $id, function () use ($id) {
     $j = st_job($id);
     if (!$j || $j['status'] !== 'running') return $j;
-    if (time() - strtotime($j['created']) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
+    if (($j['tool'] ?? '') === 'book') {
+      $j = st_book_step($j);   // book.php: plan, pictures, files
+      if ($j['status'] === 'running') { st_save_job($j); return $j; }
+    }
+    elseif (time() - strtotime($j['created']) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
     elseif ($j['demo']) {
       if (time() < $j['ready_at']) return $j;
       $src = __DIR__ . '/img/' . st_demo_sample($j);
@@ -448,5 +453,6 @@ function st_char_add(string $uid, string $name, string $src, string $ext): array
 function st_public_job(array $j): array {
   return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
     'prompt' => $j['prompt'], 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
-    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'stage' => (string)($j['stage'] ?? ''), 'chars' => array_column($j['chars'] ?? [], 'name'), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : ''];
+    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'stage' => (string)($j['stage'] ?? ''), 'chars' => array_column($j['chars'] ?? [], 'name'), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : '']
+    + (($j['tool'] ?? '') === 'book' ? ['files' => $j['status'] === 'done' ? ($j['files'] ?? []) : [], 'progress' => st_book_progress($j), 'kindName' => ST_BOOK_KINDS[$j['model']]['name'] ?? 'Book'] : []);
 }

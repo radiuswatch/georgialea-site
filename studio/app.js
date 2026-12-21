@@ -13,10 +13,10 @@ const api = async (a, body, isForm) => {
 };
 
 /* ---------- static parts of the page ---------- */
-const tools = [['Book author','Novels, kids\' picture books and coloring books. Answer a few questions and get the plan, every chapter, the cover and the pictures, in a print-ready file for Amazon KDP.','Coming soon'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
+const tools = [['Book author','Book covers and 20-page coloring books, ready to upload to Amazon KDP: the inside pages, the paperback cover with spine, and the eBook cover. Kids\' picture books and novels are next.','From $3'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
 const fig = (src, alt, cap, vid) => `<figure><div class="ph" style="--pic:url(${src})">${vid ? `<video src="${vid}" poster="${src}" controls playsinline preload="none"></video>` : `<img src="${src}" alt="${alt}">`}</div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 $('toolgrid').innerHTML = tools.map(([h, p, c]) => h === 'Book author'
-  ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">Coming soon</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>$9.50</b></li><li>Novel <b>$29.50</b></li></ul></div></div>`
+  ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">New</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>soon</b></li><li>Novel <b>soon</b></li></ul></div></div>`
   : h === 'One-click templates' ? `<div class="card tool wide slim"><div><h3>${h}</h3><p>${p}</p></div><span class="price">${c}</span></div>`
   : h === 'Talking avatars' ? `<div class="card tool wide"><div class="pair">${fig('img/avatar2-poster.jpg','','Voice: Pixie','img/avatar2.mp4')}${fig('img/avatar3-poster.jpg','','Voice: Zoe','img/avatar3.mp4')}</div><div><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div></div>`
   : `<div class="card tool"><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
@@ -24,7 +24,7 @@ const why = [['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing wh
 $('whygrid').innerHTML = why.map(([h, p]) => `<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
 const cmp = [['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
 $('cmp').innerHTML = cmp.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
-const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Talking avatar','from $1.35'],['Voiceover','from 25¢'],['Books, cover to novel','soon']];
+const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Talking avatar','from $1.35'],['Voiceover','from 25¢'],['Book cover','$3'],['Coloring book','$6']];
 $('costs').innerHTML = costs.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
 const packs = [['p10','$10','1,000 credits','','',100,''],['p25','$25','2,500 + 125 bonus credits','Most popular','pop',105,'5% bonus'],['p50','$50','5,000 + 500 bonus credits','','',110,'10% bonus'],['p100','$100','10,000 + 1,500 bonus credits','Best value','',115,'15% bonus']];
 $('packs').innerHTML = packs.map(([id, p, c, t, k, r, b]) => `<div class="card pack ${k}"><span class="tag"${t ? '' : ' style="visibility:hidden" aria-hidden="true"'}>${t || 'Top-up'}</span><div class="big">${p}</div><p class="rate"><b>${r}</b> credits per $1</p><p class="bonus${b ? '' : ' none'}">${b || 'Standard rate'}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn pri" data-pack="${id}" style="width:100%">Top up ${p}</button><p class="packmsg" id="pm-${id}" role="status"></p></div>`).join('');
@@ -163,7 +163,7 @@ async function tryCreate() {
 }
 
 /* ---------- Create screen ---------- */
-const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Write a book','Novels, picture books and coloring books, with the cover and a print-ready file.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
+const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, or a 20-page coloring book, ready to upload to Amazon KDP.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
 const shapes = [['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
 /* The Emma & Bailey personalized movie has its own site and order flow; this tab sends people there. */
 const MOVIE = 'https://doglovers.space/movie/';
@@ -196,6 +196,51 @@ const TPL = [
    fields: [['what', 'What happens?', 'For example: Emma and Bailey find a glowing book in the attic. Emma says "Look, Bailey!"']],
    make: v => `${v.what || 'Two friends go on a happy adventure in a sunny park'}. 3D animated family-film style, bright and cheerful`},
 ];
+/* ---------- Book author (book.php): a cover or a coloring book, as KDP files ---------- */
+let bk = {kind: 'coloring', busy: false};
+const TRIMS = [['5x8', '5 x 8 in'], ['6x9', '6 x 9 in (most novels)'], ['8x10', '8 x 10 in'], ['8.5x8.5', '8.5 x 8.5 in (picture books)'], ['8.5x11', '8.5 x 11 in (workbooks)']];
+function renderBook() {
+  const box = $('bookBox');
+  if (!box.dataset.built) {
+    box.dataset.built = 1;
+    box.innerHTML = `<div class="bk">
+      <div class="row" role="group" aria-label="What to make"><button type="button" class="chip" data-bk="coloring">Coloring book (20 pages)</button><button type="button" class="chip" data-bk="cover">Book cover</button></div>
+      <p class="bkn" id="bkWhat" style="margin:0"></p>
+      <div class="two"><label>Book title<input id="bkTitle" maxlength="120" placeholder="For example: Ocean Friends to Color"></label>
+      <label>Author name (as it shows on the cover)<input id="bkAuthor" maxlength="80" placeholder="For example: Joseph Smith"></label></div>
+      <label>What is it about?<textarea id="bkAbout" maxlength="800" placeholder="For example: friendly sea animals for little kids: dolphins, turtles, octopus, a whale, under-the-sea scenes."></textarea></label>
+      <label id="bkAud">Who is it for?<select id="bkAudience"><option value="kids">Kids (big, simple pictures)</option><option value="adults">Adults (detailed patterns)</option></select></label>
+      <div class="two" id="bkSize"><label>Book size<select id="bkTrim">${TRIMS.map(([v, l]) => `<option value="${v}"${v === '6x9' ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>Number of pages<input id="bkPages" type="number" min="24" max="828" value="200" inputmode="numeric"><span class="bkn">Sets the spine width. Use your book's real page count.</span></label></div>
+      <label>Back cover words <span class="bkn">(optional: leave empty and we'll write them)</span><textarea id="bkBlurb" maxlength="1200"></textarea></label>
+      <button type="button" class="btn pri" id="bkGo" style="justify-self:start"></button>
+      <p class="bkn" style="margin:0">Takes about 2 to 5 minutes. It shows up under Your creations. Check the spelling on the cover before you publish; you can make it again.</p></div>`;
+  }
+  const kinds = S.catalog.book || {cover: 300, coloring: 600};
+  box.querySelectorAll('[data-bk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bk === bk.kind));
+  const col = bk.kind === 'coloring';
+  $('bkAud').hidden = !col; $('bkSize').hidden = col;
+  $('bkWhat').textContent = col ? 'You get: 20 pictures to color on 8.5 x 11 in pages (each on its own page with a blank back), a title page, the paperback cover with spine, and an eBook cover.'
+    : 'You get: the paperback cover (back, spine and front, sized for your page count) and an eBook cover, with the back cover words.';
+  $('bkGo').disabled = bk.busy;
+  $('bkGo').textContent = bk.busy ? 'Starting…' : S.signedIn ? `Make it · ${money(kinds[bk.kind])}` : 'Sign in to make it';
+}
+async function bookGo() {
+  if (!S.signedIn) return openSignIn();
+  const v = id => $(id).value.trim();
+  if (v('bkTitle').length < 2) return toast('Please type the book\'s title.', 1);
+  if (v('bkAuthor').length < 2) return toast('Please type the author name for the cover.', 1);
+  if (v('bkAbout').length < 10) return toast('Please say in a sentence or two what the book is about.', 1);
+  bk.busy = true; renderBook();
+  const r = await api('book', {kind: bk.kind, title: v('bkTitle'), author: v('bkAuthor'), about: v('bkAbout'), audience: $('bkAudience').value,
+    trim: $('bkTrim').value, pages: $('bkPages').value, blurb: $('bkBlurb').value});
+  bk.busy = false; renderBook();
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+  toast('Started. Your book shows up under Your creations in a few minutes.');
+}
+const bookTile = j => `<div class="ph" style="--pic:url(${j.url})"><a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a></div>`
+  + `<figcaption><b>${esc(j.kindName || 'Book')}</b>${j.demo ? ' · sample' : ''}<div class="bkf">${(j.files || []).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></figcaption>`;
 function renderTpl() {
   const box = $('tplBox'); if (box.dataset.built) return; box.dataset.built = 1;
   box.innerHTML = '<div class="tpls">' + TPL.map(t => `<div class="card tpl"><div class="ti">${t.icon}</div><b>${t.name}</b><p class="td">${t.desc}</p>`
@@ -230,18 +275,19 @@ const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|
 function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
-  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', soon = !tool && !tpl;
-  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
+  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', soon = !tool && !tpl && !book;
+  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
     + (t[0] === 'edit' ? `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>` : '')).join('')
     + '<button type="button" id="mcpTab" class="mcptab">Connect MCP</button>';
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
-  $('cForm').hidden = soon || tpl; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl;
+  $('cForm').hidden = soon || tpl || book; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   $('cAcct').innerHTML = `<button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` (${S.apps.length} connected)` : ''}</button> `
     + (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
-  if (soon || tpl) return renderMine();
+  if (book) renderBook();
+  if (soon || tpl || book) return renderMine();
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
   const m = cModelNow(tool), vid = cs.tool === 'video';
   if (!vid) { cs.start = null; cs.after = ''; $('cWarn').hidden = true; }
@@ -314,8 +360,8 @@ function renderMine() {
   pickLabels(can.length);
   const fa = document.activeElement, fid = fa && fa.closest && fa.closest('.nvp') ? fa.closest('.nvp').id : '', fsel = fid && fa.tagName === 'TEXTAREA' ? [fa.selectionStart, fa.selectionEnd] : null;
   $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
-    ? `<div class="ph" style="--pic:${j.kind !== 'image' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
-    : j.status === 'running' ? `<div class="ph"><div class="busy">${j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
+    ? j.kind === 'book' ? bookTile(j) : `<div class="ph" style="--pic:${j.kind !== 'image' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
+    : j.status === 'running' ? `<div class="ph"><div class="busy">${j.progress ? esc(j.progress) + '…' : j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
     : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
   if (fid && $(fid)) { const el = $(fid).querySelector(fa.tagName === 'SELECT' ? 'select' : 'textarea'); el.focus(); if (fsel) el.setSelectionRange(fsel[0], fsel[1]); }
@@ -510,7 +556,7 @@ function watch(id, cb) {
       if (S.signedIn) S.credits = r.credits;
       if (cb) cb(r.job);
       crender();
-      if (r.job.status === 'running') return setTimeout(tick, r.job.kind === 'video' ? 5000 : 2500);
+      if (r.job.status === 'running') return setTimeout(tick, r.job.kind === 'video' || r.job.kind === 'book' ? 5000 : 2500);
       if (r.job.status === 'failed') toast('That one didn\'t work. ' + (r.job.cost ? 'Your credits are back.' : ''), 1);
     } else return setTimeout(tick, 8000);
     watching.delete(id);
@@ -615,6 +661,10 @@ $('siCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preven
 /* Day / night switch: remembered on this device; otherwise follows the iPad's own setting. */
 const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 function themeLabel() { for (const b of document.querySelectorAll('[data-theme-toggle]')) b.textContent = isDark() ? '☀ Day' : '☾ Night'; }
+$('bookBox').addEventListener('click', e => {
+  const k = e.target.closest('[data-bk]'); if (k) { bk.kind = k.dataset.bk; renderBook(); return; }
+  if (e.target.closest('#bkGo')) bookGo();
+});
 document.addEventListener('click', e => {
   if (!e.target.closest('[data-theme-toggle]')) return;
   const t = isDark() ? 'light' : 'dark';

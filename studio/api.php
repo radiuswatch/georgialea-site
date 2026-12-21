@@ -345,6 +345,37 @@ case 'vfix':
   if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'That did not start. Your credits are back. Please try again.'], 502);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
 
+case 'book':
+  // Book author (book.php): a cover, or a coloring book, as files for Amazon KDP.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $kind = (string)($in['kind'] ?? '');
+  if (!isset(ST_BOOK_KINDS[$kind])) st_json(['ok' => false, 'error' => 'Pick what to make.'], 422);
+  $clean = fn($k, $max) => mb_substr(trim(preg_replace('/\s+/', ' ', str_replace(['"', '“', '”'], "'", (string)($in[$k] ?? '')))), 0, $max);
+  $book = ['title' => $clean('title', 120), 'author' => $clean('author', 80), 'about' => $clean('about', 800),
+    'blurb' => mb_substr(trim(preg_replace("/[ \t]+/", ' ', str_replace("\r", '', (string)($in['blurb'] ?? '')))), 0, 1200),
+    'audience' => ($in['audience'] ?? '') === 'adults' ? 'adults' : 'kids',
+    'trim' => $kind === 'coloring' ? '8.5x11' : (isset(ST_TRIMS[$in['trim'] ?? '']) ? (string)$in['trim'] : '6x9'),
+    'pages' => $kind === 'coloring' ? 42 : max(24, min(828, (int)($in['pages'] ?? 200)))];
+  if (mb_strlen($book['title']) < 2) st_json(['ok' => false, 'error' => 'Please type the book\'s title.'], 422);
+  if (mb_strlen($book['author']) < 2) st_json(['ok' => false, 'error' => 'Please type the author\'s name, as it should show on the cover.'], 422);
+  if (mb_strlen($book['about']) < 10) st_json(['ok' => false, 'error' => 'Please say in a sentence or two what the book is about.'], 422);
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  $bk = ST_BOOK_KINDS[$kind];
+  $cost = $bk['cost']; $price = st_at_cost($u) ? $cost : $bk['price'];
+  if (!st_demo() && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'book', 'model' => $kind, 'kind' => 'book', 'prompt' => $book['title'] . ' · ' . $bk['name'],
+    'book' => $book, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => $cost, 'secs' => 0, 'after' => '',
+    'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  if (!st_credit($u['id'], -$price, strtolower($bk['name']), 'job:' . $j['id']))
+    st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
+  $j = st_book_start($j);
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => 'book', 'kind' => $kind]);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
 case 'job':
   $id = (string)($_GET['id'] ?? '');
   $j = st_job($id);

@@ -8,10 +8,11 @@ $path = '';
 if ($j && $j['status'] === 'done') {
   $f = basename((string)$j['file']);
   $path = is_file(ST_PUB . "/$f") ? ST_PUB . "/$f" : st_dir('media') . "/$f";   // older creations are in studio-data/media
+  if (($j['tool'] ?? '') === 'book' && !empty($_GET['dl'])) $path = ST_PUB . '/' . basename($j['id']) . '.zip';   // a book downloads as its zip
 }
 if ($path === '' || !is_file($path)) { http_response_code(404); exit('Not found'); }
 $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-$type = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp', 'mp4' => 'video/mp4', 'mp3' => 'audio/mpeg', 'wav' => 'audio/wav'][$ext] ?? 'application/octet-stream';
+$type = ['png' => 'image/png', 'jpg' => 'image/jpeg', 'webp' => 'image/webp', 'mp4' => 'video/mp4', 'mp3' => 'audio/mpeg', 'wav' => 'audio/wav', 'zip' => 'application/zip', 'pdf' => 'application/pdf'][$ext] ?? 'application/octet-stream';
 $size = filesize($path);
 header('Content-Type: ' . $type);
 header('Cache-Control: private, max-age=86400');
