@@ -339,6 +339,13 @@ never on the ground on its own. Episode 2 v3: media 4ec9a2b8-dfa8-4c25-ab92-2938
 Magic Book (open or closed): the Emma & Bailey crayon box stands on the ground right beside her, lid open, front to
 the lens. When she walks or runs she carries book + box together (see Episode 2 v3).
 
+## RULE: every episode starts from a reference video (Joseph, 2026-12-21)
+1. Find the most-watched kids' video on the episode's topic.
+2. Analyze it shot by shot (Higgsfield video analysis with the YouTube link; YouTube is blocked in cloud sessions).
+3. Write our shot list in the same structure and pacing (short shots, one action each) with our characters, places and
+   exact voices. Never copy their shots, characters or look.
+4. Joseph approves the shot list, then clips are made. Our rules (voices, location photos, two misses) always win.
+
 ## Song episode structure (from the reference Joseph chose, 2026-12-21)
 Reference: a popular "Wheels on the Bus" kids' video, analyzed shot by shot with Higgsfield video analysis (49 shots in
 2:58, about 3 s each, none over ~5 s, one simple action per shot). We follow the structure, never copy shots.
