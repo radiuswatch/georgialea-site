@@ -8,7 +8,17 @@
 - Talking avatar sample: 3D dinosaur, Higgsfield Intone 720p, voices "Pixie" and "Zoe", shown side by side. Hedra is blocked here because
   the environment's api.hedra.com network secret sends the key in the Authorization header; Hedra needs X-API-Key.
 
-## Book author (added 2026-12-20)
+## Book author (live 2026-12-21: covers and coloring books)
+- Code: studio/book.php. Steps: 'plan' (Claude Sonnet 5 through fal's openrouter/router writes the cover idea, 20 page scenes
+  and the back-cover words), 'art' (GPT Image 2 medium makes the cover art and pages at once, with the hook), 'build' (GD makes
+  interior.pdf, the paperback cover PDF with spine and 0.125" bleed, a 1600x2560 eBook cover and a zip with HOW-TO-UPLOAD.txt).
+- Prices: cover $3 (cost ~12¢), coloring book $6 (cost ~$1.70). Coloring: 8.5x11, no bleed, white paper, 42 pages
+  (title, copyright, 20 pictures each with a blank back). Cover only: trim 5x8/6x9/8x10/8.5x8.5/8.5x11 and the page count
+  sets the spine (0.002252 in a page, white paper; spine words from 80 pages). Barcode box 2x1.2 in on the back.
+- First live test (Joseph's account, at cost): "Emma and Bailey Color the Seasons", 170 credits, done in 2 minutes.
+- Next: kids' picture book ($9.50) and novel ($29.50).
+
+## Book author (plan, 2026-12-20)
 - Tool card and Create screen "Book author" with Kind of book: Cover $3, Coloring book (20 pages) $6, Kids' picture book $9.50, Novel $29.50 (half of the top of the first suggested ranges).
 - Writing runs on the Claude API behind the scenes; customers never see the provider name, but the terms say books are made with AI.
 - Talking avatars card now spans the full width so the tools grid has no gap.
