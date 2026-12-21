@@ -339,6 +339,12 @@ never on the ground on its own. Episode 2 v3: media 4ec9a2b8-dfa8-4c25-ab92-2938
 Magic Book (open or closed): the Emma & Bailey crayon box stands on the ground right beside her, lid open, front to
 the lens. When she walks or runs she carries book + box together (see Episode 2 v3).
 
+## RULE: two misses, then stop and compare (Joseph, 2026-12-21)
+"After a few mistakes you should have brought that to my attention." If the same shot fails twice, spend nothing more on
+it. Compare it with the method that worked (the Magic Book method below), tell Joseph what is different and why, and wait
+for his answer. The Big Bus Ride clip 2 took four tries (about 900 credits) because it was made without a location photo,
+with Flash instead of full Seedance 2.5, and without the standing rules on every clip.
+
 ## RULE: same method for every episode (Joseph, 2026-12-05)
 "Use the same method on all episodes." Every episode is made exactly this way:
 1. **Script first** in Joseph's words → wait for his OK. New page drawings + new locations as single photos → wait for "Yes".
