@@ -87,6 +87,7 @@ const ST_SOON = ['book' => 'Book author', 'templates' => 'Templates'];
    Every voice has a short sample at img/voices/<id>.mp3 for the page's play button. */
 const ST_VOICES = [
   'evie' => ['Evie (storyteller, woman)', 'img/voices/evie.mp3'],
+  'emma' => ['Emma (girl, Emma & Bailey)', 'img/voices/emma.mp3'], 'book' => ['The magic book (Emma & Bailey)', 'img/voices/book.mp3'],
   'pearl_en_zh' => ['Pearl (woman)', ''], 'mabel_en_zh' => ['Mabel (woman)', ''], 'sophie_en_zh' => ['Sophie (woman)', ''], 'jean_en_zh' => ['Jean (woman)', ''],
   'stokie_en' => ['Stokie (woman)', ''], 'lyla_mixed_en_zh' => ['Lyla (woman)', ''], 'esther_mixed_en_zh' => ['Esther (woman)', ''], 'mindy_en_es_id_pt_zh' => ['Mindy (woman)', ''],
   'corinne_mixed_en_zh' => ['Corinne (woman)', ''], 'nadia_en_zh' => ['Nadia (woman)', ''], 'opal_en_zh' => ['Opal (woman)', ''],
