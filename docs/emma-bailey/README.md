@@ -339,6 +339,16 @@ never on the ground on its own. Episode 2 v3: media 4ec9a2b8-dfa8-4c25-ab92-2938
 Magic Book (open or closed): the Emma & Bailey crayon box stands on the ground right beside her, lid open, front to
 the lens. When she walks or runs she carries book + box together (see Episode 2 v3).
 
+## Song episode structure (from the reference Joseph chose, 2026-12-21)
+Reference: a popular "Wheels on the Bus" kids' video, analyzed shot by shot with Higgsfield video analysis (49 shots in
+2:58, about 3 s each, none over ~5 s, one simple action per shot). We follow the structure, never copy shots.
+- Intro without singing: bus arrives, kids cheer, board one by one, buckle up, driver turns with a thumbs-up, bus drives off.
+- Every verse = 5 shots: (1) the thing sung about, outside (doors open/shut as the driver pulls the lever); (2) the same
+  thing from a second angle (looking out the door from inside); (3) the grown-up shows the hand move (Sweetpooh);
+  (4) the kids copy it (Emma, Bailey, later Pip); (5) "all through the town": wide shot of the bus in a new place.
+- Ending: quick montage of each character cheering, then the bus arrives at the destination (Grandma's house).
+- Song shots: Kling 3 (5 s, cut to the line) with the location photos and characters; Seedance only for spoken lines.
+
 ## RULE: two misses, then stop and compare (Joseph, 2026-12-21)
 "After a few mistakes you should have brought that to my attention." If the same shot fails twice, spend nothing more on
 it. Compare it with the method that worked (the Magic Book method below), tell Joseph what is different and why, and wait
