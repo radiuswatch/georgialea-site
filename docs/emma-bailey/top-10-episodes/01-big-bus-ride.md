@@ -1,52 +1,23 @@
-# Episode 1: The Big Bus Ride (draft 4, 2026-12-21, waiting for Joseph)
+# Episode 1: The Big Bus Ride (draft 5, 2026-12-21, waiting for Joseph's Go)
 
 Structure: like the top kids channels. Fast start, one sing-along song carries the episode, same verse pattern with one
-thing changed, sounds and moves kids copy, a tiny story (get to Grandma's), big finale, wave goodbye. About 3:45, to match CoComelon's Wheels on the Bus (3:49, Joseph 2026-12-21).
-Topic only from "Wheels on the Bus": our own words and our own tune.
+thing changed, sounds and moves kids copy, a tiny story (get to Grandma's), big finale, wave goodbye. About 3:45.
+Song: the traditional "The Wheels on the Bus" (Joseph 2026-12-21: "Let's use wheels on the bus"). The traditional words
+and tune are public domain; we use those plus our own story verses, in our own arrangement and pictures, never another
+channel's version, words, characters or look.
 
-## Song: "Hop On, Ride Along" (original)
-Chorus (sung 4 times):
-  Hop on, hop on, ride along with me,
-  Emma, Bailey, Sweetpooh and me!
-  (James, from the driver's seat:) Next stop! (honk honk)
-  Stop by stop, we're on our way,
-  To Grandma's house to play today!
-
-Verse 1, the door (sound: whoosh / move: arms swing open)
-  The door goes whoosh, and who steps in?
-  It's little Pip with a great big grin!
-  Whoosh, whoosh! Hello, Pip!
-
-Verse 2, the rain (sound: pitter-pat / move: fingers tap like rain)
-  The rain goes pitter-pitter-pat,
-  We wipe the window. Look at that!
-  Pitter-pat, pitter-pat, a rainbow, look at that!
-
-Verse 3, the puppy (sound: woof woof / move: pat your knees)
-  A puppy's shaking, wet and small,
-  Bailey scoots to share it all.
-  Woof, woof! Come sit with us!
-
-Verse 4, the sleepy baby (sound: shh, shh / move: finger to lips, rock your arms) - the quiet verse
-  A baby's sleeping, snug and sweet,
-  We whisper softly in our seat.
-  Shh, shh, sleepy baby, shh.
-
-Verse 5, the bell (sound: ding ding / move: pull the cord in the air)
-  Grandpa Joe drops his hat, oh no!
-  Emma catches it, here you go!
-  Ding, ding, thank you! Ding, ding!
-
-Verse 6, the bumpy road (sound: bounce bounce / move: bounce in your seat)
-  The road goes bumpy, bounce, bounce, bounce,
-  Hold on tight and let's all count:
-  One, two, three! Bounce, bounce, wheee!
-
-Finale (everyone, then the last chorus)
-  (James:) Ding, ding! Here's Grandma's door,
-  Cookies, hugs and so much more!
-  Hop off, hop off, wave goodbye,
-  See you next time! Bye, bye, bye!
+## Song: "The Wheels on the Bus" (traditional + our story verses)
+Each verse has the same pattern: "The ___ on the bus go(es) ___, ___, ___ ... all through the town."
+1. The wheels on the bus go round and round (move: roll your arms)
+2. The doors on the bus go open and shut (move: clap open, shut) - Pip climbs on
+3. The wipers on the bus go swish, swish, swish (move: wave your arms like wipers) - rain, then a rainbow
+4. Our verse: The puppy on the bus goes woof, woof, woof (move: pat your knees) - Bailey makes room
+5. The horn on the bus goes beep, beep, beep (move: press a pretend horn) - Uncle Boy honks
+6. The babies on the bus go wah, wah, wah / The mommies on the bus go shh, shh, shh (move: finger to lips) - the quiet verse
+7. Our verse: The bell on the bus goes ding, ding, ding (move: pull the cord) - the hat
+8. The people on the bus go up and down (move: bounce in your seat) - the bumpy road
+9. Our verse: The driver on the bus says "Grandma's house!" ... all the way to Grandma's - James sings it
+Last: The wheels on the bus go round and round ... all through the town, then "Bye, bye, bye!"
 
 ## Cast (Joseph 2026-12-21: "Use Pip. Sweetpooh already on the bus with her")
 - Emma (real voice 59ad5db9), Bailey (a girl), Sweetpooh (17, look B: box braids, round glasses, lavender sweater, sketchbook;
@@ -54,32 +25,38 @@ Finale (everyone, then the last chorus)
 - Pip, the mint-green baby long-necked dinosaur (reference: Higgsfield job 87331e51), climbs on at the first stop.
 - James (aka Boy), Emma's dad, is the bus driver (Joseph 2026-12-21). Voice Julian (95429266), the same as in episode 6;
   look from his sheet (Higgsfield job 43d5bc76). Saved in the studio as "James" with his voice.
+  Emma calls him "Dad" ("Hey Dad!"); Sweetpooh calls him "Uncle Boy" (Joseph 2026-12-21).
 
-## Shots (14 clips, Emma's real voice, Bailey is a girl)
+## Shots (13 clips + the title card, made in Spark Studios with Seedance 2.5 Flash)
 | # | Time | What we see | Audio |
 |---|---|---|---|
-| 1 | 0:00-0:05 | Bus horn; the bright bus pulls up, James waves from the driver's seat; Emma, Bailey and Sweetpooh run to the stop | horn + "Here it comes!" (Emma) |
-| 2 | 0:05-0:12 | Title card "Emma & Bailey: The Big Bus Ride" over the bus | short theme sting |
-| 3 | 0:12-0:30 | They hop on and Emma sees the driver: "Daddy!" James tips his cap: "All aboard, baby girl!" Sweetpooh pays, they sit by the window and wave | Emma + James lines, then Chorus |
-| 4 | 0:30-0:48 | Door whooshes open, little Pip climbs on with a big grin; everyone waves | Verse 1 |
-| 5 | 0:48-1:06 | Rain on the window, Emma wipes it, a rainbow appears | Verse 2 |
-| 6 | 1:06-1:24 | A wet little puppy gets on shaking; Bailey makes room, they cuddle | Verse 3 |
-| 7 | 1:24-1:40 | Chorus again, everyone sways in their seats | Chorus |
-| 8 | 1:40-1:58 | A baby sleeps in her mom's arms; Emma and Bailey whisper, the bus goes quiet and soft | Verse 4 (quiet) |
-| 9 | 1:58-2:16 | An old man's hat blows off; Emma catches it and hands it back; he rings the bell and James winks in the mirror | Verse 5 |
-| 10 | 2:16-2:34 | Chorus again, the baby wakes up smiling and claps along | Chorus |
-| 11 | 2:34-2:52 | Bumpy road, everyone bounces and counts on fingers | Verse 6 |
-| 12 | 2:52-3:10 | Dance break: music only, everyone on the bus does the moves from every verse | Instrumental + "Everybody!" |
-| 13 | 3:10-3:30 | James pulls up at Grandma's house and rings "Ding, ding!"; Grandma opens the door with cookies | Finale (James starts it) |
-| 14 | 3:30-3:45 | Everyone waves at the camera; James honks twice and the bus drives off | Last chorus, "Bye, bye, bye!" |
+| 1 | 0:00-0:05 | Horn; the bright bus pulls up, James waves from the driver's seat; Emma, Bailey and Sweetpooh run to the stop | horn + "Here it comes!" (Emma) |
+| 2 | 0:05-0:12 | Title card "Emma & Bailey: The Big Bus Ride" (made by the episode builder) | short theme sting |
+| 3 | 0:12-0:30 | They hop on. Emma: "Hey Dad!" Sweetpooh: "Hi, Uncle Boy!" James tips his cap: "All aboard, baby girl!" They sit by the window | lines, then verse 1 (wheels) |
+| 4 | 0:30-0:48 | The doors open and shut; little Pip climbs on with a big grin: "Hello, Pip!" | verse 2 (doors) |
+| 5 | 0:48-1:06 | Rain; the wipers swish; Emma wipes the window and a rainbow appears | verse 3 (wipers) |
+| 6 | 1:06-1:24 | A wet little puppy gets on shaking; Bailey makes room, they cuddle: "Come sit with us!" | verse 4 (puppy) |
+| 7 | 1:24-1:40 | James honks, everyone presses a pretend horn and sways | verse 5 (horn) |
+| 8 | 1:40-1:58 | A baby cries, her mom whispers shh; Emma and Bailey whisper too, the bus goes quiet | verse 6 (babies, mommies; quiet) |
+| 9 | 1:58-2:16 | An old man's hat blows off; Emma catches it and hands it back; he rings the bell, James winks in the mirror | verse 7 (bell) |
+| 10 | 2:16-2:34 | Bumpy road: everyone bounces and counts on their fingers | verse 8 (up and down) |
+| 11 | 2:34-2:52 | Dance break: music only, everyone does the moves from every verse | instrumental + "Everybody!" |
+| 12 | 2:52-3:20 | James pulls up at Grandma's house, sings "Grandma's house!"; Grandma opens the door with cookies | verse 9 (driver) |
+| 13 | 3:20-3:45 | Everyone waves at the camera; James honks twice and the bus drives off | last verse, "Bye, bye, bye!" |
 Then the series' rolling credits and end card, as in every episode.
+Long shots use the new "continue the clip" so a shot of 18-28 s has no cut.
+The song plays as the music track (episode builder "Louder (a song)" under each clip); the characters' spoken lines are
+made in the clips with their own voices. After each clip the automatic words check confirms the lines.
 
 ## Open questions for Joseph
-- What does Emma call James in this episode: "Daddy" (as written in shot 3), or "Boy"?
 - Series rule says every episode opens with the 30 s sing-along theme. This structure starts fast: keep the 30 s theme,
   use a 5 s sting (shot 2), or put the full theme at the end?
 
-## Cost (estimate, before any Go)
-- Song with sung vocals: about 20 to 30 Higgsfield credits.
-- 14 clips of ~15-20 s at ~140 credits each: about 1,960 credits (about $113).
-- Total about 1,990 Higgsfield credits. Quote first, Go before anything is made.
+## Cost in Spark Studios (your account pays cost only)
+- Clips: about 218 s of video with Seedance 2.5 Flash at 30.2 cents a second = about 6,600 credits ($66).
+  Continuing a long shot costs a bit more for those seconds (18.6 cents a second on the last 5 s it reads).
+  A few redos of tricky shots: allow about 1,000 credits more.
+- Song: two 2-minute parts (the dance break is where they join) = about 240 credits ($2.40).
+- Episode builder: free on your account.
+- Total about 7,000 to 8,000 credits ($70-80). You have 5,306 now, so a top-up of about 2,500 is needed before the last shots.
+- Full Seedance 2.5 instead of Flash would be about 10,300 credits ($103) for the clips alone.
