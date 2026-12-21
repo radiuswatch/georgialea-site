@@ -99,7 +99,7 @@ Backup: site-backups/appplanetusa-portal-creator-store.php-2026-12-19-before-mov
 
 ## Emma and Bailey Color the Seasons (2026-12-21)
 Joseph: "add that book to the dog store for sale $3.69". Made in Spark Studios with Joseph's saved Emma and Bailey characters
-(studio job j1bbof5m9lcTu3l9). Store item `dlemma1`, $3.69, media `a63cd279cd.pdf`: 23 pages (cover, title, copyright, 20 pages
+(studio job j1bbof5m9lcTu3l9). Store item `dlemma1`, $9.99 (was $3.69; Joseph 2026-12-21: "All coloring books $9.99 and reading picture books $3.69"), media `a63cd279cd.pdf`: 23 pages (cover, title, copyright, 20 pages
 to color), built from the studio's KDP files. Cover and 5 PREVIEW pictures are in portal-data/store. Backups:
 site-backups/creators.json-2026-12-21-before-emma-coloring and creator-store.json-2026-12-21-before-emma-coloring.
 The KDP interior and cover PDFs (8.5x11, 42 pages) are at appplanetusa.com/studio/m/j1bbof5m9lcTu3l9-interior.pdf and -cover.pdf.
