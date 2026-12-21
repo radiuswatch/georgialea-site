@@ -190,16 +190,9 @@ case 'free':
   // Extend a talking clip from the video itself (keeps voices and movement): its last seconds go in, not its last frame.
   $extUrl = '';
   if ($after !== '' && !empty($m['ext']) && !empty($in['extend'])) {
-    $prev = st_job($after); $src = ST_PUB . '/' . ($prev['file'] ?? '');
-    $dur = is_file($src) ? st_ep_probe($src)['dur'] : 0;
-    if ($dur < 1.9) st_json(['ok' => false, 'error' => 'That clip is too short to continue from. Turn off "Continue from the video itself".'], 422);
-    $tail = min(ST_EXT_TAIL, $dur);
-    $name = 'ext_' . st_id(16) . '.mp4';
-    try {
-      st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -ss ' . sprintf('%.2f', $dur - $tail) . ' -i ' . escapeshellarg($src)
-        . ' -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart ' . escapeshellarg(ST_PUB . "/$name"));
-    } catch (Throwable $e) { st_log('extension tail failed', ['error' => $e->getMessage()]); st_json(['ok' => false, 'error' => 'Could not read that clip. Please try again.'], 500); }
-    $extUrl = ST_SITE . "/m/$name";
+    $x = st_ext_make(st_job($after));
+    if (is_string($x)) st_json(['ok' => false, 'error' => $x], 422);
+    [$extUrl, $tail] = $x;
     [$price, $cost] = st_ext_price($m, $tail, (int)$secs, st_at_cost($u));
     $photo = '';   // the video carries the scene; its last frame isn't needed
   }

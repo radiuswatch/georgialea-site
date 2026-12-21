@@ -290,6 +290,19 @@ function st_human_ok(string $token): bool {
 }
 
 /* ---------- creations ---------- */
+/** The last seconds of a finished clip, saved where the AI service can fetch them: [public link, seconds] or an error. */
+function st_ext_make(array $prev): array|string {
+  $src = ST_PUB . '/' . basename((string)($prev['file'] ?? ''));
+  $dur = $prev && is_file($src) ? st_ep_probe($src)['dur'] : 0;
+  if ($dur < 1.9) return 'That clip is too short to continue from. Turn off "Continue from the video itself".';
+  $tail = min(ST_EXT_TAIL, $dur);
+  $name = 'ext_' . st_id(16) . '.mp4';
+  try {
+    st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -ss ' . sprintf('%.2f', $dur - $tail) . ' -i ' . escapeshellarg($src)
+      . ' -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart ' . escapeshellarg(ST_PUB . "/$name"));
+  } catch (Throwable $e) { st_log('extension tail failed', ['error' => $e->getMessage()]); return 'Could not read that clip. Please try again.'; }
+  return [ST_SITE . "/m/$name", $tail];
+}
 /** A finished extension: keep only the new part if the old clip's seconds came back too, and remove the uploaded tail. */
 function st_ext_done(array $j): void {
   $f = ST_PUB . '/' . $j['file']; $secs = (float)($j['secs'] ?? 0);

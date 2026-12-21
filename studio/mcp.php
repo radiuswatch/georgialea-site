@@ -265,6 +265,7 @@ function mcp_tools(): array {
         'seconds' => ['type' => 'integer', 'enum' => [5, 10, 15, 20, 30], 'description' => 'Length. Default 5. Kling: 5, 10 or 15. Budget model: 5 or 10. Seedance (talking scenes, with sound and speech): 5, 10, 15, 20 or 30.'],
         'shape' => ['type' => 'string', 'enum' => $shapes], 'style' => ['type' => 'string', 'enum' => $styles],
         'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'],
+        'continue_from' => ['type' => 'string', 'description' => 'Optional, Seedance only: the creation id of one of the person\'s finished videos. The new clip carries on from its end with the same voices and movement (priced on its last 5 seconds plus the new seconds; the error message gives the price).'],
         'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 6, 'description' => 'Optional: names of the person\'s saved characters, places and things (see my_characters) to keep them looking exactly the same. Up to 6 with Seedance (talking scenes), 3 with other models. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
         'max_credits' => $agree]]],
     ['name' => 'create_audio', 'title' => 'Make a voiceover, song or sound', 'description' => 'Make a voiceover (speech) from words, a song or music, or a sound effect. Prices: ' . $price('voice') . ' (voiceover up to 900 characters). Ask the person before spending credits. Then call check_creation (usually 10-60 seconds).',
@@ -367,6 +368,16 @@ case 'tools/call':
     if ($photo !== '' && (!preg_match('#^https://#i', $photo) || strlen($photo) > 2000 || ST_TOOLS[$tool]['photo'] === 'no')) $text('photo_url must be a public https link to a picture.', true);
     if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') $text('Please give photo_url, the photo to change.', true);
     $max = (int)($args['max_credits'] ?? 0);
+    // Continue one of the person's talking clips from the video itself (Seedance extension).
+    $after = ''; $extUrl = ''; $cf = trim((string)($args['continue_from'] ?? ''));
+    if ($cf !== '' && $tool === 'video') {
+      if (empty($m['ext'])) $text('continue_from works with Seedance (seed25 or seed25f) only.', true);
+      $prev = st_job($cf);
+      if (!$prev || $prev['uid'] !== $u['id'] || $prev['kind'] !== 'video' || $prev['status'] !== 'done' || !empty($prev['deleted'])) $text('No finished video with that creation id.', true);
+      $dur = st_ep_probe(ST_PUB . '/' . basename((string)$prev['file']))['dur'];
+      [$price, $cost] = st_ext_price($m, min(ST_EXT_TAIL, $dur), (int)$secs, st_at_cost($u));
+      if ($max >= $price) { $x = st_ext_make($prev); if (is_string($x)) $text($x, true); $extUrl = $x[0]; $after = $prev['id']; $photo = ''; }
+    }
     if ($chars && $photo === '' && $tool === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
     if (st_at_cost($u)) $price = max(1, $cost);
     if ($max < $price) $text("This costs $price credits ({$m['name']}" . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
@@ -378,7 +389,7 @@ case 'tools/call':
     $shape = isset(ST_SHAPES[$args['shape'] ?? '']) ? (string)$args['shape'] : ($tool === 'video' ? 'wide' : 'square');
     $appName = $u['apps'][$client]['name'] ?? 'AI app';
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
-      'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '', 'shots' => [], 'chars' => $chars,
+      'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'ext_url' => $extUrl, 'shots' => [], 'chars' => $chars,
       'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
     if (!st_credit($u['id'], -$price, $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : '') . ' via ' . $appName, 'job:' . $j['id']))
       $text("This needs $price credits. Top up at " . ST_SITE . '/#pricing', true);
