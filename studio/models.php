@@ -200,13 +200,23 @@ function st_char_refs(string $text, array $chars): string {
 function st_seed_refs(string $prompt, string $photo, array $chars): array {
   $refs = $photo !== '' ? [$photo] : [];
   if ($photo !== '') $prompt = "Starting scene: @Image1. $prompt";
-  $missing = [];
+  $missing = $names = [];
   foreach (array_values($chars) as $c) {
     $refs[] = $c['url']; $tag = '@Image' . count($refs); $n = 0;
-    if ($c['name'] !== '') $prompt = preg_replace('/\b' . preg_quote($c['name'], '/') . '\b/iu', $tag, $prompt, -1, $n);
+    if ($c['name'] !== '') {
+      // Swap the name for its picture only outside quotes: spoken lines keep the real name, or the video says "@Image3" aloud.
+      $parts = preg_split('/("[^"]*"|\x{201C}[^\x{201D}]*\x{201D})/u', $prompt, -1, PREG_SPLIT_DELIM_CAPTURE);
+      foreach ($parts as $k => $part) {
+        if ($k % 2) continue;
+        $parts[$k] = preg_replace('/\b' . preg_quote($c['name'], '/') . '\b/iu', $tag, $part, -1, $m); $n += $m;
+      }
+      $prompt = implode('', $parts);
+      $names[] = "$tag is " . $c['name'];
+    }
     if (!$n) $missing[] = $tag;
   }
-  if ($chars) $prompt .= ($missing ? ' (with ' . implode(' and ', $missing) . ')' : '') . '. Keep each character\'s face, hair, body, fur and clothing exactly as in their picture.';
+  if ($chars) $prompt .= ($missing ? ' (with ' . implode(' and ', $missing) . ')' : '') . '. ' . ($names ? implode(', ', $names) . '; when someone says a name out loud, say the name, never the picture label. ' : '')
+    . 'Keep each character\'s face, hair, body, fur and clothing exactly as in their picture.';
   return [$prompt, $refs];
 }
 /** Voiceover input: a preset voice by name, or a voice copied from its sample recording (@Audio1). */
