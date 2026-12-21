@@ -41,7 +41,7 @@ function st_ep_plan(array $u, array $in) {
   $snd = is_array($in['sound'] ?? null) ? $in['sound'] : [];
   foreach (array_slice(is_array($in['clips'] ?? null) ? $in['clips'] : [], 0, ST_EP_MAX_CLIPS) as $i => $cid) {
     $x = is_array($snd[(string)$cid] ?? null) ? $snd[(string)$cid] : [];
-    $one = ['music' => in_array($x['music'] ?? '', ['song', 'off'], true) ? $x['music'] : 'soft', 'mute' => [], 'adds' => []];
+    $one = ['music' => in_array($x['music'] ?? '', ['song', 'lead', 'off'], true) ? $x['music'] : 'soft', 'mute' => [], 'adds' => []];
     if (preg_match_all('/(\d+(?:\.\d+)?)\s*(?:-|to)\s*(\d+(?:\.\d+)?)/', (string)($x['mute'] ?? ''), $mm, PREG_SET_ORDER))
       foreach (array_slice($mm, 0, 4) as $r) if ((float)$r[2] > (float)$r[1]) $one['mute'][] = [(float)$r[1], (float)$r[2]];
     foreach (array_slice(is_array($x['adds'] ?? null) ? $x['adds'] : [], 0, 6) as $a) {
@@ -177,7 +177,8 @@ function st_ep_build(string $id): void {
     $out = sprintf('%s/p%02d.mp4', $dir, $i + 1);
     $ci = $ep['intro'] !== '' ? $i - 1 : $i;
     $sd = $what === 'clip' ? ($ep['sound'][$ci] ?? null) : null;
-    if ($sd && ($sd['mute'] || $sd['adds'])) {
+    $lead = ($sd['music'] ?? '') === 'lead';   // the song leads: music full, the clip's own sound turned down
+    if ($sd && ($sd['mute'] || $sd['adds'] || $lead)) {
       // The clip's own sound, muted where asked (and under added sounds that replace it), with the added sounds mixed in.
       $ins = ' -i ' . escapeshellarg($src($f)) . ($p['audio'] ? '' : ' ' . sprintf($sil, $d)); $n = $p['audio'] ? 1 : 2;
       $quiet = $sd['mute']; $mix = ''; $labels = '[base]';
@@ -187,7 +188,8 @@ function st_ep_build(string $id): void {
         $mix .= sprintf(';[%d:a]aresample=48000,aformat=channel_layouts=stereo,adelay=%d:all=1[s%d]', $n + $k, (int)round($a['at'] * 1000), $k);
         $labels .= "[s$k]";
       }
-      $vol = $quiet ? sprintf(",volume='if(%s,0,1)':eval=frame", implode('+', array_map(fn($r) => sprintf('between(t,%.2f,%.2f)', $r[0], $r[1]), $quiet))) : '';
+      $own = $lead ? '0.3' : '1';
+      $vol = $quiet ? sprintf(",volume='if(%s,0,%s)':eval=frame", implode('+', array_map(fn($r) => sprintf('between(t,%.2f,%.2f)', $r[0], $r[1]), $quiet)), $own) : ($lead ? ',volume=0.3' : '');
       $base = ($p['audio'] ? '[0:a:0]' : '[1:a]') . "aresample=48000,aformat=channel_layouts=stereo$vol" . '[base]';
       $graph = "[0:v]$vf" . "[vout];$base$mix;$labels" . 'amix=inputs=' . (count($sd['adds']) + 1) . ':duration=first:normalize=0,alimiter=limit=0.95[aout]';
       st_ep_sh("$ff -y -v error$ins -filter_complex \"$graph\" -map \"[vout]\" -map \"[aout]\" -t $d $enc " . escapeshellarg($out));
@@ -196,6 +198,7 @@ function st_ep_build(string $id): void {
     }
     if ($what === 'intro' || ($sd['music'] ?? '') === 'off') $mute[] = [$t, $t + $d];
     if (($sd['music'] ?? '') === 'song') $song[] = [$t, $t + $d];
+    if ($lead) $loud[] = [$t, $t + $d];
     $parts[] = $out; $t += $d;
     if ($t > ST_EP_MAX_SECS) throw new RuntimeException('The episode is longer than 15 minutes. Use fewer clips.');
   }

@@ -335,7 +335,7 @@ function renderEpisode() {
   const aopt = `<option value="">No added sound</option>` + auds.map(j => `<option value="${j.id}">${esc((j.prompt || '').slice(0, 50))}${j.secs ? ` (${j.secs} s)` : ''}</option>`).join('');
   $('epSound').innerHTML = ep.clips.map((id, i) => { const x = ep.snd[id] || {}, j = vids.find(v => v.id === id);
     return `<div class="bk" data-eps="${id}" style="padding:10px;gap:6px"><b>Clip ${i + 1}</b> <span class="bkn">${esc((j?.prompt || '').slice(0, 60))}</span>
-      <div class="two"><label>Music under this clip<select data-k="music"><option value="soft">Quiet (normal)</option><option value="song">Louder (a song)</option><option value="off">No music</option></select></label>
+      <div class="two"><label>Music under this clip<select data-k="music"><option value="soft">Quiet (normal)</option><option value="song">Louder (a song)</option><option value="lead">The song leads (full music, clip sound low)</option><option value="off">No music</option></select></label>
       <label>Make the clip's own sound silent <span class="bkn">(seconds, like 2-4)</span><input data-k="mute" maxlength="40" placeholder="For example: 2-4, 7-8"></label></div>
       <div class="two"><label>Add one of your sounds<select data-k="add">${aopt}</select></label>
       <label>Starts at second<input data-k="at" type="number" min="0" max="600" step="0.5" placeholder="0"></label></div>
