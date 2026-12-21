@@ -8,6 +8,11 @@
 - Talking avatar sample: 3D dinosaur, Higgsfield Intone 720p, voices "Pixie" and "Zoe", shown side by side. Hedra is blocked here because
   the environment's api.hedra.com network secret sends the key in the Authorization header; Hedra needs X-API-Key.
 
+## Admin style rule (Joseph, 2026-12-21)
+"Make all text bold green color use this as a rule for these areas": on the App Planet admin's Studio tab, every stat box
+(Balances, Site visitors, Money, Activity) and all text in the Activity and Site visitors cards is bold green (#15803d).
+Warning numbers keep their red. New cards and stat boxes there follow the same rule.
+
 ## Book author (live 2026-12-21: covers and coloring books)
 - Code: studio/book.php. Steps: 'plan' (Claude Sonnet 5 through fal's openrouter/router writes the cover idea, 20 page scenes
   and the back-cover words), 'art' (GPT Image 2 medium makes the cover art and pages at once, with the hook), 'build' (GD makes

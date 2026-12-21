@@ -46,7 +46,7 @@ function ssa_visitors_html(array $users, array $jobs, array $led): string {
   $paid = count(array_filter($led, fn($l) => strpos($l['why'] ?? '', 'top-up') === 0 && strpos($l['why'], '(live)') !== false && strtotime($l['t'] ?? '') >= $since));
   $n = fn($v) => number_format((float)$v); $box = fn($v, $l) => '<div class="lv-st"><b>' . $v . '</b><span>' . $l . '</span></div>';
   $per = fn($x) => $vis ? round(100 * $x / $vis, 1) : 0;
-  $o = '<section class="q" id="visitors"><h3>Site visitors <small>· last ' . $days . ' days · ' . implode(' ', array_map(fn($d) => $d === $days ? "<b>$d</b>" : '<a href="admin.php?tab=studio&days=' . $d . '#visitors">' . $d . '</a>', [7, 30, 90])) . ' days</small></h3>'
+  $o = '<section class="q lv-act" id="visitors"><h3>Site visitors <small>· last ' . $days . ' days · ' . implode(' ', array_map(fn($d) => $d === $days ? "<b>$d</b>" : '<a href="admin.php?tab=studio&days=' . $d . '#visitors">' . $d . '</a>', [7, 30, 90])) . ' days</small></h3>'
     . '<p class="hint">People who opened the studio (sparkstudiosai.com or appplanetusa.com/studio), counted once a day with no cookies. Bots are left out. Sign-ups, creations and top-ups come from the studio\'s own records.</p><div class="lv-sts">'
     . $box($n($today), 'Visitors today') . $box($n($vis), 'Visitors') . $box($n($views), 'Page views') . $box($n($signups), 'New accounts')
     . $box($n($made), 'Creations made') . $box($n($paid), 'Paid top-ups') . $box($per($signups), 'Sign-ups per 100 visitors') . $box($per($paid), 'Top-ups per 100 visitors') . '</div>';
@@ -133,7 +133,9 @@ function ssa_admin_view(): void {
     foreach (array_slice(array_reverse($led), 0, 50) as $l) echo '<tr><td>' . h(ssa_et($l['t'] ?? '')) . '</td><td><small>' . h($l['email'] ?? '') . '</small></td><td>' . (($l['delta'] ?? 0) > 0 ? '+' : '') . (int)($l['delta'] ?? 0) . '</td><td>' . (int)($l['balance'] ?? 0) . '</td><td>' . h($l['why'] ?? '') . '</td></tr>';
     echo '</table>'; }
   echo '</section>';
-  echo '<style>.lv-sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 14px}.lv-st{border:1px solid #e5e0d6;border-radius:12px;padding:12px;background:#fbf9f5}.lv-act h3,.lv-act .lv-st b,.lv-act .lv-st span{color:#15803d;font-weight:800}'
+  // Rule (Joseph, 2026-12-21): all text in the stat boxes, and everything in the Activity and Site visitors cards, is bold green.
+  // A warning number keeps its own red (set inline, which wins).
+  echo '<style>.lv-sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 14px}.lv-st{border:1px solid #e5e0d6;border-radius:12px;padding:12px;background:#fbf9f5}.lv-st b,.lv-st span,.lv-act,.lv-act h3,.lv-act h3 small,.lv-act .hint,.lv-act .hint b,.lv-act a{color:#15803d;font-weight:800}'
     . '.lv-st b{display:block;font-size:22px}.lv-st span{font-size:12.5px;color:#777}#sales .lv-st b,#sales .lv-st span{color:#15803d;font-weight:800}'
     . '.lv-t{width:100%;border-collapse:collapse;font-size:14px}.lv-t th,.lv-t td{text-align:left;padding:6px 4px;border-bottom:1px solid #eee;vertical-align:top}@media(max-width:600px){.lv-t{font-size:12px}}</style>';
 }
