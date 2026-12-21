@@ -266,6 +266,45 @@ case 'char_add':
   } else st_json(['ok' => false, 'error' => 'Pick a picture.'], 422);
   st_json(st_char_add($u['id'], $name, $src, $ext, $kind));
 
+case 'char_voice':
+  // Give a saved character a voice: an uploaded recording or one of the person's own voiceovers, cut to the first
+  // 6 seconds of speech. Seedance then always speaks for them in it. 'remove' takes the voice off (the file is kept).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user(); $cid = (string)($in['id'] ?? '');
+  $c = null; foreach ($u['chars'] ?? [] as $x) if ($x['id'] === $cid) $c = $x;
+  if (!$c || ($c['kind'] ?? '') === 'prop') st_json(['ok' => false, 'error' => 'Not found.'], 404);
+  $speaker = mb_substr(trim(preg_replace('/[^\p{L}\p{N} \'-]/u', '', (string)($in['speaker'] ?? ''))), 0, 30);
+  $file = '';
+  if (empty($in['remove'])) {
+    if (($jid = (string)($in['job'] ?? '')) !== '') {
+      $j = st_job($jid);
+      if (!$j || $j['uid'] !== $u['id'] || $j['kind'] !== 'audio' || $j['status'] !== 'done' || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
+      $src = ST_PUB . '/' . basename((string)$j['file']);
+    } elseif (($f = $_FILES['voice'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+      if ($f['size'] > 15 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That recording is too big. Please use one under 15 MB.'], 422);
+      $src = $f['tmp_name'];
+    } else st_json(['ok' => false, 'error' => 'Pick a recording.'], 422);
+    if (!is_file($src) || !st_ep_probe($src)['audio']) st_json(['ok' => false, 'error' => 'That file has no sound we can use. Please try an MP3, M4A or WAV recording.'], 422);
+    $file = 'v_' . bin2hex(random_bytes(8)) . '.mp3';
+    $trim = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.25,areverse';
+    try {
+      st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -i ' . escapeshellarg($src) . " -vn -af $trim -t 6 -ac 1 -ar 44100 -b:a 128k " . escapeshellarg(ST_PUB . "/$file"));
+    } catch (Throwable $e) { st_json(['ok' => false, 'error' => 'Could not read that recording. Please try an MP3, M4A or WAV.'], 422); }
+    if (st_ep_probe(ST_PUB . "/$file")['dur'] < 2) { @unlink(ST_PUB . "/$file"); st_json(['ok' => false, 'error' => 'Please use a recording with at least 2 seconds of talking (3 to 6 is best).'], 422); }
+  }
+  $list = st_locked('credits', function () use ($u, $cid, $file, $speaker) {
+    $x = st_user($u['id']);
+    foreach ($x['chars'] as &$c) if ($c['id'] === $cid) {
+      if (!empty($c['voice'])) $c['voice_prev'][] = $c['voice'];   // the old recording stays on file
+      if ($file === '') unset($c['voice'], $c['speaker']); else { $c['voice'] = $file; if ($speaker !== '') $c['speaker'] = $speaker; else unset($c['speaker']); }
+    }
+    unset($c);
+    st_save_user($x);
+    return st_char_list($x);
+  });
+  st_log('character voice', ['uid' => $u['id'], 'char' => $cid, 'file' => $file]);
+  st_json(['ok' => true, 'chars' => $list]);
+
 case 'char_del':
   if (!$post) st_json(['ok' => false], 405);
   $u = need_user(); $cid = (string)($in['id'] ?? '');

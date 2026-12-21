@@ -413,7 +413,7 @@ function crender() {
   $('charBox').hidden = !ch || !S.signedIn;
   if (ch && S.signedIn) {
     for (const id of [...cs.chars]) if (!(S.chars || []).some(c => c.id === id)) cs.chars.delete(id);
-    $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}${c.kind === 'prop' ? ' <small class="soft">place/thing</small>' : ''}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
+    $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}${c.kind === 'prop' ? ' <small class="soft">place/thing</small>' : `<button type="button" class="x" data-chvoice="${c.id}" aria-label="${c.voice ? 'Change' : 'Add'} ${esc(c.name)}'s voice" title="${c.voice ? 'Has a voice: tap to hear or change it' : 'Give them a voice'}">${c.voice ? '🔊' : '🎤'}</button>`}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
       + `<button type="button" class="chip" id="charAdd">+ Character from a photo</button><button type="button" class="chip" id="propAdd">+ Place or thing from a photo</button>`
       + (vid && cs.chars.size && !cs.start ? `<p class="soft" style="flex-basis:100%;margin:4px 0 0">${m.noframe ? 'Your characters go straight into the scene. Write what each one says in quotes to hear them talk.' : `We'll first make the opening picture with your characters in it (+${S.catalog.frame ?? 10} credits), then bring it to life.`}</p>` : '');
   }
@@ -598,6 +598,34 @@ async function saveChar(jobId, file, kind = 'char') {
   crender();
   toast(`${name} is saved. Write "${name}" in your idea and ${kind === 'prop' ? 'it' : 'they'}'ll be in it.`);
 }
+/* A character's voice: an uploaded recording or one of the person's voiceovers (the server keeps the first 6 s of talking). */
+let voiceFor = '';
+function openVoice(id) {
+  const c = (S.chars || []).find(x => x.id === id), box = $('chVoice');
+  if (!c || (voiceFor === id && !box.hidden)) { box.hidden = true; voiceFor = ''; return; }
+  voiceFor = id;
+  const auds = S.jobs.filter(j => j.kind === 'audio' && j.status === 'done' && !j.archived);
+  box.innerHTML = `<b>${esc(c.name)}'s voice</b>
+    ${c.voice ? `<p class="bkn" style="margin:0">Their voice now:</p><audio controls preload="none" src="${c.voice}" style="width:100%"></audio>` : '<p class="bkn" style="margin:0">In talking scenes (Seedance) they will always speak in this voice.</p>'}
+    <div class="acts"><button type="button" id="vUp">${c.voice ? 'Replace with a recording' : 'Upload a recording'}</button>${c.voice ? '<button type="button" id="vDel">Remove the voice</button>' : ''}</div>
+    ${auds.length ? `<label>Or use one of your voiceovers<select id="vJob" style="width:100%;display:block"><option value="">Pick one…</option>${auds.map(j => `<option value="${j.id}">${esc((j.prompt || '').slice(0, 50))}</option>`).join('')}</select></label>` : ''}
+    <label>Who talks in it <span class="bkn">(only if the picture shows more than one, like "Emma")</span><input id="vSpk" maxlength="30" style="width:100%;display:block" value="${esc(c.speaker || '')}"></label>
+    <p class="bkn" style="margin:0">Best: 3 to 6 seconds of just them talking clearly, with no music.</p>`;
+  box.hidden = false;
+  $('vUp').onclick = () => $('chVoiceFile').click();
+  if ($('vDel')) $('vDel').onclick = () => saveVoice(null, '', true);
+  if ($('vJob')) $('vJob').onchange = e => e.target.value && saveVoice(null, e.target.value);
+}
+async function saveVoice(file, job, remove) {
+  const c = (S.chars || []).find(x => x.id === voiceFor); if (!c) return;
+  if (remove ? !confirm(`Remove ${c.name}'s voice? The recording stays on file.`) : c.voice && !confirm(`Replace ${c.name}'s voice? Their videos from now on will use the new one.`)) { if ($('vJob')) $('vJob').value = ''; return; }
+  const f = form({id: c.id, speaker: $('vSpk').value, remove: remove ? 1 : '', job: job || ''}); if (file) f.append('voice', file);
+  toast('Saving the voice…');
+  const r = await api('char_voice', f, true);
+  if (!r.ok) return toast(r.error, 1);
+  S.chars = r.chars; voiceFor = ''; $('chVoice').hidden = true; crender();
+  toast(remove ? `${c.name} has no voice now.` : `${c.name}'s voice is saved. Tap 🔊 to hear it.`);
+}
 async function delChar(id) {
   const c = (S.chars || []).find(x => x.id === id);
   if (!c || !confirm(`Delete the character ${c.name}? Videos already made are not changed.`)) return;
@@ -753,6 +781,7 @@ $('voicePlay').addEventListener('click', () => {
   voiceAud.play().catch(() => {}); $('voicePlay').textContent = '■ Stop';
 });
 $('cExt').addEventListener('change', () => crender());
+$('chVoiceFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveVoice(f, ''); });
 $('cEndFile').addEventListener('change', () => { if ($('cEndFile').files[0] && !$('cFile').files[0] && !cs.start && !cs.chars.size) toast('Add a starting photo too: the video goes from it to the end picture.'); crender(); });
 $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
 const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
@@ -775,6 +804,7 @@ $('sbShots').addEventListener('change', e => { const t = e.target; if (t.dataset
 function crenderPrice() { const tool = S.catalog.tools[cs.tool]; if (tool && !cs.busy && S.signedIn) $('cGo').textContent = `Create · ${money(cPrice(cModelNow(tool)))}`; }
 /* Character chips: tap to include in the video (up to 3, or 6 with Seedance). */
 $('cChars').addEventListener('click', e => {
+  const vb = e.target.closest('[data-chvoice]'); if (vb) return openVoice(vb.dataset.chvoice);
   const c = e.target.closest('[data-ch]'); if (!c || e.target.closest('[data-chdel]')) return;
   const id = c.dataset.ch;
   const mx = maxChars();

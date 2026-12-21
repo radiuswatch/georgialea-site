@@ -487,7 +487,7 @@ function st_media_url(array $j): string {
 }
 /* ---------- characters (saved people for videos) ---------- */
 function st_char_list(array $u): array {
-  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c), 'kind' => ($c['kind'] ?? '') === 'prop' ? 'prop' : 'char'] : null, $u['chars'] ?? [])));
+  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c), 'speaker' => (string)($c['speaker'] ?? ''), 'kind' => ($c['kind'] ?? '') === 'prop' ? 'prop' : 'char'] : null, $u['chars'] ?? [])));
 }
 /** A character's saved voice recording (public link), or '' if it has none. Seedance always speaks for them in this voice. */
 function st_char_voice(array $c): string {
