@@ -65,9 +65,9 @@ const ST_TOOLS = [
     /* Seedance 2.5 with references: characters go straight in as pictures (no opening picture needed), with sound and
        lip-synced speech. 720p costs 47.3¢/s (Flash 30.2¢/s); prices are about 1.5x cost (Joseph, 2026-12-20). */
     'seed25'    => ['name' => 'Seedance 2.5 (talking scenes)', 'fal' => 'bytedance/seedance-2.5/reference-to-video', 'price' => 360, 'cost' => 237, 'in' => 'seedref',
-                    'secs' => [5 => [360, 237], 10 => [710, 473], 15 => [1070, 710], 20 => [1420, 946], 30 => [2130, 1419]], 'chars' => true, 'noframe' => true],
+                    'secs' => [5 => [360, 237], 10 => [710, 473], 15 => [1070, 710], 20 => [1420, 946], 30 => [2130, 1419]], 'chars' => true, 'noframe' => true, 'ext' => 29.1],
     'seed25f'   => ['name' => 'Seedance 2.5 Flash (talking scenes)', 'fal' => 'bytedance/seedance-2.5/flash/reference-to-video', 'price' => 230, 'cost' => 151, 'in' => 'seedref',
-                    'secs' => [5 => [230, 151], 10 => [455, 302], 15 => [680, 454], 20 => [910, 605], 30 => [1360, 907]], 'chars' => true, 'noframe' => true],
+                    'secs' => [5 => [230, 151], 10 => [455, 302], 15 => [680, 454], 20 => [910, 605], 30 => [1360, 907]], 'chars' => true, 'noframe' => true, 'ext' => 18.6],
     /* Grok Imagine 720p (7¢/s): the Emma & Bailey movie look. Characters go in through the opening picture (GPT Image 2). */
     'grok'      => ['name' => 'Grok Imagine', 'fal' => 'xai/grok-imagine-video/text-to-video', 'fal_photo' => 'xai/grok-imagine-video/image-to-video',
                     'price' => 70, 'cost' => 35, 'in' => 'grok', 'secs' => [5 => [70, 35], 10 => [140, 70], 15 => [210, 105]], 'chars' => true, 'frame' => 'gpt'],
@@ -142,6 +142,14 @@ const ST_FRAME_GPT = 'openai/gpt-image-2/edit';
 const ST_FRAME_PRICE = 10;
 const ST_FRAME_COST = 4;
 const ST_MAX_CHARS = 3;
+/* Extending a talking clip (Seedance 'extension'): the last ST_EXT_TAIL seconds of the old clip go in with the words, and the
+   AI service charges for those seconds plus the new ones ('ext' = our cost in cents a second with a video in; 1.5x for customers). */
+const ST_EXT_TAIL = 5.0;
+const ST_EXT_MARKUP = 1.5;
+function st_ext_price(array $m, float $tail, int $secs, bool $atCost): array {
+  $cost = (int)ceil($m['ext'] * ($tail + $secs));
+  return [$atCost ? max(1, $cost) : (int)ceil($cost * ST_EXT_MARKUP), $cost];
+}
 /* Seedance takes up to 10 pictures, so talking scenes can hold more: characters plus saved places and things. */
 const ST_MAX_REFS = 6;
 function st_max_chars(array $m): int { return ($m['in'] ?? '') === 'seedref' ? ST_MAX_REFS : ST_MAX_CHARS; }
@@ -180,8 +188,12 @@ function st_model_input(array &$m, array $j): array {
       + ['duration' => $secs, 'generate_audio' => false, 'negative_prompt' => ST_VIDEO_AVOID]
       + ($photo !== '' ? ['start_image_url' => $photo] : ['aspect_ratio' => $ratio]) + $endIn
       + ($chars ? ['elements' => array_map(fn($c) => ['frontal_image_url' => $c['url'], 'reference_image_urls' => [$c['url']]], $chars)] : []),
-    'seedref' => ['prompt' => rtrim($prompt, '., ') . '. ' . ucfirst(ST_VIDEO_PACE) . '.', 'duration' => $secs, 'resolution' => '720p', 'aspect_ratio' => $ratio, 'generate_audio' => true]
-      + ($refs ? ['image_urls' => $refs] : []) + ($auds ? ['audio_urls' => $auds] : []),
+    'seedref' => empty($j['ext_url'])
+      ? ['prompt' => rtrim($prompt, '., ') . '. ' . ucfirst(ST_VIDEO_PACE) . '.', 'duration' => $secs, 'resolution' => '720p', 'aspect_ratio' => $ratio, 'generate_audio' => true]
+        + ($refs ? ['image_urls' => $refs] : []) + ($auds ? ['audio_urls' => $auds] : [])
+      : ['prompt' => 'Continue @Video1 from its last moment, with the same people, places, voices and look. ' . rtrim($prompt, '., ') . '. ' . ucfirst(ST_VIDEO_PACE) . '.',
+         'task' => 'extension', 'video_urls' => [$j['ext_url']], 'duration' => $secs, 'resolution' => '720p', 'generate_audio' => true]
+        + ($refs ? ['image_urls' => $refs] : []) + ($auds ? ['audio_urls' => $auds] : []),
     'tts' => st_tts_input($j),
     'avatar' => ['image_url' => $photo, 'audio_url' => (string)($j['audio'] ?? '')] + ($m['id'] === 'klingav' ? ['prompt' => 'natural friendly expression, gentle head movement'] : []),
     'music' => ['prompt' => $j['prompt'], 'music_length_ms' => (int)$secs * 1000, 'output_format' => 'mp3_44100_128'],
@@ -277,7 +289,7 @@ function st_catalog(bool $atCost = false): array {
   foreach (ST_TOOLS as $t => $d) {
     if (!empty($d['hidden'])) continue;
     $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $atCost ? max(1, (int)$m['cost']) : $m['price']]
-      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true, 'maxchars' => st_max_chars($m)]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['endpic']) ? [] : ['endpic' => true]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
+      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true, 'maxchars' => st_max_chars($m)]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['endpic']) ? [] : ['endpic' => true]) + (empty($m['ext']) ? [] : ['ext' => $m['ext'], 'extx' => $atCost ? 1 : ST_EXT_MARKUP]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
   }
   return ['tools' => $tools, 'vfix' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_VFIX), 'book' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_BOOK_KINDS), 'voices' => array_map(fn($k, $v) => [$k, $v[0]], array_keys(ST_VOICES), ST_VOICES), 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'episode' => $atCost ? 0 : ST_EP_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }

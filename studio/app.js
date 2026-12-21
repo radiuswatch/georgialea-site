@@ -294,8 +294,11 @@ const sbTier = t => t <= 5 ? 5 : t <= 10 ? 10 : 15;
 const cPrice = m => {
   if (!m.secs) return m.price;
   const k = isKling(m), base = k && cs.sb ? (m.secs[sbTier(sbTotal() || 10)] ?? m.secs[15]) : m.secs[cSecs(m)];
+  if (useExt(m)) { const pj = S.jobs.find(j => j.id === cs.after), cost = Math.ceil(m.ext * (Math.min(5, pj?.secs || 5) + cSecs(m)));
+    return m.extx === 1 ? Math.max(1, cost) : Math.ceil(cost * m.extx); }   // extending a talking clip: its last 5 s + the new seconds
   return base + (m.chars && !m.noframe && cs.chars.size && !cs.start ? (S.catalog.frame ?? 10) : 0);   // + the opening picture with the characters
 };
+const useExt = m => !!(m.ext && cs.tool === 'video' && cs.after && cs.start && $('cExt').checked);
 /* "Is this too much for one clip?": counts the separate actions in a video idea. About one action per 5 seconds looks natural. */
 /* ---------- Episode builder (episode.php): the person's own clips joined into one episode on our server ---------- */
 const ep = {clips: [], busy: false, snd: {}};   // snd: sound settings per clip id
@@ -420,7 +423,8 @@ function crender() {
   if (vid && cs.start) {
     if (cs.start.url !== $('cThumb').dataset.u) { $('cThumb').src = cs.start.url; $('cThumb').dataset.u = cs.start.url; }
     $('cStartT').textContent = cs.after ? 'Continuing your scene' : 'Starting picture added';
-    $('cStartP').textContent = cs.after ? 'The new clip starts from the last moment of your video.' : 'Your video starts from this picture.';
+    $('cExtL').hidden = !(cs.after && m.ext);
+    $('cStartP').textContent = useExt(m) ? 'The new clip carries on from the end of your video, with the same voices and movement.' : cs.after ? 'The new clip starts from the last moment of your video.' : 'Your video starts from this picture.';
   }
   $('cStyles').innerHTML = [['none','No style'], ...styles].map(([id, n]) => `<button type="button" class="chip" data-cs="${id}" aria-pressed="${cs.style === id}">${n}</button>`).join('');
   $('cShapes').innerHTML = shapes.map(([id, n]) => `<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape === id}">${n}</button>`).join('');
@@ -631,7 +635,7 @@ async function cCreate() {
   $('cWarn').hidden = true; cs.okWarn = false;
   cs.busy = true; crender();
   const f = form({tool: cs.tool, model: m.id, prompt: sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value, style: cs.style, shape: cs.shape, secs,
-    after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: m.chars ? [...cs.chars].join(',') : '', voice: cs.voice, speed: cs.speed});
+    after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: m.chars ? [...cs.chars].join(',') : '', voice: cs.voice, speed: cs.speed, extend: useExt(m) ? 1 : ''});
   if (file && tool.photo !== 'no') f.append('photo', file, 'start.jpg');
   if (cs.tool === 'video' && m.endpic && $('cEndFile').files[0]) f.append('endphoto', $('cEndFile').files[0], 'end.jpg');
   const r = await api('create', f, true);
@@ -744,6 +748,7 @@ $('voicePlay').addEventListener('click', () => {
   voiceAud.onended = () => { voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; };
   voiceAud.play().catch(() => {}); $('voicePlay').textContent = '■ Stop';
 });
+$('cExt').addEventListener('change', () => crender());
 $('cEndFile').addEventListener('change', () => { if ($('cEndFile').files[0] && !$('cFile').files[0] && !cs.start && !cs.chars.size) toast('Add a starting photo too: the video goes from it to the end picture.'); crender(); });
 $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
 const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };

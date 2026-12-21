@@ -290,6 +290,19 @@ function st_human_ok(string $token): bool {
 }
 
 /* ---------- creations ---------- */
+/** A finished extension: keep only the new part if the old clip's seconds came back too, and remove the uploaded tail. */
+function st_ext_done(array $j): void {
+  $f = ST_PUB . '/' . $j['file']; $secs = (float)($j['secs'] ?? 0);
+  try {
+    $d = st_ep_probe($f)['dur'];
+    if ($secs > 0 && $d > $secs + 1.5) {
+      st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -ss ' . sprintf('%.2f', $d - $secs) . ' -i ' . escapeshellarg($f)
+        . ' -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart -f mp4 ' . escapeshellarg("$f.part"));
+      rename("$f.part", $f);
+    }
+  } catch (Throwable $e) { st_log('extension trim failed', ['job' => $j['id'], 'error' => $e->getMessage()]); }
+  @unlink(ST_PUB . '/' . basename((string)$j['ext_url']));
+}
 function st_job_file(string $id): string { return st_dir('jobs') . '/' . preg_replace('/[^A-Za-z0-9]/', '', $id) . '.json'; }
 function st_job(string $id): array { return st_read(st_job_file($id), []); }
 function st_save_job(array $j): bool { return st_write(st_job_file($j['id']), $j); }
@@ -435,7 +448,7 @@ function st_advance(string $id): array {
           unset($j['photo'], $j['endpic']);
           if ($j['status'] !== 'failed') { st_save_job($j); return $j; }
         }
-        elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; $j['src'] = $url; }
+        elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; $j['src'] = $url; if (!empty($j['ext_url'])) st_ext_done($j); }
         else { $j['status'] = 'failed'; $j['error'] = 'Could not save the result.'; }
       } else { st_save_job($j); return $j; }
     }
@@ -444,6 +457,7 @@ function st_advance(string $id): array {
       $j['refunded'] = true;
     }
     unset($j['photo'], $j['endpic']);   // a finished job never keeps an uploaded photo
+    if (!empty($j['ext_url']) && $j['status'] === 'failed') @unlink(ST_PUB . '/' . basename((string)$j['ext_url']));
     $j['finished'] = date('c');
     st_save_job($j);
     st_log('job ' . $j['status'], ['job' => $j['id'], 'tool' => $j['tool'], 'model' => $j['model'], 'error' => $j['error'] ?? '']);

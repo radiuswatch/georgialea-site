@@ -187,6 +187,22 @@ case 'free':
     if ($photo === '' && !($chars && ($m['in'] ?? '') === 'kling3')) st_json(['ok' => false, 'error' => 'Add a starting photo too: the video goes from the start picture to the end picture.'], 422);
     $endpic = 'data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']));
   }
+  // Extend a talking clip from the video itself (keeps voices and movement): its last seconds go in, not its last frame.
+  $extUrl = '';
+  if ($after !== '' && !empty($m['ext']) && !empty($in['extend'])) {
+    $prev = st_job($after); $src = ST_PUB . '/' . ($prev['file'] ?? '');
+    $dur = is_file($src) ? st_ep_probe($src)['dur'] : 0;
+    if ($dur < 1.9) st_json(['ok' => false, 'error' => 'That clip is too short to continue from. Turn off "Continue from the video itself".'], 422);
+    $tail = min(ST_EXT_TAIL, $dur);
+    $name = 'ext_' . st_id(16) . '.mp4';
+    try {
+      st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -ss ' . sprintf('%.2f', $dur - $tail) . ' -i ' . escapeshellarg($src)
+        . ' -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart ' . escapeshellarg(ST_PUB . "/$name"));
+    } catch (Throwable $e) { st_log('extension tail failed', ['error' => $e->getMessage()]); st_json(['ok' => false, 'error' => 'Could not read that clip. Please try again.'], 500); }
+    $extUrl = ST_SITE . "/m/$name";
+    [$price, $cost] = st_ext_price($m, $tail, (int)$secs, st_at_cost($u));
+    $photo = '';   // the video carries the scene; its last frame isn't needed
+  }
   if ($chars && $photo === '' && ST_TOOLS[$tool]['kind'] === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }   // the opening picture with the characters
   if (!$free && st_at_cost($u)) $price = max(1, $cost);   // the owner's own account pays only what the AI service charges
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
@@ -212,7 +228,7 @@ case 'free':
     if (!$ok) st_json(['ok' => false, 'error' => 'Today\'s free tries are all used. Sign in to create; new accounts get free credits.', 'signin' => true], 403);
   }
   $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
-    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'shots' => $shots, 'chars' => $chars, 'endpic' => $endpic,
+    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'shots' => $shots, 'chars' => $chars, 'endpic' => $endpic, 'ext_url' => $extUrl,
     'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
   if (!$free) {
     $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : ''), 'job:' . $j['id']);
