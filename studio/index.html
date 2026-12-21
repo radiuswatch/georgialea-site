@@ -150,7 +150,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .mode button{border:0;border-radius:9px;min-height:40px;padding:0 20px;font-weight:700;background:transparent;color:var(--mut)}
 .mode button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.25)}
 .bal{background:var(--okbg);color:var(--ok);padding:8px 14px;border-radius:999px;font-weight:700;box-shadow:0 0 0 1px rgba(34,197,94,.35),0 0 14px rgba(34,197,94,.25)}
-.hrow2{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;font-size:15px;flex-basis:100%;flex-wrap:wrap}.hrow2>div{flex-wrap:nowrap!important}.hrow2 .bal,.hrow2 .thm,.hrow2 .lnk{white-space:nowrap}#cMid .lnk{background:var(--acc);color:#fff;padding:8px 18px;border-radius:999px;font-weight:700;border:0;box-shadow:0 1px 3px rgba(15,23,42,.25)}@media (max-width:700px){#cMid{order:3;flex-basis:100%;text-align:center}}
+.hrow2{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;font-size:15px;flex-basis:100%;flex-wrap:wrap}.hrow2>div{flex-wrap:nowrap!important}.hrow2 .bal,.hrow2 .thm,.hrow2 .lnk{white-space:nowrap}#cMid .lnk{background:var(--acc);color:#fff;padding:8px 18px;border-radius:999px;font-weight:700;border:0;box-shadow:0 1px 3px rgba(15,23,42,.25)}@media (max-width:700px){.hrow2>div:first-child{flex-basis:100%}#cMid{order:3;flex:1;min-width:0}#cAcct{order:4;flex:none}#cMid .lnk{width:100%;white-space:normal;line-height:1.25;padding:8px 14px}#cMid .conn{display:block;font-size:12px;font-weight:600;opacity:.9}}
 .ttl{display:flex;align-items:center;justify-content:space-between;gap:12px}.tuMob{display:none}
 @media(max-width:760px){.tuHd{display:none!important}.tuMob{display:inline-block;flex:none;font-size:16px;padding:8px 20px}}
 .topup{text-decoration:none;font-size:19px;padding:11px 34px;box-shadow:0 0 0 1px rgba(34,197,94,.35),0 0 5px rgba(34,197,94,.18)}
@@ -329,7 +329,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 
 <script>(function(){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);var b=JSON.stringify({e:"view",r:document.referrer,s:q.get("s")||q.get("utm_source")||""});try{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"})))return;}catch(x){}fetch("track.php",{method:"POST",body:b,keepalive:true}).catch(function(){});})();</script>
-<script src="app.js?v=40" defer></script>
+<script src="app.js?v=41" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>
