@@ -128,3 +128,13 @@ Joseph's notes (his player counts down, so 3:24-3:22 = 1:24-1:26 played and 3:09
 ## New song test (2026-12-21)
 Joseph asked for a version closer to the real tune. CoComelon's recording can't be used (Content ID claims and strikes), but the traditional tune and words are public domain.
 First half made in the studio: gPPD0ZCwiaC4Hpyl (120 s, $1.20). It has a 28 s intro, then wheels, doors, wipers, puppy and horn verses. Waiting for Joseph to listen.
+
+## Fix round 2 (2026-12-21): v4, Bailey's size
+Joseph: at 2:43 on his countdown (2:05 played) Bailey was still too big with what looked like 4 ears. I checked all 70 shots and found 4 more too-big shots, including 2 of my own v3 fix shots.
+- Method change (two misses): edit a still frame first (Seedream, 3 credits), get it right, then animate it with Kling 3 (42 credits).
+- 1:42 and 1:48 ← P0aTWGIys1Pe3KQF (tiny Bailey licking Emma's hand).
+- 2:05 ← RQ5J9Dqcwj1n8C9f again (Bailey alone, so she can't look too big). The new clip for this shot (VCpGmciTuBtos52S) let Bailey grow back to Emma's size.
+- 2:36 ← HdzQjUJstLwuG3Af (Bailey asleep on Emma's lap, Emma and James smiling).
+- 3:55 ← HdzQjUJstLwuG3Af 1.0-4.5 s. Two tries at a small Bailey at the window failed: when she stands up the tools draw her as tall as Emma. Lying down or asleep keeps her small.
+- File: studio/m/big-bus-ride-v4.mp4 (4:48, -14.2 LUFS). Waiting for Joseph's yes.
+- Cost: 147 credits = $1.47. Episode total now $73.56.
