@@ -196,7 +196,10 @@ case 'free':
     [$price, $cost] = st_ext_price($m, $tail, (int)$secs, st_at_cost($u));
     $photo = '';   // the video carries the scene; its last frame isn't needed
   }
-  if ($chars && $photo === '' && ST_TOOLS[$tool]['kind'] === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }   // the opening picture with the characters
+  if ($chars && $photo === '' && ST_TOOLS[$tool]['kind'] === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
+  // Picture check: a talking clip's opening picture is made first and waits for the person's OK.
+  $check = !$free && !empty($in['check']) && !empty($m['check']) && $chars && $photo === '' && $extUrl === '';
+  if ($check) { $price += ST_CHECK_PRICE; $cost += ST_CHECK_COST; }   // the opening picture with the characters
   if (!$free && st_at_cost($u)) $price = max(1, $cost);   // the owner's own account pays only what the AI service charges
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
   // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
@@ -221,7 +224,7 @@ case 'free':
     if (!$ok) st_json(['ok' => false, 'error' => 'Today\'s free tries are all used. Sign in to create; new accounts get free credits.', 'signin' => true], 403);
   }
   $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
-    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'shots' => $shots, 'chars' => $chars, 'endpic' => $endpic, 'ext_url' => $extUrl,
+    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'shots' => $shots, 'chars' => $chars, 'endpic' => $endpic, 'ext_url' => $extUrl, 'check' => $check,
     'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
   if (!$free) {
     $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : ''), 'job:' . $j['id']);
@@ -480,6 +483,13 @@ case 'episode':
   st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('job started', ['job' => $j['id'], 'tool' => 'episode', 'clips' => count($ep['clips'])]);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'pic_review':
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $res = st_pic_review($u, (string)($in['id'] ?? ''), (string)($in['do'] ?? ''), (string)($in['change'] ?? ''));
+  if (!$res['ok']) st_json($res, 422);
+  st_json($res + ['credits' => (int)st_user($u['id'])['credits']]);
 
 case 'book_review':
   // A picture book's story is written: make the pictures (with the person's edits), write it again (free, 3 times), or cancel (refund).

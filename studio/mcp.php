@@ -265,6 +265,7 @@ function mcp_tools(): array {
         'seconds' => ['type' => 'integer', 'enum' => [5, 10, 15, 20, 30], 'description' => 'Length. Default 5. Kling: 5, 10 or 15. Budget model: 5 or 10. Seedance (talking scenes, with sound and speech): 5, 10, 15, 20 or 30.'],
         'shape' => ['type' => 'string', 'enum' => $shapes], 'style' => ['type' => 'string', 'enum' => $styles],
         'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'],
+        'check_picture' => ['type' => 'boolean', 'description' => 'Optional, Seedance with characters: make the opening picture first (' . ST_CHECK_PRICE . ' credits more) and wait. check_creation then shows status review with the picture; show it to the person, then call approve_picture. Use it for talking scenes so people face the right way before the video is paid for.'],
         'continue_from' => ['type' => 'string', 'description' => 'Optional, Seedance only: the creation id of one of the person\'s finished videos. The new clip carries on from its end with the same voices and movement (priced on its last 5 seconds plus the new seconds; the error message gives the price).'],
         'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 6, 'description' => 'Optional: names of the person\'s saved characters, places and things (see my_characters) to keep them looking exactly the same. Up to 6 with Seedance (talking scenes), 3 with other models. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
         'max_credits' => $agree]]],
@@ -288,6 +289,9 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['action', 'photo_url', 'max_credits'], 'properties' => [
         'action' => ['type' => 'string', 'enum' => ['upscale', 'cutout']], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
         'max_credits' => $agree]]],
+    ['name' => 'approve_picture', 'title' => 'Approve the opening picture', 'description' => 'For a video made with check_picture, after the person has looked at its opening picture. make_video: make the video from this picture (already paid). new_picture: make a new picture (' . ST_CHECK_PRICE . ' credits; up to ' . ST_CHECK_REDOS . ' times), with `change` saying what to fix, e.g. "Emma faces James". cancel: stop; the video credits come back (the pictures are kept).',
+      'inputSchema' => ['type' => 'object', 'required' => ['id', 'action'], 'properties' => ['id' => ['type' => 'string'], 'action' => ['type' => 'string', 'enum' => ['make_video', 'new_picture', 'cancel']],
+        'change' => ['type' => 'string', 'description' => 'Optional: words added to the description, for the new picture and the video.']]]],
     ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots), places and things. Pass their names in `characters` on create_image or create_video so they look the same every time.",
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
     ['name' => 'check_creation', 'title' => 'Check a creation', 'description' => 'Status of a creation: running, done (with the link to the picture or video) or failed (credits are given back automatically).',
@@ -380,6 +384,9 @@ case 'tools/call':
       if ($max >= $price) { $x = st_ext_make($prev); if (is_string($x)) $text($x, true); $extUrl = $x[0]; $after = $prev['id']; $photo = ''; }
     }
     if ($chars && $photo === '' && $tool === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
+    $check = !empty($args['check_picture']) && !empty($m['check']) && $chars && $photo === '' && $extUrl === '';
+    if (!empty($args['check_picture']) && !$check) $text('check_picture works with Seedance (seed25 or seed25f), saved characters and no photo_url or continue_from.', true);
+    if ($check) { $price += ST_CHECK_PRICE; $cost += ST_CHECK_COST; }
     if (st_at_cost($u)) $price = max(1, $cost);
     if ($max < $price) $text("This costs $price credits ({$m['name']}" . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
     if (!st_at_cost($u) && mcp_spent_today($u, $client) + $price > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
@@ -390,7 +397,7 @@ case 'tools/call':
     $shape = isset(ST_SHAPES[$args['shape'] ?? '']) ? (string)$args['shape'] : ($tool === 'video' ? 'wide' : 'square');
     $appName = $u['apps'][$client]['name'] ?? 'AI app';
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
-      'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'ext_url' => $extUrl, 'shots' => [], 'chars' => $chars,
+      'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'ext_url' => $extUrl, 'shots' => [], 'chars' => $chars, 'check' => $check,
       'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
     if (!st_credit($u['id'], -$price, $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : '') . ' via ' . $appName, 'job:' . $j['id']))
       $text("This needs $price credits. Top up at " . ST_SITE . '/#pricing', true);
@@ -406,8 +413,14 @@ case 'tools/call':
     st_log('job started', ['job' => $j['id'], 'tool' => $tool, 'model' => $mid, 'via' => $appName, 'status' => $j['status']]);
     if ($j['status'] === 'failed') $text('The AI service did not take it. No credits were used. Please try again.', true);
     $left = (int)st_user($u['id'])['credits'];
+    if ($check) $text("Started ($price credits). Creation id: {$j['id']}. The opening picture comes first (about a minute): call check_creation; when its status is review, show the picture to the person and call approve_picture.", false, ['id' => $j['id'], 'status' => 'running', 'credits_used' => $price]);
     $text("Started ($price credits; " . number_format($left) . " left). Creation id: {$j['id']}. Call check_creation with this id " . ($j['kind'] === 'video' ? 'every 20-30 seconds; videos take 1-6 minutes.' : 'in a few seconds.'),
       false, ['id' => $j['id'], 'status' => 'running', 'credits_used' => $price, 'credits_left' => $left]);
+  case 'approve_picture':
+    $do = ['make_video' => 'go', 'new_picture' => 'again', 'cancel' => 'cancel'][(string)($args['action'] ?? '')] ?? '';
+    $r = st_pic_review($u, (string)($args['id'] ?? ''), $do, (string)($args['change'] ?? ''));
+    if (!$r['ok']) $text($r['error'] ?? 'That did not work.', true);
+    $text($do === 'go' ? 'Making the video from this picture now. Call check_creation every 20-30 seconds.' : ($do === 'again' ? 'Making a new opening picture. Call check_creation in about a minute.' : 'Cancelled. ' . (int)($r['back'] ?? 0) . ' credits are back.'), false, ['id' => $r['job']['id'], 'status' => $r['job']['status']]);
   case 'my_characters':
     $list = array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['name' => $c['name'], 'picture' => ST_SITE . '/m/' . $c['file'], 'kind' => ($c['kind'] ?? '') === 'prop' ? 'place or thing' : 'character', 'voice' => st_char_voice($c) !== ''] : null, $u['chars'] ?? [])));
     $text($list ? 'Saved characters: ' . implode(', ', array_column($list, 'name')) . '. Pass the names in `characters`.' : 'No saved characters yet. Add them on ' . ST_SITE . '/ (Characters, in the picture or video tool).', false, ['characters' => $list]);
@@ -419,6 +432,8 @@ case 'tools/call':
     if ($v['status'] === 'done') $reply(['content' => [['type' => 'text', 'text' => "Done. " . ($v['kind'] === 'video' ? 'Video' : 'Picture') . ": {$v['url']}"],
       ['type' => 'resource_link', 'uri' => $v['url'], 'name' => $v['id'] . ($v['kind'] === 'video' ? '.mp4' : ''), 'mimeType' => $v['kind'] === 'video' ? 'video/mp4' : 'image/' . (str_ends_with($v['url'], '.png') ? 'png' : 'jpeg')]],
       'structuredContent' => $v, 'isError' => false]);
+    if ($v['status'] === 'review' && !empty($j['check'])) $reply(['content' => [['type' => 'text', 'text' => "The opening picture is ready: {$j['frame']} . Show it to the person: are the right people in it, facing the right way? Then call approve_picture with make_video, new_picture (with a change) or cancel."],
+      ['type' => 'resource_link', 'uri' => $j['frame'], 'name' => $j['id'] . '-picture.jpg', 'mimeType' => 'image/jpeg']], 'structuredContent' => $v + ['picture' => $j['frame']], 'isError' => false]);
     $text($v['status'] === 'failed' ? 'It did not work this time. The ' . $v['credits'] . ' credits are back on the account.' : 'Still making it. Check again in ' . ($v['kind'] === 'video' ? '20-30' : 'a few') . ' seconds.', false, $v);
   case 'my_creations':
     $n = max(1, min(30, (int)($args['limit'] ?? 10)));

@@ -424,7 +424,7 @@ function st_submit(array $j): array {
     $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
     return $j;
   }
-  if ($j['kind'] === 'video' && !empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame']) && empty($m['noframe'])) {
+  if ($j['kind'] === 'video' && !empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame']) && (empty($m['noframe']) || !empty($j['check']))) {
     // Step 1 of 2: the opening picture with the characters in it (step 2, the video, starts in st_advance).
     $j['frame_model'] = $m['frame'] ?? '';
     $r = st_fal('POST', st_queue_url($j['frame_model'] === 'gpt' ? ST_FRAME_GPT : ST_FRAME_FAL, $j['id']), st_frame_input($j));
@@ -432,7 +432,7 @@ function st_submit(array $j): array {
       $j['status'] = 'failed'; $j['error'] = 'Opening picture not taken (' . $r['code'] . '): ' . st_err_text($r['body']);
       return $j;
     }
-    st_add_spend(ST_FRAME_COST);
+    st_add_spend(!empty($j['check']) ? ST_CHECK_COST : ST_FRAME_COST);
     $j['status'] = 'running'; $j['stage'] = 'frame';
     $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
     return $j;
@@ -468,9 +468,14 @@ function st_advance(string $id): array {
       if ($j['status'] === 'running') { st_save_job($j); return $j; }
     }
     elseif (($j['stage'] ?? '') === 'check' && time() - (int)($j['check_started'] ?? 0) > 5 * 60) { $j['status'] = 'done'; }   // the words check is extra: never hold the video back
-    elseif (time() - strtotime($j['created']) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
+    elseif (time() - max(strtotime($j['created']), (int)($j['restarted'] ?? 0)) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
     elseif ($j['demo']) {
       if (time() < $j['ready_at']) return $j;
+      if (!empty($j['check']) && empty($j['frame'])) {   // demo picture check: a sample picture waits for the OK
+        $pic = $j['id'] . '_p' . (int)($j['pics'] ?? 0) . '.jpg';
+        @copy(__DIR__ . '/img/character3d.jpg', st_pub_dir() . "/$pic");
+        $j['frame'] = ST_SITE . '/m/' . $pic; $j['status'] = 'review'; $j['stage'] = 'picture'; st_save_job($j); return $j;
+      }
       $src = __DIR__ . '/img/' . st_demo_sample($j);
       $ext = pathinfo($src, PATHINFO_EXTENSION);
       if (@copy($src, st_pub_dir() . "/{$j['id']}.$ext")) { $j['status'] = 'done'; $j['file'] = "{$j['id']}.$ext"; }
@@ -498,11 +503,18 @@ function st_advance(string $id): array {
           if ($j['status'] !== 'failed') { st_save_job($j); return $j; }
         }
         elseif (($j['stage'] ?? '') === 'frame') {
+          if (!empty($j['check'])) {
+            // Picture check: keep the opening picture and wait for the person's OK before the (costly) video.
+            $pic = st_download($url, $j['id'] . '_p' . (int)($j['pics'] ?? 0), 'image');
+            if ($pic === '') { $j['status'] = 'failed'; $j['error'] = 'Could not save the opening picture.'; }
+            else { $j['frame'] = ST_SITE . '/m/' . $pic; $j['status'] = 'review'; $j['stage'] = 'picture'; st_save_job($j); return $j; }
+          } else {
           // The opening picture is ready: keep it, then start the video from it.
           $j['frame'] = $url; $j['photo'] = $url; $j['stage'] = 'video'; $j['checked'] = 0;
           $j = st_submit($j);
           unset($j['photo'], $j['endpic']);
           if ($j['status'] !== 'failed') { st_save_job($j); return $j; }
+          }
         }
         elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; $j['src'] = $url; if (!empty($j['ext_url'])) st_ext_done($j); $j = st_speech_start($j, empty($j['ext_url']) ? $url : ST_SITE . '/m/' . $file); }
         else { $j['status'] = 'failed'; $j['error'] = 'Could not save the result.'; }
@@ -533,6 +545,39 @@ function st_download(string $url, string $id, string $kind): string {
   curl_close($ch); fclose($fh);
   if (!$ok || filesize($path) < 100) { @unlink($path); return ''; }
   return "$id.$ext";
+}
+/** Picture check: the person looked at a talking clip's opening picture. 'go' makes the video from it, 'again' makes a new
+ *  picture (with an optional change to the words), 'cancel' keeps the picture and gives back the video's credits. */
+function st_pic_review(array $u, string $id, string $do, string $change): array {
+  return st_locked('job-' . $id, function () use ($u, $id, $do, $change) {
+    $j = st_job($id);
+    if (!$j || $j['uid'] !== $u['id'] || empty($j['check']) || $j['status'] !== 'review') return ['ok' => false, 'error' => 'Not found, or not waiting for a picture check.'];
+    $change = trim(mb_substr(preg_replace('/\s+/u', ' ', $change), 0, 400));
+    if ($change !== '') $j['prompt'] .= ' ' . $change;
+    if ($do === 'go') {
+      $j['photo'] = $j['frame']; $j['stage'] = 'video'; $j['status'] = 'new'; $j['restarted'] = time(); $j['checked'] = 0;
+      $j = st_submit($j);
+      unset($j['photo']);
+      st_log('picture approved', ['job' => $j['id']]);
+    } elseif ($do === 'again') {
+      if ((int)($j['pics'] ?? 0) >= ST_CHECK_REDOS) return ['ok' => false, 'error' => 'That is ' . ST_CHECK_REDOS . ' new pictures. Make the video from this one, or cancel for a refund of the video.'];
+      $p = st_at_cost($u) ? ST_CHECK_COST : ST_CHECK_PRICE;
+      $n = (int)($j['pics'] ?? 0) + 1;
+      if (!st_credit($u['id'], -$p, 'new opening picture', 'pic:' . $j['id'] . ':' . $n)) return ['ok' => false, 'error' => "A new picture needs $p credits. Top up to keep going.", 'topup' => true];
+      $j['pics'] = $n; $j['cost'] += $p; $j['wholesale'] += ST_CHECK_COST;
+      unset($j['frame']); $j['status'] = 'new'; $j['stage'] = ''; $j['restarted'] = time(); $j['checked'] = 0;
+      $j = st_submit($j);
+    } elseif ($do === 'cancel') {
+      // Keep the pictures (they were made); give back everything else.
+      $back = $j['cost'] - (st_at_cost($u) ? ST_CHECK_COST : ST_CHECK_PRICE) * ((int)($j['pics'] ?? 0) + 1);
+      if ($back > 0 && empty($j['refunded'])) { st_credit($j['uid'], $back, 'refund: video not made after picture check', 'refund:' . $j['id']); $j['refunded'] = true; }
+      $j['status'] = 'failed'; $j['error'] = 'Cancelled after the picture check.'; $j['finished'] = date('c');
+      return ['ok' => true, 'job' => st_public_job($j), 'back' => $back, 'saved' => st_save_job($j)];
+    } else return ['ok' => false, 'error' => 'Unknown.'];
+    if ($j['status'] === 'failed' && empty($j['refunded']) && $j['cost'] > 0) { st_credit($j['uid'], $j['cost'], 'refund: ' . $j['tool'] . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+    st_save_job($j);
+    return ['ok' => $j['status'] !== 'failed', 'job' => st_public_job($j)] + ($j['status'] === 'failed' ? ['error' => 'The AI service did not take it. Your credits are back.'] : []);
+  });
 }
 function st_media_url(array $j): string {
   $f = basename((string)($j['file'] ?? ''));
@@ -584,6 +629,7 @@ function st_public_job(array $j): array {
     + (($j['tool'] ?? '') === 'book' ? ['files' => $j['status'] === 'done' ? ($j['files'] ?? []) : [], 'progress' => st_book_progress($j), 'kindName' => ST_BOOK_KINDS[$j['model']]['name'] ?? 'Book',
         'story' => $j['status'] === 'review' ? array_column($j['plan']['story'] ?? [], 'text') : [],
         'labels' => $j['status'] === 'review' && $j['model'] === 'novel' ? array_map(fn($c, $i) => 'Chapter ' . ($i + 1) . ': ' . $c['title'], $j['plan']['story'], array_keys($j['plan']['story'])) : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : [])
+    + (!empty($j['check']) && $j['status'] === 'review' ? ['pic' => 'm/' . basename((string)($j['frame'] ?? '')), 'picRedos' => ST_CHECK_REDOS - (int)($j['pics'] ?? 0)] : [])
     + (!empty($j['speech']) && $j['status'] === 'done' ? ['speech' => $j['speech']] : [])
     + (($j['tool'] ?? '') === 'episode' ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);
 }

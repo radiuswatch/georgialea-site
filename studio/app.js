@@ -252,6 +252,21 @@ async function bookGo() {
 }
 /* A picture book's story, waiting to be read: every page's words can be changed before the pictures are made. */
 const bkEdits = {};
+const picEdits = {};
+const picTile = j => `<div class="bkrev"><b>Check the opening picture</b><p class="bkn">Is everyone there and facing the right way? The video starts from this picture.</p>`
+  + `<a href="${esc(j.pic)}" target="_blank" rel="noopener"><img src="${esc(j.pic)}" alt="Opening picture" style="width:100%;border-radius:10px;display:block"></a>`
+  + `<label>Something to fix? (optional)<textarea data-picfix="${j.id}" maxlength="400" placeholder="Example: Emma and Sweetpooh face James, not the camera">${esc(picEdits[j.id] || '')}</textarea></label>`
+  + `<div class="row"><button type="button" class="btn pri" data-picgo="${j.id}">Looks right: make the video</button>${j.picRedos > 0 ? `<button type="button" class="chip" data-picagain="${j.id}">New picture · ${money(S.catalog.check ?? 12)}</button>` : ''}<button type="button" class="chip" data-piccancel="${j.id}">Cancel and refund the video</button></div></div>`;
+async function picReview(id, d) {
+  if (d === 'cancel' && !confirm('Stop here and get the video credits back? The picture is kept.')) return;
+  if (d === 'again' && !(picEdits[id] || '').trim() && !confirm('Make a new picture without changing the words?')) return;
+  const r = await api('pic_review', {id, do: d, change: picEdits[id] || ''});
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  delete picEdits[id]; S.credits = r.credits;
+  const i = S.jobs.findIndex(j => j.id === id); if (i >= 0) S.jobs[i] = r.job;
+  crender(); if (r.job.status === 'running') watch(id);
+  toast(d === 'go' ? 'Making the video from this picture. It takes about 2 to 6 minutes.' : d === 'again' ? 'Making a new picture…' : 'Cancelled. The video credits are back.');
+}
 const reviewTile = j => { const nov = (j.labels || []).length > 0; return `<div class="bkrev"><b>${esc(j.kindName)}: ${nov ? 'read your chapter plan' : 'read your story'}</b><p class="bkn">${nov ? 'Change anything you like: each chapter is written from these words.' : 'Change any words you like, then make the pictures.'} ${esc(j.prompt.split(' · ')[0])}</p>`
   + j.story.map((t, i) => `<label>${nov ? esc(j.labels[i]) : `Page ${i + 1}`}<textarea data-bkrev="${j.id}" data-i="${i}" maxlength="${nov ? 1000 : 400}">${esc((bkEdits[j.id] || {})[i] ?? t)}</textarea></label>`).join('')
   + `<div class="row"><button type="button" class="btn pri" data-bkgo="${j.id}" data-nov="${nov ? 1 : ''}">${nov ? 'Write the book' : 'Make the pictures'}</button>${j.redos > 0 ? `<button type="button" class="chip" data-bkredo="${j.id}">Write it again (free, ${j.redos} left)</button>` : ''}<button type="button" class="chip" data-bkcancel="${j.id}">Cancel and refund</button></div></div>`; };
@@ -296,8 +311,9 @@ const cPrice = m => {
   const k = isKling(m), base = k && cs.sb ? (m.secs[sbTier(sbTotal() || 10)] ?? m.secs[15]) : m.secs[cSecs(m)];
   if (useExt(m)) { const pj = S.jobs.find(j => j.id === cs.after), cost = Math.ceil(m.ext * (Math.min(5, pj?.secs || 5) + cSecs(m)));
     return m.extx === 1 ? Math.max(1, cost) : Math.ceil(cost * m.extx); }   // extending a talking clip: its last 5 s + the new seconds
-  return base + (m.chars && !m.noframe && cs.chars.size && !cs.start ? (S.catalog.frame ?? 10) : 0);   // + the opening picture with the characters
+  return base + (m.chars && !m.noframe && cs.chars.size && !cs.start ? (S.catalog.frame ?? 10) : 0) + (useChk(m) ? (S.catalog.check ?? 12) : 0);   // + the opening picture with the characters
 };
+const useChk = m => !!(m.check && cs.tool === 'video' && cs.chars.size && !cs.start && $('cChk').checked);
 const useExt = m => !!(m.ext && cs.tool === 'video' && cs.after && cs.start && $('cExt').checked);
 /* "Is this too much for one clip?": counts the separate actions in a video idea. About one action per 5 seconds looks natural. */
 /* ---------- Episode builder (episode.php): the person's own clips joined into one episode on our server ---------- */
@@ -420,6 +436,8 @@ function crender() {
   $('lenBox').hidden = !m.secs || cs.sb;
   if (m.secs) $('cLens').innerHTML = Object.entries(m.secs).map(([k, p]) => `<button type="button" class="chip" data-len="${k}" aria-pressed="${+k === cSecs(m)}">${k} seconds · ${money(p)}</button>`).join('');
   $('cStart').hidden = !(vid && cs.start);
+  $('cChkL').hidden = !(vid && m.check && cs.chars.size && !cs.start);
+  $('cChkP').textContent = money(S.catalog.check ?? 12);
   if (vid && cs.start) {
     if (cs.start.url !== $('cThumb').dataset.u) { $('cThumb').src = cs.start.url; $('cThumb').dataset.u = cs.start.url; }
     $('cStartT').textContent = cs.after ? 'Continuing your scene' : 'Starting picture added';
@@ -457,7 +475,7 @@ function renderMine() {
   const fa = document.activeElement, fid = fa && fa.closest && fa.closest('.nvp') ? fa.closest('.nvp').id : '', fsel = fid && fa.tagName === 'TEXTAREA' ? [fa.selectionStart, fa.selectionEnd] : null;
   $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
     ? j.kind === 'book' ? bookTile(j) : `<div class="ph" style="--pic:${j.kind !== 'image' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
-    : j.status === 'review' ? reviewTile(j)
+    : j.status === 'review' ? (j.pic ? picTile(j) : reviewTile(j))
     : j.status === 'running' ? `<div class="ph"><div class="busy">${j.progress ? esc(j.progress) + '…' : j.stage === 'check' ? 'Almost done: listening to check the words…' : j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && j.status !== 'review' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
     : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
@@ -669,7 +687,7 @@ async function cCreate() {
   $('cWarn').hidden = true; cs.okWarn = false;
   cs.busy = true; crender();
   const f = form({tool: cs.tool, model: m.id, prompt: sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value, style: cs.style, shape: cs.shape, secs,
-    after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: m.chars ? [...cs.chars].join(',') : '', voice: cs.voice, speed: cs.speed, extend: useExt(m) ? 1 : ''});
+    after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: m.chars ? [...cs.chars].join(',') : '', voice: cs.voice, speed: cs.speed, extend: useExt(m) ? 1 : '', check: useChk(m) ? 1 : ''});
   if (file && tool.photo !== 'no') f.append('photo', file, 'start.jpg');
   if (cs.tool === 'video' && m.endpic && $('cEndFile').files[0]) f.append('endphoto', $('cEndFile').files[0], 'end.jpg');
   const r = await api('create', f, true);
@@ -692,7 +710,7 @@ function watch(id, cb) {
       if (cb) cb(r.job);
       crender();
       if (r.job.status === 'running') return setTimeout(tick, r.job.kind === 'video' || r.job.kind === 'book' ? 5000 : 2500);
-      if (r.job.status === 'review') toast('Your story is ready to read. Check it under Your creations, then tap Make the pictures.');
+      if (r.job.status === 'review') toast(r.job.pic ? 'Your opening picture is ready. Check it under Your creations before the video is made.' : 'Your story is ready to read. Check it under Your creations, then tap Make the pictures.');
       if (r.job.status === 'failed') toast('That one didn\'t work. ' + (r.job.cost ? 'Your credits are back.' : ''), 1);
     } else return setTimeout(tick, 8000);
     watching.delete(id);
@@ -785,12 +803,15 @@ $('voicePlay').addEventListener('click', () => {
   voiceAud.play().catch(() => {}); $('voicePlay').textContent = '■ Stop';
 });
 $('cExt').addEventListener('change', () => crender());
+$('cChk').addEventListener('change', () => crender());
 $('chVoiceFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveVoice(f, ''); });
 $('cEndFile').addEventListener('change', () => { if ($('cEndFile').files[0] && !$('cFile').files[0] && !cs.start && !cs.chars.size) toast('Add a starting photo too: the video goes from it to the end picture.'); crender(); });
 $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
 const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
-$('mine').addEventListener('input', e => { const t = e.target.closest('[data-bkrev]'); if (t) (bkEdits[t.dataset.bkrev] ||= {})[t.dataset.i] = t.value; });
+$('mine').addEventListener('input', e => { const t = e.target.closest('[data-bkrev]'); if (t) (bkEdits[t.dataset.bkrev] ||= {})[t.dataset.i] = t.value; const p = e.target.closest('[data-picfix]'); if (p) picEdits[p.dataset.picfix] = p.value; });
 $('mine').addEventListener('click', e => {
+  const pb = e.target.closest('[data-picgo],[data-picagain],[data-piccancel]');
+  if (pb) return picReview(pb.dataset.picgo || pb.dataset.picagain || pb.dataset.piccancel, pb.dataset.picgo ? 'go' : pb.dataset.picagain ? 'again' : 'cancel');
   const b = e.target.closest('[data-bkgo],[data-bkredo],[data-bkcancel]'); if (!b) return;
   bookReview(b.dataset.bkgo || b.dataset.bkredo || b.dataset.bkcancel, b.dataset.bkgo ? 'go' : b.dataset.bkredo ? 'redo' : 'cancel');
 });
