@@ -147,6 +147,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .mode button{border:0;border-radius:9px;min-height:40px;padding:0 20px;font-weight:700;background:transparent;color:var(--mut)}
 .mode button[aria-pressed=true]{background:var(--acc);color:#fff;box-shadow:0 1px 3px rgba(15,23,42,.25)}
 .bal{background:var(--okbg);color:var(--ok);padding:8px 14px;border-radius:999px;font-weight:700;box-shadow:0 0 0 1px rgba(34,197,94,.35),0 0 14px rgba(34,197,94,.25)}
+.topup{text-decoration:none;font-size:19px;padding:11px 34px}
 #cAcct .lnk{background:var(--okbg);color:var(--ok);padding:8px 18px;border-radius:999px;font-weight:700;text-decoration:none;border:0;box-shadow:0 0 0 1px rgba(34,197,94,.35),0 0 14px rgba(34,197,94,.25)}
 .app{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(0,340px);background:var(--soft);min-height:80vh}
 .tools{background:var(--bg);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
@@ -275,8 +276,9 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <div id="create" hidden>
 <header><div class="band hd" style="padding-block:10px 12px;flex-wrap:wrap;gap:6px 20px">
 <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#2563EB"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studios</a>
+<div style="flex:1;display:flex;justify-content:center"><a href="#pricing" class="bal topup">Top up</a></div>
 <div class="mode" role="group" aria-label="Mode"><button type="button" id="mSimple" aria-pressed="true">Simple</button><button type="button" id="mPro" aria-pressed="false">Pro</button></div>
-<div style="display:flex;align-items:center;gap:14px;font-size:15px;flex-wrap:wrap;flex-basis:100%"><button type="button" class="thm" data-theme-toggle aria-label="Switch day or night mode">☾ Night</button><span class="bal" id="bal"></span><a href="#pricing" class="bal" style="text-decoration:none">Top up</a><span id="cAcct" style="margin-left:auto"></span></div>
+<div style="display:flex;align-items:center;gap:14px;font-size:15px;flex-wrap:wrap;flex-basis:100%"><button type="button" class="thm" data-theme-toggle aria-label="Switch day or night mode">☾ Night</button><span class="bal" id="bal"></span><span id="cAcct" style="margin-left:auto"></span></div>
 </div></header>
 <div class="app">
 <nav class="tools" aria-label="Tools" id="ctools"></nav>
