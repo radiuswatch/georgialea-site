@@ -298,7 +298,7 @@ function st_fal_balance(int $maxAge = 900): array {
   if ($b['usd'] !== null && $b['usd'] < $b['low'] && time() - $b['alert_t'] > 86400) {
     $b['alert_t'] = time();
     $msg = 'Your fal.ai balance is $' . number_format($b['usd'], 2) . ', below your $' . number_format($b['low'], 2) . " alert level.\n\n"
-      . "Studio creations stop working if it runs out. Add credits at fal.ai/dashboard/billing.\n\nSpark Studios";
+      . "Studio creations stop working if it runs out. Add credits at fal.ai/dashboard/usage-billing/credits\n\nSpark Studios";
     foreach ((array)st_config()['admin_emails'] as $to) st_mail($to, 'Spark Studios: fal.ai balance is low ($' . number_format($b['usd'], 2) . ')', $msg);
     st_log('fal balance low', ['usd' => $b['usd']]);
   }
