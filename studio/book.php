@@ -595,8 +595,8 @@ function st_book_build(array $j): array {
   $coloring = $j['model'] === 'coloring'; $picture = $j['model'] === 'picture'; $novel = $j['model'] === 'novel';
   try {
     $pages = $coloring ? st_book_interior($j, $dir) : ($picture ? st_book_picture_interior($j, $dir) : ($novel ? st_novel_interior($j, $dir) : (int)$b['pages']));
-    if ($novel) { st_novel_epub($j, $dir); st_novel_manuscript($j, $dir); }
     $cv = st_book_cover($j, $dir, $pages);
+    if ($novel) { st_novel_epub($j, $dir); st_novel_manuscript($j, $dir); }   // after the cover: the eBook uses ebook-cover.jpg
   } catch (Throwable $e) {
     st_log('book build failed', ['job' => $id, 'error' => $e->getMessage()]);
     $j['status'] = 'failed'; $j['error'] = 'Could not put the files together.';
