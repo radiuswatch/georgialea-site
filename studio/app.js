@@ -238,8 +238,8 @@ function crender() {
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
   $('cForm').hidden = soon || tpl; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
-  $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`)
-    + ` <button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` (${S.apps.length} connected)` : ''}</button>`;
+  $('cAcct').innerHTML = `<button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` (${S.apps.length} connected)` : ''}</button> `
+    + (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (soon || tpl) return renderMine();
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
