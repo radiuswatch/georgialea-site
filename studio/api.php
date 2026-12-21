@@ -201,7 +201,7 @@ case 'free':
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
   // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
-  if (!st_demo() && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) {
+  if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) {
     st_log('daily cap reached', ['spent' => st_spent_today()]);
     st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
   }
@@ -449,7 +449,7 @@ case 'book':
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
   $bk = ST_BOOK_KINDS[$kind];
   $cost = $bk['cost']; $price = st_at_cost($u) ? $cost : $bk['price'];
-  if (!st_demo() && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
+  if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
   $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'book', 'model' => $kind, 'kind' => 'book', 'prompt' => $book['title'] . ' · ' . $bk['name'],
     'book' => $book, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => $cost, 'secs' => 0, 'after' => '',
     'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];

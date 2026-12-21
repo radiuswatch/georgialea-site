@@ -322,8 +322,9 @@ case 'tools/call':
   $limit = (int)($cfg['mcp_daily_credits'] ?? 2000);
   switch ($name) {
   case 'get_balance':
-    $d = ['credits' => (int)$u['credits'], 'dollars' => round($u['credits'] / 100, 2), 'app_can_spend_today' => max(0, $limit - mcp_spent_today($u, $client))];
-    $text(number_format($d['credits']) . ' credits ($' . number_format($d['dollars'], 2) . '). This app can spend ' . number_format($d['app_can_spend_today']) . ' more today.', false, $d);
+    $own = st_at_cost($u);   // the owner's account has no daily limit
+    $d = ['credits' => (int)$u['credits'], 'dollars' => round($u['credits'] / 100, 2), 'app_can_spend_today' => $own ? 'no limit' : max(0, $limit - mcp_spent_today($u, $client))];
+    $text(number_format($d['credits']) . ' credits ($' . number_format($d['dollars'], 2) . '). ' . ($own ? 'No daily limit on this account.' : 'This app can spend ' . number_format($d['app_can_spend_today']) . ' more today.'), false, $d);
   case 'list_prices':
     $c = st_catalog();
     $d = ['tools' => [], 'styles' => array_keys(ST_STYLES), 'shapes' => array_keys(ST_SHAPES), 'packs' => $c['packs']];
@@ -381,10 +382,10 @@ case 'tools/call':
     if ($chars && $photo === '' && $tool === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
     if (st_at_cost($u)) $price = max(1, $cost);
     if ($max < $price) $text("This costs $price credits ({$m['name']}" . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
-    if (mcp_spent_today($u, $client) + $price > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
+    if (!st_at_cost($u) && mcp_spent_today($u, $client) + $price > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
     if ((int)$u['credits'] < $price) $text("This needs $price credits and the person has " . number_format((int)$u['credits']) . '. Top up at ' . ST_SITE . '/#pricing', true, ['price' => $price, 'credits' => (int)$u['credits']]);
     if (!st_rate_ok('create:' . $u['id'] . ':mcp', 30, 600)) $text('That is a lot at once. Please wait a few minutes.', true);
-    if (!st_demo() && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) { st_log('daily cap reached', ['spent' => st_spent_today()]); $text('The studio is very busy today. Please try again tomorrow.', true); }
+    if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) { st_log('daily cap reached', ['spent' => st_spent_today()]); $text('The studio is very busy today. Please try again tomorrow.', true); }
     $style = isset(ST_STYLES[$args['style'] ?? '']) ? (string)$args['style'] : 'none';
     $shape = isset(ST_SHAPES[$args['shape'] ?? '']) ? (string)$args['shape'] : ($tool === 'video' ? 'wide' : 'square');
     $appName = $u['apps'][$client]['name'] ?? 'AI app';
