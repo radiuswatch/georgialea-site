@@ -215,6 +215,7 @@ function st_user_for_email(string $email): array {
     return $u;
   });
 }
+const ST_REFILL_AT = 2500, ST_REFILL_ADD = 10000;
 function st_ledger(array $u, int $delta, string $why, string $ref): void {
   @file_put_contents(ST_DATA . '/ledger.jsonl', json_encode(['t' => date('c'), 'uid' => $u['id'], 'email' => $u['email'], 'delta' => $delta,
     'balance' => $u['credits'], 'why' => $why, 'ref' => $ref], JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
@@ -227,6 +228,14 @@ function st_credit(string $uid, int $delta, string $why, string $ref): array {
     if (!$u) return [];
     $done = $u['refs'] ?? [];
     if (in_array($ref, $done, true)) return $u;
+    // The owner's at-cost account refills itself: no card charge, because its real cost is paid
+    // straight from the AI service balance. 10,000 credits each time it would drop below 2,500.
+    if ($delta < 0 && st_at_cost($u) && !empty($u['auto_refill'])) {
+      for ($n = 0; $u['credits'] + $delta < ST_REFILL_AT && $n < 10; $n++) {
+        $u['credits'] += ST_REFILL_ADD;
+        st_ledger($u, ST_REFILL_ADD, 'owner auto-refill (no charge)', 'refill');
+      }
+    }
     if ($u['credits'] + $delta < 0) return [];
     $u['credits'] += $delta;
     $done[] = $ref;

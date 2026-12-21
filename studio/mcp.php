@@ -383,7 +383,7 @@ case 'tools/call':
     if (st_at_cost($u)) $price = max(1, $cost);
     if ($max < $price) $text("This costs $price credits ({$m['name']}" . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
     if (!st_at_cost($u) && mcp_spent_today($u, $client) + $price > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
-    if ((int)$u['credits'] < $price) $text("This needs $price credits and the person has " . number_format((int)$u['credits']) . '. Top up at ' . ST_SITE . '/#pricing', true, ['price' => $price, 'credits' => (int)$u['credits']]);
+    if ((int)$u['credits'] < $price && !(st_at_cost($u) && !empty($u['auto_refill']))) $text("This needs $price credits and the person has " . number_format((int)$u['credits']) . '. Top up at ' . ST_SITE . '/#pricing', true, ['price' => $price, 'credits' => (int)$u['credits']]);
     if (!st_rate_ok('create:' . $u['id'] . ':mcp', 30, 600)) $text('That is a lot at once. Please wait a few minutes.', true);
     if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) { st_log('daily cap reached', ['spent' => st_spent_today()]); $text('The studio is very busy today. Please try again tomorrow.', true); }
     $style = isset(ST_STYLES[$args['style'] ?? '']) ? (string)$args['style'] : 'none';
