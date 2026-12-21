@@ -28,8 +28,12 @@ Drive copy of this plan: My Drive > "Emma & Bailey - Top 10 Episodes".
 | 9 | Five Little Ducks (classic; rank not confirmed) | Five Little Ducks: a counting, lost-and-found story |
 | 10 | Twinkle Twinkle Little Star (classic; rank not confirmed) | Wish on a Star: a bedtime episode |
 
-## Making now: the first two
-1. Under the Sea (topic 1)
-2. The Big Bus Ride (topic 2)
+## Structure (Joseph 2026-12-21: "use the same episode structure as these channels")
+Fast start (2-3 s), one original sing-along song carries the episode, same verse pattern with one thing changed each time,
+sounds and moves kids copy, a tiny story underneath, 2-3 minutes, big finale verse, wave goodbye. Later: 30-60 min compilations.
+
+## Making now: the first two (Joseph: "The bus first then under the sea")
+1. The Big Bus Ride: draft 1 in 01-big-bus-ride.md
+2. Under the Sea
 Status: outlines proposed to Joseph 2026-12-21, waiting for his answer. Release Fridays, start date to be set with Joseph
 (after the Magic Book is on Amazon).
