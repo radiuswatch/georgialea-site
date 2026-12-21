@@ -348,6 +348,12 @@ case 'vfix':
   $secs = max(1, min(60, (int)($c['secs'] ?? 5)));
   $prompt = 'Sharpened: ' . mb_substr((string)$c['prompt'], 0, 300);
   $voice = 'evie'; $voiceUrl = ''; $speed = 'normal';
+  if ($do === 'tall' || $do === 'tallcrop') {
+    $prompt = 'Made tall: ' . mb_substr((string)$c['prompt'], 0, 300);
+    if (($c['shape'] ?? '') === 'tall') st_json(['ok' => false, 'error' => 'This video is already tall.'], 422);
+    if ($do === 'tallcrop' && is_file($src = ST_PUB . '/' . basename((string)($c['file'] ?? ''))) && !st_ep_probe($src)['audio'])
+      st_json(['ok' => false, 'error' => 'The smart crop follows whoever is talking, so it needs a video with sound. Please pick AI fill.'], 422);
+  }
   if ($do === 'voicek' && $secs > 10) st_json(['ok' => false, 'error' => 'The budget lip-sync works on videos up to 10 seconds. Please pick Best quality.'], 422);
   if ($do === 'voice' || $do === 'voicek') {
     $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
@@ -360,12 +366,12 @@ case 'vfix':
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
   [$price, $cost] = st_vfix_price($do, $secs, st_at_cost($u));
   $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'vfix', 'model' => $do, 'kind' => 'video', 'prompt' => $prompt,
-    'style' => 'none', 'shape' => (string)($c['shape'] ?? 'wide'), 'photo' => '', 'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed,
+    'style' => 'none', 'shape' => in_array($do, ['tall', 'tallcrop'], true) ? 'tall' : (string)($c['shape'] ?? 'wide'), 'photo' => '', 'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed,
     // The AI service's own copy first: the web host's filter refuses some services' downloads (406).
     'src_url' => (string)($c['src'] ?? '') ?: ST_SITE . '/m/' . basename((string)($c['file'] ?? '')), 'from' => $c['id'],
     'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '',
     'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
-  $what = $do === 'sharpen' ? 'sharpen a video' : 'new voice for a video';
+  $what = $do === 'sharpen' ? 'sharpen a video' : (in_array($do, ['tall', 'tallcrop'], true) ? 'make a video tall' : 'new voice for a video');
   if (!st_credit($u['id'], -$price, $what, 'job:' . $j['id']))
     st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
   $j = st_submit($j);

@@ -461,7 +461,7 @@ function renderMine() {
     : j.status === 'running' ? `<div class="ph"><div class="busy">${j.progress ? esc(j.progress) + '…' : j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && j.status !== 'review' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
     : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
-  if (fid && $(fid)) { const el = $(fid).querySelector(fa.tagName === 'SELECT' ? 'select' : 'textarea'); el.focus(); if (fsel) el.setSelectionRange(fsel[0], fsel[1]); }
+  if (fid && $(fid)) { const el = $(fid).querySelector(fa.tagName === 'SELECT' ? 'select' : 'textarea'); if (el) { el.focus(); if (fsel) el.setSelectionRange(fsel[0], fsel[1]); } }
 }
 /* Storyboard rows: one per shot, typed into directly (no redraw while typing). */
 function renderShots() {
@@ -486,7 +486,8 @@ function acts(j) {
   if (j.kind !== 'video') return '';
   const scene = j.tool === 'avatar' || j.tool === 'vfix' ? '' : `<button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}`;
   const max = Math.max(1, j.secs || 5) * 16, vo = voiceOptions(nvOpen[j.id]?.voice);
-  return `<div class="acts">${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button></div>
+  return `<div class="acts">${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button>${j.shape !== 'tall' ? `<button type="button" data-tall="${j.id}">📱 Make it tall</button>` : ''}</div>
+<div class="nvp" id="tall-${j.id}" hidden><p class="bkn" style="margin:0">Turn it into a tall 9:16 video for Shorts, Reels and TikTok:</p><div class="acts"><button type="button" data-tallgo="${j.id}" data-how="tall">AI fills in the top and bottom · ${money(vfixPrice('tall', j.secs))}</button><button type="button" data-tallgo="${j.id}" data-how="tallcrop">Smart crop that follows the speaker · ${money(vfixPrice('tallcrop', j.secs))}</button></div></div>
 <div class="nvp" id="nv-${j.id}"${nvOpen[j.id] ? '' : ' hidden'}><textarea maxlength="${max}" rows="3" placeholder="What should they say? Their lips will follow your words. (up to ${max} characters)">${esc(nvOpen[j.id]?.text || '')}</textarea>
 <div class="nvr"><select aria-label="Voice">${vo}</select><select class="nvm" aria-label="Quality">${(j.secs || 5) <= 10 ? [['voice', 'Best quality'], ['voicek', 'Budget']] .map(([k, n]) => `<option value="${k}"${(nvOpen[j.id]?.model || 'voice') === k ? ' selected' : ''}>${n} · ${money(vfixPrice(k, j.secs))}</option>`).join('') : `<option value="voice">Best quality · ${money(vfixPrice('voice', j.secs))}</option>`}</select><button type="button" data-nvgo="${j.id}">Make it</button></div></div>`;
 }
@@ -532,6 +533,7 @@ async function vfix(id, how) {
   const j = S.jobs.find(x => x.id === id); if (!j) return;
   const body = {id, do: how};
   if (how === 'sharpen') { if (!confirm(`Make this video sharper (1080p)? It costs ${money(vfixPrice('sharpen', j.secs))}.`)) return; }
+  else if (how === 'tall' || how === 'tallcrop') { if (!confirm(`${how === 'tall' ? 'Make it tall, with AI filling in the top and bottom' : 'Make it tall with a smart crop that follows the speaker'}? It costs ${money(vfixPrice(how, j.secs))}.`)) return; }
   else {
     const p = $('nv-' + id); body.prompt = p.querySelector('textarea').value.trim(); body.voice = p.querySelector('select').value; body.do = p.querySelector('.nvm').value;
     if (body.prompt.length < 10) return toast('Please type what they should say (a full sentence).', 1);
@@ -539,8 +541,8 @@ async function vfix(id, how) {
   const r = await api('vfix', body);
   if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
   S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
-  if (how !== 'sharpen') delete nvOpen[id];
-  toast(how === 'sharpen' ? 'Making it sharper. It takes a few minutes.' : 'Making the new voice and moving the lips. It takes a few minutes.');
+  if (how === 'voice') delete nvOpen[id];
+  toast(how === 'sharpen' ? 'Making it sharper. It takes a few minutes.' : how === 'tall' || how === 'tallcrop' ? 'Making it tall. It takes a few minutes.' : 'Making the new voice and moving the lips. It takes a few minutes.');
 }
 async function joinScene(id) {
   if (!confirm('Join all the clips of this scene into one video? It costs 5 credits.')) return;
@@ -684,6 +686,8 @@ document.addEventListener('click', e => {
   else if (d.next) continueScene(d.next);
   else if (d.join) joinScene(d.join);
   else if (d.sharp) vfix(d.sharp, 'sharpen');
+  else if (d.tall) { const b = $('tall-' + d.tall); if (b) b.hidden = !b.hidden; }
+  else if (d.tallgo) vfix(d.tallgo, d.how);
   else if (d.nv) { const p = $('nv-' + d.nv); p.hidden = !p.hidden; if (p.hidden) delete nvOpen[d.nv]; else { nvOpen[d.nv] = nvOpen[d.nv] || {text: '', voice: p.querySelector('select').value}; p.querySelector('textarea').focus(); } }
   else if (d.nvgo) vfix(d.nvgo, 'voice');
   else if (d.arch) manage(d.arch, S.jobs.find(x => x.id === d.arch)?.archived ? 'unarchive' : 'archive');
