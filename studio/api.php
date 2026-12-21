@@ -160,6 +160,8 @@ case 'free':
   }
   if (!$free && !empty(ST_TOOLS[$tool]['noprompt'])) $prompt = ST_TOOLS[$tool]['noprompt'];
   if (mb_strlen($prompt) < 3) st_json(['ok' => false, 'error' => 'Please describe what you want.'], 422);
+  if (!empty($m['maxlens'][$secs]) && mb_strlen($prompt) > $m['maxlens'][$secs]) st_json(['ok' => false, 'error' => "For $secs seconds, please keep the words under {$m['maxlens'][$secs]} characters, or pick a longer length."], 422);
+  if (($m['in'] ?? '') === 'avatar' && mb_strlen($prompt) < 40) st_json(['ok' => false, 'error' => 'Please type at least one full sentence (40 characters or more) for them to say.'], 422);
   if (!empty($m['maxlen']) && mb_strlen($prompt) > $m['maxlen']) st_json(['ok' => false, 'error' => 'Please keep a voiceover under ' . number_format($m['maxlen']) . ' characters (about a minute). Make longer ones in parts.'], 422);
   $voice = isset(ST_VOICES[$in['voice'] ?? '']) ? (string)$in['voice'] : 'evie';
   $speed = isset(ST_SPEEDS[$in['speed'] ?? '']) ? (string)$in['speed'] : 'normal';
@@ -205,7 +207,7 @@ case 'free':
     if (!$paid) st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
   }
   $j = st_submit($j);
-  unset($j['photo']);   // the photo is not kept after it is sent
+  if (($m['in'] ?? '') !== 'avatar' || $j['status'] !== 'running') unset($j['photo']);   // the photo is not kept after it is sent (a talking avatar keeps it until its video step starts)
   if ($j['status'] === 'failed' && !$free) { st_credit($u['id'], $j['cost'], 'refund: ' . $tool . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
   st_save_job($j);
   if ($free) { st_session_start(); $_SESSION['free_job'] = $j['id']; }

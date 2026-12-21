@@ -315,6 +315,17 @@ function st_queue_url(string $model, string $id): string {
 function st_submit(array $j): array {
   if ($j['demo']) { $j['status'] = 'running'; $j['ready_at'] = time() + ($j['kind'] === 'video' ? 8 : 4); return $j; }
   $m = st_model($j['tool'], $j['model']);
+  if (($m['in'] ?? '') === 'avatar' && empty($j['audio'])) {
+    // Talking avatar step 1 of 2: the voice (step 2, the video, starts in st_advance).
+    $r = st_fal('POST', st_queue_url(ST_TTS_FAL, $j['id']), st_tts_input($j));
+    if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
+      $j['status'] = 'failed'; $j['error'] = 'Voice not taken (' . $r['code'] . '): ' . st_err_text($r['body']);
+      return $j;
+    }
+    $j['status'] = 'running'; $j['stage'] = 'voice';
+    $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
+    return $j;
+  }
   if ($j['kind'] === 'video' && !empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame']) && empty($m['noframe'])) {
     // Step 1 of 2: the opening picture with the characters in it (step 2, the video, starts in st_advance).
     $j['frame_model'] = $m['frame'] ?? '';
@@ -367,6 +378,13 @@ function st_advance(string $id): array {
         $r = st_fal('GET', $j['fal']['response']);
         $url = (string)($r['body']['images'][0]['url'] ?? $r['body']['image']['url'] ?? $r['body']['video']['url'] ?? $r['body']['audio']['url'] ?? '');
         if ($r['code'] >= 300 || $url === '') { $j['status'] = 'failed'; $j['error'] = 'No result (' . $r['code'] . '): ' . st_err_text($r['body']); }
+        elseif (($j['stage'] ?? '') === 'voice') {
+          // The voice is ready: keep it, then make the talking video with it.
+          $j['audio'] = $url; $j['stage'] = 'video'; $j['checked'] = 0;
+          $j = st_submit($j);
+          unset($j['photo']);   // sent: not kept any longer
+          if ($j['status'] !== 'failed') { st_save_job($j); return $j; }
+        }
         elseif (($j['stage'] ?? '') === 'frame') {
           // The opening picture is ready: keep it, then start the video from it.
           $j['frame'] = $url; $j['photo'] = $url; $j['stage'] = 'video'; $j['checked'] = 0;
@@ -382,6 +400,7 @@ function st_advance(string $id): array {
       st_credit($j['uid'], $j['cost'], 'refund: ' . $j['tool'] . ' failed', 'refund:' . $j['id']);
       $j['refunded'] = true;
     }
+    unset($j['photo']);   // a finished job never keeps an uploaded photo
     $j['finished'] = date('c');
     st_save_job($j);
     st_log('job ' . $j['status'], ['job' => $j['id'], 'tool' => $j['tool'], 'model' => $j['model'], 'error' => $j['error'] ?? '']);

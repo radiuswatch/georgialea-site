@@ -39,6 +39,14 @@ const ST_TOOLS = [
   'cutout' => ['kind' => 'image', 'photo' => 'required', 'noprompt' => 'Remove background', 'models' => [
     'bria' => ['name' => 'Clean Cut-out', 'fal' => 'fal-ai/bria/background/remove', 'price' => 5, 'cost' => 2, 'in' => 'img'],
   ]],
+  /* Talking avatar: a face photo says the typed words. Step 1 makes the voice (Seed Audio, same voices as voiceovers),
+     step 2 the video. OmniHuman v2 10.5¢/s, Kling Avatar v2 5.6¢/s; priced for the longest words each length allows, about 1.5x. */
+  'avatar' => ['kind' => 'video', 'photo' => 'required', 'models' => [
+    'omni'    => ['name' => 'OmniHuman (most lifelike)', 'fal' => 'bytedance/omnihuman/v2', 'in' => 'avatar', 'voices' => true, 'price' => 245, 'cost' => 163,
+                  'secs' => [15 => [245, 163], 30 => [490, 325], 60 => [975, 649]], 'maxlens' => [15 => 230, 30 => 450, 60 => 900], 'maxlen' => 900],
+    'klingav' => ['name' => 'Kling Avatar', 'fal' => 'fal-ai/kling-video/ai-avatar/v2/standard', 'in' => 'avatar', 'voices' => true, 'price' => 135, 'cost' => 90,
+                  'secs' => [15 => [135, 90], 30 => [270, 179], 60 => [535, 356]], 'maxlens' => [15 => 230, 30 => 450, 60 => 900], 'maxlen' => 900],
+  ]],
   /* Voice and music (kind 'audio'). Voiceover: Seed Audio, $0.1875 a minute, text up to 900 characters (about a minute).
      Music: ElevenLabs Music v2.5, 60¢ a minute. Sound effects: ElevenLabs, 0.2¢ a second (30 s at most). About 1.5x cost. */
   'voice' => ['kind' => 'audio', 'photo' => 'no', 'models' => [
@@ -72,7 +80,7 @@ const ST_TOOLS = [
   ]],
 ];
 /* Shown in the studio as "coming soon" until they are built. */
-const ST_SOON = ['avatar' => 'Talking avatar', 'book' => 'Book author', 'templates' => 'Templates'];
+const ST_SOON = ['book' => 'Book author', 'templates' => 'Templates'];
 
 /* Voiceover voices: id => [name, sample file]. A sample file means the voice is copied from that recording
    (Evie is the Emma & Bailey narrator); the others are the voice model's own preset voices.
@@ -158,6 +166,7 @@ function st_model_input(array &$m, array $j): array {
     'seedref' => ['prompt' => rtrim($prompt, '., ') . '. ' . ucfirst(ST_VIDEO_PACE) . '.', 'duration' => $secs, 'resolution' => '720p', 'aspect_ratio' => $ratio, 'generate_audio' => true]
       + ($refs ? ['image_urls' => $refs] : []),
     'tts' => st_tts_input($j),
+    'avatar' => ['image_url' => $photo, 'audio_url' => (string)($j['audio'] ?? '')] + ($m['id'] === 'klingav' ? ['prompt' => 'natural friendly expression, gentle head movement'] : []),
     'music' => ['prompt' => $j['prompt'], 'music_length_ms' => (int)$secs * 1000, 'output_format' => 'mp3_44100_128'],
     'sfx' => ['text' => $j['prompt'], 'output_format' => 'mp3_44100_128'],
     'merge' => ['video_urls' => array_values($j['urls'] ?? [])],
@@ -194,6 +203,7 @@ function st_tts_input(array $j): array {
   if (ST_VOICES[$v][1] === '') return $in + ['voice' => $v, 'prompt' => $j['prompt']];
   return $in + ['audio_urls' => [ST_SITE . '/' . ST_VOICES[$v][1]], 'prompt' => ST_TTS_COPY . $j['prompt']];
 }
+const ST_TTS_FAL = 'bytedance/seed-audio-1.0';
 const ST_TTS_COPY = '';   // plain words read as close to the sample as an instruction did (test 2026-12-20)
 /** People charged at cost (the owner's own account): they pay only what the AI service charges. */
 function st_at_cost(?array $u): bool { return !empty($u['at_cost']); }
@@ -226,7 +236,7 @@ function st_catalog(bool $atCost = false): array {
   foreach (ST_TOOLS as $t => $d) {
     if (!empty($d['hidden'])) continue;
     $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $atCost ? max(1, (int)$m['cost']) : $m['price']]
-      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']]), array_keys($d['models']), $d['models'])];
+      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
   }
   return ['tools' => $tools, 'voices' => array_map(fn($k, $v) => [$k, $v[0]], array_keys(ST_VOICES), ST_VOICES), 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }

@@ -267,6 +267,26 @@ function mcp_tools(): array {
         'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'],
         'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Optional: names of the person\'s saved characters (see my_characters) to keep them looking exactly the same. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
         'max_credits' => $agree]]],
+    ['name' => 'create_audio', 'title' => 'Make a voiceover, song or sound', 'description' => 'Make a voiceover (speech) from words, a song or music, or a sound effect. Prices: ' . $price('voice') . ' (voiceover up to 900 characters). Ask the person before spending credits. Then call check_creation (usually 10-60 seconds).',
+      'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
+        'kind' => ['type' => 'string', 'enum' => $models('voice'), 'description' => 'speech = voiceover of the exact words; music = song or music described in prompt; sfx = a sound effect. Default: speech.'],
+        'prompt' => ['type' => 'string', 'description' => 'speech: the exact words to say. music or sfx: what it should sound like.'],
+        'voice' => ['type' => 'string', 'enum' => array_keys(ST_VOICES), 'description' => 'speech only. ' . implode(', ', array_map(fn($k, $v) => "$k = {$v[0]}", array_keys(ST_VOICES), ST_VOICES))],
+        'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS), 'description' => 'speech only. Default normal.'],
+        'seconds' => ['type' => 'integer', 'enum' => [30, 60, 120], 'description' => 'music only: length. Default 30.'],
+        'max_credits' => $agree]]],
+    ['name' => 'talking_avatar', 'title' => 'Make a talking avatar', 'description' => 'A face photo says the given words in a chosen voice. Prices: ' . $price('avatar') . '. Words: up to 230 characters for 15 s, 450 for 30 s, 900 for 60 s; at least 40. Ask the person before spending credits. Then call check_creation every 30 seconds (2-6 minutes).',
+      'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
+        'prompt' => ['type' => 'string', 'description' => 'The exact words the person in the photo says.'],
+        'photo_url' => ['type' => 'string', 'description' => 'Public https link to a clear, front-facing face photo.'],
+        'model' => ['type' => 'string', 'enum' => $models('avatar'), 'description' => 'omni = most lifelike (default); klingav = cheaper.'],
+        'voice' => ['type' => 'string', 'enum' => array_keys(ST_VOICES), 'description' => 'Default evie.'], 'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS)],
+        'seconds' => ['type' => 'integer', 'enum' => [15, 30, 60], 'description' => 'Longest the video can be. Default 15.'],
+        'max_credits' => $agree]]],
+    ['name' => 'fix_photo', 'title' => 'Upscale a photo or remove its background', 'description' => 'upscale = bigger and sharper; cutout = remove the background (see-through PNG). Prices: upscale ' . ST_TOOLS['upscale']['models']['crisp']['price'] . ', cutout ' . ST_TOOLS['cutout']['models']['bria']['price'] . ' credits. Ask the person before spending credits.',
+      'inputSchema' => ['type' => 'object', 'required' => ['action', 'photo_url', 'max_credits'], 'properties' => [
+        'action' => ['type' => 'string', 'enum' => ['upscale', 'cutout']], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
+        'max_credits' => $agree]]],
     ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots). Pass their names in `characters` on create_image or create_video so they look the same every time.",
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
     ['name' => 'check_creation', 'title' => 'Check a creation', 'description' => 'Status of a creation: running, done (with the link to the picture or video) or failed (credits are given back automatically).',
@@ -306,13 +326,16 @@ case 'tools/call':
   case 'list_prices':
     $c = st_catalog();
     $d = ['tools' => [], 'styles' => array_keys(ST_STYLES), 'shapes' => array_keys(ST_SHAPES), 'packs' => $c['packs']];
-    foreach (['image', 'edit', 'video'] as $tl) foreach (ST_TOOLS[$tl]['models'] as $k => $m)
+    foreach (array_keys(array_filter(ST_TOOLS, fn($t) => empty($t['hidden']))) as $tl) foreach (ST_TOOLS[$tl]['models'] as $k => $m)
       $d['tools'][$tl][] = ['model' => $k, 'name' => $m['name'], 'credits' => isset($m['secs']) ? array_map(fn($p) => $p[0], $m['secs']) : $m['price']];
     $text(json_encode($d, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), false, $d);
-  case 'create_image': case 'edit_photo': case 'create_video':
+  case 'create_image': case 'edit_photo': case 'create_video': case 'create_audio': case 'talking_avatar': case 'fix_photo':
     if (!$cfg['open']) $text('The studio is closed for a short break. Please try again soon.', true);
-    $tool = ['create_image' => 'image', 'edit_photo' => 'edit', 'create_video' => 'video'][$name];
-    $mid = (string)($args['model'] ?? '');
+    $tool = ['create_image' => 'image', 'edit_photo' => 'edit', 'create_video' => 'video', 'create_audio' => 'voice', 'talking_avatar' => 'avatar'][$name]
+      ?? (($args['action'] ?? '') === 'cutout' ? 'cutout' : 'upscale');
+    $mid = (string)($args['model'] ?? $args['kind'] ?? '');
+    if ($tool === 'avatar' && !isset($args['seconds'])) $args['seconds'] = 15;
+    if (!empty(ST_TOOLS[$tool]['noprompt'])) $args['prompt'] = ST_TOOLS[$tool]['noprompt'];
     if (!isset(ST_TOOLS[$tool]['models'][$mid])) $mid = array_key_first(ST_TOOLS[$tool]['models']);
     // Saved characters: keep them the same in every creation (pictures use GPT Image 2 with their reference pictures).
     $chars = [];
@@ -334,6 +357,11 @@ case 'tools/call':
     [$price, $cost] = st_price($m, $secs);
     $prompt = trim(preg_replace('/\s+/', ' ', (string)($args['prompt'] ?? '')));
     if (mb_strlen($prompt) < 3 || mb_strlen($prompt) > 1500) $text('Please describe it in 3 to 1,500 characters.', true);
+    if (!empty($m['maxlens'][$secs]) && mb_strlen($prompt) > $m['maxlens'][$secs]) $text("For $secs seconds the words must be under {$m['maxlens'][$secs]} characters. Use a longer length or fewer words.", true);
+    if (!empty($m['maxlen']) && mb_strlen($prompt) > $m['maxlen']) $text("Please keep the words under {$m['maxlen']} characters.", true);
+    if (($m['in'] ?? '') === 'avatar' && mb_strlen($prompt) < 40) $text('Give at least one full sentence (40 characters or more) to say.', true);
+    $voice = isset(ST_VOICES[$args['voice'] ?? '']) ? (string)$args['voice'] : 'evie';
+    $speed = isset(ST_SPEEDS[$args['speed'] ?? '']) ? (string)$args['speed'] : 'normal';
     $photo = trim((string)($args['photo_url'] ?? ''));
     if ($photo !== '' && (!preg_match('#^https://#i', $photo) || strlen($photo) > 2000 || ST_TOOLS[$tool]['photo'] === 'no')) $text('photo_url must be a public https link to a picture.', true);
     if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') $text('Please give photo_url, the photo to change.', true);
@@ -350,11 +378,11 @@ case 'tools/call':
     $appName = $u['apps'][$client]['name'] ?? 'AI app';
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
       'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '', 'shots' => [], 'chars' => $chars,
-      'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
+      'voice' => $voice, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
     if (!st_credit($u['id'], -$price, $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : '') . ' via ' . $appName, 'job:' . $j['id']))
       $text("This needs $price credits. Top up at " . ST_SITE . '/#pricing', true);
     $j = st_submit($j);
-    $j['photo'] = '';
+    if (($m['in'] ?? '') !== 'avatar' || $j['status'] !== 'running') $j['photo'] = '';   // a talking avatar keeps it until its video step starts
     if ($j['status'] === 'failed') { st_credit($u['id'], $price, 'refund: ' . $tool . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
     st_save_job($j);
     st_locked('credits', function () use ($u, $j, $client, $price) {

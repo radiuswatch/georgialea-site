@@ -192,7 +192,7 @@ function crender() {
     + (t[0] === 'edit' ? `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>` : '')).join('')
     + '<button type="button" id="mcpTab" class="mcptab">Connect MCP</button>';
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
-  const au = cs.tool === 'voice';
+  const au = cs.tool === 'voice', av = cs.tool === 'avatar';
   $('cForm').hidden = soon; $('cSoon').hidden = !soon;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`)
@@ -201,30 +201,30 @@ function crender() {
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
   const m = cModelNow(tool), vid = cs.tool === 'video';
   if (!vid) { cs.start = null; cs.after = ''; $('cWarn').hidden = true; }
-  $('cLabel').textContent = cs.tool === 'edit' ? 'What should change?' : au && m.voices ? 'Type the words to say' : au && m.id === 'music' ? 'Describe the song or music' : au ? 'Describe the sound' : 'Describe what you want';
+  $('cLabel').textContent = av ? 'Type what they should say' : cs.tool === 'edit' ? 'What should change?' : au && m.voices ? 'Type the words to say' : au && m.id === 'music' ? 'Describe the song or music' : au ? 'Describe the sound' : 'Describe what you want';
   $('kindBox').hidden = !au;
   if (au) $('kindBox').innerHTML = tool.models.map(x => `<button type="button" class="chip" data-kd="${x.id}" aria-pressed="${x.id === m.id}">${esc(x.name)}</button>`).join('');
-  $('voiceBox').hidden = !(au && m.voices);
-  if (au && m.voices) {
+  $('voiceBox').hidden = !m.voices;
+  if (m.voices) {
     if (!$('cVoice').options.length) $('cVoice').innerHTML = (S.catalog.voices || []).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('');
     $('cVoice').value = cs.voice;
     $('cSpeeds').innerHTML = [['slow', 'A bit slower'], ['normal', 'Normal'], ['fast', 'A bit faster']].map(([id, n]) => `<button type="button" class="chip" data-spd="${id}" aria-pressed="${cs.speed === id}">${n}</button>`).join('');
   }
-  $('cIdea').placeholder = au && m.voices ? 'For example: Once upon a time, Emma and Bailey found a glowing book under the old oak tree.'
+  $('cIdea').placeholder = av ? 'For example: Hi everyone! Welcome to my shop. Today I want to show you our brand-new spring collection.' : au && m.voices ? 'For example: Once upon a time, Emma and Bailey found a glowing book under the old oak tree.'
     : au && m.id === 'music' ? 'For example: a happy, bouncy kids\' song about a puppy, ukulele and hand claps, instrumental'
     : au ? 'For example: a big wooden door creaking open slowly'
     : cs.tool === 'edit' ? 'For example: make it a snowy winter day'
     : vid && cs.after ? 'What happens next? For example: they sit down slowly at a table by the window'
     : vid && cs.start ? 'What should move? For example: she smiles and slowly turns toward the window'
     : vid ? 'For example: two women walk slowly into a cozy coffee shop on a rainy evening' : 'For example: a cozy coffee shop on a rainy evening, warm lights';
-  $('cTip').textContent = au && m.voices ? `Up to ${m.maxlen} characters (about a minute). Commas and periods add pauses.` : au ? 'Tip: say the mood, the instruments or the sound, and how long.' : vid ? 'Tip: one moment per clip, and say the pace (slowly, gently).' : 'Tip: say what, where, and the mood.';
+  $('cTip').textContent = av ? `Up to ${m.maxlens ? m.maxlens[cSecs(m)] : m.maxlen} characters for ${cSecs(m)} seconds. A clear, front-facing face photo works best.` : au && m.voices ? `Up to ${m.maxlen} characters (about a minute). Commas and periods add pauses.` : au ? 'Tip: say the mood, the instruments or the sound, and how long.' : vid ? 'Tip: one moment per clip, and say the pace (slowly, gently).' : 'Tip: say what, where, and the mood.';
   const kl = vid && isKling(m);
   if (!kl) cs.sb = false;
   $('sbMode').hidden = !kl;
   for (const b of document.querySelectorAll('[data-sb]')) b.setAttribute('aria-pressed', (b.dataset.sb === '1') === cs.sb);
   const np = !!tool.noprompt;
   $('cIdea').hidden = cs.sb || np; $('cLabel').hidden = cs.sb || np; $('sbShots').hidden = !cs.sb;
-  $('cHelp').hidden = np || au; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au; $('cStyles').hidden = np || au;
+  $('cHelp').hidden = np || au || av; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au || av; $('cStyles').hidden = np || au || av;
   if (cs.sb) renderShots();
   const ch = (cs.mode === 'simple' ? tool.models.some(x => x.chars) : !!m.chars) && (vid || cs.tool === 'image');
   $('charBox').hidden = !ch || !S.signedIn;
@@ -244,9 +244,9 @@ function crender() {
   }
   $('cStyles').innerHTML = [['none','No style'], ...styles].map(([id, n]) => `<button type="button" class="chip" data-cs="${id}" aria-pressed="${cs.style === id}">${n}</button>`).join('');
   $('cShapes').innerHTML = shapes.map(([id, n]) => `<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape === id}">${n}</button>`).join('');
-  $('shapeBox').hidden = cs.tool === 'edit' || np || au;
+  $('shapeBox').hidden = cs.tool === 'edit' || np || au || av;
   $('cPhoto').hidden = tool.photo === 'no' || (vid && !!cs.start);
-  $('cPhoto').textContent = $('cFile').files[0] ? 'Photo added ✓ (tap to change)' : tool.photo === 'required' ? (np ? 'Add your photo' : 'Add the photo to change') : 'Add a photo (optional)';
+  $('cPhoto').textContent = $('cFile').files[0] ? 'Photo added ✓ (tap to change)' : tool.photo === 'required' ? (av ? 'Add a face photo' : np ? 'Add your photo' : 'Add the photo to change') : 'Add a photo (optional)';
   $('mSimple').setAttribute('aria-pressed', cs.mode === 'simple'); $('mPro').setAttribute('aria-pressed', cs.mode === 'pro');
   $('proBox').hidden = cs.mode !== 'pro' || au; $('simpleBox').hidden = cs.mode === 'pro' || au;
   $('cModel').innerHTML = tool.models.map(x => `<option value="${x.id}" ${x.id === cs.model ? 'selected' : ''}>${esc(x.name)} · ${x.secs ? 'from ' : ''}${money(x.secs ? Math.min(...Object.values(x.secs)) : x.price)}</option>`).join('');
@@ -292,7 +292,7 @@ function renderShots() {
 /* Buttons under each finished creation. */
 function acts(j) {
   if (j.kind === 'image') return `<div class="acts"><button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save as character</button></div>`;
-  if (j.kind !== 'video') return '';
+  if (j.kind !== 'video' || j.tool === 'avatar') return '';
   return `<div class="acts"><button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}</div>`;
 }
 /* The last moment of a finished video, as a picture (made on this device, free). */
