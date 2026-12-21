@@ -140,6 +140,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .sbtot{margin-top:10px;font-weight:700}
 .keep{display:flex;gap:14px;padding:2px 12px 10px}.keep button{border:0;background:none;padding:4px 0;font:inherit;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer}.keep button[data-del]{color:#EF4444}
 .acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px}.acts button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--acc);background:var(--tint);color:var(--acc2);font-weight:800;font-size:14px}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}.tpl{display:flex;flex-direction:column;gap:8px;margin:0}.tpl .ti{font-size:34px;line-height:1}.tpl b{font-size:18px}.tpl p{margin:0}.tpl .td{color:var(--mut);font-size:15px}.tpl label{display:grid;gap:4px;font-size:14px;font-weight:700}.tpl input,.tpl select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;padding:0 10px}.tpl .btn{margin-top:auto}
 .nvp{display:grid;gap:6px;padding:4px 0 8px}.nvp textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}.nvr{display:flex;gap:6px;flex-wrap:wrap}.nvr select{flex:1;min-width:150px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px}.nvr button{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:800;font-size:14px}
 #mine figcaption a{font-weight:800}
 .mode{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
@@ -282,6 +283,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <main class="cmain">
 <h1 id="cTitle" style="font-size:30px;margin:0"></h1><p id="cSub" style="color:var(--mut);margin:6px 0 0"></p>
 <div class="card" id="cSoon" hidden style="margin-top:20px"><p style="margin:0"><b>Coming soon.</b> This tool is being built. Images, videos and photo edits are ready now.</p></div>
+<div id="tplBox" hidden style="margin-top:20px"></div>
 <div class="card" style="margin-top:20px" id="cForm">
 <div id="sbMode" class="row" hidden style="margin:0 0 14px"><button type="button" class="chip" data-sb="0">One shot</button><button type="button" class="chip" data-sb="1">Storyboard · 2–3 shots in one clip</button></div>
 <div id="kindBox" class="row" hidden style="margin:0 0 14px"></div>
@@ -315,7 +317,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 </div>
 
-<script src="app.js?v=31" defer></script>
+<script src="app.js?v=32" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>

@@ -13,7 +13,7 @@ const api = async (a, body, isForm) => {
 };
 
 /* ---------- static parts of the page ---------- */
-const tools = [['Book author','Novels, kids\' picture books and coloring books. Answer a few questions and get the plan, every chapter, the cover and the pictures, in a print-ready file for Amazon KDP.','Coming soon'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Coming soon']];
+const tools = [['Book author','Novels, kids\' picture books and coloring books. Answer a few questions and get the plan, every chapter, the cover and the pictures, in a print-ready file for Amazon KDP.','Coming soon'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
 const fig = (src, alt, cap, vid) => `<figure><div class="ph" style="--pic:url(${src})">${vid ? `<video src="${vid}" poster="${src}" controls playsinline preload="none"></video>` : `<img src="${src}" alt="${alt}">`}</div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 $('toolgrid').innerHTML = tools.map(([h, p, c]) => h === 'Book author'
   ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">Coming soon</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>$9.50</b></li><li>Novel <b>$29.50</b></li></ul></div></div>`
@@ -163,12 +163,55 @@ async function tryCreate() {
 }
 
 /* ---------- Create screen ---------- */
-const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Write a book','Novels, picture books and coloring books, with the cover and a print-ready file.'],['templates','Templates','Start from a template','Pick one, add a photo, done.']];
+const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Write a book','Novels, picture books and coloring books, with the cover and a print-ready file.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
 const shapes = [['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
 /* The Emma & Bailey personalized movie has its own site and order flow; this tab sends people there. */
 const MOVIE = 'https://doglovers.space/movie/';
 let cs = {mode: 'simple', tool: 'image', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false,
   sb: false, shots: [{p: '', s: 5}, {p: '', s: 5}, {p: '', s: 5}], chars: new Set(), voice: 'evie', speed: 'normal'};
+/* ---------- Templates: one-tap recipes that set up an existing tool (no extra cost) ---------- */
+const HOL = {Christmas: 'Merry Christmas', Thanksgiving: 'Happy Thanksgiving', Easter: 'Happy Easter', 'New Year': 'Happy New Year', Hanukkah: 'Happy Hanukkah', "Valentine's Day": "Happy Valentine's Day", "Mother's Day": "Happy Mother's Day", "Father's Day": "Happy Father's Day"};
+const TPL = [
+  {id: 'card', icon: '💌', name: 'Holiday card', desc: 'A greeting card with your names on it.', tool: 'image', mode: 'pro', model: 'gptimg', style: 'illus', shape: 'tall',
+   fields: [['hol', 'Holiday', Object.keys(HOL)], ['from', 'From', 'For example: the Johnson family']],
+   make: v => `A warm, joyful ${v.hol} greeting card with a festive scene and the words "${HOL[v.hol]}${v.from ? ' from ' + v.from : ''}" in elegant lettering`},
+  {id: 'bday', icon: '🎂', name: 'Birthday video', desc: 'Cake, candles, balloons and confetti. Add their photo to put them in it.', tool: 'video', style: 'cinematic', shape: 'tall', secs: 5,
+   fields: [['name', 'Name', 'For example: Grandma Rose'], ['age', 'Age (optional)', 'For example: 80']],
+   make: v => `A joyful birthday celebration for ${v.name || 'someone special'}: a big cake with glowing candles${v.age ? ' and a gold number ' + v.age + ' balloon' : ''}, colorful balloons and confetti falling, warm party lights, gentle camera push-in`},
+  {id: 'wish', icon: '🎤', name: 'Talking birthday wish', desc: 'Their photo says happy birthday out loud.', tool: 'avatar', photo: 'a face photo', voice: 'evie',
+   fields: [['name', 'Who is it for?', 'For example: Maya']],
+   make: v => `Happy birthday, ${v.name || 'my friend'}! I hope your day is full of fun, laughter and cake. Have the best year ever!`},
+  {id: 'product', icon: '🛍️', name: 'Product photo', desc: 'Your product on a clean, pro background.', tool: 'edit', style: 'product', shape: 'square', photo: 'a product photo',
+   fields: [['where', 'Background', ['a white marble counter', 'a plain white studio background', 'a sunny beach', 'a cozy kitchen counter', 'a wooden table with plants']]],
+   make: v => `Place this product on ${v.where}, professional studio lighting, soft natural shadow, clean and sharp. Keep the product exactly the same`},
+  {id: 'ad', icon: '📣', name: 'Product ad video', desc: 'A slow, premium camera move around your product.', tool: 'video', style: 'product', shape: 'tall', secs: 5, photo: 'a product photo', fields: [],
+   make: () => 'Slow cinematic camera orbit around the product, soft studio light, gentle sparkle highlights, premium commercial look'},
+  {id: 'home', icon: '🏡', name: 'Home tour', desc: 'A smooth walk-through video from a room photo.', tool: 'video', style: 'photo', shape: 'wide', secs: 5, photo: 'a photo of the room', fields: [],
+   make: () => 'Smooth, slow camera glide forward through this room, natural daylight, real estate video, steady and calm'},
+  {id: 'old', icon: '🖼️', name: 'Bring an old photo to life', desc: 'Gentle smiles, blinks and movement.', tool: 'video', style: 'photo', shape: 'square', secs: 5, photo: 'the old photo', fields: [],
+   make: () => 'The people in this photo gently come to life: soft natural smiles, small head movements, blinking, a light breeze. Keep their faces exactly the same'},
+  {id: 'pet', icon: '🐶', name: 'Pet as a cartoon', desc: 'Your pet as a cute 3D movie character.', tool: 'edit', style: 'd3', shape: 'square', photo: 'a photo of your pet', fields: [],
+   make: () => 'Turn this pet into a cute 3D animated movie character with the same fur colors and markings, big expressive eyes, soft studio background'},
+  {id: 'kids', icon: '🎬', name: "Kids' movie scene", desc: 'Your saved characters in a talking 3D scene.', tool: 'video', mode: 'pro', model: 'seed25f', style: 'd3', shape: 'wide', secs: 10, chars: true,
+   fields: [['what', 'What happens?', 'For example: Emma and Bailey find a glowing book in the attic. Emma says "Look, Bailey!"']],
+   make: v => `${v.what || 'Two friends go on a happy adventure in a sunny park'}. 3D animated family-film style, bright and cheerful`},
+];
+function renderTpl() {
+  const box = $('tplBox'); if (box.dataset.built) return; box.dataset.built = 1;
+  box.innerHTML = '<div class="tpls">' + TPL.map(t => `<div class="card tpl"><div class="ti">${t.icon}</div><b>${t.name}</b><p class="td">${t.desc}</p>`
+    + t.fields.map(([k, l, o]) => `<label>${l}${Array.isArray(o) ? `<select data-tf="${k}">${o.map(x => `<option>${esc(x)}</option>`).join('')}</select>` : `<input data-tf="${k}" placeholder="${esc(o)}" maxlength="200">`}</label>`).join('')
+    + `<button type="button" class="btn pri" data-tpl="${t.id}">Use this</button></div>`).join('') + '</div>';
+}
+function useTpl(id, card) {
+  const t = TPL.find(x => x.id === id); if (!t) return;
+  const v = {}; card.querySelectorAll('[data-tf]').forEach(e => v[e.dataset.tf] = e.value.trim());
+  cs.tool = t.tool; cs.mode = t.mode || 'simple'; cs.model = t.model || ''; if (t.style) cs.style = t.style; if (t.shape) cs.shape = t.shape; if (t.secs) cs.secs = t.secs;
+  if (t.voice) cs.voice = t.voice; cs.sb = false; if (!t.chars) cs.chars.clear(); cs.needPhoto = t.photo || '';
+  if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; } cs.after = '';
+  $('cIdea').value = t.make(v); crender();
+  $('cForm').scrollIntoView({behavior: 'smooth', block: 'start'});
+  toast(t.photo ? `Now add ${t.photo}, check the price, and tap Create.` : t.chars ? 'Tap your characters, check the words and price, then tap Create.' : 'All set. Check the words and price, then tap Create.');
+}
 /* The model this creation will use, its lengths, and its price for the chosen length. */
 // Simple mode: the first model, or with characters picked, the first model that can use them.
 const cModelNow = tool => tool.models.length > 1 && cs.tool === 'voice' ? (tool.models.find(x => x.id === cs.model) || tool.models[0]) : cs.mode === 'pro' ? (tool.models.find(x => x.id === cs.model) || tool.models[0])
@@ -187,17 +230,18 @@ const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|
 function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
-  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], soon = !tool;
-  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
+  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', soon = !tool && !tpl;
+  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
     + (t[0] === 'edit' ? `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>` : '')).join('')
     + '<button type="button" id="mcpTab" class="mcptab">Connect MCP</button>';
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
-  $('cForm').hidden = soon; $('cSoon').hidden = !soon;
+  $('cForm').hidden = soon || tpl; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`)
     + ` <button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` (${S.apps.length} connected)` : ''}</button>`;
-  if (soon) return renderMine();
+  if (tpl) renderTpl();
+  if (soon || tpl) return renderMine();
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
   const m = cModelNow(tool), vid = cs.tool === 'video';
   if (!vid) { cs.start = null; cs.after = ''; $('cWarn').hidden = true; }
@@ -428,6 +472,7 @@ async function cCreate() {
   if (!S.signedIn) return openSignIn(() => cCreate());
   const tool = S.catalog.tools[cs.tool], file = cs.tool === 'video' && cs.start ? cs.start.blob : $('cFile').files[0];
   if (tool.photo === 'required' && !file) return toast('Please add the photo you want to change.', 1);
+  if (cs.needPhoto && !file) return toast(`This template needs ${cs.needPhoto}. Tap Add a photo first.`, 1);
   const m = cModelNow(tool), secs = cSecs(m);
   if (m.chars && autoChars()) { crender(); toast('Your characters named in the idea are added. Check the price, then tap Create.'); return; }
   const sb = cs.tool === 'video' && isKling(m) && cs.sb, shots = sb ? cs.shots.filter(x => x.p.trim()) : [];
@@ -480,7 +525,8 @@ document.addEventListener('click', e => {
   if (d.pack) topUp(d.pack);
   else if (d.k) { st.kind = d.k; renderTry(); }
   else if (d.s) { st.style = d.s; renderTry(); }
-  else if (d.t) { cs.tool = d.t; crender(); }
+  else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); }
+  else if (d.tpl) useTpl(d.tpl, t.closest('.tpl'));
   else if (d.cs) { cs.style = d.cs; crender(); }
   else if (d.sh) { cs.shape = d.sh; crender(); }
   else if (d.kd) { cs.model = d.kd; crender(); }

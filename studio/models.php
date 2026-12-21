@@ -89,7 +89,7 @@ const ST_TOOLS = [
   ]],
 ];
 /* Shown in the studio as "coming soon" until they are built. */
-const ST_SOON = ['book' => 'Book author', 'templates' => 'Templates'];
+const ST_SOON = ['book' => 'Book author'];
 
 /* Voiceover voices: id => [name, sample file]. A sample file means the voice is copied from that recording
    (Evie is the Emma & Bailey narrator); the others are the voice model's own preset voices.
