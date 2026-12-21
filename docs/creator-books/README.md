@@ -67,3 +67,4 @@ sideways scroll). Backups: site-backups/creator-store.php-2026-12-17-before-dog-
 - portal/creator-download.php: when the media has an epub, a second button "Download for Kindle (EPUB)" (&f=epub), not stamped;
   it uses the same one-time link, so the buyer gets both on the same device within the 15-minute retry window.
 - Backups: site-backups/*-2026-12-21-before-novels (php) and *-2026-12-21-before-novel (json).
+- Download names: The-Lighthouse-Key.pdf and The-Lighthouse-Key.epub in every store (media "name").
