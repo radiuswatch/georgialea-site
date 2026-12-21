@@ -114,3 +114,17 @@ Last shot is held on its final frame to the end of the song.
   Seedance 2.5 $13.10 (2), songs $2.40 (3), pictures and edits $0.70 (12).
 - Before switching to the Magic Book method (Seedance boarding tries, song takes): $40.03. After: $30.62.
 - Not counted: the Higgsfield analysis of the reference video.
+
+## Fix round (2026-12-21): v3
+Joseph's notes (his player counts down, so 3:24-3:22 = 1:24-1:26 played and 3:09 = 1:39 played):
+- Wipers shot with the driver behind Emma: replaced by Emma and a small Bailey on the back seat (1E7sRtzKpYvMe3zp).
+- Bailey too big with 4 ears: replaced by a small Bailey alone (RQ5J9Dqcwj1n8C9f) and Emma with small Bailey (qRbvhBZ47lEFo3wM, used from 1.4 s to skip drawn "WOOF" bubbles).
+- Bailey now barks on every "woof" in the puppy verse (12 barks, Epidemic Sound "Dog, Bark, Small 01").
+- The old YouTube upload (if7ZuragZSs) was set to private. v3 is waiting for Joseph's yes before it is posted again.
+- File: studio/m/big-bus-ride-v3.mp4 (4:48, -14.2 LUFS).
+- Build notes: the server kills ffmpeg when overlay inputs are shifted with setpts (it buffers everything). Shift with -itsoffset instead. Mixing 12 adelay'd copies of one bark came out silent on the server's ffmpeg, so make one bark track locally and add it with a single adelay.
+- Fix cost: 3 shots 138 credits + a rejected sound effect 6 = $1.44. Episode total now $72.09.
+
+## New song test (2026-12-21)
+Joseph asked for a version closer to the real tune. CoComelon's recording can't be used (Content ID claims and strikes), but the traditional tune and words are public domain.
+First half made in the studio: gPPD0ZCwiaC4Hpyl (120 s, $1.20). It has a 28 s intro, then wheels, doors, wipers, puppy and horn verses. Waiting for Joseph to listen.
