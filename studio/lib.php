@@ -153,7 +153,40 @@ function st_session_start(): void {
   ini_set('session.gc_maxlifetime', (string)(60 * 86400));
   @session_start();
 }
-function st_uid(): string { st_session_start(); return (string)($_SESSION['uid'] ?? ''); }
+function st_uid(): string {
+  st_session_start();
+  if (empty($_SESSION['uid'])) st_remember_restore();
+  return (string)($_SESSION['uid'] ?? '');
+}
+/* Remember this device: a sign-in also gets a one-year device key (cookie spark_rem; only its hash is kept, in remember/).
+   When the normal sign-in is gone (its file cleaned up, or the session ended), the key signs the person back in
+   and its year starts again. Signing out deletes it. */
+const ST_REMEMBER_DAYS = 365;
+function st_remember_file(string $tok): string { return st_dir('remember') . '/' . hash('sha256', $tok) . '.json'; }
+function st_remember_cookie(string $tok, int $exp): void {
+  setcookie('spark_rem', $tok, ['expires' => $exp, 'path' => ST_OWN_DOMAIN ? '/' : '/studio',
+    'secure' => !empty($_SERVER['HTTPS']) || getenv('STUDIO_HOME') === false, 'httponly' => true, 'samesite' => 'Lax']);
+}
+function st_remember_set(string $uid): void {
+  $tok = bin2hex(random_bytes(32)); $exp = time() + ST_REMEMBER_DAYS * 86400;
+  st_write(st_remember_file($tok), ['uid' => $uid, 'exp' => $exp, 'since' => date('c')]);
+  st_remember_cookie($tok, $exp);
+}
+function st_remember_restore(): void {
+  $tok = (string)($_COOKIE['spark_rem'] ?? '');
+  if (!preg_match('/^[a-f0-9]{64}$/', $tok)) return;
+  $f = st_remember_file($tok); $r = st_read($f, []);
+  if (empty($r['uid']) || (int)($r['exp'] ?? 0) < time() || !st_user((string)$r['uid'])) { @unlink($f); return; }
+  session_regenerate_id(true);
+  $_SESSION['uid'] = (string)$r['uid'];
+  $exp = time() + ST_REMEMBER_DAYS * 86400; $r['exp'] = $exp;
+  st_write($f, $r); st_remember_cookie($tok, $exp);
+}
+function st_remember_clear(): void {
+  $tok = (string)($_COOKIE['spark_rem'] ?? '');
+  if (preg_match('/^[a-f0-9]{64}$/', $tok)) @unlink(st_remember_file($tok));
+  st_remember_cookie('', time() - 3600);
+}
 function st_is_admin(): bool { st_session_start(); return !empty($_SESSION['admin']); }
 
 /* ---------- accounts ---------- */

@@ -72,6 +72,7 @@ case 'verify':
   st_session_start();
   session_regenerate_id(true);
   $_SESSION['uid'] = $u['id'];
+  st_remember_set($u['id']);
   st_json(['ok' => true, 'credits' => $u['credits'], 'gift' => $u['gift_skipped'] ? 0 : (int)$cfg['signup_credits']]);
 
 case 'app_off':   // disconnect an AI app (Claude, ChatGPT...) from this account: its tokens stop working at once
@@ -84,6 +85,7 @@ case 'app_off':   // disconnect an AI app (Claude, ChatGPT...) from this account
 
 case 'logout':
   st_session_start();
+  st_remember_clear();
   $_SESSION = [];
   session_destroy();
   st_json(['ok' => true]);
