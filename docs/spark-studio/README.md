@@ -143,7 +143,8 @@ rule of three lists, forced metaphors, pacing doesn't flow, too much telling, cl
   which is kept). 16 chapters, 37,700 words, 130 pages; took about 15 minutes. Whole book: 2 long dashes, "felt" 9 times.
   Replaced in all six stores (PDF, EPUB, 5 preview pages, bullet "130-page PDF"); old files in site-backups/*-2026-12-21-before-rewrite.
   KDP Drive folder updated (interior.pdf, book.epub, paperback-cover.pdf with the wider spine, listing.txt: print cost $2.56;
-  paperback price $16.99 (Joseph), about $7.63 royalty; eBook $4.99); old copies in Drive trash. Kindle link: appplanetusa.com/studio/m/6jlUhxOMdUadBAOI.epub
+  paperback price $16.99 (Joseph), about $7.63 royalty; eBook $4.99)
+  Store price also $16.99 in all six stores (was $19.99; backup site-backups/creator-store.json-2026-12-21-before-1699).; old copies in Drive trash. Kindle link: appplanetusa.com/studio/m/6jlUhxOMdUadBAOI.epub
   (the old link still serves the first version). Note: a job only moves when someone polls it (site, connector or a ck script).
 
 Book author's fourth kind: **Novel, 16 chapters, about 40,000 words, $29.50** (cost about $1.50; Joseph's account pays cost, 150 credits).
