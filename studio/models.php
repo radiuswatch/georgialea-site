@@ -75,6 +75,13 @@ const ST_TOOLS = [
                     'price' => 50, 'cost' => 18, 'in' => 'seedance', 'secs' => [5 => [50, 18], 10 => [100, 36]]],
   ]],
   /* Joins the clips of a longer scene into one video (not picked on the Create screen; see api.php 'join'). */
+  /* Fixes for a finished video (buttons on the video, priced by its length; see ST_VFIX).
+     Sharpen: ByteDance upscaler to 1080p, $0.0072 a second. New voice: the words in a chosen voice, then
+     Sync lipsync-2 moves the mouths to them, $3 a minute. */
+  'vfix' => ['kind' => 'video', 'photo' => 'no', 'hidden' => true, 'models' => [
+    'sharpen' => ['name' => 'Sharpened video', 'fal' => 'fal-ai/bytedance-upscaler/upscale/video', 'price' => 5, 'cost' => 1, 'in' => 'vup'],
+    'voice'   => ['name' => 'New voice', 'fal' => 'fal-ai/sync-lipsync/v2', 'price' => 10, 'cost' => 6, 'in' => 'lipsync', 'voices' => true],
+  ]],
   'join' => ['kind' => 'video', 'photo' => 'no', 'hidden' => true, 'models' => [
     'merge'     => ['name' => 'Scene joiner', 'fal' => 'fal-ai/ffmpeg-api/merge-videos', 'price' => 5, 'cost' => 1, 'in' => 'merge'],
   ]],
@@ -171,6 +178,8 @@ function st_model_input(array &$m, array $j): array {
     'music' => ['prompt' => $j['prompt'], 'music_length_ms' => (int)$secs * 1000, 'output_format' => 'mp3_44100_128'],
     'sfx' => ['text' => $j['prompt'], 'output_format' => 'mp3_44100_128'],
     'merge' => ['video_urls' => array_values($j['urls'] ?? [])],
+    'vup' => ['video_url' => (string)($j['src_url'] ?? ''), 'target_resolution' => '1080p', 'enhancement_preset' => 'aigc'],
+    'lipsync' => ['video_url' => (string)($j['src_url'] ?? ''), 'audio_url' => (string)($j['audio'] ?? ''), 'sync_mode' => 'cut_off', 'model' => 'lipsync-2'],
   };
 }
 /** Points the AI at each character: their name in the words becomes @Element1, @Element2... (Kling's way of naming them). */
@@ -205,6 +214,13 @@ function st_tts_input(array $j): array {
   return $in + ['audio_urls' => [ST_SITE . '/' . ST_VOICES[$v][1]], 'prompt' => ST_TTS_COPY . $j['prompt']];
 }
 const ST_TTS_FAL = 'bytedance/seed-audio-1.0';
+/** Video fixes, priced by length: [credits a second, plus, at least] for the price and for our cost. */
+const ST_VFIX = ['sharpen' => ['price' => [1.1, 0, 5], 'cost' => [0.72, 0, 1]], 'voice' => ['price' => [7.5, 2, 10], 'cost' => [5, 1, 6]]];
+function st_vfix_price(string $do, int $secs, bool $atCost): array {
+  $f = fn($r) => (int)max($r[2], ceil($secs * $r[0]) + $r[1]);
+  $cost = $f(ST_VFIX[$do]['cost']);
+  return [$atCost ? $cost : $f(ST_VFIX[$do]['price']), $cost];
+}
 const ST_TTS_COPY = '';   // plain words read as close to the sample as an instruction did (test 2026-12-20)
 /** People charged at cost (the owner's own account): they pay only what the AI service charges. */
 function st_at_cost(?array $u): bool { return !empty($u['at_cost']); }
@@ -239,5 +255,5 @@ function st_catalog(bool $atCost = false): array {
     $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $atCost ? max(1, (int)$m['cost']) : $m['price']]
       + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
   }
-  return ['tools' => $tools, 'voices' => array_map(fn($k, $v) => [$k, $v[0]], array_keys(ST_VOICES), ST_VOICES), 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
+  return ['tools' => $tools, 'vfix' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_VFIX), 'voices' => array_map(fn($k, $v) => [$k, $v[0]], array_keys(ST_VOICES), ST_VOICES), 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }

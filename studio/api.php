@@ -305,6 +305,45 @@ case 'join':
   if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'The joiner did not take it. Your credits are back. Please try again.'], 502);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
 
+case 'vfix':
+  // A fix for one finished video: 'sharpen' (upscale to 1080p) or 'voice' (new words, mouths synced to them).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $do = (string)($in['do'] ?? '');
+  if (!isset(ST_VFIX[$do])) st_json(['ok' => false, 'error' => 'Unknown fix.'], 422);
+  $c = st_job((string)($in['id'] ?? ''));
+  if (!$c || !empty($c['deleted']) || $c['uid'] !== $u['id'] || $c['kind'] !== 'video' || $c['status'] !== 'done') st_json(['ok' => false, 'error' => 'Not found.'], 404);
+  $secs = max(1, min(60, (int)($c['secs'] ?? 5)));
+  $prompt = 'Sharpened: ' . mb_substr((string)$c['prompt'], 0, 300);
+  $voice = 'evie'; $speed = 'normal';
+  if ($do === 'voice') {
+    $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
+    $max = $secs * 16;
+    if (mb_strlen($prompt) < 10) st_json(['ok' => false, 'error' => 'Please type what they should say (a full sentence).'], 422);
+    if (mb_strlen($prompt) > $max) st_json(['ok' => false, 'error' => "This video is $secs seconds, so please keep the words under $max characters."], 422);
+    $voice = isset(ST_VOICES[$in['voice'] ?? '']) ? (string)$in['voice'] : 'evie';
+    $speed = isset(ST_SPEEDS[$in['speed'] ?? '']) ? (string)$in['speed'] : 'normal';
+  }
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  [$price, $cost] = st_vfix_price($do, $secs, st_at_cost($u));
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'vfix', 'model' => $do, 'kind' => 'video', 'prompt' => $prompt,
+    'style' => 'none', 'shape' => (string)($c['shape'] ?? 'wide'), 'photo' => '', 'voice' => $voice, 'speed' => $speed,
+    // The AI service's own copy first: the web host's filter refuses some services' downloads (406).
+    'src_url' => (string)($c['src'] ?? '') ?: ST_SITE . '/m/' . basename((string)($c['file'] ?? '')), 'from' => $c['id'],
+    'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '',
+    'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  $what = $do === 'voice' ? 'new voice for a video' : 'sharpen a video';
+  if (!st_credit($u['id'], -$price, $what, 'job:' . $j['id']))
+    st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
+  $j = st_submit($j);
+  if ($j['status'] === 'failed') { st_credit($u['id'], $price, 'refund: ' . $what . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => 'vfix', 'do' => $do, 'status' => $j['status']]);
+  if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'That did not start. Your credits are back. Please try again.'], 502);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
 case 'job':
   $id = (string)($_GET['id'] ?? '');
   $j = st_job($id);

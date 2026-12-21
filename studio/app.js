@@ -13,7 +13,7 @@ const api = async (a, body, isForm) => {
 };
 
 /* ---------- static parts of the page ---------- */
-const tools = [['Book author','Novels, kids\' picture books and coloring books. Answer a few questions and get the plan, every chapter, the cover and the pictures, in a print-ready file for Amazon KDP.','Coming soon'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices in many languages, plus background music for your videos.','Coming soon'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync.','Coming soon'],['Upscale and clean up','Make pictures sharp up to 4K and remove backgrounds in one click.','Coming soon'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Coming soon']];
+const tools = [['Book author','Novels, kids\' picture books and coloring books. Answer a few questions and get the plan, every chapter, the cover and the pictures, in a print-ready file for Amazon KDP.','Coming soon'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Coming soon']];
 const fig = (src, alt, cap, vid) => `<figure><div class="ph" style="--pic:url(${src})">${vid ? `<video src="${vid}" poster="${src}" controls playsinline preload="none"></video>` : `<img src="${src}" alt="${alt}">`}</div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 $('toolgrid').innerHTML = tools.map(([h, p, c]) => h === 'Book author'
   ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">Coming soon</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>$9.50</b></li><li>Novel <b>$29.50</b></li></ul></div></div>`
@@ -24,7 +24,7 @@ const why = [['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing wh
 $('whygrid').innerHTML = why.map(([h, p]) => `<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
 const cmp = [['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
 $('cmp').innerHTML = cmp.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
-const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Talking avatar','soon'],['Voiceover','soon'],['Books, cover to novel','soon']];
+const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Talking avatar','from $1.35'],['Voiceover','from 25¢'],['Books, cover to novel','soon']];
 $('costs').innerHTML = costs.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
 const packs = [['p10','$10','1,000 credits','','',100,''],['p25','$25','2,500 + 125 bonus credits','Most popular','pop',105,'5% bonus'],['p50','$50','5,000 + 500 bonus credits','','',110,'10% bonus'],['p100','$100','10,000 + 1,500 bonus credits','Best value','',115,'15% bonus']];
 $('packs').innerHTML = packs.map(([id, p, c, t, k, r, b]) => `<div class="card pack ${k}"><span class="tag"${t ? '' : ' style="visibility:hidden" aria-hidden="true"'}>${t || 'Top-up'}</span><div class="big">${p}</div><p class="rate"><b>${r}</b> credits per $1</p><p class="bonus${b ? '' : ' none'}">${b || 'Standard rate'}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn pri" data-pack="${id}" style="width:100%">Top up ${p}</button><p class="packmsg" id="pm-${id}" role="status"></p></div>`).join('');
@@ -88,7 +88,7 @@ function openApps() {
     }); }
   const apps = S.apps || [];
   d.innerHTML = `<h2>Use Spark Studios in Claude or ChatGPT</h2>
-<video class="howvid" src="img/connect-mcp-v4.mp4" poster="img/connect-mcp-poster.jpg" controls playsinline preload="none"></video>
+<video class="howvid" src="img/connect-mcp-${/sparkstudiosai/.test(S.mcp || '') ? 'v5' : 'v4'}.mp4" poster="img/connect-mcp-poster.jpg" controls playsinline preload="none"></video>
 <p>Make pictures and videos just by asking your AI assistant. It uses your Spark Studios credits and always tells you the price first.</p>
 <p><b>Your connector address</b></p><div class="cpy"><code>${esc(S.mcp || '')}</code><button type="button" class="btn" data-copy>Copy</button></div>
 <ol><li><b>Claude:</b> Settings → Connectors → Add custom connector. Name it Spark Studios and paste the address.</li>
@@ -268,11 +268,13 @@ function renderMine() {
   $('pickTog').hidden = !can.length; $('pickTog').textContent = picking ? 'Cancel' : 'Select';
   $('pickBar').hidden = !picking;
   pickLabels(can.length);
+  const fa = document.activeElement, fid = fa && fa.closest && fa.closest('.nvp') ? fa.closest('.nvp').id : '', fsel = fid && fa.tagName === 'TEXTAREA' ? [fa.selectionStart, fa.selectionEnd] : null;
   $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
     ? `<div class="ph" style="--pic:${j.kind !== 'image' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'running' ? `<div class="ph"><div class="busy">${j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
     : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
+  if (fid && $(fid)) { const el = $(fid).querySelector(fa.tagName === 'SELECT' ? 'select' : 'textarea'); el.focus(); if (fsel) el.setSelectionRange(fsel[0], fsel[1]); }
 }
 /* Storyboard rows: one per shot, typed into directly (no redraw while typing). */
 function renderShots() {
@@ -290,10 +292,16 @@ function renderShots() {
   $('sbTot').style.color = tot > 15 ? '#EF4444' : '';
 }
 /* Buttons under each finished creation. */
+const nvOpen = {};   // New voice boxes that are open, with what was typed (the list redraws while jobs run)
+function vfixPrice(d, secs) { const r = (S.catalog?.vfix || {})[d]; return r ? Math.max(r[2], Math.ceil(Math.max(1, secs || 5) * r[0]) + r[1]) : 0; }
 function acts(j) {
   if (j.kind === 'image') return `<div class="acts"><button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save as character</button></div>`;
-  if (j.kind !== 'video' || j.tool === 'avatar') return '';
-  return `<div class="acts"><button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}</div>`;
+  if (j.kind !== 'video') return '';
+  const scene = j.tool === 'avatar' || j.tool === 'vfix' ? '' : `<button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}`;
+  const max = Math.max(1, j.secs || 5) * 16, vo = (S.catalog?.voices || []).map(([id, n]) => `<option value="${id}"${nvOpen[j.id]?.voice === id ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  return `<div class="acts">${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button></div>
+<div class="nvp" id="nv-${j.id}"${nvOpen[j.id] ? '' : ' hidden'}><textarea maxlength="${max}" rows="3" placeholder="What should they say? Their lips will follow your words. (up to ${max} characters)">${esc(nvOpen[j.id]?.text || '')}</textarea>
+<div class="nvr"><select aria-label="Voice">${vo}</select><button type="button" data-nvgo="${j.id}">Make it · ${money(vfixPrice('voice', j.secs))}</button></div></div>`;
 }
 /* The last moment of a finished video, as a picture (made on this device, free). */
 function lastFrame(url) {
@@ -332,6 +340,20 @@ async function continueScene(id) {
   toast('Getting the last moment of your video…');
   try { useStart(await lastFrame(j.url), id); toast('Ready. Describe what happens next.'); }
   catch (e) { toast('Could not read the end of that video on this device. Please try again.', 1); }
+}
+async function vfix(id, how) {
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  const body = {id, do: how};
+  if (how === 'sharpen') { if (!confirm(`Make this video sharper (1080p)? It costs ${money(vfixPrice('sharpen', j.secs))}.`)) return; }
+  else {
+    const p = $('nv-' + id); body.prompt = p.querySelector('textarea').value.trim(); body.voice = p.querySelector('select').value;
+    if (body.prompt.length < 10) return toast('Please type what they should say (a full sentence).', 1);
+  }
+  const r = await api('vfix', body);
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+  if (how === 'voice') delete nvOpen[id];
+  toast(how === 'sharpen' ? 'Making it sharper. It takes a few minutes.' : 'Making the new voice and moving the lips. It takes a few minutes.');
 }
 async function joinScene(id) {
   if (!confirm('Join all the clips of this scene into one video? It costs 5 credits.')) return;
@@ -467,6 +489,9 @@ document.addEventListener('click', e => {
   else if (d.life) bringToLife(d.life);
   else if (d.next) continueScene(d.next);
   else if (d.join) joinScene(d.join);
+  else if (d.sharp) vfix(d.sharp, 'sharpen');
+  else if (d.nv) { const p = $('nv-' + d.nv); p.hidden = !p.hidden; if (p.hidden) delete nvOpen[d.nv]; else { nvOpen[d.nv] = nvOpen[d.nv] || {text: '', voice: p.querySelector('select').value}; p.querySelector('textarea').focus(); } }
+  else if (d.nvgo) vfix(d.nvgo, 'voice');
   else if (d.arch) manage(d.arch, S.jobs.find(x => x.id === d.arch)?.archived ? 'unarchive' : 'archive');
   else if (d.del) manage(d.del, 'delete');
   else if (d.pick) pickOne(t);
@@ -519,6 +544,9 @@ $('voicePlay').addEventListener('click', () => {
 });
 $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
 const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
+$('mine').addEventListener('input', e => { const p = e.target.closest('.nvp'); if (!p) return; const id = p.id.slice(3);
+  nvOpen[id] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value}; });
+$('mine').addEventListener('change', e => { const p = e.target.closest('.nvp'); if (p) nvOpen[p.id.slice(3)] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value}; });
 $('cIdea').addEventListener('input', () => { $('cWarn').hidden = true; charsLive(); });
 $('charFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveChar('', f); });
 $('sbShots').addEventListener('input', e => {
