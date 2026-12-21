@@ -30,7 +30,7 @@ function ssa_admin_view(): void {
   $users = ssa_all('users'); $jobs = ssa_all('jobs'); $led = ssa_ledger();
   $emails = array_column($users, 'email', 'id');
   echo '<h1>Spark <span>Studio</span></h1><p class="hint">The AI studio at <a href="' . h(SSA_SITE . '/') . '" target="_blank" rel="noopener">appplanetusa.com/studio</a> (test version, hidden from Google). '
-    . 'Keys, limits and giving credits are on the studio\'s own admin page.</p><p style="margin:14px 0 18px"><a class="pill" href="' . h(SSA_SITE . '/admin/') . '" target="_blank" rel="noopener">Studio settings →</a></p>';
+    . 'Keys, limits and giving credits are on the studio\'s own admin page.</p><p style="margin:14px 0 18px"><a class="pill" href="' . h(SSA_SITE . '/admin/') . '" target="_blank" rel="noopener">Studio settings →</a> <a class="pill" href="https://fal.ai/dashboard/billing" target="_blank" rel="noopener" style="margin-left:8px">Top up fal.ai →</a></p>';
   // Status
   $mode = empty($cfg['stripe_key']) ? '' : (strpos($cfg['stripe_key'], '_live_') !== false ? 'live' : 'test');
   $ok = fn($b, $y, $n) => $b ? '<b style="color:#15803d">' . $y . '</b>' : '<b style="color:#b91c1c">' . $n . '</b>';
