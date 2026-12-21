@@ -51,7 +51,7 @@ function ssa_visitors_html(array $users, array $jobs, array $led): string {
   $paid = count(array_filter($led, fn($l) => strpos($l['why'] ?? '', 'top-up') === 0 && strpos($l['why'], '(live)') !== false && strtotime($l['t'] ?? '') >= $since));
   $n = fn($v) => number_format((float)$v); $box = fn($v, $l) => '<div class="lv-st"><b>' . $v . '</b><span>' . $l . '</span></div>';
   $per = fn($x) => $vis ? round(100 * $x / $vis, 1) : 0;
-  $o = '<section class="q lv-act" id="visitors"><h3>Site visitors <small>· last ' . $days . ' days · ' . implode(' ', array_map(fn($d) => $d === $days ? "<b>$d</b>" : '<a href="admin.php?tab=studio&days=' . $d . '#visitors">' . $d . '</a>', [7, 30, 90])) . ' days' . (ssa_fresh() ? ' · counting from ' . h(ssa_et(SSA_FRESH)) : '') . '</small></h3>'
+  $o = '<section class="q lv-act lv-green" id="visitors"><h3>Site visitors <small>· last ' . $days . ' days · ' . implode(' ', array_map(fn($d) => $d === $days ? "<b>$d</b>" : '<a href="admin.php?tab=studio&days=' . $d . '#visitors">' . $d . '</a>', [7, 30, 90])) . ' days' . (ssa_fresh() ? ' · counting from ' . h(ssa_et(SSA_FRESH)) : '') . '</small></h3>'
     . '<p class="hint">People who opened the studio (sparkstudiosai.com or appplanetusa.com/studio), counted once a day with no cookies. Bots are left out. Sign-ups, creations and top-ups come from the studio\'s own records.</p><div class="lv-sts">'
     . $box($n($today), 'Visitors today') . $box($n($vis), 'Visitors') . $box($n($views), 'Page views') . $box($n($signups), 'New accounts')
     . $box($n($made), 'Creations made') . $box($n($paid), 'Paid top-ups') . $box($per($signups), 'Sign-ups per 100 visitors') . $box($per($paid), 'Top-ups per 100 visitors') . '</div>';
@@ -84,7 +84,7 @@ function ssa_admin_view(): void {
   $falC = isset($fbT['usd']) && $fbT['usd'] !== null ? (int)round($fbT['usd'] * 100) : null;
   $cr = fn($c) => number_format($c) . ' credits';
   $st = fn($b, $color, $l) => '<div class="lv-st"><b style="color:' . $color . '">' . $b . '</b><span>' . $l . '</span></div>';
-  echo '<section class="q" style="border:2px solid #2563EB"><h3>Balances</h3><div class="lv-sts">'
+  echo '<section class="q lv-green" style="border:2px solid #2563EB"><h3>Balances</h3><div class="lv-sts">'
     . ($falC === null ? $st('–', '#6b7280', 'fal.ai credits (add the Admin key in studio Settings)')
        : $st(h($cr($falC)), ($falC < $heldC || $falC < ($fbT['low'] ?? 20) * 100) ? '#b91c1c' : '#15803d', 'fal.ai balance (' . h(money($falC / 100)) . ')' . (isset($fbT['t']) ? ', checked ' . h(ssa_et(date('c', (int)$fbT['t']))) : '')))
     . $st(h($cr($heldC)), '#15803d', 'Credits people hold (' . h(money($heldC / 100)) . ')')
@@ -108,14 +108,14 @@ function ssa_admin_view(): void {
   $used = array_sum(array_map(fn($j) => (int)($j['cost'] ?? 0), array_filter($jobsF, fn($j) => ($j['status'] ?? '') === 'done'))) / 100;
   $spend = ssa_json('spend.json'); $today = (int)($spend[date('Y-m-d')] ?? 0) / 100;
   $box = fn($n, $l) => '<div class="lv-st"><b>' . $n . '</b><span>' . $l . '</span></div>';
-  echo '<section class="q" id="sales"><h3>Money' . ($f0 ? ' <small>· since ' . h(ssa_et(SSA_FRESH)) . '</small>' : '') . '</h3><div class="lv-sts">' . $box(h(money($cash($live, $d0))), 'Top-ups today') . $box(h(money($cash($live, time() - 7 * 86400))), 'Last 7 days')
+  echo '<section class="q lv-green" id="sales"><h3>Money' . ($f0 ? ' <small>· since ' . h(ssa_et(SSA_FRESH)) . '</small>' : '') . '</h3><div class="lv-sts">' . $box(h(money($cash($live, $d0))), 'Top-ups today') . $box(h(money($cash($live, time() - 7 * 86400))), 'Last 7 days')
     . $box(h(money($cash($live, $m0))), 'This month') . $box(h(money($cash($live, 0))), 'All time') . $box(count($live), 'Live top-ups') . $box(count($tops) - count($live), 'Test top-ups')
     . $box(h(money($used)), 'Credits used') . $box(h(money($aiCost)), 'AI cost (est.)')
     . $box(h(money($today)), 'AI spend today (limit ' . h(money(((int)($cfg['daily_spend_cap_cents'] ?? 2000)) / 100)) . ')') . '</div>'
     . '<p class="hint">Top-up money is paid out by Stripe like your other sales. "Credits people hold" (in Balances above) is money already paid for creations not made yet: keep at least that much in fal.ai.</p></section>';
   // Activity
   $dd = gmdate('Y-m-d');
-  echo '<section class="q lv-act"><h3>Activity' . ($f0 ? ' <small>· since ' . h(ssa_et(SSA_FRESH)) . '</small>' : '') . '</h3><div class="lv-sts">' . $box(count($usersF), 'New accounts') . $box(count(array_filter($usersF, fn($u) => strpos($u['created'] ?? '', $dd) === 0)), 'New today')
+  echo '<section class="q lv-act lv-green"><h3>Activity' . ($f0 ? ' <small>· since ' . h(ssa_et(SSA_FRESH)) . '</small>' : '') . '</h3><div class="lv-sts">' . $box(count($usersF), 'New accounts') . $box(count(array_filter($usersF, fn($u) => strpos($u['created'] ?? '', $dd) === 0)), 'New today')
     . $box(count($jobsF), 'Creations') . $box(count(array_filter($jobsF, fn($j) => strpos($j['created'] ?? '', $dd) === 0)), 'Creations today')
     . $box(count(array_filter($jobsF, fn($j) => !empty($j['free']))), 'Free tries') . $box(count(array_filter($jobsF, fn($j) => ($j['status'] ?? '') === 'failed')), 'Failed (refunded)') . '</div></section>';
   // Creations
@@ -146,6 +146,6 @@ function ssa_admin_view(): void {
   // Rule (Joseph, 2026-12-21): all text in the stat boxes, and everything in the Activity and Site visitors cards, is bold green.
   // A warning number keeps its own red (set inline, which wins).
   echo '<style>.lv-sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0 14px}.lv-st{border:1px solid #e5e0d6;border-radius:12px;padding:12px;background:#fbf9f5}.lv-st b,.lv-st span,.lv-act,.lv-act h3,.lv-act h3 small,.lv-act .hint,.lv-act .hint b,.lv-act a{color:#15803d;font-weight:800}'
-    . '.lv-st b{display:block;font-size:22px}.lv-st span{font-size:12.5px;color:#777}#sales .lv-st b,#sales .lv-st span{color:#15803d;font-weight:800}'
+    . '.lv-st b{display:block;font-size:22px}.lv-st span{font-size:12.5px;color:#777}#sales .lv-st b,#sales .lv-st span{color:#15803d;font-weight:800}.lv-green,.lv-green :not([style*="b91c1c"]){color:#15803d!important;font-weight:800}'
     . '.lv-t{width:100%;border-collapse:collapse;font-size:14px}.lv-t th,.lv-t td{text-align:left;padding:6px 4px;border-bottom:1px solid #eee;vertical-align:top}@media(max-width:600px){.lv-t{font-size:12px}}</style>';
 }
