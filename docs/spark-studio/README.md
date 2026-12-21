@@ -109,6 +109,22 @@ People use Spark Studios from Claude, ChatGPT and other apps with "custom connec
   `studio/hook.php` the moment it finishes and the result is saved without anyone checking. The key is an HMAC of the job id;
   the hook only nudges st_advance(), which asks the AI service itself. Checking (site page, connector) still works as before.
 
+### Novels (live 2026-12-21)
+Book author's fourth kind: **Novel, 16 chapters, about 40,000 words, $29.50** (cost about $1.50; Joseph's account pays cost, 150 credits).
+- Steps: the writing AI (Claude through fal's `openrouter/router`) plans characters, setting, cover, blurb and 16 chapter outlines.
+  The person reads and edits the chapter plan (same review screen as picture books: rewrite free 3 times, cancel = refund).
+  Then the cover picture and all 16 chapters are made at once; each chapter is written from the whole outline plus the chapters
+  before and after it. A chapter under 1,300 words is written again (twice at most).
+- Files (`studio/novel.php`): interior PDF with real text (FPDF 1.9 on the server at `/home1/thrypjmy/php-lib/fpdf/`, Liberation
+  Serif in `studio/fonts/pdf/`), 11 pt justified, mirrored margins (0.75" gutter, fine up to 700 pages), running heads, page numbers,
+  contents page, each chapter on a right-hand page; EPUB 3 for Kindle (italics kept); manuscript.txt; paperback cover sized for the
+  real page count (white paper); eBook cover; zip with upload steps.
+- Inputs: title, author, what it is about, genre, readers (adults / teens / kids 8-12), size (5x8, 5.5x8.5, 6x9), optional
+  saved characters (used on the cover).
+- First live test: "The Lighthouse Key" (job IrOfiuYatyVcocIl, on Joseph's account): plan in about 1 minute, chapters in about
+  2½ minutes, 37,107 words, 122 pages at 6x9. The AI writes *italics* with asterisks: the PDF prints them plain, the EPUB as italics.
+- Local tests: `STUDIO_FPDF=<path to fpdf.php>` points at a local FPDF copy.
+
 ### Picture books and saved characters (live 2026-12-21)
 - Kids' picture book: 950 credits ($9.50), our cost about 220. 8.5 x 8.5 in, premium color, 24 pages (title, copyright, 20 story pages, The End).
 - Flow: the writer drafts 20 pages; the job waits in status `review`. The customer edits any page, asks for a new story (free, 3 times) or cancels (full refund). Only then are the pictures made.
