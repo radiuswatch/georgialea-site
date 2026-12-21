@@ -298,7 +298,7 @@ const cPrice = m => {
 };
 /* "Is this too much for one clip?": counts the separate actions in a video idea. About one action per 5 seconds looks natural. */
 /* ---------- Episode builder (episode.php): the person's own clips joined into one episode on our server ---------- */
-const ep = {clips: [], busy: false};
+const ep = {clips: [], busy: false, snd: {}};   // snd: sound settings per clip id
 function renderEpisode() {
   const box = $('epBox');
   const done = S.jobs.filter(j => j.status === 'done' && !j.archived);
@@ -311,6 +311,7 @@ function renderEpisode() {
       <div class="two"><label>Episode title<input id="epTitle" maxlength="80" placeholder="For example: Emma &amp; Bailey: The Snow Day"></label>
       <label>Line under the title <span class="bkn">(optional)</span><input id="epSub" maxlength="80" placeholder="For example: Episode 7"></label></div>
       <div><b>Clips, in order</b> <span class="bkn">(tap them in the order they play; tap again to take one out)</span><div class="epgrid" id="epClips" style="margin-top:8px"></div></div>
+      <div id="epSoundBox" hidden><b>Sound for each clip</b> <span class="bkn">(optional: music level, seconds to make silent, and one of your own sounds, like a voiceover or song, starting at a set second)</span><div id="epSound" style="display:grid;gap:8px;margin-top:8px"></div></div>
       <div class="two"><label>Opening video <span class="bkn">(optional, like your theme song)</span><select id="epIntro"></select></label>
       <label>Music <span class="bkn">(optional)</span><select id="epMusic"></select></label></div>
       <label>Credits <span class="bkn">(optional: one line each; a line ending with : is bold; leave a blank line between roles)</span><textarea id="epCredits" maxlength="2500" placeholder="Written by:&#10;Your name&#10;&#10;Starring:&#10;Emma and Bailey"></textarea></label>
@@ -326,6 +327,21 @@ function renderEpisode() {
   $('epClips').innerHTML = vids.length ? vids.map(j => { const n = ep.clips.indexOf(j.id) + 1;
     return `<button type="button" class="epc" data-epc="${j.id}" aria-pressed="${n > 0}" title="${esc(j.prompt || '')}"><video src="${j.url}#t=0.1" muted playsinline preload="metadata"></video>${n ? `<b>${n}</b>` : ''}<span>${esc((j.prompt || '').slice(0, 40))}</span></button>`; }).join('')
     : '<span class="bkn">No finished videos yet. Make some with Video or Talking avatar first.</span>';
+  // One row of sound settings per chosen clip, in play order.
+  $('epSoundBox').hidden = !ep.clips.length;
+  const aopt = `<option value="">No added sound</option>` + auds.map(j => `<option value="${j.id}">${esc((j.prompt || '').slice(0, 50))}${j.secs ? ` (${j.secs} s)` : ''}</option>`).join('');
+  $('epSound').innerHTML = ep.clips.map((id, i) => { const x = ep.snd[id] || {}, j = vids.find(v => v.id === id);
+    return `<div class="bk" data-eps="${id}" style="padding:10px;gap:6px"><b>Clip ${i + 1}</b> <span class="bkn">${esc((j?.prompt || '').slice(0, 60))}</span>
+      <div class="two"><label>Music under this clip<select data-k="music"><option value="soft">Quiet (normal)</option><option value="song">Louder (a song)</option><option value="off">No music</option></select></label>
+      <label>Make the clip's own sound silent <span class="bkn">(seconds, like 2-4)</span><input data-k="mute" maxlength="40" placeholder="For example: 2-4, 7-8"></label></div>
+      <div class="two"><label>Add one of your sounds<select data-k="add">${aopt}</select></label>
+      <label>Starts at second<input data-k="at" type="number" min="0" max="600" step="0.5" placeholder="0"></label></div>
+      <label style="display:flex;gap:6px;align-items:center"><input data-k="rep" type="checkbox" style="width:auto"> Silence the clip's own sound while the added sound plays</label></div>`; }).join('');
+  for (const row of $('epSound').querySelectorAll('[data-eps]')) { const x = ep.snd[row.dataset.eps] || {};
+    for (const el of row.querySelectorAll('[data-k]')) { const v = x[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else if (v !== undefined && (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === String(v)))) el.value = v; } }
+  if (!$('epSound').dataset.on) { $('epSound').dataset.on = 1;
+    $('epSound').addEventListener('input', e => { const row = e.target.closest('[data-eps]'), k = e.target.dataset.k; if (!row || !k) return;
+      (ep.snd[row.dataset.eps] ||= {})[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; }); }
   const price = S.catalog.episode ?? 25;
   $('epGo').disabled = ep.busy;
   $('epGo').textContent = ep.busy ? 'Starting…' : !S.signedIn ? 'Sign in to build it' : `Build the episode · ${ep.clips.length} clip${ep.clips.length === 1 ? '' : 's'} · ${price ? money(price) : 'free'}`;
@@ -336,7 +352,9 @@ async function episodeGo() {
   if (!ep.clips.length) return toast('Tap the clips you want, in order.', 1);
   ep.busy = true; renderEpisode();
   const r = await api('episode', {title: $('epTitle').value, sub: $('epSub').value, clips: ep.clips, intro: $('epIntro').value, music: $('epMusic').value,
-    credits: $('epCredits').value, end: $('epEnd').value, endtext: $('epEndText').value});
+    credits: $('epCredits').value, end: $('epEnd').value, endtext: $('epEndText').value,
+    sound: Object.fromEntries(ep.clips.map(id => { const x = ep.snd[id] || {};
+      return [id, {music: x.music || 'soft', mute: x.mute || '', adds: x.add ? [{id: x.add, at: +x.at || 0, rep: !!x.rep}] : []}]; }))});
   ep.busy = false; renderEpisode();
   if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
   S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
