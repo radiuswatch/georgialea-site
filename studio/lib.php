@@ -432,7 +432,7 @@ function st_advance(string $id): array {
           // The opening picture is ready: keep it, then start the video from it.
           $j['frame'] = $url; $j['photo'] = $url; $j['stage'] = 'video'; $j['checked'] = 0;
           $j = st_submit($j);
-          unset($j['photo']);
+          unset($j['photo'], $j['endpic']);
           if ($j['status'] !== 'failed') { st_save_job($j); return $j; }
         }
         elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; $j['src'] = $url; }
@@ -443,7 +443,7 @@ function st_advance(string $id): array {
       st_credit($j['uid'], $j['cost'], 'refund: ' . $j['tool'] . ' failed', 'refund:' . $j['id']);
       $j['refunded'] = true;
     }
-    unset($j['photo']);   // a finished job never keeps an uploaded photo
+    unset($j['photo'], $j['endpic']);   // a finished job never keeps an uploaded photo
     $j['finished'] = date('c');
     st_save_job($j);
     st_log('job ' . $j['status'], ['job' => $j['id'], 'tool' => $j['tool'], 'model' => $j['model'], 'error' => $j['error'] ?? '']);

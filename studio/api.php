@@ -177,6 +177,16 @@ case 'free':
     if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
     $photo = 'data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']));
   }
+  // An end picture: the clip finishes on it. It needs a starting picture too (a photo, or the characters' opening picture).
+  $endpic = '';
+  if (!$free && ($f = $_FILES['endphoto'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+    if (empty($m['endpic'])) st_json(['ok' => false, 'error' => 'This video model can\'t use an end picture. Pick Kling 3 or Seedance (budget).'], 422);
+    if ($f['size'] > 8 * 1024 * 1024) st_json(['ok' => false, 'error' => 'The end picture is too big. Please use one under 8 MB.'], 422);
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please use a JPG, PNG or WebP end picture.'], 422);
+    if ($photo === '' && !($chars && ($m['in'] ?? '') === 'kling3')) st_json(['ok' => false, 'error' => 'Add a starting photo too: the video goes from the start picture to the end picture.'], 422);
+    $endpic = 'data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']));
+  }
   if ($chars && $photo === '' && ST_TOOLS[$tool]['kind'] === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }   // the opening picture with the characters
   if (!$free && st_at_cost($u)) $price = max(1, $cost);   // the owner's own account pays only what the AI service charges
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
@@ -202,14 +212,15 @@ case 'free':
     if (!$ok) st_json(['ok' => false, 'error' => 'Today\'s free tries are all used. Sign in to create; new accounts get free credits.', 'signin' => true], 403);
   }
   $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
-    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'shots' => $shots, 'chars' => $chars,
+    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'shots' => $shots, 'chars' => $chars, 'endpic' => $endpic,
     'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
   if (!$free) {
     $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : ''), 'job:' . $j['id']);
     if (!$paid) st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
   }
   $j = st_submit($j);
-  if (($m['in'] ?? '') !== 'avatar' || $j['status'] !== 'running') unset($j['photo']);   // the photo is not kept after it is sent (a talking avatar keeps it until its video step starts)
+  if (($m['in'] ?? '') !== 'avatar' || $j['status'] !== 'running') unset($j['photo']);
+  if (($j['stage'] ?? '') !== 'frame') unset($j['endpic']);   // kept only until the video step starts after the opening picture   // the photo is not kept after it is sent (a talking avatar keeps it until its video step starts)
   if ($j['status'] === 'failed' && !$free) { st_credit($u['id'], $j['cost'], 'refund: ' . $tool . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
   st_save_job($j);
   if ($free) { st_session_start(); $_SESSION['free_job'] = $j['id']; }

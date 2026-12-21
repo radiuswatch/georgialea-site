@@ -426,6 +426,8 @@ function crender() {
   $('cShapes').innerHTML = shapes.map(([id, n]) => `<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape === id}">${n}</button>`).join('');
   $('shapeBox').hidden = cs.tool === 'edit' || np || au || av;
   $('cPhoto').hidden = tool.photo === 'no' || (vid && !!cs.start);
+  $('cEnd').hidden = !(vid && m.endpic);
+  $('cEnd').textContent = $('cEndFile').files[0] ? 'End picture added ✓ (tap to remove)' : 'Add an end picture (optional)';
   $('cPhoto').textContent = $('cFile').files[0] ? 'Photo added ✓ (tap to change)' : tool.photo === 'required' ? (av ? 'Add a face photo' : np ? 'Add your photo' : 'Add the photo to change') : 'Add a photo (optional)';
   $('mSimple').setAttribute('aria-pressed', cs.mode === 'simple'); $('mPro').setAttribute('aria-pressed', cs.mode === 'pro');
   $('proBox').hidden = cs.mode !== 'pro' || au; $('simpleBox').hidden = cs.mode === 'pro' || au;
@@ -631,11 +633,13 @@ async function cCreate() {
   const f = form({tool: cs.tool, model: m.id, prompt: sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value, style: cs.style, shape: cs.shape, secs,
     after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: m.chars ? [...cs.chars].join(',') : '', voice: cs.voice, speed: cs.speed});
   if (file && tool.photo !== 'no') f.append('photo', file, 'start.jpg');
+  if (cs.tool === 'video' && m.endpic && $('cEndFile').files[0]) f.append('endphoto', $('cEndFile').files[0], 'end.jpg');
   const r = await api('create', f, true);
   cs.busy = false;
   if (!r.ok) { crender(); toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
   S.credits = r.credits; S.jobs.unshift(r.job);
   if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; }
+  $('cEndFile').value = '';
   crender(); watch(r.job.id);
 }
 /* Keep checking a running creation until it is done or failed. */
@@ -695,6 +699,7 @@ document.addEventListener('click', e => {
       else if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus';
       break; }
     case 'cPhoto': $('cFile').click(); break;
+    case 'cEnd': if ($('cEndFile').files[0]) { $('cEndFile').value = ''; crender(); } else $('cEndFile').click(); break;
     case 'cGo': cCreate(); break;
     case 'archTog': showArch = !showArch; picked.clear(); picking = false; renderMine(); break;
     case 'pickTog': picking = !picking; picked.clear(); hdh(); renderMine(); break;
@@ -739,6 +744,7 @@ $('voicePlay').addEventListener('click', () => {
   voiceAud.onended = () => { voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; };
   voiceAud.play().catch(() => {}); $('voicePlay').textContent = '■ Stop';
 });
+$('cEndFile').addEventListener('change', () => { if ($('cEndFile').files[0] && !$('cFile').files[0] && !cs.start && !cs.chars.size) toast('Add a starting photo too: the video goes from it to the end picture.'); crender(); });
 $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
 const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
 $('mine').addEventListener('input', e => { const t = e.target.closest('[data-bkrev]'); if (t) (bkEdits[t.dataset.bkrev] ||= {})[t.dataset.i] = t.value; });

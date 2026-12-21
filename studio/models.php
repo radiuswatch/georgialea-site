@@ -59,9 +59,9 @@ const ST_TOOLS = [
      and 11.2¢/s (Pro) with sound off; prices are about 2x cost. Seedance Lite is marked old by its maker: Budget only. */
   'video' => ['kind' => 'video', 'photo' => 'optional', 'models' => [
     'kling3'    => ['name' => 'Kling 3', 'fal' => 'fal-ai/kling-video/v3/standard/text-to-video', 'fal_photo' => 'fal-ai/kling-video/v3/standard/image-to-video',
-                    'price' => 90, 'cost' => 42, 'in' => 'kling3', 'secs' => [5 => [90, 42], 10 => [170, 84], 15 => [250, 126]], 'chars' => true],
+                    'price' => 90, 'cost' => 42, 'in' => 'kling3', 'secs' => [5 => [90, 42], 10 => [170, 84], 15 => [250, 126]], 'chars' => true, 'endpic' => true],
     'kling3pro' => ['name' => 'Kling 3 Pro', 'fal' => 'fal-ai/kling-video/v3/pro/text-to-video', 'fal_photo' => 'fal-ai/kling-video/v3/pro/image-to-video',
-                    'price' => 120, 'cost' => 56, 'in' => 'kling3', 'secs' => [5 => [120, 56], 10 => [225, 112], 15 => [340, 168]], 'chars' => true],
+                    'price' => 120, 'cost' => 56, 'in' => 'kling3', 'secs' => [5 => [120, 56], 10 => [225, 112], 15 => [340, 168]], 'chars' => true, 'endpic' => true],
     /* Seedance 2.5 with references: characters go straight in as pictures (no opening picture needed), with sound and
        lip-synced speech. 720p costs 47.3¢/s (Flash 30.2¢/s); prices are about 1.5x cost (Joseph, 2026-12-20). */
     'seed25'    => ['name' => 'Seedance 2.5 (talking scenes)', 'fal' => 'bytedance/seedance-2.5/reference-to-video', 'price' => 360, 'cost' => 237, 'in' => 'seedref',
@@ -72,7 +72,7 @@ const ST_TOOLS = [
     'grok'      => ['name' => 'Grok Imagine', 'fal' => 'xai/grok-imagine-video/text-to-video', 'fal_photo' => 'xai/grok-imagine-video/image-to-video',
                     'price' => 70, 'cost' => 35, 'in' => 'grok', 'secs' => [5 => [70, 35], 10 => [140, 70], 15 => [210, 105]], 'chars' => true, 'frame' => 'gpt'],
     'seedance'  => ['name' => 'Seedance (budget)', 'fal' => 'fal-ai/bytedance/seedance/v1/lite/text-to-video', 'fal_photo' => 'fal-ai/bytedance/seedance/v1/lite/image-to-video',
-                    'price' => 50, 'cost' => 18, 'in' => 'seedance', 'secs' => [5 => [50, 18], 10 => [100, 36]]],
+                    'price' => 50, 'cost' => 18, 'in' => 'seedance', 'secs' => [5 => [50, 18], 10 => [100, 36]], 'endpic' => true],
   ]],
   /* Joins the clips of a longer scene into one video (not picked on the Create screen; see api.php 'join'). */
   /* Fixes for a finished video (buttons on the video, priced by its length; see ST_VFIX).
@@ -158,6 +158,9 @@ function st_model_input(array &$m, array $j): array {
   if ($m['in'] === 'gptimg' && !empty($j['chars'])) { $m['fal'] = $m['fal_chars']; $prompt = st_char_pics($prompt, $j['chars']); }
   $refs = [];
   $auds = [];
+  // An end picture: the clip finishes on it (Kling 3 and Seedance budget, only with a starting picture).
+  $end = $photo !== '' && !empty($m['endpic']) ? (string)($j['endpic'] ?? '') : '';
+  $endIn = $end !== '' ? ['end_image_url' => $end] : [];
   if ($m['in'] === 'seedref') [$prompt, $refs, $auds] = st_seed_refs($prompt, $photo, $j['chars'] ?? []);
   if (in_array($m['in'], ['kling3', 'seedance', 'grok'], true)) $prompt = st_char_refs($prompt, $chars) . ', ' . ST_VIDEO_PACE;
   $styl = ST_STYLES[$j['style']] ?? '';
@@ -170,12 +173,12 @@ function st_model_input(array &$m, array $j): array {
     'gptimg' => ['prompt' => $prompt, 'image_size' => $size, 'quality' => 'medium', 'num_images' => 1, 'output_format' => 'jpeg']
       + (!empty($j['chars']) ? ['image_urls' => array_column($j['chars'], 'url')] : []),
     'grok' => ['prompt' => $prompt, 'duration' => (int)$secs, 'resolution' => '720p'] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]),
-    'seedance' => ['prompt' => $prompt, 'resolution' => '720p', 'duration' => $secs] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]),
+    'seedance' => ['prompt' => $prompt, 'resolution' => '720p', 'duration' => $secs] + ($photo !== '' ? ['image_url' => $photo] : ['aspect_ratio' => $ratio]) + $endIn,
     'kling3' => (empty($j['shots']) ? ['prompt' => $prompt]
         : ['multi_prompt' => array_map(fn($x) => ['prompt' => mb_substr(st_char_refs($x['p'], $chars) . ($styl ? ", $styl" : '') . ', ' . ST_VIDEO_PACE, 0, 510), 'duration' => (string)$x['s']], $j['shots']),
            'shot_type' => 'customize'])
       + ['duration' => $secs, 'generate_audio' => false, 'negative_prompt' => ST_VIDEO_AVOID]
-      + ($photo !== '' ? ['start_image_url' => $photo] : ['aspect_ratio' => $ratio])
+      + ($photo !== '' ? ['start_image_url' => $photo] : ['aspect_ratio' => $ratio]) + $endIn
       + ($chars ? ['elements' => array_map(fn($c) => ['frontal_image_url' => $c['url'], 'reference_image_urls' => [$c['url']]], $chars)] : []),
     'seedref' => ['prompt' => rtrim($prompt, '., ') . '. ' . ucfirst(ST_VIDEO_PACE) . '.', 'duration' => $secs, 'resolution' => '720p', 'aspect_ratio' => $ratio, 'generate_audio' => true]
       + ($refs ? ['image_urls' => $refs] : []) + ($auds ? ['audio_urls' => $auds] : []),
@@ -274,7 +277,7 @@ function st_catalog(bool $atCost = false): array {
   foreach (ST_TOOLS as $t => $d) {
     if (!empty($d['hidden'])) continue;
     $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $atCost ? max(1, (int)$m['cost']) : $m['price']]
-      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true, 'maxchars' => st_max_chars($m)]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
+      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true, 'maxchars' => st_max_chars($m)]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['endpic']) ? [] : ['endpic' => true]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
   }
   return ['tools' => $tools, 'vfix' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_VFIX), 'book' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_BOOK_KINDS), 'voices' => array_map(fn($k, $v) => [$k, $v[0]], array_keys(ST_VOICES), ST_VOICES), 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'episode' => $atCost ? 0 : ST_EP_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }
