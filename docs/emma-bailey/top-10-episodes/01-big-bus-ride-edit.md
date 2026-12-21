@@ -94,3 +94,17 @@ Last shot is held on its final frame to the end of the song.
 - The old end-card line "Episode 1 · Friday, February 5 · 7 PM Eastern on YouTube" is hidden (delogo, 15 s on), because this
   episode goes out as soon as Joseph approves it (Joseph, 2026-12-21).
 - Built on the server (big uploads fail), script name ck-b5-*, now 404.
+
+## Final + release (2026-12-21, Joseph: "Fix the song lines then release it")
+- Song fix: doors verse sang "All through the bus go round" (song 43.3-46.1 s). Split the song into voice + music
+  (demucs htdemucs, runs here on CPU), replaced only that voice part with verse 1's "All through the town" (song 17.0 s,
+  lag 26.24 s, same tune and beat), kept the doors-verse music, 30-40 ms crossfades. Transcribed after: "...open and shut,
+  all through the town". No clicks at the joins.
+- "Don't fall asleep" at song ~90 s was NOT real: the voice track is silent there (-74 dB); the transcriber made it up in an
+  instrumental gap (other runs heard "Thanks for watching"). Lesson: check the separated voice track before "fixing" a line
+  heard in a music-only gap.
+- Song starts at 26.4399 s in the episode (sample-exact by cross-correlation). Patch went in with sample-exact atrim on the
+  server: appplanetusa.com/studio/m/big-bus-ride-final.mp4, 4:48, -14.2 LUFS.
+- Released: portal post 8c2c620c38 (media 3c93ea65da), doglovers YouTube, made for kids, AI label off (animated), playlist
+  PLIspYGX6NRWU. YouTube id **if7ZuragZSs** (https://www.youtube.com/watch?v=if7ZuragZSs), public on upload (time 16:30 ET
+  had passed). Backup site-backups/creators-2026-12-21-before-bus-ride.json.
