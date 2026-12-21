@@ -86,3 +86,11 @@ New characters/places: Grandma, Grandma's House, Town Bus.
 | 230.62 | porch-bye | FPUuyxmU42kn90jD | 0.0 | 5.0 |
 
 Last shot is held on its final frame to the end of the song.
+
+## Draft 5 (2026-12-21): Amazon ad added at the end
+- File: appplanetusa.com/studio/m/big-bus-ride-draft5.mp4, 4:48 (draft 4 + 25 s ad).
+- Ad = Amazon parent ad v6 (Higgsfield media efbaed5b, same file as 981656a1), vertical 720x1280, placed in the middle of a
+  blurred copy of itself at 1280x720, 24 fps, -1.5 dB to match the episode (about -16 dB).
+- The old end-card line "Episode 1 · Friday, February 5 · 7 PM Eastern on YouTube" is hidden (delogo, 15 s on), because this
+  episode goes out as soon as Joseph approves it (Joseph, 2026-12-21).
+- Built on the server (big uploads fail), script name ck-b5-*, now 404.
