@@ -339,6 +339,17 @@ never on the ground on its own. Episode 2 v3: media 4ec9a2b8-dfa8-4c25-ab92-2938
 Magic Book (open or closed): the Emma & Bailey crayon box stands on the ground right beside her, lid open, front to
 the lens. When she walks or runs she carries book + box together (see Episode 2 v3).
 
+## RULE: vehicles move and park like real ones (Joseph, 2026-12-21)
+- Bus doors are shut whenever the bus is moving. They open only when it is stopped to let people on or off.
+- The look picture for the bus must show its doors shut: use the place "Town Bus" (plain background, doors shut) for
+  every driving shot, never "Bus Stop" (its doors are open, so every driving shot copied open doors).
+- At a drop-off the bus stops in the street (wheels on the road, never on the sidewalk) at the curb on the same side as
+  the house, facing the way traffic drives on that side, with its door right at the gate, so riders step straight off
+  in front of the house. Make a still of the bus parked that way first and start the shots from it.
+- Keep continuity: if the bus is parked in front of the house, every shot of the house from the street side shows it;
+  order shots so it has arrived or left when it should be there or gone.
+- Check every driving and parking shot for these before showing Joseph.
+
 ## RULE: every episode starts from a reference video (Joseph, 2026-12-21)
 1. Find the most-watched kids' video on the episode's topic.
 2. Analyze it shot by shot (Higgsfield video analysis with the YouTube link; YouTube is blocked in cloud sessions).
