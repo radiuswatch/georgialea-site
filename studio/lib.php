@@ -303,6 +303,34 @@ function st_ext_done(array $j): void {
   } catch (Throwable $e) { st_log('extension trim failed', ['job' => $j['id'], 'error' => $e->getMessage()]); }
   @unlink(ST_PUB . '/' . basename((string)$j['ext_url']));
 }
+/* Words check for talking scenes: a speech-to-text pass (Wizper, a fraction of a cent, paid by the studio) on the finished
+   clip, compared with the lines written in quotes. Catches a clip that says a picture label or skips a line. */
+const ST_SPEECH_FAL = 'fal-ai/wizper';
+function st_speech_lines(string $prompt): array {
+  preg_match_all('/"([^"]{2,300})"|\x{201C}([^\x{201D}]{2,300})\x{201D}/u', $prompt, $m, PREG_SET_ORDER);
+  return array_values(array_filter(array_map(fn($x) => trim(($x[1] ?? '') !== '' ? $x[1] : ($x[2] ?? '')), $m)));
+}
+function st_speech_start(array $j, string $url): array {
+  $m = st_model($j['tool'], $j['model']);
+  if (($m['in'] ?? '') !== 'seedref' || !st_speech_lines($j['prompt']) || $url === '') return $j;
+  $r = st_fal('POST', st_queue_url(ST_SPEECH_FAL, $j['id'] . '-check'), ['audio_url' => $url, 'task' => 'transcribe', 'language' => 'en', 'chunk_level' => 'segment']);
+  if ($r['code'] >= 300 || empty($r['body']['status_url'])) return $j;
+  $j['status'] = 'running'; $j['stage'] = 'check'; $j['check_started'] = time(); $j['checked'] = time();
+  $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
+  return $j;
+}
+function st_speech_check(string $prompt, string $heard): array {
+  $words = fn($t) => array_values(array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower(str_replace(['’', "'"], '', $t)))));
+  $hw = $words($heard); $got = array_count_values($hw); $lines = [];
+  for ($i = 1; $i < count($hw); $i++) $got[$hw[$i - 1] . $hw[$i]] = ($got[$hw[$i - 1] . $hw[$i]] ?? 0) + 1;   // a name heard as two words (Sweet Pooh)
+  foreach (st_speech_lines($prompt) as $l) {
+    $w = $words($l); $hit = 0; $left = $got;
+    foreach ($w as $x) if (!empty($left[$x])) { $hit++; $left[$x]--; }
+    $lines[] = ['said' => mb_substr($l, 0, 200), 'ok' => !$w || $hit / count($w) >= 0.75];
+  }
+  $label = (bool)preg_match('/\b(at\s+)?image\s*\d|@\s*image|\baudio\s*\d/iu', $heard);
+  return ['heard' => mb_substr(trim($heard), 0, 600), 'lines' => $lines, 'label' => $label, 'ok' => !$label && !in_array(false, array_column($lines, 'ok'), true)];
+}
 function st_job_file(string $id): string { return st_dir('jobs') . '/' . preg_replace('/[^A-Za-z0-9]/', '', $id) . '.json'; }
 function st_job(string $id): array { return st_read(st_job_file($id), []); }
 function st_save_job(array $j): bool { return st_write(st_job_file($j['id']), $j); }
@@ -417,6 +445,7 @@ function st_advance(string $id): array {
       $j = st_ep_poll($j);   // episode.php: the build runs on our server in the background
       if ($j['status'] === 'running') { st_save_job($j); return $j; }
     }
+    elseif (($j['stage'] ?? '') === 'check' && time() - (int)($j['check_started'] ?? 0) > 5 * 60) { $j['status'] = 'done'; }   // the words check is extra: never hold the video back
     elseif (time() - strtotime($j['created']) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
     elseif ($j['demo']) {
       if (time() < $j['ready_at']) return $j;
@@ -429,7 +458,12 @@ function st_advance(string $id): array {
       $j['checked'] = time();
       $s = st_fal('GET', $j['fal']['status']);
       $state = (string)($s['body']['status'] ?? '');
-      if ($s['code'] >= 400 && $s['code'] !== 404) { $j['status'] = 'failed'; $j['error'] = 'Status check failed (' . $s['code'] . '): ' . st_err_text($s['body']); }
+      if (($j['stage'] ?? '') === 'check' && ($state === 'COMPLETED' || ($s['code'] >= 400 && $s['code'] !== 404) || in_array($state, ['FAILED', 'ERROR'], true))) {
+        // The words check finished (or failed: then the video is simply done without it).
+        if ($state === 'COMPLETED') { $r = st_fal('GET', $j['fal']['response']); if ($r['code'] < 300) $j['speech'] = st_speech_check($j['prompt'], (string)($r['body']['text'] ?? '')); }
+        $j['status'] = 'done';
+      }
+      elseif ($s['code'] >= 400 && $s['code'] !== 404) { $j['status'] = 'failed'; $j['error'] = 'Status check failed (' . $s['code'] . '): ' . st_err_text($s['body']); }
       elseif ($state === 'COMPLETED') {
         $r = st_fal('GET', $j['fal']['response']);
         $url = (string)($r['body']['images'][0]['url'] ?? $r['body']['image']['url'] ?? $r['body']['video']['url'] ?? $r['body']['audio']['url'] ?? '');
@@ -448,10 +482,11 @@ function st_advance(string $id): array {
           unset($j['photo'], $j['endpic']);
           if ($j['status'] !== 'failed') { st_save_job($j); return $j; }
         }
-        elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; $j['src'] = $url; if (!empty($j['ext_url'])) st_ext_done($j); }
+        elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; $j['src'] = $url; if (!empty($j['ext_url'])) st_ext_done($j); $j = st_speech_start($j, empty($j['ext_url']) ? $url : ST_SITE . '/m/' . $file); }
         else { $j['status'] = 'failed'; $j['error'] = 'Could not save the result.'; }
       } else { st_save_job($j); return $j; }
     }
+    if ($j['status'] === 'running') { st_save_job($j); return $j; }   // the video is saved and its words check has started
     if ($j['status'] === 'failed' && empty($j['refunded']) && $j['cost'] > 0) {
       st_credit($j['uid'], $j['cost'], 'refund: ' . $j['tool'] . ' failed', 'refund:' . $j['id']);
       $j['refunded'] = true;
@@ -527,5 +562,6 @@ function st_public_job(array $j): array {
     + (($j['tool'] ?? '') === 'book' ? ['files' => $j['status'] === 'done' ? ($j['files'] ?? []) : [], 'progress' => st_book_progress($j), 'kindName' => ST_BOOK_KINDS[$j['model']]['name'] ?? 'Book',
         'story' => $j['status'] === 'review' ? array_column($j['plan']['story'] ?? [], 'text') : [],
         'labels' => $j['status'] === 'review' && $j['model'] === 'novel' ? array_map(fn($c, $i) => 'Chapter ' . ($i + 1) . ': ' . $c['title'], $j['plan']['story'], array_keys($j['plan']['story'])) : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : [])
+    + (!empty($j['speech']) && $j['status'] === 'done' ? ['speech' => $j['speech']] : [])
     + (($j['tool'] ?? '') === 'episode' ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);
 }
