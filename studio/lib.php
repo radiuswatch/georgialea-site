@@ -315,7 +315,7 @@ function st_queue_url(string $model, string $id): string {
 function st_submit(array $j): array {
   if ($j['demo']) { $j['status'] = 'running'; $j['ready_at'] = time() + ($j['kind'] === 'video' ? 8 : 4); return $j; }
   $m = st_model($j['tool'], $j['model']);
-  if (in_array($m['in'] ?? '', ['avatar', 'lipsync'], true) && empty($j['audio'])) {
+  if (in_array($m['in'] ?? '', ['avatar', 'lipsync', 'lipsync_k'], true) && empty($j['audio'])) {
     // Talking avatar step 1 of 2: the voice (step 2, the video, starts in st_advance).
     $r = st_fal('POST', st_queue_url(ST_TTS_FAL, $j['id']), st_tts_input($j));
     if ($r['code'] >= 300 || empty($r['body']['status_url'])) {

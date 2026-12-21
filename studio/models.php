@@ -81,6 +81,8 @@ const ST_TOOLS = [
   'vfix' => ['kind' => 'video', 'photo' => 'no', 'hidden' => true, 'models' => [
     'sharpen' => ['name' => 'Sharpened video', 'fal' => 'fal-ai/bytedance-upscaler/upscale/video', 'price' => 5, 'cost' => 1, 'in' => 'vup'],
     'voice'   => ['name' => 'New voice', 'fal' => 'fal-ai/sync-lipsync/v2', 'price' => 10, 'cost' => 6, 'in' => 'lipsync', 'voices' => true],
+    // Budget choice: Kling lip-sync, $0.014 a second, videos of 2-10 s only.
+    'voicek'  => ['name' => 'New voice (budget)', 'fal' => 'fal-ai/kling-video/lipsync/audio-to-video', 'price' => 8, 'cost' => 3, 'in' => 'lipsync_k', 'voices' => true, 'maxsecs' => 10],
   ]],
   'join' => ['kind' => 'video', 'photo' => 'no', 'hidden' => true, 'models' => [
     'merge'     => ['name' => 'Scene joiner', 'fal' => 'fal-ai/ffmpeg-api/merge-videos', 'price' => 5, 'cost' => 1, 'in' => 'merge'],
@@ -179,6 +181,7 @@ function st_model_input(array &$m, array $j): array {
     'sfx' => ['text' => $j['prompt'], 'output_format' => 'mp3_44100_128'],
     'merge' => ['video_urls' => array_values($j['urls'] ?? [])],
     'vup' => ['video_url' => (string)($j['src_url'] ?? ''), 'target_resolution' => '1080p', 'enhancement_preset' => 'aigc'],
+    'lipsync_k' => ['video_url' => (string)($j['src_url'] ?? ''), 'audio_url' => (string)($j['audio'] ?? '')],
     'lipsync' => ['video_url' => (string)($j['src_url'] ?? ''), 'audio_url' => (string)($j['audio'] ?? ''), 'sync_mode' => 'cut_off', 'model' => 'lipsync-2'],
   };
 }
@@ -215,7 +218,8 @@ function st_tts_input(array $j): array {
 }
 const ST_TTS_FAL = 'bytedance/seed-audio-1.0';
 /** Video fixes, priced by length: [credits a second, plus, at least] for the price and for our cost. */
-const ST_VFIX = ['sharpen' => ['price' => [1.1, 0, 5], 'cost' => [0.72, 0, 1]], 'voice' => ['price' => [7.5, 2, 10], 'cost' => [5, 1, 6]]];
+const ST_VFIX = ['sharpen' => ['price' => [1.1, 0, 5], 'cost' => [0.72, 0, 1]], 'voice' => ['price' => [7.5, 2, 10], 'cost' => [5, 1, 6]],
+  'voicek' => ['price' => [2.1, 2, 8], 'cost' => [1.4, 1, 3]]];
 function st_vfix_price(string $do, int $secs, bool $atCost): array {
   $f = fn($r) => (int)max($r[2], ceil($secs * $r[0]) + $r[1]);
   $cost = $f(ST_VFIX[$do]['cost']);

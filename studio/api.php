@@ -317,7 +317,8 @@ case 'vfix':
   $secs = max(1, min(60, (int)($c['secs'] ?? 5)));
   $prompt = 'Sharpened: ' . mb_substr((string)$c['prompt'], 0, 300);
   $voice = 'evie'; $speed = 'normal';
-  if ($do === 'voice') {
+  if ($do === 'voicek' && $secs > 10) st_json(['ok' => false, 'error' => 'The budget lip-sync works on videos up to 10 seconds. Please pick Best quality.'], 422);
+  if ($do === 'voice' || $do === 'voicek') {
     $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
     $max = $secs * 16;
     if (mb_strlen($prompt) < 10) st_json(['ok' => false, 'error' => 'Please type what they should say (a full sentence).'], 422);
@@ -333,7 +334,7 @@ case 'vfix':
     'src_url' => (string)($c['src'] ?? '') ?: ST_SITE . '/m/' . basename((string)($c['file'] ?? '')), 'from' => $c['id'],
     'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '',
     'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
-  $what = $do === 'voice' ? 'new voice for a video' : 'sharpen a video';
+  $what = $do === 'sharpen' ? 'sharpen a video' : 'new voice for a video';
   if (!st_credit($u['id'], -$price, $what, 'job:' . $j['id']))
     st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
   $j = st_submit($j);

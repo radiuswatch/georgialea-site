@@ -301,7 +301,7 @@ function acts(j) {
   const max = Math.max(1, j.secs || 5) * 16, vo = (S.catalog?.voices || []).map(([id, n]) => `<option value="${id}"${nvOpen[j.id]?.voice === id ? ' selected' : ''}>${esc(n)}</option>`).join('');
   return `<div class="acts">${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button></div>
 <div class="nvp" id="nv-${j.id}"${nvOpen[j.id] ? '' : ' hidden'}><textarea maxlength="${max}" rows="3" placeholder="What should they say? Their lips will follow your words. (up to ${max} characters)">${esc(nvOpen[j.id]?.text || '')}</textarea>
-<div class="nvr"><select aria-label="Voice">${vo}</select><button type="button" data-nvgo="${j.id}">Make it · ${money(vfixPrice('voice', j.secs))}</button></div></div>`;
+<div class="nvr"><select aria-label="Voice">${vo}</select><select class="nvm" aria-label="Quality">${(j.secs || 5) <= 10 ? [['voice', 'Best quality'], ['voicek', 'Budget']] .map(([k, n]) => `<option value="${k}"${(nvOpen[j.id]?.model || 'voice') === k ? ' selected' : ''}>${n} · ${money(vfixPrice(k, j.secs))}</option>`).join('') : `<option value="voice">Best quality · ${money(vfixPrice('voice', j.secs))}</option>`}</select><button type="button" data-nvgo="${j.id}">Make it</button></div></div>`;
 }
 /* The last moment of a finished video, as a picture (made on this device, free). */
 function lastFrame(url) {
@@ -346,13 +346,13 @@ async function vfix(id, how) {
   const body = {id, do: how};
   if (how === 'sharpen') { if (!confirm(`Make this video sharper (1080p)? It costs ${money(vfixPrice('sharpen', j.secs))}.`)) return; }
   else {
-    const p = $('nv-' + id); body.prompt = p.querySelector('textarea').value.trim(); body.voice = p.querySelector('select').value;
+    const p = $('nv-' + id); body.prompt = p.querySelector('textarea').value.trim(); body.voice = p.querySelector('select').value; body.do = p.querySelector('.nvm').value;
     if (body.prompt.length < 10) return toast('Please type what they should say (a full sentence).', 1);
   }
   const r = await api('vfix', body);
   if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
   S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
-  if (how === 'voice') delete nvOpen[id];
+  if (how !== 'sharpen') delete nvOpen[id];
   toast(how === 'sharpen' ? 'Making it sharper. It takes a few minutes.' : 'Making the new voice and moving the lips. It takes a few minutes.');
 }
 async function joinScene(id) {
@@ -545,8 +545,8 @@ $('voicePlay').addEventListener('click', () => {
 $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
 const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
 $('mine').addEventListener('input', e => { const p = e.target.closest('.nvp'); if (!p) return; const id = p.id.slice(3);
-  nvOpen[id] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value}; });
-$('mine').addEventListener('change', e => { const p = e.target.closest('.nvp'); if (p) nvOpen[p.id.slice(3)] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value}; });
+  nvOpen[id] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value, model: p.querySelector('.nvm').value}; });
+$('mine').addEventListener('change', e => { const p = e.target.closest('.nvp'); if (p) nvOpen[p.id.slice(3)] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value, model: p.querySelector('.nvm').value}; });
 $('cIdea').addEventListener('input', () => { $('cWarn').hidden = true; charsLive(); });
 $('charFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveChar('', f); });
 $('sbShots').addEventListener('input', e => {
