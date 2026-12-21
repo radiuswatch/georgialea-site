@@ -169,3 +169,21 @@ Book author's fourth kind: **Novel, 16 chapters, about 40,000 words, $29.50** (c
 - The writer may not guess a character's gender (Bailey is a girl).
 - First real test: "Emma and Bailey and the Runaway Kite" (job 0bXTJL9HqBTeUTqy). The characters matched on every page.
 
+
+## Higgsfield tools still missing from the studio (list for Joseph, 2026-12-21)
+Goal: make every episode, ad and book in the studio only. Already in the studio: pictures (GPT Image 2 and others), photo
+edit, image upscale, cut-out, talking avatar, voiceover, music, sound effects, Seedance 2.5 with character pictures AND
+saved voices, lip-sync "new voice", video sharpen, scene joiner, episode builder, books.
+
+Needed for episodes (suggested order):
+1. Places and props as references (location, magic book, bus...) and up to 5 characters per clip (now 3, characters only).
+2. A line in a character's saved voice with no video (book voice, phone call, narrator end line, quick word fixes).
+3. Episode builder sound timeline: put a line at a set time, mute a part, song softly under a scene.
+4. Start and end picture for a clip (Higgsfield end_image).
+5. Continue a clip so a long shot has no cut (video_extension).
+6. Reframe wide to tall (9:16 Shorts and Reels) without remaking.
+7. Character maker: new character from a description or photo, saved with a picture and a voice (Pip needs one).
+8. Automatic speech check on talking clips (catches wrong words, like "@Image3").
+Nice to have: outpaint (extend a picture's edges), video edit (change something in a finished clip; it cannot change a
+voice), the full voice list with speed for new character voices, other video engines (Veo, Hailuo).
+Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram ads, TikTok posting.
