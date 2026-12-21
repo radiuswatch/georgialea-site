@@ -58,9 +58,9 @@ All have metadata site=spark-studio, kind=topup|book, credits=<n>. One-time USD 
 | Product | Price | Product id | Price id |
 |---|---|---|---|
 | $10 top-up, 1,000 credits | $10.00 | prod_VqMdUJ5bOkLYti | price_1UofuCDdMQizXorWOdlDQqZC |
-| $25 top-up, 2,625 credits | $25.00 | prod_VqMdE53wVnyaDe | price_1UofuDDdMQizXorWNRu3Z3yV |
-| $50 top-up, 5,500 credits | $50.00 | prod_VqMdJoLdqe5kxW | price_1UofuDDdMQizXorWl7IJRvth |
-| $100 top-up, 11,500 credits | $100.00 | prod_VqMdBeLirOY4HC | price_1UofuDDdMQizXorWi6Vwh8th |
+| $25 top-up, 2,500 credits | $25.00 | prod_VqMdE53wVnyaDe | price_1UofuDDdMQizXorWNRu3Z3yV |
+| $50 top-up, 5,000 credits | $50.00 | prod_VqMdJoLdqe5kxW | price_1UofuDDdMQizXorWl7IJRvth |
+| $100 top-up, 10,500 credits | $100.00 | prod_VqMdBeLirOY4HC | price_1UofuDDdMQizXorWi6Vwh8th |
 | Book: Cover only | $3.00 | prod_VqMdcknhwtmUay | price_1UofuEDdMQizXorWtBUMnVe6 |
 | Book: Coloring book (20 pages) | $6.00 | prod_VqMdvbKT632LQt | price_1UofuEDdMQizXorW9jEz9IMY |
 | Book: Kids' picture book | $9.50 | prod_VqMdcgcwbJ0VoZ | price_1UofuEDdMQizXorWS7FsH9Oo |

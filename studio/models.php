@@ -12,9 +12,9 @@ const ST_TAX_CODE = 'txcd_10000000';
 /* Top-ups: the same products and prices that are in Stripe (docs/spark-studio/README.md). */
 const ST_PACKS = [
   'p10'  => ['label' => '$10',  'cents' => 1000,  'credits' => 1000,  'price' => 'price_1UofuCDdMQizXorWOdlDQqZC'],
-  'p25'  => ['label' => '$25',  'cents' => 2500,  'credits' => 2625,  'price' => 'price_1UofuDDdMQizXorWNRu3Z3yV'],
-  'p50'  => ['label' => '$50',  'cents' => 5000,  'credits' => 5500,  'price' => 'price_1UofuDDdMQizXorWl7IJRvth'],
-  'p100' => ['label' => '$100', 'cents' => 10000, 'credits' => 11500, 'price' => 'price_1UofuDDdMQizXorWi6Vwh8th'],
+  'p25'  => ['label' => '$25',  'cents' => 2500,  'credits' => 2500,  'price' => 'price_1UofuDDdMQizXorWNRu3Z3yV'],
+  'p50'  => ['label' => '$50',  'cents' => 5000,  'credits' => 5000,  'price' => 'price_1UofuDDdMQizXorWl7IJRvth'],
+  'p100' => ['label' => '$100', 'cents' => 10000, 'credits' => 10500, 'price' => 'price_1UofuDDdMQizXorWi6Vwh8th'],
 ];
 
 /* tool => models. The first model is the one Simple mode uses. 'photo' = needs (required) or takes (optional) a photo. */
@@ -50,7 +50,7 @@ const ST_TOOLS = [
   /* Voice and music (kind 'audio'). Voiceover: Seed Audio, $0.1875 a minute, text up to 900 characters (about a minute).
      Music: ElevenLabs Music v2.5, 60¢ a minute. Sound effects: ElevenLabs, 0.2¢ a second (30 s at most). About 1.5x cost. */
   'voice' => ['kind' => 'audio', 'photo' => 'no', 'models' => [
-    'speech' => ['name' => 'Voiceover', 'fal' => 'bytedance/seed-audio-1.0', 'price' => 25, 'cost' => 19, 'in' => 'tts', 'voices' => true, 'maxlen' => 900],
+    'speech' => ['name' => 'Voiceover', 'fal' => 'bytedance/seed-audio-1.0', 'price' => 35, 'cost' => 19, 'in' => 'tts', 'voices' => true, 'maxlen' => 900],
     'music'  => ['name' => 'Song or music', 'fal' => 'elevenlabs/music/v2.5', 'price' => 45, 'cost' => 30, 'in' => 'music',
                  'secs' => [30 => [45, 30], 60 => [90, 60], 120 => [180, 120]]],
     'sfx'    => ['name' => 'Sound effect', 'fal' => 'elevenlabs/sound-effects/v3', 'price' => 9, 'cost' => 6, 'in' => 'sfx'],

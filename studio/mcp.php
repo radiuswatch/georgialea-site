@@ -298,7 +298,7 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['id'], 'properties' => ['id' => ['type' => 'string']]], 'annotations' => ['readOnlyHint' => true]],
     ['name' => 'my_creations', 'title' => 'My creations', 'description' => "The person's latest creations with links.",
       'inputSchema' => ['type' => 'object', 'properties' => ['limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 30]]], 'annotations' => ['readOnlyHint' => true]],
-    ['name' => 'top_up', 'title' => 'Add credits', 'description' => 'A link where the person can buy more credits ($10 = 1,000 credits; bigger packs get bonus credits).',
+    ['name' => 'top_up', 'title' => 'Add credits', 'description' => 'A link where the person can buy more credits ($10 = 1,000 credits; $100 gets 5% bonus credits).',
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
   ];
 }
@@ -441,7 +441,7 @@ case 'tools/call':
     foreach (array_slice(array_reverse($u['jobs'] ?? []), 0, $n) as $jid) if ($j = st_job($jid)) $list[] = mcp_job_view($j);
     $text($list ? implode("\n", array_map(fn($v) => "{$v['created']} {$v['kind']} {$v['status']} {$v['credits']} credits: " . mb_substr($v['prompt'], 0, 80) . ($v['url'] ? " {$v['url']}" : ''), $list)) : 'No creations yet.', false, ['creations' => $list]);
   case 'top_up':
-    $text('Add credits here: ' . ST_SITE . '/#pricing ($10 = 1,000 credits, $25 = 2,625, $50 = 5,500, $100 = 11,500).', false, ['url' => ST_SITE . '/#pricing']);
+    $text('Add credits here: ' . ST_SITE . '/#pricing ($10 = 1,000 credits, $25 = 2,500, $50 = 5,000, $100 = 10,500).', false, ['url' => ST_SITE . '/#pricing']);
   default:
     $fail(-32602, 'Unknown tool: ' . $name);
   }
