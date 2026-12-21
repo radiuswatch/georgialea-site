@@ -5,6 +5,11 @@
 // studio's own admin page (button at the top), which keeps the keys in one place.
 const SSA_DATA = '/home1/thrypjmy/studio-data';
 const SSA_SITE = 'https://appplanetusa.com/studio';
+// Fresh start (Joseph, 2026-12-21: "Zero out the totals start fresh"): the Site visitors, Money and Activity totals only count
+// from this moment. Nothing is deleted: the lists below and the Balances (real money held) still show everything. To bring the
+// old totals back, set this to ''.
+const SSA_FRESH = '2026-12-21T12:32:31Z';
+function ssa_fresh(): int { return SSA_FRESH === '' ? 0 : (int)strtotime(SSA_FRESH); }
 
 function ssa_dir(): string { return rtrim(getenv('STUDIO_DATA') ?: SSA_DATA, '/'); }
 function ssa_json(string $f, $d = []) { $j = json_decode((string)@file_get_contents(ssa_dir() . '/' . $f), true); return is_array($j) ? $j : $d; }
@@ -33,27 +38,27 @@ function ssa_visitors_html(array $users, array $jobs, array $led): string {
     'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'x' => 'X', 'linkedin' => 'LinkedIn', 'pinterest' => 'Pinterest', 'snapchat' => 'Snapchat', 'reddit' => 'Reddit',
     'email' => 'Email', 'claude' => 'Claude', 'chatgpt' => 'ChatGPT', 'direct' => 'Direct / typed in'];
   $dir = ssa_dir() . '/stats'; $vis = 0; $views = 0; $src = []; $host = []; $daily = []; $today = 0;
-  $from = gmdate('Y-m-d', strtotime('-' . ($days - 1) . ' days'));
+  $from = max(gmdate('Y-m-d', strtotime('-' . ($days - 1) . ' days')), gmdate('Y-m-d', ssa_fresh()));
   for ($t = strtotime($from . ' 12:00:00 UTC'); gmdate('Y-m-d', $t) <= gmdate('Y-m-d'); $t += 86400) {
     $day = gmdate('Y-m-d', $t); $j = json_decode((string)@file_get_contents("$dir/$day.json"), true) ?: [];
     $u = count($j['u'] ?? []); $vis += $u; $views += (int)($j['v'] ?? 0); $daily[$day] = $u; if ($day === gmdate('Y-m-d')) $today = $u;
     foreach (($j['src'] ?? []) as $k => $n) $src[$k] = ($src[$k] ?? 0) + $n;
     foreach (($j['host'] ?? []) as $k => $n) $host[$k] = ($host[$k] ?? 0) + $n;
   }
-  $since = strtotime($from . ' 00:00:00 UTC');
+  $since = max(strtotime($from . ' 00:00:00 UTC'), ssa_fresh());
   $signups = count(array_filter($users, fn($u) => strtotime($u['created'] ?? '') >= $since));
   $made = count(array_filter($jobs, fn($j) => empty($j['demo']) && ($j['status'] ?? '') !== 'failed' && strtotime($j['created'] ?? '') >= $since));
   $paid = count(array_filter($led, fn($l) => strpos($l['why'] ?? '', 'top-up') === 0 && strpos($l['why'], '(live)') !== false && strtotime($l['t'] ?? '') >= $since));
   $n = fn($v) => number_format((float)$v); $box = fn($v, $l) => '<div class="lv-st"><b>' . $v . '</b><span>' . $l . '</span></div>';
   $per = fn($x) => $vis ? round(100 * $x / $vis, 1) : 0;
-  $o = '<section class="q lv-act" id="visitors"><h3>Site visitors <small>· last ' . $days . ' days · ' . implode(' ', array_map(fn($d) => $d === $days ? "<b>$d</b>" : '<a href="admin.php?tab=studio&days=' . $d . '#visitors">' . $d . '</a>', [7, 30, 90])) . ' days</small></h3>'
+  $o = '<section class="q lv-act" id="visitors"><h3>Site visitors <small>· last ' . $days . ' days · ' . implode(' ', array_map(fn($d) => $d === $days ? "<b>$d</b>" : '<a href="admin.php?tab=studio&days=' . $d . '#visitors">' . $d . '</a>', [7, 30, 90])) . ' days' . (ssa_fresh() ? ' · counting from ' . h(ssa_et(SSA_FRESH)) : '') . '</small></h3>'
     . '<p class="hint">People who opened the studio (sparkstudiosai.com or appplanetusa.com/studio), counted once a day with no cookies. Bots are left out. Sign-ups, creations and top-ups come from the studio\'s own records.</p><div class="lv-sts">'
     . $box($n($today), 'Visitors today') . $box($n($vis), 'Visitors') . $box($n($views), 'Page views') . $box($n($signups), 'New accounts')
     . $box($n($made), 'Creations made') . $box($n($paid), 'Paid top-ups') . $box($per($signups), 'Sign-ups per 100 visitors') . $box($per($paid), 'Top-ups per 100 visitors') . '</div>';
   $mx = max(1, max($daily ?: [0]));
   $o .= '<p class="hint" style="margin-top:14px"><b>Visitors per day</b></p><div style="display:flex;align-items:flex-end;gap:2px;height:70px">';
-  foreach ($daily as $day => $v) $o .= '<div title="' . h(date('M j', strtotime($day)) . ': ' . $v . ' visitors') . '" style="flex:1;min-width:2px;background:#31C971;border-radius:2px 2px 0 0;height:' . max(2, round(66 * $v / $mx)) . 'px;opacity:' . ($v ? 1 : .25) . '"></div>';
-  $o .= '</div>';
+  foreach ($daily as $day => $v) $o .= '<div title="' . h(date('M j', strtotime($day)) . ': ' . $v . ' visitors') . '" style="flex:1;min-width:2px;background:#31C971;border-radius:2px 2px 0 0;height:' . max(1, round(66 * $v / $mx)) . 'px;opacity:' . ($v ? 1 : .12) . '"></div>';
+  $o .= '</div><div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px"><span>' . h(date('M j', strtotime(array_key_first($daily)))) . '</span><span>Today</span></div>';
   arsort($src); arsort($host);
   $o .= $src ? '<p class="hint" style="margin-top:14px"><b>Where visitors came from:</b> ' . implode(' · ', array_map(fn($k, $v) => h(strpos($k, 'site:') === 0 ? substr($k, 5) : ($names[$k] ?? ucfirst($k))) . ' ' . $v, array_keys(array_slice($src, 0, 10, true)), array_slice($src, 0, 10, true))) . '</p>'
     : '<p class="hint" style="margin-top:14px">No visitors counted yet. Counting started Dec 21, 2026.</p>';
@@ -87,27 +92,32 @@ function ssa_admin_view(): void {
         $falC - $heldC < 0 ? 'Short: add at least ' . h(money(($heldC - $falC) / 100)) . ' to fal.ai' : 'Spare at fal.ai (' . h(money(($falC - $heldC) / 100)) . ')'))
     . '</div><p class="hint">1 credit = 1¢, so fal.ai dollars are shown as credits too.</p></section>';
   echo ssa_visitors_html($users, $jobs, $led);
+  // Money and Activity count only from the fresh start (SSA_FRESH)
+  $f0 = ssa_fresh();
+  $ledF = array_values(array_filter($led, fn($l) => strtotime($l['t'] ?? '') >= $f0));
+  $jobsF = array_values(array_filter($jobs, fn($j) => strtotime($j['created'] ?? '') >= $f0));
+  $usersF = array_values(array_filter($users, fn($u) => strtotime($u['created'] ?? '') >= $f0));
   // Money
-  $tops = array_filter($led, fn($l) => strpos($l['why'] ?? '', 'top-up') === 0);
+  $tops = array_filter($ledF, fn($l) => strpos($l['why'] ?? '', 'top-up') === 0);
   $live = array_filter($tops, fn($l) => strpos($l['why'], '(live)') !== false);
   $packCents = [1000 => 1000, 2625 => 2500, 5500 => 5000, 11500 => 10000];   // credits → dollars paid (cents)
   $cash = fn($set, $from) => array_sum(array_map(fn($l) => ($packCents[(int)$l['delta']] ?? (int)$l['delta']) / 100, array_filter($set, fn($l) => strtotime($l['t']) >= $from)));
   $tz = new DateTimeZone('America/New_York'); $d0 = (new DateTime('today', $tz))->getTimestamp(); $m0 = (new DateTime('first day of this month 00:00', $tz))->getTimestamp();
-  $real = array_filter($jobs, fn($j) => empty($j['demo']) && ($j['status'] ?? '') !== 'failed');
+  $real = array_filter($jobsF, fn($j) => empty($j['demo']) && ($j['status'] ?? '') !== 'failed');
   $aiCost = array_sum(array_map(fn($j) => (int)($j['wholesale'] ?? 0), $real)) / 100;
-  $used = array_sum(array_map(fn($j) => (int)($j['cost'] ?? 0), array_filter($jobs, fn($j) => ($j['status'] ?? '') === 'done'))) / 100;
+  $used = array_sum(array_map(fn($j) => (int)($j['cost'] ?? 0), array_filter($jobsF, fn($j) => ($j['status'] ?? '') === 'done'))) / 100;
   $spend = ssa_json('spend.json'); $today = (int)($spend[date('Y-m-d')] ?? 0) / 100;
   $box = fn($n, $l) => '<div class="lv-st"><b>' . $n . '</b><span>' . $l . '</span></div>';
-  echo '<section class="q" id="sales"><h3>Money</h3><div class="lv-sts">' . $box(h(money($cash($live, $d0))), 'Top-ups today') . $box(h(money($cash($live, time() - 7 * 86400))), 'Last 7 days')
+  echo '<section class="q" id="sales"><h3>Money' . ($f0 ? ' <small>· since ' . h(ssa_et(SSA_FRESH)) . '</small>' : '') . '</h3><div class="lv-sts">' . $box(h(money($cash($live, $d0))), 'Top-ups today') . $box(h(money($cash($live, time() - 7 * 86400))), 'Last 7 days')
     . $box(h(money($cash($live, $m0))), 'This month') . $box(h(money($cash($live, 0))), 'All time') . $box(count($live), 'Live top-ups') . $box(count($tops) - count($live), 'Test top-ups')
     . $box(h(money($used)), 'Credits used') . $box(h(money($aiCost)), 'AI cost (est.)')
     . $box(h(money($today)), 'AI spend today (limit ' . h(money(((int)($cfg['daily_spend_cap_cents'] ?? 2000)) / 100)) . ')') . '</div>'
     . '<p class="hint">Top-up money is paid out by Stripe like your other sales. "Credits people hold" (in Balances above) is money already paid for creations not made yet: keep at least that much in fal.ai.</p></section>';
   // Activity
   $dd = gmdate('Y-m-d');
-  echo '<section class="q lv-act"><h3>Activity</h3><div class="lv-sts">' . $box(count($users), 'Accounts') . $box(count(array_filter($users, fn($u) => strpos($u['created'] ?? '', $dd) === 0)), 'New today')
-    . $box(count($jobs), 'Creations') . $box(count(array_filter($jobs, fn($j) => strpos($j['created'] ?? '', $dd) === 0)), 'Creations today')
-    . $box(count(array_filter($jobs, fn($j) => !empty($j['free']))), 'Free tries') . $box(count(array_filter($jobs, fn($j) => ($j['status'] ?? '') === 'failed')), 'Failed (refunded)') . '</div></section>';
+  echo '<section class="q lv-act"><h3>Activity' . ($f0 ? ' <small>· since ' . h(ssa_et(SSA_FRESH)) . '</small>' : '') . '</h3><div class="lv-sts">' . $box(count($usersF), 'New accounts') . $box(count(array_filter($usersF, fn($u) => strpos($u['created'] ?? '', $dd) === 0)), 'New today')
+    . $box(count($jobsF), 'Creations') . $box(count(array_filter($jobsF, fn($j) => strpos($j['created'] ?? '', $dd) === 0)), 'Creations today')
+    . $box(count(array_filter($jobsF, fn($j) => !empty($j['free']))), 'Free tries') . $box(count(array_filter($jobsF, fn($j) => ($j['status'] ?? '') === 'failed')), 'Failed (refunded)') . '</div></section>';
   // Creations
   echo '<section class="q" id="jobs"><h3>Creations (newest 60)</h3>';
   if (!$jobs) echo '<p class="hint">Nothing made yet.</p>';
