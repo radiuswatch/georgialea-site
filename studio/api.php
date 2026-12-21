@@ -260,9 +260,10 @@ case 'manage':
   foreach (array_unique($ids) as $id) {
     $j = st_job($id);
     if (!$j || $j['uid'] !== $u['id'] || !empty($j['deleted'])) continue;
-    if ($j['status'] === 'running') { $busy++; continue; }
+    if ($j['status'] === 'running' || $j['status'] === 'review') { $busy++; continue; }
     if ($do === 'delete') {
       foreach ([ST_PUB, ST_DATA . '/media'] as $d) if (!empty($j['file'])) @unlink($d . '/' . basename((string)$j['file']));
+      if (($j['tool'] ?? '') === 'book') foreach (['-interior.pdf', '-cover.pdf', '-ebook.jpg', '.zip'] as $x) @unlink(ST_PUB . '/' . basename($j['id']) . $x);
       $j['deleted'] = date('c'); unset($j['src']);
     } else $j['archived'] = $do === 'archive';
     st_save_job($j); $done[] = $id;
@@ -358,6 +359,16 @@ case 'book':
     'audience' => ($in['audience'] ?? '') === 'adults' ? 'adults' : 'kids',
     'trim' => $kind === 'coloring' ? '8.5x11' : (isset(ST_TRIMS[$in['trim'] ?? '']) ? (string)$in['trim'] : '6x9'),
     'pages' => $kind === 'coloring' ? 42 : max(24, min(828, (int)($in['pages'] ?? 200)))];
+  $book['blurb_own'] = $book['blurb'] !== '';
+  if ($kind === 'picture') {
+    $book['trim'] = '8.5x8.5'; $book['pages'] = 24; $book['audience'] = 'kids';
+    $book['style'] = isset(ST_BOOK_STYLES[$in['style'] ?? '']) ? (string)$in['style'] : 'story';
+  }
+  // Saved characters (any kind of book): every picture is drawn from their reference pictures, so they look the same throughout.
+  $book['chars'] = [];
+  $mine = array_column($u['chars'] ?? [], null, 'id');
+  foreach (array_slice(array_unique(array_filter(explode(',', (string)($in['chars'] ?? '')))), 0, ST_MAX_CHARS) as $cid)
+    if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file'])) $book['chars'][] = ['name' => $mine[$cid]['name'], 'url' => ST_SITE . '/m/' . $mine[$cid]['file']];
   if (mb_strlen($book['title']) < 2) st_json(['ok' => false, 'error' => 'Please type the book\'s title.'], 422);
   if (mb_strlen($book['author']) < 2) st_json(['ok' => false, 'error' => 'Please type the author\'s name, as it should show on the cover.'], 422);
   if (mb_strlen($book['about']) < 10) st_json(['ok' => false, 'error' => 'Please say in a sentence or two what the book is about.'], 422);
@@ -375,6 +386,31 @@ case 'book':
   st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('job started', ['job' => $j['id'], 'tool' => 'book', 'kind' => $kind]);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'book_review':
+  // A picture book's story is written: make the pictures (with the person's edits), write it again (free, 3 times), or cancel (refund).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $do = (string)($in['do'] ?? '');
+  $res = st_locked('job-' . (string)($in['id'] ?? ''), function () use ($u, $in, $do) {
+    $j = st_job((string)($in['id'] ?? ''));
+    if (!$j || $j['uid'] !== $u['id'] || ($j['tool'] ?? '') !== 'book' || $j['status'] !== 'review') return ['ok' => false, 'error' => 'Not found.'];
+    if ($do === 'go') {
+      $j = st_book_approve($j, is_array($in['texts'] ?? null) ? array_values($in['texts']) : []);
+      st_log('book approved', ['job' => $j['id']]);
+    } elseif ($do === 'redo') {
+      if ((int)($j['redos'] ?? 0) >= 3) return ['ok' => false, 'error' => 'You can have the story written again 3 times. Edit the words yourself, or cancel for a refund.'];
+      $j['redos'] = (int)($j['redos'] ?? 0) + 1; unset($j['plan']);
+      $j = st_book_start($j);
+    } elseif ($do === 'cancel') {
+      $j['status'] = 'failed'; $j['error'] = 'Cancelled.'; $j['finished'] = date('c');
+      if (empty($j['refunded']) && $j['cost'] > 0) { st_credit($j['uid'], $j['cost'], 'refund: book cancelled', 'refund:' . $j['id']); $j['refunded'] = true; }
+    } else return ['ok' => false, 'error' => 'Unknown.'];
+    st_save_job($j);
+    return ['ok' => true, 'job' => st_public_job($j)];
+  });
+  if (!$res['ok']) st_json($res, 422);
+  st_json($res + ['credits' => (int)st_user($u['id'])['credits']]);
 
 case 'job':
   $id = (string)($_GET['id'] ?? '');

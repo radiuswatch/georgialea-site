@@ -108,3 +108,11 @@ People use Spark Studios from Claude, ChatGPT and other apps with "custom connec
 - Background saving (2026-12-20): each job is sent with `fal_webhook` = <site>/hook?job=<id>&k=<key>, so the AI service calls
   `studio/hook.php` the moment it finishes and the result is saved without anyone checking. The key is an HMAC of the job id;
   the hook only nudges st_advance(), which asks the AI service itself. Checking (site page, connector) still works as before.
+
+### Picture books and saved characters (live 2026-12-21)
+- Kids' picture book: 950 credits ($9.50), our cost about 220. 8.5 x 8.5 in, premium color, 24 pages (title, copyright, 20 story pages, The End).
+- Flow: the writer drafts 20 pages; the job waits in status `review`. The customer edits any page, asks for a new story (free, 3 times) or cancels (full refund). Only then are the pictures made.
+- Saved characters (up to 3) work for every kind of book (picture, coloring, cover). Their pictures are sent as references with every page, so they look the same throughout. Without saved characters, a picture book first draws its own character sheet and uses that.
+- The writer may not guess a character's gender (Bailey is a girl).
+- First real test: "Emma and Bailey and the Runaway Kite" (job 0bXTJL9HqBTeUTqy). The characters matched on every page.
+

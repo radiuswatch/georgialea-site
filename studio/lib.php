@@ -364,7 +364,7 @@ function st_advance(string $id): array {
     if (!$j || $j['status'] !== 'running') return $j;
     if (($j['tool'] ?? '') === 'book') {
       $j = st_book_step($j);   // book.php: plan, pictures, files
-      if ($j['status'] === 'running') { st_save_job($j); return $j; }
+      if ($j['status'] === 'running' || $j['status'] === 'review') { st_save_job($j); return $j; }   // 'review': the story waits for the person
     }
     elseif (time() - strtotime($j['created']) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
     elseif ($j['demo']) {
@@ -454,5 +454,6 @@ function st_public_job(array $j): array {
   return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
     'prompt' => $j['prompt'], 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
     'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'stage' => (string)($j['stage'] ?? ''), 'chars' => array_column($j['chars'] ?? [], 'name'), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : '']
-    + (($j['tool'] ?? '') === 'book' ? ['files' => $j['status'] === 'done' ? ($j['files'] ?? []) : [], 'progress' => st_book_progress($j), 'kindName' => ST_BOOK_KINDS[$j['model']]['name'] ?? 'Book'] : []);
+    + (($j['tool'] ?? '') === 'book' ? ['files' => $j['status'] === 'done' ? ($j['files'] ?? []) : [], 'progress' => st_book_progress($j), 'kindName' => ST_BOOK_KINDS[$j['model']]['name'] ?? 'Book',
+        'story' => $j['status'] === 'review' ? array_column($j['plan']['story'] ?? [], 'text') : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : []);
 }
