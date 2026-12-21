@@ -6,6 +6,8 @@
 #   ad-agent.sh list [status]          reels so far (review|approved|redo|skipped|replaced|posted)
 # Redo: the daily task reads list redo, writes a new SPEC from Joseph's note, runs `spec SPEC.json ID` (that marks the old one replaced).
 # The admin key is read from the server (movie-orders/admin.key) through tools/cpanel when MOVIE_ADMIN_KEY is not set.
+# Rule (Joseph 2026-12-21): every ad made from these reels gets the Facebook Shop Now button (call_to_action SHOP_NOW to
+#   https://doglovers.space/movie/), see movie/README.md "Facebook / Instagram ads".
 # Source clips: tools/movie/adsrc/ (704x1280 sample scenes, marketing samples only, no customer media).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(dirname "$(dirname "$HERE")")"

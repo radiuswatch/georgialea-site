@@ -227,6 +227,14 @@ child →". The order form matches (dark, gold selections and buttons; Joseph as
 To go back: remove the premiere.css <link> from the three pages.
 
 ## Facebook / Instagram ads (2026-12-19)
+- **Rule (Joseph, 2026-12-21): every Emma & Bailey ad has the Shop Now button.** Creative `call_to_action` = `{type: SHOP_NOW,
+  value: {link: https://doglovers.space/movie/}}`, with `url_tags` utm_source=facebook&utm_medium=paid&utm_campaign=<name>.
+  Name ads "<reel> - Shop Now - <Page>". Copy the setup from creative 1438617254748602 (checked 2026-12-21: all 8 ads in
+  act_1717849580058282 have SHOP_NOW). A plain Page post has no button, so a new reel only counts as an ad once it is in Meta Ads.
+- Instagram: the ad set uses automatic placements and each creative carries the Page's Instagram account, so the same ads
+  (with Shop Now) also run in Instagram Feed, Reels and Stories. No separate Instagram ads are needed.
+- TikTok: we can post to TikTok (Upload-Post, Higgsfield tiktok tools) but have no TikTok Ads Manager connection, so TikTok
+  ads can't be made or managed from here. Paid TikTok would need a TikTok for Business ads account and its own connector.
 - `tools/movie/fb-ad.py SRC OUT [mix|dino]` builds the reel (9:16), feed (4:5), story and 3-step pictures. Slogan: "The Gift That Never Gets Old".
 - Posted through Upload-Post profile `creator_doglovers` (Facebook Page "Dog Lovers" id 1538481226004629, Instagram mydoglovers220,
   TikTok Dog Lovers, YouTube We love Dogs). First post: the dinosaur reel on the Facebook Page, 2026-12-19 (at $29.99; deleted 2026-12-19 at Joseph's request). Then the $39.99 reel to all four (request 9e54cab372284408a3730538a5ac1d7e).
