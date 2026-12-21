@@ -68,3 +68,6 @@ sideways scroll). Backups: site-backups/creator-store.php-2026-12-17-before-dog-
   it uses the same one-time link, so the buyer gets both on the same device within the 15-minute retry window.
 - Backups: site-backups/*-2026-12-21-before-novels (php) and *-2026-12-21-before-novel (json).
 - Download names: The-Lighthouse-Key.pdf and The-Lighthouse-Key.epub in every store (media "name").
+- KDP Ready Books / "The Lighthouse Key" (Drive folder 1foHlmFDdSVzsZz5M6xti4Ppi6A0T3oOo, 2026-12-21): interior.pdf (122 pages,
+  6x9, no bleed), paperback-cover.pdf (122 pages, white paper), book.epub, ebook-cover.jpg, listing.txt (title, subtitle,
+  description, categories, 7 keywords, AI disclosure, suggested prices $4.99 eBook / $12.99 paperback). Joseph uploads in KDP.
