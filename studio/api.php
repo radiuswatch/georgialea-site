@@ -393,6 +393,26 @@ case 'book':
   st_log('job started', ['job' => $j['id'], 'tool' => 'book', 'kind' => $kind]);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
 
+case 'episode':
+  // Episode builder (episode.php): joins the person's own clips into one video on our server.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $ep = st_ep_plan($u, $in);
+  if (is_string($ep)) st_json(['ok' => false, 'error' => $ep], 422);
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  $price = st_at_cost($u) ? 0 : ST_EP_PRICE;
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'episode', 'model' => 'episode', 'kind' => 'video', 'prompt' => $ep['title'] . ' · Episode',
+    'ep' => $ep, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => 0, 'secs' => 0, 'after' => '',
+    'status' => 'new', 'demo' => false, 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  if ($price > 0 && !st_credit($u['id'], -$price, 'episode', 'job:' . $j['id']))
+    st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
+  $j = st_ep_launch($j);
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => 'episode', 'clips' => count($ep['clips'])]);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
 case 'book_review':
   // A picture book's story is written: make the pictures (with the person's edits), write it again (free, 3 times), or cancel (refund).
   if (!$post) st_json(['ok' => false], 405);

@@ -163,7 +163,7 @@ async function tryCreate() {
 }
 
 /* ---------- Create screen ---------- */
-const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, or a 20-page coloring book, ready to upload to Amazon KDP.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
+const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, or a 20-page coloring book, ready to upload to Amazon KDP.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
 const shapes = [['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
 /* The Emma & Bailey personalized movie has its own site and order flow; this tab sends people there. */
 const MOVIE = 'https://doglovers.space/movie/';
@@ -297,23 +297,69 @@ const cPrice = m => {
   return base + (m.chars && !m.noframe && cs.chars.size && !cs.start ? (S.catalog.frame ?? 10) : 0);   // + the opening picture with the characters
 };
 /* "Is this too much for one clip?": counts the separate actions in a video idea. About one action per 5 seconds looks natural. */
+/* ---------- Episode builder (episode.php): the person's own clips joined into one episode on our server ---------- */
+const ep = {clips: [], busy: false};
+function renderEpisode() {
+  const box = $('epBox');
+  const done = S.jobs.filter(j => j.status === 'done' && !j.archived);
+  const vids = done.filter(j => j.kind === 'video'), auds = done.filter(j => j.kind === 'audio'), pics = done.filter(j => j.kind === 'image');
+  ep.clips = ep.clips.filter(id => vids.some(j => j.id === id));
+  if (!box.dataset.built) {
+    box.dataset.built = 1;
+    box.innerHTML = `<div class="bk">
+      <p class="bkn" style="margin:0">Joins videos you made here into one episode: a title card, your opening video, the clips in your order, rolling credits, then your end card. Music plays quietly under the clips and full on the title and credits. Make the clips first with Video or Talking avatar.</p>
+      <div class="two"><label>Episode title<input id="epTitle" maxlength="80" placeholder="For example: Emma &amp; Bailey: The Snow Day"></label>
+      <label>Line under the title <span class="bkn">(optional)</span><input id="epSub" maxlength="80" placeholder="For example: Episode 7"></label></div>
+      <div><b>Clips, in order</b> <span class="bkn">(tap them in the order they play; tap again to take one out)</span><div class="epgrid" id="epClips" style="margin-top:8px"></div></div>
+      <div class="two"><label>Opening video <span class="bkn">(optional, like your theme song)</span><select id="epIntro"></select></label>
+      <label>Music <span class="bkn">(optional)</span><select id="epMusic"></select></label></div>
+      <label>Credits <span class="bkn">(optional: one line each; a line ending with : is bold; leave a blank line between roles)</span><textarea id="epCredits" maxlength="2500" placeholder="Written by:&#10;Your name&#10;&#10;Starring:&#10;Emma and Bailey"></textarea></label>
+      <div class="two"><label>End card picture <span class="bkn">(optional)</span><select id="epEnd"></select></label>
+      <label>End card words <span class="bkn">(optional)</span><input id="epEndText" maxlength="90" placeholder="For example: www.doglovers.space"></label></div>
+      <button type="button" class="btn pri" id="epGo" style="justify-self:start"></button>
+      <p class="bkn" style="margin:0">Takes about a minute for every few minutes of video. It shows up under Your creations.</p></div>`;
+  }
+  const opt = (list, none) => `<option value="">${none}</option>` + list.map(j => `<option value="${j.id}">${esc((j.prompt || '').slice(0, 60))}${j.secs ? ` (${j.secs} s)` : ''}</option>`).join('');
+  for (const [id, list, none] of [['epIntro', vids, 'No opening video'], ['epMusic', auds, 'No music'], ['epEnd', pics, 'Plain dark end card']]) {
+    const sel = $(id), was = sel.value; sel.innerHTML = opt(list, none); if (list.some(j => j.id === was)) sel.value = was;
+  }
+  $('epClips').innerHTML = vids.length ? vids.map(j => { const n = ep.clips.indexOf(j.id) + 1;
+    return `<button type="button" class="epc" data-epc="${j.id}" aria-pressed="${n > 0}" title="${esc(j.prompt || '')}"><video src="${j.url}#t=0.1" muted playsinline preload="metadata"></video>${n ? `<b>${n}</b>` : ''}<span>${esc((j.prompt || '').slice(0, 40))}</span></button>`; }).join('')
+    : '<span class="bkn">No finished videos yet. Make some with Video or Talking avatar first.</span>';
+  const price = S.catalog.episode ?? 25;
+  $('epGo').disabled = ep.busy;
+  $('epGo').textContent = ep.busy ? 'Starting…' : !S.signedIn ? 'Sign in to build it' : `Build the episode · ${ep.clips.length} clip${ep.clips.length === 1 ? '' : 's'} · ${price ? money(price) : 'free'}`;
+}
+async function episodeGo() {
+  if (!S.signedIn) return openSignIn();
+  if ($('epTitle').value.trim().length < 2) return toast('Please type the episode\'s title.', 1);
+  if (!ep.clips.length) return toast('Tap the clips you want, in order.', 1);
+  ep.busy = true; renderEpisode();
+  const r = await api('episode', {title: $('epTitle').value, sub: $('epSub').value, clips: ep.clips, intro: $('epIntro').value, music: $('epMusic').value,
+    credits: $('epCredits').value, end: $('epEnd').value, endtext: $('epEndText').value});
+  ep.busy = false; renderEpisode();
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+  toast('Building your episode. It shows up under Your creations when it is ready.');
+}
 const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|stands|stood|enter|enters|entering|leave|leaves|leaving|come|comes|coming|came|go|goes|going|went|greet|greets|greeting|take|takes|taking|took|order|orders|ordering|talk|talks|talking|chat|chats|chatting|turn|turns|turning|open|opens|opening|close|closes|pick|picks|picking|hand|hands|hug|hugs|hugging|wave|waves|waving|dance|dances|dancing|jump|jumps|jumping|eat|eats|eating|drink|drinks|drinking|pour|pours|pouring|laugh|laughs|laughing|kiss|kisses|throw|throws|catch|catches|drive|drives|driving|climb|climbs|fly|flies|flying|fall|falls|serve|serves|serving|bring|brings|brought|give|gives|gave|hold|holds|look|looks|cook|cooks|write|writes|read|reads|play|plays|playing|continue|continues|arrive|arrives)\b/gi;
 function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
-  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', soon = !tool && !tpl && !book;
-  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
+  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', soon = !tool && !tpl && !book && !epi;
+  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
     + (t[0] === 'edit' ? `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>` : '')).join('')
     + '<button type="button" id="mcpTab" class="mcptab">Connect MCP</button>';
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
-  $('cForm').hidden = soon || tpl || book; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book;
+  $('cForm').hidden = soon || tpl || book || epi; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   $('cMid').innerHTML = `<button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` (${S.apps.length} connected)` : ''}</button>`;
   $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (book) renderBook();
-  if (soon || tpl || book) return renderMine();
+  if (epi) renderEpisode();
+  if (soon || tpl || book || epi) return renderMine();
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
   const m = cModelNow(tool), vid = cs.tool === 'video';
   if (!vid) { cs.start = null; cs.after = ''; $('cWarn').hidden = true; }
@@ -694,6 +740,11 @@ $('siCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preven
 /* Day / night switch: remembered on this device; otherwise follows the iPad's own setting. */
 const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
 function themeLabel() { for (const b of document.querySelectorAll('[data-theme-toggle]')) b.textContent = isDark() ? '☀ Day' : '☾ Night'; }
+$('epBox').addEventListener('click', e => {
+  const c = e.target.closest('[data-epc]');
+  if (c) { const id = c.dataset.epc, i = ep.clips.indexOf(id); if (i >= 0) ep.clips.splice(i, 1); else if (ep.clips.length < 40) ep.clips.push(id); else toast('Up to 40 clips.', 1); renderEpisode(); return; }
+  if (e.target.closest('#epGo')) episodeGo();
+});
 $('bookBox').addEventListener('click', e => {
   const k = e.target.closest('[data-bk]'); if (k) { bk.kind = k.dataset.bk; renderBook(); return; }
   const ch = e.target.closest('[data-bkch]');

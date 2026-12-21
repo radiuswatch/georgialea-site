@@ -133,6 +133,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .pick[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
 .soft{font-weight:500;color:var(--mut);font-size:14px}
 .cchip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:4px 6px 4px 4px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:15px}
+.epgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.epc{position:relative;display:grid;gap:4px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font:inherit;font-size:12.5px}.epc video{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;background:#000;pointer-events:none}.epc[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc);background:var(--tint)}.epc b{position:absolute;top:10px;left:10px;min-width:28px;height:28px;border-radius:999px;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:15px}.epc span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cchip img{width:38px;height:38px;border-radius:50%;object-fit:cover}.cchip[aria-pressed=true]{border-color:var(--acc);background:var(--tint);color:var(--acc2);box-shadow:0 0 0 2px var(--acc)}
 .cchip .x{border:0;background:none;color:var(--mut);font-size:18px;padding:0 6px;cursor:pointer}
 .shot{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px;background:var(--soft)}.shot b{font-size:15px}.shot textarea{min-height:64px;margin-top:8px}
@@ -291,6 +292,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <div class="card" id="cSoon" hidden style="margin-top:20px"><p style="margin:0"><b>Coming soon.</b> This tool is being built. Images, videos and photo edits are ready now.</p></div>
 <div id="tplBox" hidden style="margin-top:20px"></div>
 <div id="bookBox" class="card" hidden style="margin-top:20px"></div>
+<div id="epBox" class="card" hidden style="margin-top:20px"></div>
 <div class="card" style="margin-top:20px" id="cForm">
 <div id="sbMode" class="row" hidden style="margin:0 0 14px"><button type="button" class="chip" data-sb="0">One shot</button><button type="button" class="chip" data-sb="1">Storyboard · 2–3 shots in one clip</button></div>
 <div id="kindBox" class="row" hidden style="margin:0 0 14px"></div>
@@ -325,7 +327,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 
 <script>(function(){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);var b=JSON.stringify({e:"view",r:document.referrer,s:q.get("s")||q.get("utm_source")||""});try{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"})))return;}catch(x){}fetch("track.php",{method:"POST",body:b,keepalive:true}).catch(function(){});})();</script>
-<script src="app.js?v=38" defer></script>
+<script src="app.js?v=39" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>

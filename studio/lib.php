@@ -21,6 +21,7 @@ define('ST_FROM', 'studio@appplanetusa.com');
 define('ST_BRAND', 'Spark Studios');
 require __DIR__ . '/models.php';
 require __DIR__ . '/book.php';
+require __DIR__ . '/episode.php';
 
 /* ---------- files ---------- */
 function st_dir(string $sub): string {
@@ -366,6 +367,10 @@ function st_advance(string $id): array {
       $j = st_book_step($j);   // book.php: plan, pictures, files
       if ($j['status'] === 'running' || $j['status'] === 'review') { st_save_job($j); return $j; }   // 'review': the story waits for the person
     }
+    elseif (($j['tool'] ?? '') === 'episode') {
+      $j = st_ep_poll($j);   // episode.php: the build runs on our server in the background
+      if ($j['status'] === 'running') { st_save_job($j); return $j; }
+    }
     elseif (time() - strtotime($j['created']) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
     elseif ($j['demo']) {
       if (time() < $j['ready_at']) return $j;
@@ -456,5 +461,6 @@ function st_public_job(array $j): array {
     'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'stage' => (string)($j['stage'] ?? ''), 'chars' => array_column($j['chars'] ?? [], 'name'), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : '']
     + (($j['tool'] ?? '') === 'book' ? ['files' => $j['status'] === 'done' ? ($j['files'] ?? []) : [], 'progress' => st_book_progress($j), 'kindName' => ST_BOOK_KINDS[$j['model']]['name'] ?? 'Book',
         'story' => $j['status'] === 'review' ? array_column($j['plan']['story'] ?? [], 'text') : [],
-        'labels' => $j['status'] === 'review' && $j['model'] === 'novel' ? array_map(fn($c, $i) => 'Chapter ' . ($i + 1) . ': ' . $c['title'], $j['plan']['story'], array_keys($j['plan']['story'])) : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : []);
+        'labels' => $j['status'] === 'review' && $j['model'] === 'novel' ? array_map(fn($c, $i) => 'Chapter ' . ($i + 1) . ': ' . $c['title'], $j['plan']['story'], array_keys($j['plan']['story'])) : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : [])
+    + (($j['tool'] ?? '') === 'episode' ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);
 }

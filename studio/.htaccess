@@ -2,7 +2,7 @@
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow"
 </IfModule>
-<FilesMatch "^(lib|models|book|novel)\.php$">
+<FilesMatch "^(lib|models|book|novel|episode|episode-run)\.php$">
   Require all denied
 </FilesMatch>
 Options -Indexes

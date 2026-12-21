@@ -8,6 +8,19 @@
 - Talking avatar sample: 3D dinosaur, Higgsfield Intone 720p, voices "Pixie" and "Zoe", shown side by side. Hedra is blocked here because
   the environment's api.hedra.com network secret sends the key in the Authorization header; Hedra needs X-API-Key.
 
+## Episode builder (live 2026-12-21)
+Studio tool "Episode builder" (`studio/episode.php`, background process `studio/episode-run.php`). Joins the person's own
+finished creations: title card (first clip's frame, blurred, with the title) -> optional opening video (music off under it)
+-> clips in the order tapped -> rolling credits (blank line = gap, a line ending in ":" is bold) -> 1 s crossfade -> end card
+(picture + words). Music loops under everything: full on title/credits/end card, quiet (16%) under clips. Shape and size come
+from the first clip (720p); a clip of another shape is shown whole over a blurred copy of itself. Max 40 clips, 15 minutes.
+- Runs on our own server with ffmpeg 7.0.2 static (johnvansickle.com build, md5 checked) in `/home1/thrypjmy/bin/ffmpeg` and
+  `ffprobe` (outside public_html). That build has no text filter, so titles and credits are drawn with Imagick
+  (LiberationSans fonts in `studio/fonts/`). Work files in `studio-data/ep/<job>/`, removed when done.
+- Price 25 credits (server time only, no AI cost); at-cost accounts (Joseph) free. Failed builds refund automatically.
+- Speed: a 55 s episode with 5 clips builds in about 15 s on the server.
+- Test episodes in Joseph's account: JZLmivZVXNZL93aq (first, opening clip cropped) and qGALm7gGxV6dd5O1 (fixed).
+
 ## Admin style rule (Joseph, 2026-12-21)
 "Make all text bold green color use this as a rule for these areas": on the App Planet admin's Studio tab, every stat box
 (Balances, Site visitors, Money, Activity) and all text in the Activity and Site visitors cards is bold green (#15803d).
