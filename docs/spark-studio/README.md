@@ -175,15 +175,21 @@ Goal: make every episode, ad and book in the studio only. Already in the studio:
 edit, image upscale, cut-out, talking avatar, voiceover, music, sound effects, Seedance 2.5 with character pictures AND
 saved voices, lip-sync "new voice", video sharpen, scene joiner, episode builder, books.
 
-Needed for episodes (suggested order):
-1. Places and props as references (location, magic book, bus...) and up to 5 characters per clip (now 3, characters only).
-2. A line in a character's saved voice with no video (book voice, phone call, narrator end line, quick word fixes).
-3. Episode builder sound timeline: put a line at a set time, mute a part, song softly under a scene.
-4. Start and end picture for a clip (Higgsfield end_image).
-5. Continue a clip so a long shot has no cut (video_extension).
-6. Reframe wide to tall (9:16 Shorts and Reels) without remaking.
-7. Character maker: new character from a description or photo, saved with a picture and a voice (Pip needs one).
-8. Automatic speech check on talking clips (catches wrong words, like "@Image3").
+Needed for episodes: all 8 built and live on 2026-12-21.
+1. Places and props as references, up to 6 references in Seedance talking scenes. (done)
+2. A voiceover, avatar or lip-sync in a character's saved voice. (done)
+3. Episode builder sound per clip: music quiet / louder / off, seconds to silence, one added sound at a set second that can
+   replace the clip's own sound. (done, episode.php)
+4. End picture for a clip: Kling 3, Kling 3 Pro and Seedance budget (needs a start picture or characters). (done)
+5. Continue a talking clip from the video itself: Seedance 'extension' with the clip's last 5 s (cost counts those 5 s plus
+   the new seconds: Flash 18.6¢/s, full 29.1¢/s, 1.5x for customers); the result keeps only the new part. Not yet tried
+   with a paid clip. (done)
+6. Make it tall (9:16): AI fill (LTX 2.5 reframe, 10¢/s, customers 15¢/s) or smart crop that follows the speaker (Veed,
+   needs sound, under 1¢/s, customers 2¢/s, 5¢ least). (done)
+7. Character voice: 🎤 on a character chip; upload a recording or use one of your voiceovers; the server keeps the first
+   6 s of talking (2 s at least). Replacing keeps the old file (voice_prev). (done)
+8. Words check: after a Seedance clip with quoted lines finishes, Wizper transcribes it (paid by the studio) and the
+   tile shows "every line was heard" or which line was missed or a picture label said out loud. (done, tested live)
 Nice to have: outpaint (extend a picture's edges), video edit (change something in a finished clip; it cannot change a
 voice), the full voice list with speed for new character voices, other video engines (Veo, Hailuo).
 Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram ads, TikTok posting.
