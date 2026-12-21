@@ -112,3 +112,8 @@ Joseph: "All coloring books $9.99 and reading picture books $3.69", then "Yes" t
   made from studio job 0bXTJL9HqBTeUTqy. The card picture is 900x1200: the square cover on a blurred background, because store cards are tall.
 - Page 14 said "his tail... he agreed" (Bailey is a girl). It was fixed in the studio job and the book rebuilt on the server, so the KDP files are correct too.
 - Backups of the store lists: site-backups/{creators,creator-store}.json-2026-12-21-before-kite.
+
+## One "sell your product" box (2026-12-21)
+Joseph: "These two buttons are the same keep the top one". The lower "Sell your digital product here" box (section.cta) was removed
+from live portal/creator-store.php, so every creator store now shows only the yellow "Have a digital product? Sell it here." banner. Backup:
+site-backups/creator-store.php-2026-12-21-before-one-sell-box.
