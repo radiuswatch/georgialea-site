@@ -147,3 +147,11 @@ Joseph: at 2:43 on his countdown (2:05 played) Bailey was still too big with wha
   doglovers.space". The old "See you February 5th" is cut off.
 - 0.5 s crossfade from the porch shot into the card. File: studio/m/big-bus-ride-v5.mp4, 4:32, -14.2 LUFS. Free.
 - Use this wide card at the end of every wide episode from now on.
+
+## Released v5 (2026-12-21, Joseph: "Yes post it")
+- Portal post 3c23096d5e (media d3d5ccf8da), doglovers YouTube direct, made for kids, playlist PLIspYGX6NRWU.
+  YouTube id **Ztp0-it3GOg** (https://www.youtube.com/watch?v=Ztp0-it3GOg), public, 4:32. Old upload if7ZuragZSs stays private.
+  Backup site-backups/creators-2026-12-21-before-bus-ride-v5.json.
+- Lesson: when making a YouTube post by script, set status 'approved' and leave out yt_direct. The poster sets yt_direct
+  itself after uploading; a post that already has it but no yt_id is marked "The video is no longer on YouTube".
+- Final cost: $73.56.
