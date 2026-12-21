@@ -158,7 +158,7 @@ case 'free':
   if (!$free && !empty($m['chars']) && ($ids = array_filter(explode(',', (string)($in['chars'] ?? ''))))) {
     $mine = array_column($u['chars'] ?? [], null, 'id');
     foreach (array_slice(array_unique($ids), 0, ST_MAX_CHARS) as $cid) if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file']))
-      $chars[] = ['name' => $mine[$cid]['name'], 'url' => ST_SITE . '/m/' . $mine[$cid]['file']];
+      $chars[] = st_char_ref($mine[$cid]);
   }
   if (!$free && !empty(ST_TOOLS[$tool]['noprompt'])) $prompt = ST_TOOLS[$tool]['noprompt'];
   if (mb_strlen($prompt) < 3) st_json(['ok' => false, 'error' => 'Please describe what you want.'], 422);

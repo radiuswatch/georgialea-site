@@ -154,7 +154,8 @@ function st_model_input(array &$m, array $j): array {
   $chars = $photo !== '' && $m['in'] === 'kling3' ? ($j['chars'] ?? []) : [];
   if ($m['in'] === 'gptimg' && !empty($j['chars'])) { $m['fal'] = $m['fal_chars']; $prompt = st_char_pics($prompt, $j['chars']); }
   $refs = [];
-  if ($m['in'] === 'seedref') [$prompt, $refs] = st_seed_refs($prompt, $photo, $j['chars'] ?? []);
+  $auds = [];
+  if ($m['in'] === 'seedref') [$prompt, $refs, $auds] = st_seed_refs($prompt, $photo, $j['chars'] ?? []);
   if (in_array($m['in'], ['kling3', 'seedance', 'grok'], true)) $prompt = st_char_refs($prompt, $chars) . ', ' . ST_VIDEO_PACE;
   $styl = ST_STYLES[$j['style']] ?? '';
   return match ($m['in']) {
@@ -174,7 +175,7 @@ function st_model_input(array &$m, array $j): array {
       + ($photo !== '' ? ['start_image_url' => $photo] : ['aspect_ratio' => $ratio])
       + ($chars ? ['elements' => array_map(fn($c) => ['frontal_image_url' => $c['url'], 'reference_image_urls' => [$c['url']]], $chars)] : []),
     'seedref' => ['prompt' => rtrim($prompt, '., ') . '. ' . ucfirst(ST_VIDEO_PACE) . '.', 'duration' => $secs, 'resolution' => '720p', 'aspect_ratio' => $ratio, 'generate_audio' => true]
-      + ($refs ? ['image_urls' => $refs] : []),
+      + ($refs ? ['image_urls' => $refs] : []) + ($auds ? ['audio_urls' => $auds] : []),
     'tts' => st_tts_input($j),
     'avatar' => ['image_url' => $photo, 'audio_url' => (string)($j['audio'] ?? '')] + ($m['id'] === 'klingav' ? ['prompt' => 'natural friendly expression, gentle head movement'] : []),
     'music' => ['prompt' => $j['prompt'], 'music_length_ms' => (int)$secs * 1000, 'output_format' => 'mp3_44100_128'],
@@ -196,11 +197,12 @@ function st_char_refs(string $text, array $chars): string {
   }
   return $missing ? $text . ' (with ' . implode(' and ', $missing) . ')' : $text;
 }
-/** Seedance references: the starting picture is @Image1, then each character; names in the words become their @ImageN. */
+/** Seedance references: the starting picture is @Image1, then each character; names in the words become their @ImageN.
+    A character with a saved voice always speaks in it (@AudioN): their voice never changes from one creation to the next. */
 function st_seed_refs(string $prompt, string $photo, array $chars): array {
   $refs = $photo !== '' ? [$photo] : [];
   if ($photo !== '') $prompt = "Starting scene: @Image1. $prompt";
-  $missing = $names = [];
+  $missing = $names = $auds = [];
   foreach (array_values($chars) as $c) {
     $refs[] = $c['url']; $tag = '@Image' . count($refs); $n = 0;
     if ($c['name'] !== '') {
@@ -212,12 +214,13 @@ function st_seed_refs(string $prompt, string $photo, array $chars): array {
       }
       $prompt = implode('', $parts);
       $names[] = "$tag is " . $c['name'];
+      if (!empty($c['voice']) && count($auds) < 5) { $auds[] = $c['voice']; $who = (string)($c['speaker'] ?? ''); $names[count($names) - 1] .= $who !== '' ? "; $who always speaks in the voice of @Audio" . count($auds) : ' and always speaks in the voice of @Audio' . count($auds); }
     }
     if (!$n) $missing[] = $tag;
   }
   if ($chars) $prompt .= ($missing ? ' (with ' . implode(' and ', $missing) . ')' : '') . '. ' . ($names ? implode(', ', $names) . '; when someone says a name out loud, say the name, never the picture label. ' : '')
     . 'Keep each character\'s face, hair, body, fur and clothing exactly as in their picture.';
-  return [$prompt, $refs];
+  return [$prompt, $refs, $auds];
 }
 /** Voiceover input: a preset voice by name, or a voice copied from its sample recording (@Audio1). */
 function st_tts_input(array $j): array {

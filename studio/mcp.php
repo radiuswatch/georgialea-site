@@ -348,7 +348,7 @@ case 'tools/call':
       foreach ($want as $n) {
         $c = $mine[mb_strtolower($n)] ?? null;
         if (!$c) $text('No saved character called "' . $n . '". Saved: ' . ($mine ? implode(', ', array_map(fn($c) => $c['name'], $mine)) : 'none yet (add them on ' . ST_SITE . '/)') . '.', true);
-        $chars[] = ['name' => $c['name'], 'url' => ST_SITE . '/m/' . $c['file']];
+        $chars[] = st_char_ref($c);
       }
       if (empty(ST_TOOLS[$tool]['models'][$mid]['chars'])) foreach (ST_TOOLS[$tool]['models'] as $k => $mm) if (!empty($mm['chars'])) { $mid = $k; break; }
     }

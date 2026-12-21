@@ -473,7 +473,17 @@ function st_media_url(array $j): string {
 }
 /* ---------- characters (saved people for videos) ---------- */
 function st_char_list(array $u): array {
-  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file']] : null, $u['chars'] ?? [])));
+  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c) !== ''] : null, $u['chars'] ?? [])));
+}
+/** A character's saved voice recording (public link), or '' if it has none. Seedance always speaks for them in this voice. */
+function st_char_voice(array $c): string {
+  $v = (string)($c['voice'] ?? '');
+  return $v !== '' && is_file(ST_PUB . '/' . basename($v)) ? ST_SITE . '/m/' . basename($v) : '';
+}
+/** What a creation needs to know about a saved character: name, picture and (if saved) voice. */
+function st_char_ref(array $c): array {
+  $v = st_char_voice($c);
+  return ['name' => $c['name'], 'url' => ST_SITE . '/m/' . $c['file']] + ($v !== '' ? ['voice' => $v] + (!empty($c['speaker']) ? ['speaker' => (string)$c['speaker']] : []) : []);
 }
 /** Saves a picture file as a character. $src is a local file. */
 function st_char_add(string $uid, string $name, string $src, string $ext): array {
