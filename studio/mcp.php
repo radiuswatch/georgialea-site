@@ -252,7 +252,7 @@ function mcp_tools(): array {
         'prompt' => ['type' => 'string', 'description' => 'What to draw, in plain words (up to 1,500 characters).'],
         'model' => ['type' => 'string', 'enum' => $models('image'), 'description' => 'Default: ' . $models('image')[0]],
         'style' => ['type' => 'string', 'enum' => $styles], 'shape' => ['type' => 'string', 'enum' => $shapes, 'description' => 'square, tall (9:16) or wide (16:9)'],
-        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Optional: names of the person\'s saved characters (see my_characters) to keep them looking exactly the same. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
+        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 6, 'description' => 'Optional: names of the person\'s saved characters, places and things (see my_characters) to keep them looking exactly the same. Up to 6 with Seedance (talking scenes), 3 with other models. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
         'max_credits' => $agree]]],
     ['name' => 'edit_photo', 'title' => 'Change a photo', 'description' => 'Change a photo the way the person describes (new background, outfit, style...). Prices: ' . $price('edit') . '. The photo must be a public https link to a JPG, PNG or WebP. Then call check_creation.',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
@@ -265,7 +265,7 @@ function mcp_tools(): array {
         'seconds' => ['type' => 'integer', 'enum' => [5, 10, 15, 20, 30], 'description' => 'Length. Default 5. Kling: 5, 10 or 15. Budget model: 5 or 10. Seedance (talking scenes, with sound and speech): 5, 10, 15, 20 or 30.'],
         'shape' => ['type' => 'string', 'enum' => $shapes], 'style' => ['type' => 'string', 'enum' => $styles],
         'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'],
-        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 3, 'description' => 'Optional: names of the person\'s saved characters (see my_characters) to keep them looking exactly the same. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
+        'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 6, 'description' => 'Optional: names of the person\'s saved characters, places and things (see my_characters) to keep them looking exactly the same. Up to 6 with Seedance (talking scenes), 3 with other models. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
         'max_credits' => $agree]]],
     ['name' => 'create_audio', 'title' => 'Make a voiceover, song or sound', 'description' => 'Make a voiceover (speech) from words, a song or music, or a sound effect. Prices: ' . $price('voice') . ' (voiceover up to 900 characters). Ask the person before spending credits. Then call check_creation (usually 10-60 seconds).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
@@ -287,7 +287,7 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['action', 'photo_url', 'max_credits'], 'properties' => [
         'action' => ['type' => 'string', 'enum' => ['upscale', 'cutout']], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
         'max_credits' => $agree]]],
-    ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots). Pass their names in `characters` on create_image or create_video so they look the same every time.",
+    ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots), places and things. Pass their names in `characters` on create_image or create_video so they look the same every time.",
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
     ['name' => 'check_creation', 'title' => 'Check a creation', 'description' => 'Status of a creation: running, done (with the link to the picture or video) or failed (credits are given back automatically).',
       'inputSchema' => ['type' => 'object', 'required' => ['id'], 'properties' => ['id' => ['type' => 'string']]], 'annotations' => ['readOnlyHint' => true]],
@@ -341,7 +341,7 @@ case 'tools/call':
     $chars = [];
     $raw = $args['characters'] ?? [];
     if (is_string($raw)) $raw = is_array($d = json_decode($raw, true)) ? $d : [$raw];   // some apps send the list as text
-    $want = array_slice(array_values(array_filter(array_map(fn($x) => trim((string)$x), (array)$raw))), 0, ST_MAX_CHARS);
+    $want = array_slice(array_values(array_filter(array_map(fn($x) => trim((string)$x), (array)$raw))), 0, ST_MAX_REFS);
     if ($want && $tool !== 'edit') {
       $mine = [];
       foreach ($u['chars'] ?? [] as $c) if (is_file(ST_PUB . '/' . $c['file'])) $mine[mb_strtolower($c['name'])] = $c;
@@ -353,6 +353,7 @@ case 'tools/call':
       if (empty(ST_TOOLS[$tool]['models'][$mid]['chars'])) foreach (ST_TOOLS[$tool]['models'] as $k => $mm) if (!empty($mm['chars'])) { $mid = $k; break; }
     }
     $m = st_model($tool, $mid);
+    if (count($chars) > st_max_chars($m)) $text('This model takes up to ' . st_max_chars($m) . ' saved characters, places or things. Seedance (talking scenes) takes up to ' . ST_MAX_REFS . '.', true);
     $secs = st_secs($m, (int)($args['seconds'] ?? 5));
     [$price, $cost] = st_price($m, $secs);
     $prompt = trim(preg_replace('/\s+/', ' ', (string)($args['prompt'] ?? '')));
@@ -396,7 +397,7 @@ case 'tools/call':
     $text("Started ($price credits; " . number_format($left) . " left). Creation id: {$j['id']}. Call check_creation with this id " . ($j['kind'] === 'video' ? 'every 20-30 seconds; videos take 1-6 minutes.' : 'in a few seconds.'),
       false, ['id' => $j['id'], 'status' => 'running', 'credits_used' => $price, 'credits_left' => $left]);
   case 'my_characters':
-    $list = array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['name' => $c['name'], 'picture' => ST_SITE . '/m/' . $c['file']] : null, $u['chars'] ?? [])));
+    $list = array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['name' => $c['name'], 'picture' => ST_SITE . '/m/' . $c['file'], 'kind' => ($c['kind'] ?? '') === 'prop' ? 'place or thing' : 'character', 'voice' => st_char_voice($c) !== ''] : null, $u['chars'] ?? [])));
     $text($list ? 'Saved characters: ' . implode(', ', array_column($list, 'name')) . '. Pass the names in `characters`.' : 'No saved characters yet. Add them on ' . ST_SITE . '/ (Characters, in the picture or video tool).', false, ['characters' => $list]);
   case 'check_creation':
     $j = st_job((string)($args['id'] ?? ''));

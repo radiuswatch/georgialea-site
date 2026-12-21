@@ -473,7 +473,7 @@ function st_media_url(array $j): string {
 }
 /* ---------- characters (saved people for videos) ---------- */
 function st_char_list(array $u): array {
-  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c) !== ''] : null, $u['chars'] ?? [])));
+  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c) !== '', 'kind' => ($c['kind'] ?? '') === 'prop' ? 'prop' : 'char'] : null, $u['chars'] ?? [])));
 }
 /** A character's saved voice recording (public link), or '' if it has none. Seedance always speaks for them in this voice. */
 function st_char_voice(array $c): string {
@@ -483,16 +483,16 @@ function st_char_voice(array $c): string {
 /** What a creation needs to know about a saved character: name, picture and (if saved) voice. */
 function st_char_ref(array $c): array {
   $v = st_char_voice($c);
-  return ['name' => $c['name'], 'url' => ST_SITE . '/m/' . $c['file']] + ($v !== '' ? ['voice' => $v] + (!empty($c['speaker']) ? ['speaker' => (string)$c['speaker']] : []) : []);
+  return ['name' => $c['name'], 'url' => ST_SITE . '/m/' . $c['file']] + (($c['kind'] ?? '') === 'prop' ? ['kind' => 'prop'] : []) + ($v !== '' ? ['voice' => $v] + (!empty($c['speaker']) ? ['speaker' => (string)$c['speaker']] : []) : []);
 }
 /** Saves a picture file as a character. $src is a local file. */
-function st_char_add(string $uid, string $name, string $src, string $ext): array {
-  return st_locked('credits', function () use ($uid, $name, $src, $ext) {
+function st_char_add(string $uid, string $name, string $src, string $ext, string $kind = 'char'): array {
+  return st_locked('credits', function () use ($uid, $name, $src, $ext, $kind) {
     $u = st_user($uid);
-    if (count($u['chars'] ?? []) >= 12) return ['ok' => false, 'error' => 'You can keep up to 12 characters. Delete one first.'];
+    if (count($u['chars'] ?? []) >= 30) return ['ok' => false, 'error' => 'You can keep up to 30 characters, places and things. Delete one first.'];
     $id = st_id(10); $file = "c_{$id}.$ext";
     if (!@copy($src, st_pub_dir() . "/$file")) return ['ok' => false, 'error' => 'Could not save the picture.'];
-    $u['chars'][] = ['id' => $id, 'name' => $name, 'file' => $file, 'created' => date('c')];
+    $u['chars'][] = ['id' => $id, 'name' => $name, 'file' => $file, 'created' => date('c')] + ($kind === 'prop' ? ['kind' => 'prop'] : []);
     st_save_user($u);
     return ['ok' => true, 'chars' => st_char_list($u)];
   });

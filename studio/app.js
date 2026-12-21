@@ -392,8 +392,8 @@ function crender() {
   $('charBox').hidden = !ch || !S.signedIn;
   if (ch && S.signedIn) {
     for (const id of [...cs.chars]) if (!(S.chars || []).some(c => c.id === id)) cs.chars.delete(id);
-    $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
-      + `<button type="button" class="chip" id="charAdd">+ Add a character from a photo</button>`
+    $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}${c.kind === 'prop' ? ' <small class="soft">place/thing</small>' : ''}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
+      + `<button type="button" class="chip" id="charAdd">+ Character from a photo</button><button type="button" class="chip" id="propAdd">+ Place or thing from a photo</button>`
       + (vid && cs.chars.size && !cs.start ? `<p class="soft" style="flex-basis:100%;margin:4px 0 0">${m.noframe ? 'Your characters go straight into the scene. Write what each one says in quotes to hear them talk.' : `We'll first make the opening picture with your characters in it (+${S.catalog.frame ?? 10} credits), then bring it to life.`}</p>` : '');
   }
   $('lenBox').hidden = !m.secs || cs.sb;
@@ -554,21 +554,23 @@ function autoChars() {
   const text = cs.sb ? cs.shots.map(x => x.p).join(' ') : $('cIdea').value;
   let changed = false;
   for (const c of S.chars || []) {
-    if (cs.chars.size >= 3 || cs.chars.has(c.id) || !c.name) continue;
+    if (cs.chars.size >= maxChars() || cs.chars.has(c.id) || !c.name) continue;
     if (new RegExp('\\b' + c.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text)) { cs.chars.add(c.id); changed = true; }
   }
   return changed;
 }
-async function saveChar(jobId, file) {
-  const name = (prompt('Name this character (for example: Mia, Grandpa, Woman in red):') || '').trim();
+function maxChars() { const tool = S.catalog.tools[cs.tool]; const m = tool ? cModelNow(tool) : null; return (m && m.maxchars) || 3; }
+let addKind = 'char';
+async function saveChar(jobId, file, kind = 'char') {
+  const name = (prompt(kind === 'prop' ? 'Name this place or thing (for example: Grandma\'s house, the school bus, the magic book):' : 'Name this character (for example: Mia, Grandpa, Woman in red):') || '').trim();
   if (!name) return;
-  const f = form({name}); if (jobId) f.append('job', jobId); else f.append('photo', file);
+  const f = form({name, kind}); if (jobId) f.append('job', jobId); else f.append('photo', file);
   const r = await api('char_add', f, true);
   if (!r.ok) return toast(r.error, 1);
   S.chars = r.chars;
-  const added = r.chars.find(c => c.name === name); if (added && cs.chars.size < 3) cs.chars.add(added.id);
+  const added = r.chars.find(c => c.name === name); if (added && cs.chars.size < maxChars()) cs.chars.add(added.id);
   crender();
-  toast(`${name} is saved. Write "${name}" in your idea and they'll be in it.`);
+  toast(`${name} is saved. Write "${name}" in your idea and ${kind === 'prop' ? 'it' : 'they'}'ll be in it.`);
 }
 async function delChar(id) {
   const c = (S.chars || []).find(x => x.id === id);
@@ -683,7 +685,8 @@ document.addEventListener('click', e => {
       for (const b of document.querySelectorAll('#mine [data-pick]')) { const on = picked.has(b.dataset.pick); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : ''; b.closest('figure').classList.toggle('picked', on); }
       pickLabels(can.length); break; }
     case 'pickDel': manageMany('delete'); break;
-    case 'charAdd': $('charFile').click(); break;
+    case 'charAdd': addKind = 'char'; $('charFile').click(); break;
+    case 'propAdd': addKind = 'prop'; $('charFile').click(); break;
     case 'pickDone': picking = false; picked.clear(); renderMine(); break;
     case 'pickArch': manageMany(showArch ? 'unarchive' : 'archive'); break;
     case 'cWarnGo': cs.okWarn = true; cCreate(); break;
@@ -719,7 +722,7 @@ $('mine').addEventListener('input', e => { const p = e.target.closest('.nvp'); i
   nvOpen[id] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value, model: p.querySelector('.nvm').value}; });
 $('mine').addEventListener('change', e => { const p = e.target.closest('.nvp'); if (p) nvOpen[p.id.slice(3)] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value, model: p.querySelector('.nvm').value}; });
 $('cIdea').addEventListener('input', () => { $('cWarn').hidden = true; charsLive(); });
-$('charFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveChar('', f); });
+$('charFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveChar('', f, addKind); });
 $('sbShots').addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.shot !== undefined) cs.shots[+t.dataset.shot].p = t.value;
@@ -727,11 +730,12 @@ $('sbShots').addEventListener('input', e => {
 });
 $('sbShots').addEventListener('change', e => { const t = e.target; if (t.dataset.shots !== undefined) { cs.shots[+t.dataset.shots].s = +t.value; renderShots(); crenderPrice(); } });
 function crenderPrice() { const tool = S.catalog.tools[cs.tool]; if (tool && !cs.busy && S.signedIn) $('cGo').textContent = `Create · ${money(cPrice(cModelNow(tool)))}`; }
-/* Character chips: tap to include in the video (up to 3). */
+/* Character chips: tap to include in the video (up to 3, or 6 with Seedance). */
 $('cChars').addEventListener('click', e => {
   const c = e.target.closest('[data-ch]'); if (!c || e.target.closest('[data-chdel]')) return;
   const id = c.dataset.ch;
-  if (cs.chars.has(id)) cs.chars.delete(id); else if (cs.chars.size >= 3) return toast('Up to 3 characters in one video.', 1); else cs.chars.add(id);
+  const mx = maxChars();
+  if (cs.chars.has(id)) cs.chars.delete(id); else if (cs.chars.size >= mx) return toast(mx > 3 ? `Up to ${mx} characters, places and things in one video.` : 'Up to 3 with this model. Seedance (talking scenes) takes up to 6.', 1); else cs.chars.add(id);
   crender();
 });
 $('siEmail').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendCode(); } });

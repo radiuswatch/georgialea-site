@@ -157,7 +157,7 @@ case 'free':
   $chars = [];
   if (!$free && !empty($m['chars']) && ($ids = array_filter(explode(',', (string)($in['chars'] ?? ''))))) {
     $mine = array_column($u['chars'] ?? [], null, 'id');
-    foreach (array_slice(array_unique($ids), 0, ST_MAX_CHARS) as $cid) if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file']))
+    foreach (array_slice(array_unique($ids), 0, st_max_chars($m)) as $cid) if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file']))
       $chars[] = st_char_ref($mine[$cid]);
   }
   if (!$free && !empty(ST_TOOLS[$tool]['noprompt'])) $prompt = ST_TOOLS[$tool]['noprompt'];
@@ -223,7 +223,8 @@ case 'char_add':
   if (!$post) st_json(['ok' => false], 405);
   $u = need_user();
   $name = trim(preg_replace('/[^\p{L}\p{N} \'-]/u', '', (string)($in['name'] ?? '')));
-  if ($name === '' || mb_strlen($name) > 24) st_json(['ok' => false, 'error' => 'Give the character a short name, like Mia or Grandpa.'], 422);
+  $kind = ($in['kind'] ?? '') === 'prop' ? 'prop' : 'char';
+  if ($name === '' || mb_strlen($name) > 30) st_json(['ok' => false, 'error' => $kind === 'prop' ? 'Give it a short name, like Grandma\'s house or the school bus.' : 'Give the character a short name, like Mia or Grandpa.'], 422);
   if (($jid = (string)($in['job'] ?? '')) !== '') {
     $j = st_job($jid);
     if (!$j || $j['uid'] !== $u['id'] || $j['kind'] !== 'image' || $j['status'] !== 'done' || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
@@ -236,7 +237,7 @@ case 'char_add':
     if ($info[0] < 300 || $info[1] < 300) st_json(['ok' => false, 'error' => 'Please use a bigger photo (at least 300 by 300).'], 422);
     $src = $f['tmp_name']; $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2]];
   } else st_json(['ok' => false, 'error' => 'Pick a picture.'], 422);
-  st_json(st_char_add($u['id'], $name, $src, $ext));
+  st_json(st_char_add($u['id'], $name, $src, $ext, $kind));
 
 case 'char_del':
   if (!$post) st_json(['ok' => false], 405);

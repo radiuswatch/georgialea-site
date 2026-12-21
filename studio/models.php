@@ -142,6 +142,9 @@ const ST_FRAME_GPT = 'openai/gpt-image-2/edit';
 const ST_FRAME_PRICE = 10;
 const ST_FRAME_COST = 4;
 const ST_MAX_CHARS = 3;
+/* Seedance takes up to 10 pictures, so talking scenes can hold more: characters plus saved places and things. */
+const ST_MAX_REFS = 6;
+function st_max_chars(array $m): int { return ($m['in'] ?? '') === 'seedref' ? ST_MAX_REFS : ST_MAX_CHARS; }
 const ST_VIDEO_AVOID = 'blur, distort, low quality, fast jerky motion, robotic stiff movement, people moving in sync';
 /** The request body for fal.ai. $j has prompt, style, shape and photo (a data: URL or ''). */
 function st_model_input(array &$m, array $j): array {
@@ -213,7 +216,7 @@ function st_seed_refs(string $prompt, string $photo, array $chars): array {
         $parts[$k] = preg_replace('/\b' . preg_quote($c['name'], '/') . '\b/iu', $tag, $part, -1, $m); $n += $m;
       }
       $prompt = implode('', $parts);
-      $names[] = "$tag is " . $c['name'];
+      $names[] = ($c['kind'] ?? '') === 'prop' ? "$tag is " . $c['name'] . ' (a place or thing in the story: when it appears, it looks exactly like its picture)' : "$tag is " . $c['name'];
       if (!empty($c['voice']) && count($auds) < 5) { $auds[] = $c['voice']; $who = (string)($c['speaker'] ?? ''); $names[count($names) - 1] .= $who !== '' ? "; $who always speaks in the voice of @Audio" . count($auds) : ' and always speaks in the voice of @Audio' . count($auds); }
     }
     if (!$n) $missing[] = $tag;
@@ -270,7 +273,7 @@ function st_catalog(bool $atCost = false): array {
   foreach (ST_TOOLS as $t => $d) {
     if (!empty($d['hidden'])) continue;
     $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $atCost ? max(1, (int)$m['cost']) : $m['price']]
-      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
+      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true, 'maxchars' => st_max_chars($m)]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
   }
   return ['tools' => $tools, 'vfix' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_VFIX), 'book' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_BOOK_KINDS), 'voices' => array_map(fn($k, $v) => [$k, $v[0]], array_keys(ST_VOICES), ST_VOICES), 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'episode' => $atCost ? 0 : ST_EP_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }
