@@ -138,3 +138,12 @@ Joseph: at 2:43 on his countdown (2:05 played) Bailey was still too big with wha
 - 3:55 ← HdzQjUJstLwuG3Af 1.0-4.5 s. Two tries at a small Bailey at the window failed: when she stands up the tools draw her as tall as Emma. Lying down or asleep keeps her small.
 - File: studio/m/big-bus-ride-v4.mp4 (4:48, -14.2 LUFS). Waiting for Joseph's yes.
 - Cost: 147 credits = $1.47. Episode total now $73.56.
+
+## v5 (2026-12-21): wide end card instead of the tall Amazon ad
+- Joseph: no blurred sides, and no black sides either. The tall parent ad v6 is replaced by a wide 9 s end card made from the
+  book + crayon box picture (Higgsfield 718dcd65): book and box on the left, "The Magic Book / Now on Amazon! / Or print it at
+  home instantly: www.doglovers.space" on the right. Only the picture zooms; the text stays still. Script: tools/wide-endcard.py.
+- Voice: the ad's narrator line "Get the Magic Book on Amazon, or download it and print it at home, in minutes, at
+  doglovers.space". The old "See you February 5th" is cut off.
+- 0.5 s crossfade from the porch shot into the card. File: studio/m/big-bus-ride-v5.mp4, 4:32, -14.2 LUFS. Free.
+- Use this wide card at the end of every wide episode from now on.
