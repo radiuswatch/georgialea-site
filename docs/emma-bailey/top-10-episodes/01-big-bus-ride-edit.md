@@ -108,3 +108,9 @@ Last shot is held on its final frame to the end of the song.
 - Released: portal post 8c2c620c38 (media 3c93ea65da), doglovers YouTube, made for kids, AI label off (animated), playlist
   PLIspYGX6NRWU. YouTube id **if7ZuragZSs** (https://www.youtube.com/watch?v=if7ZuragZSs), public on upload (time 16:30 ET
   had passed). Backup site-backups/creators-2026-12-21-before-bus-ride.json.
+
+## Cost (studio jobs 2026-12-21 08:44 to 13:27, done and not refunded)
+- 93 creations, 7,065 credits = **$70.65** at cost: Kling 3 shots $30.16 (66), Seedance 2.5 Flash $24.29 (10),
+  Seedance 2.5 $13.10 (2), songs $2.40 (3), pictures and edits $0.70 (12).
+- Before switching to the Magic Book method (Seedance boarding tries, song takes): $40.03. After: $30.62.
+- Not counted: the Higgsfield analysis of the reference video.

@@ -20,6 +20,15 @@ Bailey barks at it, and Emma finds the magic coloring book.
 Hip hop versions of the theme (3 tries, Go 13, 2026-12-04): Joseph: "None of those sound good scrap that for now".
 Files removed; do not use. Revisit only if Joseph asks.
 
+## RULE: show Joseph the finished video before posting, and give the dollar cost (Joseph, 2026-12-21)
+- "Show me the finished video always before posting and Give me the dollar cost of this episode when we finish it."
+- Every finished video (episode, Short, ad) goes to Joseph as a link to the FINAL file (appplanetusa.com/studio/m/...) and he
+  says yes to that exact file before anything is scheduled or posted. "Fix X then release it" is NOT a yes to the fixed
+  file: fix it, send the new link, wait. (On 2026-12-21 the Big Bus Ride was posted straight after the fix; that broke
+  this rule.)
+- With every finished episode, give the dollar cost: sum the studio jobs for it (1 credit = 1 cent at Joseph's at-cost
+  price; leave out refunded/failed ones), split into what is in the final cut and the retakes/tests.
+
 ## No episodes go public before the book is on Amazon (Joseph, 2026-12-06)
 - "Remember no episodes get posted until we have the book on Amazon." Do not post or schedule any episode on YouTube,
   TikTok or anywhere public until the Magic Book is live on Amazon. This holds even for the Feb 5, 2027 premiere date:
