@@ -55,3 +55,15 @@ put back the same day. Backup: site-backups/creator-store.php-2026-12-17-before-
 portal/creator-store.php now has Facebook, Instagram (@mydoglovers220), TikTok (@dog.lovers476) and YouTube (@Coloryourdog,
 new red 'yt' look). "Make them uniform in size" -> every follow button is 158px wide, centered (2 per row on a phone, no
 sideways scroll). Backups: site-backups/creator-store.php-2026-12-17-before-dog-social.php and -before-uniform-buttons.php.
+
+## Novels tab + "The Lighthouse Key" in every store (2026-12-21)
+- Joseph: "Put it in the store $19.99" / "Add novel tab to every store and add the book", author "Joseph Townsel", PDF + Kindle file.
+- Book: Spark Studios novel job IrOfiuYatyVcocIl, remade with author Joseph Townsel (new cover art). 122 pages, 6x9, 37,107 words.
+- Items (one per store, cats ['novel'], "$19.99", `author` field = byline on the card): zurilk1, dariuslk1, elenalk1, solomonlk1,
+  dllk1, cllk1. Each has its own media copy in portal-data/creators/<id>.pdf plus `"epub": "<id>.epub"` on the media record.
+- portal/creator-store.php: ST_CATS 'novel' => 'Novels'; 📖 Novels tab and section; novels never count as a creator's
+  "newest book" in "More from our creators"; card byline uses the item's `author` when set; note says "PDF + Kindle file (EPUB)".
+- portal/creator-shop.php: doglovers and catlovers 'cats' include 'novel'.
+- portal/creator-download.php: when the media has an epub, a second button "Download for Kindle (EPUB)" (&f=epub), not stamped;
+  it uses the same one-time link, so the buyer gets both on the same device within the 15-minute retry window.
+- Backups: site-backups/*-2026-12-21-before-novels (php) and *-2026-12-21-before-novel (json).
