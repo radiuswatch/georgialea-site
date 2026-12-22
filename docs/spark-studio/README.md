@@ -214,3 +214,14 @@ Needed for episodes: all 8 built and live on 2026-12-21.
 Nice to have: outpaint (extend a picture's edges), video edit (change something in a finished clip; it cannot change a
 voice), the full voice list with speed for new character voices, other video engines (Veo, Hailuo).
 Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram ads, TikTok posting.
+
+## Coming-soon page redesign, Contact us form, Start here screen (2026-12-22)
+- `soon.html` redesigned: dark "night sky" look, glowing grid, a studio window that types a prompt and shows the result,
+  a moving ribbon of things you can make, feature cards, gallery and a second sign-up box. Same `waitlist.php` behind it.
+- Rule (Joseph): no email address on any site. The footer says **Contact us** and opens a form. `contact.php` checks the
+  fields, has a hidden bot field and a limit of 4 messages an hour per visitor, saves to `studio-data/messages.jsonl`
+  (customer data, never commit) and emails `admin_emails` from config. Tested live: the message arrived.
+- Studio (owner preview only until launch): new **Start here** tab is the default. 13 goal cards ("A birthday video",
+  "A talking photo", "A product photo for my business"...) each with a "from" price; tapping one opens the right tool with
+  words filled in, or highlights the matching template. Home gallery items have **Make one like this**. Guests' free
+  picture shows "Keep it and make more: sign in free". app.js `?v=54`, sw.js `spark-42`.

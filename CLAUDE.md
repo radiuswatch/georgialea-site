@@ -32,6 +32,9 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
 7. **Never give Joseph a claude.ai link to view work** (Joseph, 2026-12-20): his iPad can't open them. Put previews on
    App Planet USA (`appplanetusa.com/concepts/<name>/`, server folder `public_html/appplanetusa/concepts/`, noindex).
 
+8. **Never show an email address on a site** (Joseph, 2026-12-22): footers and pages say "Contact us" and open a contact
+   form that emails the owner (example: Spark Studios `studio/contact.php`). Applies to every site we build.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
