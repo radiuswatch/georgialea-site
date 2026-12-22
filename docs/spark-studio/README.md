@@ -272,3 +272,9 @@ envelope files with it. Decisions:
 - Plan so far: one brand sheet (logo, colors, fonts, contact details) from the card agent drives everything; letterhead (print PDF +
   Word file to type in) and #10 envelope (print PDF) drawn with real fonts, not AI images. Two free rounds of changes. Cards are
   never taken offline (golden rule 6), so hosting is part of the price. Possible extras: email signature, profile pictures, flyer.
+
+### Where "The Fine Print" ad went (2026-12-22)
+- Upload-Post, 6:55–8:10 a.m. ET, all Posted: Zuri (TT, IG, FB), Darius, Elena, Solomon, Dog Lovers (TT, IG), Cat Lovers (TT).
+  Skipped on purpose: Dog Lovers FB (= Zuri's page), Cat Lovers IG (= Elena's account), Emma & Bailey YouTube (kids' channel).
+- App Planet USA YouTube, direct API (Joseph: "Send it out to all accounts"): https://youtube.com/shorts/z7-2fbYE_qI (public,
+  AI label on, not made for kids). One-off server scripts must load lib.php before youtube.php.
