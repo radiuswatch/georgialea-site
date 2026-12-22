@@ -71,3 +71,9 @@ sideways scroll). Backups: site-backups/creator-store.php-2026-12-17-before-dog-
 - KDP Ready Books / "The Lighthouse Key" (Drive folder 1foHlmFDdSVzsZz5M6xti4Ppi6A0T3oOo, 2026-12-21): interior.pdf (122 pages,
   6x9, no bleed), paperback-cover.pdf (122 pages, white paper), book.epub, ebook-cover.jpg, listing.txt (title, subtitle,
   description, categories, 7 keywords, AI disclosure, suggested prices $4.99 eBook / $12.99 paperback). Joseph uploads in KDP.
+
+## "The Listing" (novel, 2026-12-22)
+- Suspense novel by Joseph Townsel, 60 chapters, about 90,000 words. Written in this repo's session from a master prompt + stage plan.
+- Drive folder "The Listing (novel)" 132vJYYBPRJY_ykwFmUf-NQ0J3h02FzH9: EPUB, 6x9 PDF (320 pages), DOCX, source chapters zip.
+- Share page (noindex): appplanetusa.com/concepts/the-listing/ (server folder public_html/appplanetusa/concepts/the-listing/:
+  index.html, The-Listing.epub, The-Listing-6x9.pdf). No cover yet; not in any store.
