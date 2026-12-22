@@ -628,25 +628,50 @@ function crender() {
   renderMine();
 }
 let showArch = false, picking = false; const picked = new Set();
+// Your creations: show 24 at a time, load pictures and videos only near the screen, and never redraw an unchanged list
+// (182 tiles all loading at once made iPad Safari flash and reload the page, 2026-12-22).
+let mineShow = 24, mineHtml = '', mineObs = null;
+/* Load a tile's picture backdrop or video only when it comes near the screen. */
+function mineLazy() {
+  const els = $('mine').querySelectorAll('[data-src],[data-pic]');
+  const show = el => { if (el.dataset.src) { el.src = el.dataset.src; el.removeAttribute('data-src'); } if (el.dataset.pic) { el.style.setProperty('--pic', `url("${el.dataset.pic}")`); el.removeAttribute('data-pic'); } };
+  if (!('IntersectionObserver' in window)) return els.forEach(show);
+  if (mineObs) mineObs.disconnect();
+  mineObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { show(e.target); mineObs.unobserve(e.target); } }), {rootMargin: '600px 0px'});
+  els.forEach(el => mineObs.observe(el));
+}
+/* Look at a picture on the page instead of a new tab (leaving the page made Safari reload it). */
+function viewPic(url, alt) {
+  const d = document.createElement('dialog'); d.className = 'picview';
+  d.innerHTML = `<img src="${esc(url)}" alt="${esc(alt)}"><div class="row"><a class="btn" href="${esc(url)}" download>Download</a><button type="button" class="btn pri" data-close>Close</button></div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === d) d.close(); });
+  d.addEventListener('close', () => d.remove());
+  d.showModal();
+}
 function renderMine() {
   const nArch = S.jobs.filter(j => j.archived).length;
   if (!nArch) showArch = false;
-  const jobs = S.jobs.filter(j => !!j.archived === showArch);
+  const jobsAll = S.jobs.filter(j => !!j.archived === showArch), jobs = jobsAll.slice(0, mineShow);
   $('archTog').hidden = !nArch && !showArch;
   $('archTog').textContent = showArch ? '← Back to my creations' : `Archived (${nArch})`;
-  const can = jobs.filter(j => j.status !== 'running');
+  const can = jobsAll.filter(j => j.status !== 'running');
   for (const id of [...picked]) if (!can.some(j => j.id === id)) picked.delete(id);
   if (!can.length) picking = false;
   $('pickTog').hidden = !can.length; $('pickTog').textContent = picking ? 'Cancel' : 'Select';
   $('pickBar').hidden = !picking;
   pickLabels(can.length);
   const fa = document.activeElement, fid = fa && fa.closest && fa.closest('.nvp') ? fa.closest('.nvp').id : '', fsel = fid && fa.tagName === 'TEXTAREA' ? [fa.selectionStart, fa.selectionEnd] : null;
-  $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
-    ? j.kind === 'book' ? (j.tool === 'kit' ? kitTile(j) : bookTile(j)) : `<div class="ph" style="--pic:${j.kind !== 'image' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
+  const mineNew = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
+    ? j.kind === 'book' ? (j.tool === 'kit' ? kitTile(j) : bookTile(j)) : `<div class="ph"${j.kind === 'image' ? ` data-pic="${j.url}"` : ''}>${j.kind === 'video' ? `<video data-src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" data-view="${j.url}"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'review' ? (j.pic ? picTile(j) : reviewTile(j))
     : j.status === 'running' ? `<div class="ph"><div class="busy">${j.progress ? esc(j.progress) + '…' : j.stage === 'check' ? 'Almost done: listening to check the words…' : j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && j.status !== 'review' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
     : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
+  const left = jobsAll.length - jobs.length;
+  $('mineMoreBox').hidden = left <= 0; $('mineMore').textContent = `Show more (${left} more)`;
+  if (mineNew === mineHtml) return;   // nothing changed: leave the tiles (and any playing video) alone
+  mineHtml = mineNew; $('mine').innerHTML = mineNew; mineLazy();
   if (fid && $(fid)) { const el = $(fid).querySelector(fa.tagName === 'SELECT' ? 'select' : 'textarea'); if (el) { el.focus(); if (fsel) el.setSelectionRange(fsel[0], fsel[1]); } }
 }
 /* Storyboard rows: one per shot, typed into directly (no redraw while typing). */
@@ -972,6 +997,7 @@ document.addEventListener('click', e => {
     case 'cPhoto': $('cFile').click(); break;
     case 'cEnd': if ($('cEndFile').files[0]) { $('cEndFile').value = ''; crender(); } else $('cEndFile').click(); break;
     case 'cGo': cCreate(); break;
+    case 'mineMore': mineShow += 24; renderMine(); break;
     case 'archTog': showArch = !showArch; picked.clear(); picking = false; renderMine(); break;
     case 'pickTog': picking = !picking; picked.clear(); hdh(); renderMine(); break;
     case 'pickAll': { const can = S.jobs.filter(j => !!j.archived === showArch && j.status !== 'running'), all = picked.size !== can.length;
@@ -1025,6 +1051,7 @@ $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectUR
 const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
 $('mine').addEventListener('input', e => { const t = e.target.closest('[data-bkrev]'); if (t) (bkEdits[t.dataset.bkrev] ||= {})[t.dataset.i] = t.value; const p = e.target.closest('[data-picfix]'); if (p) picEdits[p.dataset.picfix] = p.value; });
 $('mine').addEventListener('click', e => {
+  const vw = e.target.closest('[data-view]'); if (vw) { e.preventDefault(); return viewPic(vw.dataset.view, vw.querySelector('img')?.alt || ''); }
   const fb = e.target.closest('[data-fix]'); if (fb) return fixPanel(fb);
   const fx = e.target.closest('[data-fx]'); if (fx) return useFix(fx.closest('.fixp').dataset.id, fx.dataset.fx);
   const pb = e.target.closest('[data-picgo],[data-picagain],[data-piccancel]');

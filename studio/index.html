@@ -55,6 +55,7 @@ h1{font-size:clamp(36px,5.4vw,56px);margin:18px 0 0}
 .gal{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:700px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .mas figure{margin:0;border-radius:14px;overflow:hidden;background:var(--soft);border:1px solid var(--line);display:flex;flex-direction:column}
+.picview{border:0;border-radius:16px;padding:12px;max-width:min(96vw,900px);background:var(--card,#fff)}.picview::backdrop{background:rgba(0,0,0,.75)}.picview img{display:block;max-width:100%;max-height:78vh;margin:0 auto;border-radius:10px}.picview .row{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#0F172A}
 .ph::before{content:"";position:absolute;inset:-24px;background:var(--pic) center/cover;filter:blur(20px) brightness(.75)}
 .ph img,.ph video{position:relative;display:block;width:100%;height:100%;object-fit:contain}
@@ -337,13 +338,14 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="font-size:18px">Your creations</h2><span style="display:flex;gap:14px"><button type="button" class="lnk" id="archTog" hidden></button><button type="button" class="lnk" id="pickTog" hidden>Select</button></span></div>
 <div id="pickBar" class="pickbar" hidden><button type="button" class="chip" id="pickAll"></button><button type="button" class="chip" id="pickArch"></button><button type="button" class="chip delc" id="pickDel"></button><button type="button" class="chip" id="pickDone">Cancel</button></div>
 <div class="mas" id="mine" style="margin-top:14px"></div>
+<p id="mineMoreBox" hidden style="text-align:center;margin:18px 0 0"><button type="button" class="btn" id="mineMore"></button></p>
 
 </aside>
 </div>
 </div>
 
 <script>(function(){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);var a=(q.get("a")||q.get("utm_campaign")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,40);try{var o=JSON.parse(localStorage.getItem("sp-a")||"null");if(a&&(!o||Date.now()-o.t>2592e6))localStorage.setItem("sp-a",JSON.stringify({a:a,t:Date.now()}));}catch(x){}var b=JSON.stringify({e:"view",r:document.referrer,s:q.get("s")||q.get("utm_source")||"",a:a});try{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"})))return;}catch(x){}fetch("track.php",{method:"POST",body:b,keepalive:true}).catch(function(){});})();</script>
-<script src="app.js?v=71" defer></script>
+<script src="app.js?v=72" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>
