@@ -19,8 +19,10 @@ Joseph approves it in Admin -> Creators (the posts arrive as **drafts** dated th
 5. **App Planet YouTube**: `bash tools/marketing/aptube.sh` uploads ads Joseph already approved (once each, at most 2 a run).
 6. **Library + preview**: copy the video to `docs/spark-studio/ads/daily/<date>-<slug>.mp4` and to
    appplanetusa.com/concepts/spark-daily/ (noindex) so Joseph can watch it on his iPad (never a claude.ai link).
-7. **Ledger + report**: add the day to `ledger.json` (date, slug, angle, credits, draft ids), commit, push the branch and
-   fast-forward main, then email Joseph a short report (what was made, the preview link, credits used, yesterday's numbers,
+7. **Ledger + report**: the scheduled run can't push to GitHub (no write access), so it keeps its records on the server:
+   add the day to `/home1/thrypjmy/portal-data/spark-marketing/ledger.json` (date, slug, angle, credits, draft ids; read it
+   first for the 50-credit check and the 7-day angle rotation) and the video stays in concepts/spark-daily/. A normal
+   session copies them into `ledger.json` / `docs/spark-studio/ads/daily/` now and then. Then email Joseph a short report (what was made, the preview link, credits used, yesterday's numbers,
    "approve in Admin -> Creators").
 
 ## Rules

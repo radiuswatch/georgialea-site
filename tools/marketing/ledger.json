@@ -1,1 +1,6 @@
-{"days": []}
+{"days": [
+  {"date": "2026-12-22", "slug": "photo-fix", "angle": "photo-fix", "credits": 18, "post_date": "2026-12-23",
+   "video": "docs/spark-studio/ads/daily/2026-12-22-photo-fix.mp4",
+   "drafts": {"zuri": "dfa72f9ba1", "darius": "85d27c5907", "elena": "e1f5c0af79", "solomon": "329cf40078", "doglovers": "58b4e39b9d", "catlovers": "4d9df1218c"},
+   "status": "approved by Joseph 2026-12-22, scheduled Dec 23 18:00-19:15 ET"}
+]}
