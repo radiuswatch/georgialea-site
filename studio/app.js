@@ -409,7 +409,7 @@ const GOALS = [
   {id: 'pet', icon: '🐶', name: 'My pet as a cartoon', sub: 'A cute 3D movie character.', tpl: 'pet', price: 10},
   {id: 'fix', icon: '🪄', name: 'Change something in a photo', sub: 'New background, outfit, colors.', tool: 'edit', price: 8, needPhoto: 'the photo to change',
    idea: 'Change the background to a sunny beach', tip: 'Add your photo, say what to change, then tap Create.'},
-  {id: 'brand', icon: '💼', name: 'Start my business look', sub: 'A digital business card, plus a matching letterhead and envelope.', tool: 'kit', price: 10000, fixed: true},
+  {id: 'brand', icon: '💼', name: 'Your Business starts here!', sub: 'A digital business card, plus a matching letterhead and envelope.', tool: 'kit', price: 10000, fixed: true},
   {id: 'book', icon: '📚', name: 'A kids\' book or coloring book', sub: 'Ready to print or sell on Amazon.', tool: 'book', price: 600},
   {id: 'voice', icon: '🎵', name: 'A voiceover or a song', sub: 'Type the words or describe the music.', tool: 'voice', price: 35},
   {id: 'sharp', icon: '🔍', name: 'Make a photo sharper', sub: 'Bigger and clearer, no words needed.', tool: 'upscale', price: 5, needPhoto: 'the photo to sharpen'},
