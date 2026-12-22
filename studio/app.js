@@ -124,7 +124,7 @@ async function topUp(pack) {
 /* ---------- the free try (home page) ---------- */
 const styles = [['photo','Photo'],['cinematic','Cinematic'],['d3','3D cartoon'],['anime','Anime'],['illus','Illustration'],['product','Product']];
 const styChip = (attr, id, n, on) => `<button type="button" class="chip sty" ${attr}="${id}" aria-pressed="${on}">${id === 'none' ? '' : `<img src="img/style-${id}.jpg?v=2" alt="" loading="lazy">`}${n}</button>`;
-const STY_B = ['photo', 'cinematic', 'anime', 'illus'];   // these styles show two example families
+const STY_B = ['photo', 'cinematic', 'd3', 'anime', 'illus', 'product'];   // every style shows two examples
 const styPrev = id => { const s = styles.find(x => x[0] === id); if (!s) return ''; const two = STY_B.includes(id); return `<div class="styPics"><img src="img/style-${id}.jpg?v=2" alt="Example of the ${s[1]} style">${two ? `<img src="img/style-${id}-b.jpg" alt="Another example of the ${s[1]} style">` : ''}</div><span><b>${s[1]}</b> looks like ${two ? 'these' : 'this'}. Your picture is made from your own words.<br>Tap another style to compare.</span>`; };
 const kinds = [['image','Image'],['video','Video'],['edit','Edit a photo']];
 const ideas = ['A cozy coffee shop on a rainy evening, warm lights, people reading by the window','A red sports car on a mountain road at sunset','A golden retriever astronaut floating in space, playful','A modern living room with big windows and plants, bright morning','A fantasy castle on a cliff above the clouds'];
