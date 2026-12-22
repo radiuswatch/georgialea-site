@@ -7,8 +7,20 @@ if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'youtube.php') { http_respon
 
 const YT_SCOPES = 'https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.upload';
 function yt_redirect_uri(): string { return 'https://appplanetusa.com/portal/youtube-callback.php'; }
-function yt_cfg(): array { return store_read('youtube') + ['client_id' => '', 'client_secret' => '', 'refresh' => '', 'access' => '', 'access_exp' => 0, 'channel' => [], 'log' => []]; }
+function yt_cfg(): array { return store_read('youtube') + ['client_id' => '', 'client_secret' => '', 'refresh' => '', 'access' => '', 'access_exp' => 0, 'channel' => [], 'more' => [], 'log' => []]; }
 function yt_log(string $what): void { store_update('youtube', function (&$d) use ($what) { $d['log'] = array_slice(array_merge($d['log'] ?? [], [['at' => date('c'), 'what' => $what]]), -60); }); }
+// More than one channel (Joseph 2026-12-22: App Planet's channel next to Emma & Bailey's). The first channel keeps its keys at the
+// top of youtube.json; others live in 'more'[channel id] => [refresh, access, access_exp, channel, connected].
+// yt_use('<channel id>') points the library at another channel; yt_use('') goes back to the first one.
+$GLOBALS['yt_acct'] = '';
+function yt_use(string $k): void { $GLOBALS['yt_acct'] = $k; }
+function yt_acct(): array { $c = yt_cfg(); $k = $GLOBALS['yt_acct'];
+  return $k === '' ? ['refresh' => $c['refresh'], 'access' => $c['access'], 'access_exp' => $c['access_exp'], 'channel' => $c['channel']]
+    : (($c['more'][$k] ?? []) + ['refresh' => '', 'access' => '', 'access_exp' => 0, 'channel' => []]); }
+function yt_acct_set(array $v): void { $k = $GLOBALS['yt_acct'];
+  store_update('youtube', function (&$d) use ($k, $v) { if ($k === '') { foreach ($v as $a => $b) $d[$a] = $b; } else { $d['more'][$k] = array_merge($d['more'][$k] ?? [], $v); } }); }
+function yt_channels(): array { $c = yt_cfg(); $o = []; if ($c['refresh'] !== '') $o[''] = $c['channel'];
+  foreach ($c['more'] ?? [] as $k => $m) if (($m['refresh'] ?? '') !== '' && $k !== '_new') $o[$k] = $m['channel'] ?? []; return $o; }
 function yt_ready(): bool { $c = yt_cfg(); return $c['client_id'] !== '' && $c['client_secret'] !== '' && $c['refresh'] !== ''; }
 
 /** POST a form to Google; returns [status, decoded json]. */
@@ -28,21 +40,32 @@ function yt_finish(string $code): string {
   $c = yt_cfg();
   [$st, $j] = yt_post_form('https://oauth2.googleapis.com/token', ['code' => $code, 'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'redirect_uri' => yt_redirect_uri(), 'grant_type' => 'authorization_code']);
   if ($st !== 200 || empty($j['access_token'])) { yt_log('connect failed (' . $st . ' ' . ($j['error'] ?? '') . ')'); return 'Google did not accept the sign-in (' . ($j['error_description'] ?? $j['error'] ?? $st) . '). Check the client ID and secret, then try again.'; }
-  if (empty($j['refresh_token']) && $c['refresh'] === '') return 'Google did not send a long-term key. Remove App Planet from your Google account\'s third-party access, then press Connect again.';
-  store_update('youtube', function (&$d) use ($j) { if (!empty($j['refresh_token'])) $d['refresh'] = $j['refresh_token']; $d['access'] = $j['access_token']; $d['access_exp'] = time() + (int)($j['expires_in'] ?? 3600) - 60; $d['connected'] = date('c'); });
+  $tgt = (string)($_SESSION['yt_target'] ?? ''); unset($_SESSION['yt_target']); yt_use($tgt === 'new' ? '_new' : '');
+  if (empty($j['refresh_token']) && yt_acct()['refresh'] === '') return 'Google did not send a long-term key. Remove App Planet from your Google account\'s third-party access, then press Connect again.';
+  $v = ['access' => $j['access_token'], 'access_exp' => time() + (int)($j['expires_in'] ?? 3600) - 60, 'connected' => date('c')];
+  if (!empty($j['refresh_token'])) $v['refresh'] = $j['refresh_token'];
+  yt_acct_set($v);
   [$s2, $ch] = yt_api('GET', 'channels', ['part' => 'snippet,statistics', 'mine' => 'true']);
   $it = $ch['items'][0] ?? null;
+  if (!$it && $GLOBALS['yt_acct'] === '_new') store_update('youtube', function (&$d) { unset($d['more']['_new']); });
   if (!$it) { yt_log('connected, but no channel found'); return 'Connected to Google, but that account has no YouTube channel. Press Connect again and pick the Google account (or brand account) that owns the channel.'; }
-  store_update('youtube', function (&$d) use ($it) { $d['channel'] = ['id' => $it['id'], 'title' => $it['snippet']['title'] ?? '', 'subs' => $it['statistics']['subscriberCount'] ?? '', 'videos' => $it['statistics']['videoCount'] ?? '']; });
+  $chan = ['id' => $it['id'], 'title' => $it['snippet']['title'] ?? '', 'subs' => $it['statistics']['subscriberCount'] ?? '', 'videos' => $it['statistics']['videoCount'] ?? ''];
+  if ($GLOBALS['yt_acct'] === '_new') {   // another channel: keep it under its channel id; the same channel as the first one is not added twice
+    $first = yt_cfg()['channel']['id'] ?? '';
+    store_update('youtube', function (&$d) use ($chan, $first) { $n = $d['more']['_new'] ?? []; unset($d['more']['_new']);
+      if ($chan['id'] !== $first) $d['more'][$chan['id']] = array_merge($d['more'][$chan['id']] ?? [], $n, ['channel' => $chan]); });
+    yt_use($chan['id'] === $first ? '' : $chan['id']);
+    if ($chan['id'] === $first) { yt_log('second sign-in was the same channel'); return 'That sign-in was ' . $chan['title'] . ', which is already connected. Press Connect another channel again and pick the other channel (or its Google account).'; }
+  } else yt_acct_set(['channel' => $chan]);
   yt_log('connected to ' . ($it['snippet']['title'] ?? $it['id']));
   return 'Connected to YouTube: ' . ($it['snippet']['title'] ?? $it['id']) . '.';
 }
 function yt_token(): string {
-  $c = yt_cfg(); if ($c['refresh'] === '') return '';
-  if ($c['access'] !== '' && (int)$c['access_exp'] > time()) return $c['access'];
-  [$st, $j] = yt_post_form('https://oauth2.googleapis.com/token', ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'refresh_token' => $c['refresh'], 'grant_type' => 'refresh_token']);
+  $c = yt_cfg(); $a = yt_acct(); if ($a['refresh'] === '') return '';
+  if ($a['access'] !== '' && (int)$a['access_exp'] > time()) return $a['access'];
+  [$st, $j] = yt_post_form('https://oauth2.googleapis.com/token', ['client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'refresh_token' => $a['refresh'], 'grant_type' => 'refresh_token']);
   if ($st !== 200 || empty($j['access_token'])) { yt_log('token refresh failed (' . $st . ' ' . ($j['error'] ?? '') . ')'); return ''; }
-  store_update('youtube', function (&$d) use ($j) { $d['access'] = $j['access_token']; $d['access_exp'] = time() + (int)($j['expires_in'] ?? 3600) - 60; });
+  yt_acct_set(['access' => $j['access_token'], 'access_exp' => time() + (int)($j['expires_in'] ?? 3600) - 60]);
   return $j['access_token'];
 }
 /** Any YouTube Data API call. $path like 'playlists'. Returns [status, decoded json]. */
@@ -129,6 +152,7 @@ function yt_admin_post(string $a): string {
   }
   if ($a === 'yt_connect') {
     $c = yt_cfg(); if ($c['client_id'] === '' || $c['client_secret'] === '') return 'Paste the Google client ID and secret first.';
+    $_SESSION['yt_target'] = ($_POST['target'] ?? '') === 'new' ? 'new' : '';
     $_SESSION['yt_state'] = bin2hex(random_bytes(16)); return '__go:' . yt_auth_url($_SESSION['yt_state']);
   }
   if ($a === 'yt_paste') {   // Bluehost's firewall (Mod_Security) blocks Google's return link, so Joseph pastes it here; the page's JS sends only state + code
@@ -136,6 +160,13 @@ function yt_admin_post(string $a): string {
     if ($code === '') return 'I couldn\'t find the sign-in code in what you pasted. Press Connect YouTube again, allow access, then copy the whole address of the page you land on.';
     if ($want === '' || !hash_equals($want, $st)) return 'That sign-in link is from an older try. Press Connect YouTube again.';
     unset($_SESSION['yt_state']); return yt_finish($code);
+  }
+  $k = (string)($_POST['ch'] ?? '');
+  if ($k !== '') { if (!isset(yt_cfg()['more'][$k]) || $k === '_new') return 'That channel is not connected.'; yt_use($k); }
+  if ($a === 'yt_disconnect' && $k !== '') {
+    $m = yt_cfg()['more'][$k]; if (($m['refresh'] ?? '') !== '') yt_post_form('https://oauth2.googleapis.com/revoke', ['token' => $m['refresh']]);
+    store_update('youtube', function (&$d) use ($k) { unset($d['more'][$k]); });
+    yt_log('disconnected ' . ($m['channel']['title'] ?? $k) . ' by ' . me()); return 'Disconnected ' . ($m['channel']['title'] ?? 'that channel') . '.';
   }
   if ($a === 'yt_disconnect') {
     $c = yt_cfg(); if ($c['refresh'] !== '') yt_post_form('https://oauth2.googleapis.com/revoke', ['token' => $c['refresh']]);
@@ -145,7 +176,7 @@ function yt_admin_post(string $a): string {
   if ($a === 'yt_test') {
     [$st, $j] = yt_api('GET', 'playlists', ['part' => 'snippet,contentDetails', 'mine' => 'true', 'maxResults' => 50]);
     if ($st !== 200) return 'Test failed: ' . yt_err($j);
-    return 'Working. Your channel has ' . count($j['items'] ?? []) . ' playlist(s): ' . implode(', ', array_map(fn($p) => ($p['snippet']['title'] ?? '') . ' (' . ($p['contentDetails']['itemCount'] ?? 0) . ')', array_slice($j['items'] ?? [], 0, 12))) . '.';
+    return 'Working. ' . (yt_acct()['channel']['title'] ?? 'Your channel') . ' has ' . count($j['items'] ?? []) . ' playlist(s): ' . implode(', ', array_map(fn($p) => ($p['snippet']['title'] ?? '') . ' (' . ($p['contentDetails']['itemCount'] ?? 0) . ')', array_slice($j['items'] ?? [], 0, 12))) . '.';
   }
   return 'Unknown action.';
 }
@@ -156,7 +187,18 @@ function yt_admin_view(): void {
   if (!is_admin_email(me())) { echo '<p class="hint">Only owners and admins can change this.</p></section>'; return; }
   if ($ok) echo '<form method="post" style="display:inline">' . csrf_field() . '<input type="hidden" name="a" value="yt_test"><button class="pill" type="submit">Test the connection</button></form> '
     . '<form method="post" style="display:inline">' . csrf_field() . '<input type="hidden" name="a" value="yt_disconnect"><button class="ghostbtn" type="submit" onclick="return confirm(\'Disconnect YouTube?\')">Disconnect</button></form>';
-  echo '</section><section class="q"><h3>1. Google keys</h3><p class="hint">From Google Cloud → APIs &amp; Services → Credentials → your OAuth client (Web application). '
+  echo '</section>';
+  if ($ok) {
+    echo '<section class="q"><h3>Other channels</h3><p class="hint">Connect more YouTube channels (for example App Planet USA) with the same Google keys. Each one is used only where we choose it.</p>';
+    foreach ($c['more'] as $k => $m) { if ($k === '_new' || ($m['refresh'] ?? '') === '') continue; $mc = $m['channel'] ?? [];
+      echo '<p><b style="color:#1a7f37">Connected</b> to <b>' . h($mc['title'] ?? $k) . '</b>' . (($mc['subs'] ?? '') !== '' ? ' · ' . h(number_format((int)$mc['subs'])) . ' subscribers' : '') . (($mc['videos'] ?? '') !== '' ? ' · ' . h(number_format((int)$mc['videos'])) . ' videos' : '') . '<br>'
+        . '<form method="post" style="display:inline">' . csrf_field() . '<input type="hidden" name="a" value="yt_test"><input type="hidden" name="ch" value="' . h($k) . '"><button class="pill" type="submit">Test</button></form> '
+        . '<form method="post" style="display:inline">' . csrf_field() . '<input type="hidden" name="a" value="yt_disconnect"><input type="hidden" name="ch" value="' . h($k) . '"><button class="ghostbtn" type="submit" onclick="return confirm(\'Disconnect this channel?\')">Disconnect</button></form></p>'; }
+    if (is_admin_email(me())) echo '<form method="post">' . csrf_field() . '<input type="hidden" name="a" value="yt_connect"><input type="hidden" name="target" value="new"><button class="pill" type="submit">Connect another channel</button></form>'
+      . '<p class="hint">Sign in with the Google account that owns the other channel. If Google asks which channel, pick the other one. Then do step 3 below if you see "Not Acceptable!".</p>';
+    echo '</section>';
+  }
+  echo '<section class="q"><h3>1. Google keys</h3><p class="hint">From Google Cloud → APIs &amp; Services → Credentials → your OAuth client (Web application). '
     . 'Its <b>Authorized redirect URI</b> must be exactly:</p><p><code style="user-select:all">' . h(yt_redirect_uri()) . '</code></p>'
     . '<form method="post" class="yt-f">' . csrf_field() . '<input type="hidden" name="a" value="yt_save"><label>Client ID' . ($c['client_id'] !== '' ? ' <span class="opt">(saved; leave empty to keep it)</span>' : '') . '<input name="client_id" value="" autocomplete="off" placeholder="' . ($c['client_id'] !== '' ? 'Saved' : '1234…apps.googleusercontent.com') . '"></label>'
     . '<label>Client secret' . ($c['client_secret'] !== '' ? ' <span class="opt">(saved; leave empty to keep it)</span>' : '') . '<input name="client_secret" type="password" autocomplete="off" value=""></label><button class="pill" type="submit">Save keys</button></form></section>';

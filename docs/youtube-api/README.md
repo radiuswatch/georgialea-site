@@ -61,3 +61,12 @@ there just start from today". Posts already booked at Upload-Post stay there. In
   it is still private. YouTube's daily API quota (10,000 units; an upload costs about 1,600) allows about 6 uploads a day; when it
   runs out the post waits and is retried after midnight Pacific. Ask Google for more quota if the schedule needs more.
 - Tested live: a private scheduled upload, status check and delete.
+
+## More than one channel (2026-12-22)
+Joseph asked whether I could reach his App Planet USA channel; only Emma & Bailey was connected, so Admin → YouTube got
+**Other channels** with a **Connect another channel** button (same Google keys, same Not Acceptable paste step).
+- The first channel keeps its keys at the top of youtube.json; others are under `more[<channel id>]`. Signing in to the same
+  channel again is refused with a message. Each other channel has Test and Disconnect.
+- Code: `yt_use('<channel id>')` points every yt_* call at that channel; `yt_use('')` is the first channel. `yt_channels()` lists them.
+- Scheduled posting is unchanged: the poster still sends only `doglovers` to the first channel. App Planet uploads use `yt_use`.
+- Backup: site-backups/portal-youtube.php-2026-12-22-before-more-channels.
