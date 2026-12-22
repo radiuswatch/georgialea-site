@@ -240,3 +240,15 @@ Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram a
   `studio-data/followup.log`). It sends tips on day 1, 3 and 7 after an account is made, once each and only within 3 days
   of the due day. Each email has an unsubscribe link (sets `no_tips` on the account). `php followup.php --dry` lists
   who would get what. Coming-soon page pictures now show in full (no cropping), with labels under them.
+
+## Growth: search pages and links (2026-12-22)
+- Six search pages, built by `docs/spark-studio/pages/make_usecases.py <out-dir>` and uploaded to `studio/`:
+  ai-birthday-video, talking-photo, ai-product-photos, photo-to-video, coloring-book-maker, ai-picture-generator (.html),
+  plus `sitemap.xml` and `robots.txt`. Each has steps, prices, FAQ (with FAQ structured data) and links to the others.
+  Buttons go to `./?goal=<goal>&s=page-<slug>`: the coming-soon sign-up records the page; after launch the studio opens
+  with that goal set up (app.js `?v=56`).
+- Still hidden from Google: `studio/.htaccess` sends `X-Robots-Tag: noindex` for everything. Remove that line at launch
+  (or earlier if Joseph wants the waitlist pages found), then submit the sitemap in Google Search Console.
+- Links in: App Planet USA footer ("Spark Studios: AI pictures & videos", `?s=appplanet`, backup in
+  `backups/apu-20261222-before-spark-link/`) and ClipNow footer Guides ("AI pictures & videos: Spark Studios", `?s=clipnow`,
+  sw `clipnow-v66`).
