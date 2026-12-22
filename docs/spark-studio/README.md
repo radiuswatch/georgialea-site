@@ -263,3 +263,12 @@ Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram a
   scratch, paper unroll), mixed to -16 LUFS. Captions/end card: `ads/fineprint/render.cjs` + `end.html` (Playwright).
 - Video: `ads/fineprint/spark-fineprint-ad.mp4` (web copy). Preview: appplanetusa.com/concepts/sparkad/ (noindex).
 - After launch: change the end card's "Opening soon" to "Try it free".
+
+## Business suite idea (decided 2026-12-22, not built yet)
+Joseph: a studio "business suite": the user makes a digital card with our digital card agent and gets the matching letterhead and
+envelope files with it. Decisions:
+- Paid with studio credits (self service), one fixed price shown before starting: **10,000 credits ($100)**. Joseph: "Set it to
+  equal $100 dollars in credits since they are doing the work".
+- Plan so far: one brand sheet (logo, colors, fonts, contact details) from the card agent drives everything; letterhead (print PDF +
+  Word file to type in) and #10 envelope (print PDF) drawn with real fonts, not AI images. Two free rounds of changes. Cards are
+  never taken offline (golden rule 6), so hosting is part of the price. Possible extras: email signature, profile pictures, flyer.
