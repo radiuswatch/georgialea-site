@@ -225,3 +225,9 @@ Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram a
   "A talking photo", "A product photo for my business"...) each with a "from" price; tapping one opens the right tool with
   words filled in, or highlights the matching template. Home gallery items have **Make one like this**. Guests' free
   picture shows "Keep it and make more: sign in free". app.js `?v=54`, sw.js `spark-42`.
+
+## Help, Terms and Privacy pages (live 2026-12-22)
+- Built by `docs/spark-studio/pages/make_pages.py <out-dir>` (writes help.html, terms.html, privacy.html; upload to `studio/`).
+- Help has FAQs and the Contact us form (`contact.php`). No email address anywhere.
+- Owner listed as App Planet USA, a Georgia Lea company, Austell, Georgia.
+- **No refunds** (Joseph, 2026-12-22): all credit purchases are final. Failed creations still return their credits automatically.

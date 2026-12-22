@@ -1,0 +1,117 @@
+import os
+OUT=__import__('sys').argv[1] if len(__import__('sys').argv)>1 else '.'
+UPD='December 22, 2026'
+HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8">
+<script>try{document.cookie="humans_21909=1; path=/; max-age=31536000; SameSite=Lax"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title><meta name="description" content="%s">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F8FC;--card:#fff;--ink:#0F172A;--mut:#475569;--line:#E2E8F0;--acc:#2563EB;--acc2:#7C3AED;--ok:#047857;--err:#B91C1C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070A14;--card:#0F1424;--ink:#F1F5FF;--mut:#A3AECB;--line:#232B42;--acc:#60A5FA;--acc2:#A78BFA;--ok:#6EE7B7;--err:#FDA4AF}}
+:root[data-theme="dark"]{--bg:#070A14;--card:#0F1424;--ink:#F1F5FF;--mut:#A3AECB;--line:#232B42;--acc:#60A5FA;--acc2:#A78BFA;--ok:#6EE7B7;--err:#FDA4AF}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif}
+.in{max-width:820px;margin:0 auto;padding:0 16px}a{color:var(--acc)}
+header{border-bottom:1px solid var(--line);background:var(--card)}header .in{display:flex;align-items:center;justify-content:space-between;padding-block:14px}
+.logo{display:flex;align-items:center;gap:10px;font:700 19px 'Space Grotesk',Inter,sans-serif;color:var(--ink);text-decoration:none}
+.back{font-weight:600;text-decoration:none}
+h1,h2{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.15;letter-spacing:-.02em}
+h1{font-size:clamp(32px,6vw,46px);margin:40px 0 6px}h2{font-size:22px;margin:34px 0 8px}
+.upd{color:var(--mut);margin:0 0 20px}p,li{color:var(--ink)}.mut{color:var(--mut)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+summary{font-weight:700;cursor:pointer}details p{margin:10px 0 2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:24px 0}
+.cf{display:grid;gap:12px}.cf label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.cf input,.cf textarea{width:100%%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:12px 14px}
+.cf textarea{min-height:130px;resize:vertical}
+.btn{min-height:48px;border:0;border-radius:12px;background:linear-gradient(100deg,var(--acc),var(--acc2));color:#fff;font:700 16px Inter,sans-serif;padding:0 22px;cursor:pointer;justify-self:start}
+.btn:disabled{opacity:.6}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{font-weight:600;margin:0}.msg:empty{display:none}.msg.err{color:var(--err)}.thanks{color:var(--ok);font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0 40px;color:var(--mut);font-size:15px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}footer a{color:inherit}
+</style></head><body>
+<header><div class="in"><a class="logo" href="./"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studios</a><a class="back" href="./">← Back to the studio</a></div></header>
+<main class="in">
+'''
+FOOT='''</main>
+<footer><div class="in"><span>© 2026 Spark Studios</span><span><a href="help.html">Help</a> · <a href="help.html#contact">Contact us</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div></footer>
+%s</body></html>
+'''
+CONTACT='''<div class="box" id="contact"><h2 style="margin-top:0">Contact us</h2><p class="mut">Send us a message and we'll reply by email, usually within one business day.</p>
+<form class="cf" id="cForm" novalidate>
+<label class="hp" aria-hidden="true">Leave this empty <input type="text" name="hp" tabindex="-1" autocomplete="off"></label>
+<label>Your name<input type="text" name="name" autocomplete="name" maxlength="100" required></label>
+<label>Your email<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+<label>Message<textarea name="msg" maxlength="4000" required placeholder="Tell us what you were making and what happened."></textarea></label>
+<p class="msg" id="cMsg" role="status" aria-live="polite"></p>
+<button type="submit" class="btn" id="cSend">Send message</button>
+</form></div>'''
+CJS='''<script>(function(){var f=document.getElementById('cForm'),m=document.getElementById('cMsg'),s=document.getElementById('cSend');
+function bad(t){m.className='msg err';m.textContent=t;}
+f.addEventListener('submit',function(e){e.preventDefault();
+if(!f.name.value.trim())return bad('Please type your name.');
+if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(f.email.value.trim()))return bad('Please check your email address.');
+if(f.msg.value.trim().length<5)return bad('Please type your message.');
+s.disabled=true;s.textContent='Sending…';m.textContent='';
+fetch('contact.php',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({name:f.name.value,email:f.email.value,msg:f.msg.value,hp:f.hp.value,page:'help'})})
+.then(function(r){return r.json()}).then(function(r){if(r.ok){f.innerHTML='<p class="thanks">Thanks! Your message is on its way. We\\'ll reply by email.</p>';return;}bad(r.error||'Please try again.');s.disabled=false;s.textContent='Send message';})
+.catch(function(){bad('Something went wrong. Please try again.');s.disabled=false;s.textContent='Send message';});});})();</script>'''
+
+def qa(q,a): return f'<details><summary>{q}</summary><p>{a}</p></details>\n'
+help_body='<h1>Help</h1><p class="upd">Quick answers for getting started. Can\'t find yours? <a href="#contact">Contact us</a>.</p>\n'
+help_body+='<h2>Getting started</h2>\n'+''.join(qa(q,a) for q,a in [
+ ("What can I make?","Pictures, videos from a photo, talking photos, voiceovers and songs, product photos, holiday cards, kids' books and coloring books. Open the studio and tap <b>Start here</b>: pick what you want to make and we set everything up for you."),
+ ("Do I need any experience?","No. Say what you want in your own words, the way you'd describe it to a friend. Every goal on the Start here screen fills in an example you can change."),
+ ("How do I write a good idea?","Say who or what is in it, where it is, and the feeling. For example: \"A golden retriever puppy in a red scarf playing in the snow, cozy and bright.\" Short and specific beats long and vague."),
+ ("Can I try it free?","Yes. Visitors get one free picture, and new accounts start with free credits."),
+ ("How do I sign in?","Type your email and we send you a 6-digit code. No password to remember. You stay signed in on that device for a year unless you sign out."),
+])
+help_body+='<h2>Prices and credits</h2>\n'+''.join(qa(q,a) for q,a in [
+ ("How does pricing work?","1 credit = 1 cent. You buy credits when you need them, from $10. There's no subscription, and your credits never expire."),
+ ("How do I know what something costs?","The price shows on the Create button before you make anything. Nothing is charged until you tap Create."),
+ ("What if a creation fails?","Your credits come back automatically. You don't need to ask."),
+ ("What if I don't like the result?","Try changing a few words, picking another style, or using Pro mode to choose a different model. Each new try is a new creation at its listed price. If something looks broken, <a href=\"#contact\">contact us</a> and we'll take a look."),
+ ("Can I get a refund?","No. All credit purchases are final and credits can't be refunded or exchanged for cash. If a creation fails, though, its credits come back to your account automatically."),
+])
+help_body+='<h2>Your creations</h2>\n'+''.join(qa(q,a) for q,a in [
+ ("Where do my creations go?","Under <b>Your creations</b> in the studio. Tap Download to save one to your phone or computer."),
+ ("Can I use them for my business?","Yes. You can use what you make for personal and business use, including posts, ads and products, as long as you follow our <a href=\"terms.html\">Terms</a>."),
+ ("Can I delete them?","Yes. Archive hides a creation; Delete removes its files for good."),
+ ("Can I use Spark Studios in Claude or ChatGPT?","Yes. In the studio, open More tools and tap <b>Use in Claude or ChatGPT</b> for the steps."),
+])
+help_body+=CONTACT+'\n'
+
+terms_body=f'''<h1>Terms of Use</h1><p class="upd">Last updated {UPD}</p>
+<p>These terms cover your use of Spark Studios at sparkstudiosai.com (the "studio"). Spark Studios is operated by App Planet USA, a Georgia Lea company based in Austell, Georgia ("we", "us"). By using the studio you agree to these terms.</p>
+<h2>1. Your account</h2><p>You sign in with your email address. Keep access to that email secure, because anyone who can read it can sign in. You must be at least 18, or use the studio with a parent or guardian's permission.</p>
+<h2>2. Credits and payments</h2><p>Creations are paid for with credits: 1 credit equals 1 US cent. Prices are shown before you create anything. Credits are bought through our payment processor, Stripe, do not expire, and have no cash value. All purchases are final: credits are not refundable and cannot be exchanged for cash. If a creation fails, its credits are returned to your account automatically. Free credits and free tries have no cash value and may change or end at any time.</p>
+<h2>3. What you make</h2><p>As between you and us, you own what you create and may use it for personal and commercial purposes. AI-made work may not be protected by copyright in every country, and similar results can be made by other people. You are responsible for how you use your creations.</p>
+<h2>4. What you upload</h2><p>Only upload photos, voices and other material you have the right to use. If you upload a photo or voice of another person, you must have their permission. You keep ownership of your uploads; you give us permission to process them only to make what you ask for.</p>
+<h2>5. What's not allowed</h2><p>You may not use the studio to make or upload: sexual content involving anyone under 18, or any sexual content of a real person; content that harasses, threatens or impersonates a real person; fake images or voices of real people made to deceive; hate or violent extremist content; content that infringes someone else's rights, including trademarks and copyrighted characters; or anything illegal. We may refuse a request, remove content, and suspend accounts that break these rules, without a refund of credits used on that content.</p>
+<h2>6. The service</h2><p>The studio uses third-party AI providers. Results vary and may sometimes be inaccurate or unexpected. We work to keep the studio running but don't promise it will always be available, and we may change features and prices. The studio is provided "as is" to the fullest extent the law allows.</p>
+<h2>7. Limits of liability</h2><p>To the fullest extent the law allows, we are not liable for indirect or consequential losses, and our total liability to you is limited to the amount you paid us in the 12 months before the claim.</p>
+<h2>8. Changes and contact</h2><p>We may update these terms; the date above shows the latest version. These terms are governed by the laws of the State of Georgia, USA. Questions? <a href="help.html#contact">Contact us</a>.</p>
+'''
+priv_body=f'''<h1>Privacy Policy</h1><p class="upd">Last updated {UPD}</p>
+<p>This policy explains what Spark Studios (operated by App Planet USA, a Georgia Lea company in Austell, Georgia) collects and how we use it. We keep it short and we don't sell your information.</p>
+<h2>What we collect</h2><ul>
+<li><b>Your email address</b>, to sign you in with a code and to send you messages about your account and purchases.</li>
+<li><b>What you create and upload</b>: your ideas (prompts), photos, voice recordings and the results, so we can make them and show them in Your creations.</li>
+<li><b>Credit history</b>: purchases, creations and refunds. Card details are handled by Stripe; we never see or store your card number.</li>
+<li><b>Basic visit information</b>: pages viewed, where a visit came from, and an anonymous visitor check to stop abuse. We don't use advertising trackers.</li>
+<li><b>Messages you send us</b> through the Contact us form, and your email if you join our waiting list.</li>
+</ul>
+<h2>How we use it</h2><p>To make what you ask for, run your account, prevent abuse, answer your messages and improve the studio. If you joined the waiting list, we email you when we open. You can ask us to stop emails at any time.</p>
+<h2>Who we share it with</h2><p>Only the services we need to run the studio: AI providers that process your request to make your creation, Stripe for payments, and our web host. They may use the data only to provide their service to us. We may share information if the law requires it.</p>
+<h2>How long we keep it</h2><p>Your creations stay until you delete them; deleting removes the files. We keep credit records as long as needed for accounting and the law. You can ask us to delete your account and data at any time.</p>
+<h2>Your choices</h2><p>You can download or delete your creations in the studio, and you can ask us for a copy of your data, to correct it or to delete your account by <a href="help.html#contact">contacting us</a>.</p>
+<h2>Children</h2><p>The studio isn't meant for children under 13 to use on their own, and we don't knowingly collect their information.</p>
+<h2>Changes</h2><p>We may update this policy; the date above shows the latest version.</p>
+'''
+for name,title,desc,body,js in [
+ ('help.html','Help · Spark Studios','Answers to common questions about Spark Studios, and a way to contact us.',help_body,CJS),
+ ('terms.html','Terms of Use · Spark Studios','The terms for using Spark Studios.',terms_body,''),
+ ('privacy.html','Privacy Policy · Spark Studios','How Spark Studios handles your information.',priv_body,'')]:
+    open(os.path.join(OUT,name),'w').write(HEAD%(title,desc)+body+FOOT%js)
+print('ok')
