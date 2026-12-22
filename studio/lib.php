@@ -140,7 +140,14 @@ function st_mail(string $to, string $subject, string $text, string $html = ''): 
 }
 
 /* ---------- sign-in: 6-digit code by email ---------- */
+/* Directory reviewers (Claude, ChatGPT) sign in with one test email and a fixed code: studio-data/review.json
+   {"email": "...", "hash": password_hash(code)}. Delete that file to switch it off. */
+function st_reviewer(string $email): ?array {
+  $r = st_read(ST_DATA . '/review.json', []);
+  return ($r && !empty($r['email']) && strtolower($email) === strtolower($r['email'])) ? $r : null;
+}
 function st_send_code(string $email): bool {
+  if (st_reviewer($email)) return true;   // fixed code; nothing to email
   $code = (string)random_int(100000, 999999);
   st_write(st_dir('codes') . '/' . hash('sha256', $email) . '.json',
     ['hash' => password_hash($code, PASSWORD_DEFAULT), 'until' => time() + 900, 'tries' => 0]);
@@ -152,6 +159,7 @@ function st_send_code(string $email): bool {
 }
 /** True if $code is right for $email (5 tries, then the code is spent). */
 function st_check_code(string $email, string $code): bool {
+  if ($r = st_reviewer($email)) return password_verify(preg_replace('/\D/', '', $code), (string)$r['hash']);
   $f = st_dir('codes') . '/' . hash('sha256', $email) . '.json';
   $c = st_read($f, []);
   if (!$c || $c['until'] < time() || $c['tries'] >= 5) return false;

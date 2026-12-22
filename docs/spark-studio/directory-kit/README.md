@@ -16,9 +16,9 @@ Preview for Joseph: https://appplanetusa.com/concepts/spark-directory-kit/
 
 ## Not ready yet
 1. **Studio open to the public** (today soon.html is shown to visitors).
-2. **Reviewer test login.** The sign-in emails a code, which reviewers can't receive. Planned: one test address
-   (reviewer@sparkstudiosai.com) with a fixed code kept only on the server (`studio-data/review.json`, hash only) and 500
-   test credits. Code change is ready but not live; waiting for Joseph's OK.
+2. ~~Reviewer test login~~ **Done 2026-12-22:** reviewer@sparkstudiosai.com signs in with a fixed 6-digit code (hash only in
+   `studio-data/review.json`; the code itself is given to Joseph in chat, never written here). 500 test credits (+10 sign-up).
+   Delete review.json to switch it off after the listings are approved.
 3. **Screenshots** of Spark Studios working inside Claude and ChatGPT (take after Joseph connects it in each app).
 
 ## Listing text
