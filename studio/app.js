@@ -662,7 +662,7 @@ function renderMine() {
   $('pickBar').hidden = !picking;
   pickLabels(can.length);
   const fa = document.activeElement, fid = fa && fa.closest && fa.closest('.nvp') ? fa.closest('.nvp').id : '', fsel = fid && fa.tagName === 'TEXTAREA' ? [fa.selectionStart, fa.selectionEnd] : null;
-  const mineNew = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
+  const mineNew = jobs.length ? jobs.map(j => `<figure data-id="${j.id}"${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
     ? j.kind === 'book' ? (j.tool === 'kit' ? kitTile(j) : bookTile(j)) : `<div class="ph"${j.kind === 'image' ? ` data-pic="${j.url}"` : ''}>${j.kind === 'video' ? `<video data-src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" data-view="${j.url}"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'review' ? (j.pic ? picTile(j) : reviewTile(j))
     : j.status === 'running' ? `<div class="ph"><div class="busy">${j.progress ? esc(j.progress) + '…' : j.stage === 'check' ? 'Almost done: listening to check the words…' : j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
@@ -671,7 +671,11 @@ function renderMine() {
   const left = jobsAll.length - jobs.length;
   $('mineMoreBox').hidden = left <= 0; $('mineMore').textContent = `Show more (${left} more)`;
   if (mineNew === mineHtml) return;   // nothing changed: leave the tiles (and any playing video) alone
+  // Keep the person's place: note the first tile on screen (and the next ones, in case it was just deleted), redraw, scroll back to it.
+  const figs = [...$('mine').querySelectorAll('figure[data-id]')], i0 = figs.findIndex(f => f.getBoundingClientRect().bottom > 0);
+  const anchors = i0 >= 0 ? figs.slice(i0, i0 + 6).map(f => [f.dataset.id, f.getBoundingClientRect().top]) : [];
   mineHtml = mineNew; $('mine').innerHTML = mineNew; mineLazy();
+  for (const [id, top] of anchors) { const f = $('mine').querySelector(`figure[data-id="${id}"]`); if (f) { scrollBy(0, f.getBoundingClientRect().top - top); break; } }
   if (fid && $(fid)) { const el = $(fid).querySelector(fa.tagName === 'SELECT' ? 'select' : 'textarea'); if (el) { el.focus(); if (fsel) el.setSelectionRange(fsel[0], fsel[1]); } }
 }
 /* Storyboard rows: one per shot, typed into directly (no redraw while typing). */
