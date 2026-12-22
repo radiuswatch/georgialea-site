@@ -123,9 +123,13 @@ async function topUp(pack) {
 
 /* ---------- the free try (home page) ---------- */
 const styles = [['photo','Photo'],['cinematic','Cinematic'],['d3','3D cartoon'],['anime','Anime'],['illus','Illustration'],['product','Product']];
-const styChip = (attr, id, n, on) => `<button type="button" class="chip sty" ${attr}="${id}" aria-pressed="${on}">${id === 'none' ? '' : `<img src="img/style-${id}.jpg?v=2" alt="" loading="lazy">`}${n}</button>`;
-const STY_B = ['photo', 'cinematic', 'd3', 'anime', 'illus', 'product'];   // every style shows two examples
-const styPrev = id => { const s = styles.find(x => x[0] === id); if (!s) return ''; const two = STY_B.includes(id); return `<div class="styPics"><img src="img/style-${id}.jpg?v=2" alt="Example of the ${s[1]} style">${two ? `<img src="img/style-${id}-b.jpg" alt="Another example of the ${s[1]} style">` : ''}</div><span><b>${s[1]}</b> looks like ${two ? 'these' : 'this'}. Your picture is made from your own words.<br>Tap another style to compare.</span>`; };
+const styChip = (attr, id, n, on) => `<button type="button" class="chip sty" ${attr}="${id}" aria-pressed="${on}">${id === 'none' ? '' : `<img src="img/style-${id}.jpg?v=3" alt="" loading="lazy">`}${n}</button>`;
+const STY_B = ['photo', 'cinematic', 'd3', 'anime', 'illus', 'product'];   // every style shows two examples: a = African American family, b = the first family
+let look = '';   // the example the customer tapped ('a' or 'b'); people in the picture follow it (2026-12-22)
+const lookText = tool => !look || tool === 'edit' || tool === 'avatar' ? '' : look === 'a' ? ' If there are people in the picture, show them as an African American family, like the chosen example.' : ' If there are people in the picture, show them as a white family, like the chosen example.';
+const styPrev = id => { const s = styles.find(x => x[0] === id); if (!s) return ''; const two = STY_B.includes(id);
+  const ex = (k, src, alt) => `<button type="button" class="styEx" data-look="${k}" aria-pressed="${look === k}" aria-label="${alt}"><img src="${src}" alt=""></button>`;
+  return `<div class="styPics">${ex('a', `img/style-${id}.jpg?v=3`, `Choose this look: ${s[1]}, first example`)}${two ? ex('b', `img/style-${id}-b.jpg?v=3`, `Choose this look: ${s[1]}, second example`) : ''}</div><span><b>${s[1]}</b> looks like ${two ? 'these' : 'this'}. ${look ? '✓ Your picture will follow the example you picked. Tap it again to unpick.' : 'Tap an example to choose that look (optional).'}<br>Tap another style to compare.</span>`; };
 const kinds = [['image','Image'],['video','Video'],['edit','Edit a photo']];
 const ideas = ['A cozy coffee shop on a rainy evening, warm lights, people reading by the window','A red sports car on a mountain road at sunset','A golden retriever astronaut floating in space, playful','A modern living room with big windows and plants, bright morning','A fantasy castle on a cliff above the clouds'];
 let st = {kind: 'image', style: 'cinematic', job: null, busy: false, idea: 0};
@@ -158,8 +162,8 @@ async function tryCreate() {
   if (st.kind !== 'image') { cs.tool = st.kind; $('cIdea').value = $('prompt').value; location.hash = '#create'; return; }
   st.busy = true; renderTry();
   const prompt = $('prompt').value;
-  const r = free ? await api('free', {prompt, style: st.style, shape: 'wide', human: human.tryHumanTok || ''})
-                 : await api('create', form({tool: 'image', prompt, style: st.style, shape: 'wide'}), true);
+  const r = free ? await api('free', {prompt: prompt + lookText('image'), style: st.style, shape: 'wide', human: human.tryHumanTok || ''})
+                 : await api('create', form({tool: 'image', prompt: prompt + lookText('image'), style: st.style, shape: 'wide'}), true);
   st.busy = false;
   if (!r.ok) { renderTry(); if (r.signin) { S.freeLeft = 0; renderTry(); openSignIn(); } else if (r.topup) { toast(r.error, 1); location.hash = '#pricing'; } else toast(r.error, 1); if (window.turnstile && human.tryHuman !== undefined) window.turnstile.reset(human.tryHuman); return; }
   if (free) S.freeLeft = 0; else S.credits = r.credits;
@@ -856,7 +860,7 @@ async function cCreate() {
   if (cFree()) {
     if ($('cIdea').value.trim().length < 3) return toast('Type a few words about the picture you want.', 1);
     cs.busy = true; crender();
-    const r = await api('free', {prompt: $('cIdea').value, style: cs.style, shape: cs.shape, human: human.cHumanTok || ''});
+    const r = await api('free', {prompt: $('cIdea').value + lookText(cs.tool), style: cs.style, shape: cs.shape, human: human.cHumanTok || ''});
     cs.busy = false;
     if (!r.ok) { if (r.signin) { S.freeLeft = 0; openSignIn(); } else toast(r.error, 1); crender(); if (window.turnstile && human.cHuman !== undefined) window.turnstile.reset(human.cHuman); return; }
     S.freeLeft = 0; S.jobs.unshift(r.job); crender(); watch(r.job.id);
@@ -883,7 +887,7 @@ async function cCreate() {
   }
   $('cWarn').hidden = true; cs.okWarn = false;
   cs.busy = true; crender();
-  const f = form({tool: cs.tool, model: m.id, prompt: sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value, style: cs.style, shape: cs.shape, secs,
+  const f = form({tool: cs.tool, model: m.id, prompt: (sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value) + lookText(cs.tool), style: cs.style, shape: cs.shape, secs,
     after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: m.chars ? [...cs.chars].join(',') : '', voice: cs.voice, speed: cs.speed, extend: useExt(m) ? 1 : '', check: useChk(m) ? 1 : ''});
   if (file && tool.photo !== 'no') f.append('photo', file, 'start.jpg');
   if (cs.tool === 'video' && m.endpic && $('cEndFile').files[0]) f.append('endphoto', $('cEndFile').files[0], 'end.jpg');
@@ -930,6 +934,7 @@ document.addEventListener('click', e => {
   else if (d.kitsend) kitSend(d.kitsend);
   else if (d.like) useLike(+d.like);
   else if (d.cs) { cs.style = d.cs; crender(); }
+  else if (d.look) { look = look === d.look ? '' : d.look; renderTry(); crender(); }
   else if (d.sh) { cs.shape = d.sh; crender(); }
   else if (d.kd) { cs.model = d.kd; crender(); }
   else if (d.spd) { cs.speed = d.spd; crender(); }
