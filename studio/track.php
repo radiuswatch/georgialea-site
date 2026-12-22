@@ -39,6 +39,8 @@ $j['v'] = ($j['v'] ?? 0) + 1;
 if (empty($j['u'][$who]) && count($j['u'] ?? []) < 50000) {
   $j['u'][$who] = 1;
   $src = sst_source((string)($in['s'] ?? ''), (string)($in['r'] ?? '')); $j['src'][$src] = ($j['src'][$src] ?? 0) + 1;
+  $ad = substr(preg_replace('/[^a-z0-9-]/', '', strtolower((string)($in['a'] ?? ''))), 0, 40);   // which ad/account (2026-12-22)
+  if ($ad !== '' && (isset($j['ad'][$ad]) || count($j['ad'] ?? []) < 500)) $j['ad'][$ad] = ($j['ad'][$ad] ?? 0) + 1;
   $host = preg_match('/sparkstudiosai\.com$/i', $_SERVER['HTTP_HOST'] ?? '') ? 'sparkstudiosai.com' : 'appplanetusa.com/studio';
   $j['host'][$host] = ($j['host'][$host] ?? 0) + 1;
 }

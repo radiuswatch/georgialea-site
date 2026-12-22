@@ -68,7 +68,8 @@ async function sendCode() {
   $('siStep1').hidden = true; $('siStep2').hidden = false; $('siErr').textContent = ''; $('siTo').textContent = email; $('siCode').value = ''; $('siCode').focus();
 }
 async function verify() {
-  const r = await api('verify', {email: $('siEmail').value.trim(), code: $('siCode').value});
+  let adTag = ''; try { const o = JSON.parse(localStorage.getItem('sp-a') || 'null'); if (o && Date.now() - o.t < 2592e6) adTag = o.a; } catch (x) {}
+  const r = await api('verify', {email: $('siEmail').value.trim(), code: $('siCode').value, ad: adTag});
   if (!r.ok) { $('siErr').textContent = r.error; return; }
   $('signin').close();
   await load();

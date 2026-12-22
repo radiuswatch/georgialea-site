@@ -196,12 +196,13 @@ function st_user(string $uid): array { return $uid === '' ? [] : st_read(st_user
 function st_save_user(array $u): bool { return st_write(st_user_file($u['id']), $u); }
 function st_email_index(): array { return st_read(ST_DATA . '/emails.json', []); }
 /** The account for $email, made on first sign-in (with the sign-up gift, once per network address a month). */
-function st_user_for_email(string $email): array {
-  $email = strtolower($email);
-  return st_locked('credits', function () use ($email) {
+function st_user_for_email(string $email, string $ad = ''): array {
+  $email = strtolower($email); $ad = substr(preg_replace('/[^a-z0-9-]/', '', strtolower($ad)), 0, 40);   // the ad that brought them (2026-12-22)
+  return st_locked('credits', function () use ($email, $ad) {
     $idx = st_email_index();
     if (isset($idx[$email]) && ($u = st_user($idx[$email]))) return $u;
     $u = ['id' => st_id(9), 'email' => $email, 'credits' => 0, 'created' => date('c'), 'ip' => st_ip(), 'jobs' => [], 'checkouts' => []];
+    if ($ad !== '') $u['ad'] = $ad;
     $idx[$email] = $u['id'];
     st_write(ST_DATA . '/emails.json', $idx);
     $gift = (int)st_config()['signup_credits'];

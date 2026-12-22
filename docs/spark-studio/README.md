@@ -278,3 +278,16 @@ envelope files with it. Decisions:
   Skipped on purpose: Dog Lovers FB (= Zuri's page), Cat Lovers IG (= Elena's account), Emma & Bailey YouTube (kids' channel).
 - App Planet USA YouTube, direct API (Joseph: "Send it out to all accounts"): https://youtube.com/shorts/z7-2fbYE_qI (public,
   AI label on, not made for kids). One-off server scripts must load lib.php before youtube.php.
+
+## Ad tracking: which account and ad brings people (2026-12-22)
+Joseph: "I would like to see were the traffic is coming from so I know who's getting traction from the ads".
+- Ad links carry `?a=<account>-<ad>` (e.g. `sparkstudiosai.com/?a=zuri-holiday-card`). `tools/marketing/draft.sh` puts the
+  right one in each account's caption (caption placeholder `{link}`).
+- `studio/track.php` counts unique visitors per tag (`ad` in stats/<day>.json, max 500 tags a day). The page beacon
+  (index.html and soon.html) keeps the first tag for 30 days in localStorage and sends it at sign-in, so a new
+  account stores `ad`. Platform (TikTok, Facebook...) still comes from the referrer / `?s=`.
+- Admin -> Studio -> Site visitors shows "Which accounts bring people" and "Which ads bring people" (visitors, new accounts).
+- TikTok and Instagram captions can't hold clickable links: put a tagged link in each account's bio
+  (e.g. `?a=zuri-bio`) to see those visitors too.
+- soon.html (the coming-soon page served to the public by the live .htaccess) is now in the repo. The live .htaccess has the
+  preview cookie rule, which stays out of git.

@@ -68,7 +68,7 @@ case 'verify':
   $email = strtolower(trim((string)($in['email'] ?? '')));
   if (!st_rate_ok('verify-ip:' . $ip, 20)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait 15 minutes.'], 429);
   if (!st_check_code($email, (string)($in['code'] ?? ''))) st_json(['ok' => false, 'error' => 'That code is not right, or it has run out. Ask for a new one.'], 422);
-  $u = st_user_for_email($email);
+  $u = st_user_for_email($email, (string)($in['ad'] ?? ''));
   st_session_start();
   session_regenerate_id(true);
   $_SESSION['uid'] = $u['id'];

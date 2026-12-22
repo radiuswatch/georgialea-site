@@ -37,13 +37,14 @@ function ssa_visitors_html(array $users, array $jobs, array $led): string {
   $names = ['google' => 'Google', 'bing' => 'Bing', 'yahoo' => 'Yahoo', 'duckduckgo' => 'DuckDuckGo', 'facebook' => 'Facebook', 'instagram' => 'Instagram',
     'tiktok' => 'TikTok', 'youtube' => 'YouTube', 'x' => 'X', 'linkedin' => 'LinkedIn', 'pinterest' => 'Pinterest', 'snapchat' => 'Snapchat', 'reddit' => 'Reddit',
     'email' => 'Email', 'claude' => 'Claude', 'chatgpt' => 'ChatGPT', 'direct' => 'Direct / typed in'];
-  $dir = ssa_dir() . '/stats'; $vis = 0; $views = 0; $src = []; $host = []; $daily = []; $today = 0;
+  $dir = ssa_dir() . '/stats'; $vis = 0; $views = 0; $src = []; $host = []; $daily = []; $today = 0; $ads = [];
   $from = max(gmdate('Y-m-d', strtotime('-' . ($days - 1) . ' days')), gmdate('Y-m-d', ssa_fresh()));
   for ($t = strtotime($from . ' 12:00:00 UTC'); gmdate('Y-m-d', $t) <= gmdate('Y-m-d'); $t += 86400) {
     $day = gmdate('Y-m-d', $t); $j = json_decode((string)@file_get_contents("$dir/$day.json"), true) ?: [];
     $u = count($j['u'] ?? []); $vis += $u; $views += (int)($j['v'] ?? 0); $daily[$day] = $u; if ($day === gmdate('Y-m-d')) $today = $u;
     foreach (($j['src'] ?? []) as $k => $n) $src[$k] = ($src[$k] ?? 0) + $n;
     foreach (($j['host'] ?? []) as $k => $n) $host[$k] = ($host[$k] ?? 0) + $n;
+    foreach (($j['ad'] ?? []) as $k => $n) $ads[$k]['v'] = ($ads[$k]['v'] ?? 0) + $n;
   }
   $since = max(strtotime($from . ' 00:00:00 UTC'), ssa_fresh());
   $signups = count(array_filter($users, fn($u) => strtotime($u['created'] ?? '') >= $since));
@@ -56,6 +57,19 @@ function ssa_visitors_html(array $users, array $jobs, array $led): string {
     . $box($n($today), 'Visitors today') . $box($n($vis), 'Visitors') . $box($n($views), 'Page views') . $box($n($signups), 'New accounts')
     . $box($n($made), 'Creations made') . $box($n($paid), 'Paid top-ups') . $box($per($signups), 'Sign-ups per 100 visitors') . $box($per($paid), 'Top-ups per 100 visitors') . '</div>';
   $mx = max(1, max($daily ?: [0]));
+  // Which ads brought people (2026-12-22, Joseph: "see where the traffic is coming from so I know who's getting traction from the ads").
+  // Ad links carry ?a=<account>-<ad>; visitors are counted per tag, and a new account keeps the tag it first arrived with (30 days).
+  foreach ($users as $u) if (!empty($u['ad']) && strtotime($u['created'] ?? '') >= $since) $ads[$u['ad']]['s'] = ($ads[$u['ad']]['s'] ?? 0) + 1;
+  if ($ads) {
+    uasort($ads, fn($a, $b) => [($b['s'] ?? 0), ($b['v'] ?? 0)] <=> [($a['s'] ?? 0), ($a['v'] ?? 0)]); $acc = [];
+    foreach ($ads as $k => $x) { $who = explode('-', $k, 2)[0]; $acc[$who]['v'] = ($acc[$who]['v'] ?? 0) + ($x['v'] ?? 0); $acc[$who]['s'] = ($acc[$who]['s'] ?? 0) + ($x['s'] ?? 0); }
+    uasort($acc, fn($a, $b) => [$b['s'], $b['v']] <=> [$a['s'], $a['v']]);
+    $o .= '<p class="hint" style="margin-top:14px"><b>Which accounts bring people</b></p><table class="lv-t"><tr><th>Account</th><th>Visitors</th><th>New accounts</th></tr>';
+    foreach ($acc as $k => $x) $o .= '<tr><td>' . h(ucfirst($k)) . '</td><td>' . $n($x['v']) . '</td><td>' . $n($x['s']) . '</td></tr>';
+    $o .= '</table><p class="hint" style="margin-top:14px"><b>Which ads bring people</b></p><table class="lv-t"><tr><th>Ad link</th><th>Visitors</th><th>New accounts</th></tr>';
+    foreach (array_slice($ads, 0, 40, true) as $k => $x) $o .= '<tr><td>' . h($k) . '</td><td>' . $n($x['v'] ?? 0) . '</td><td>' . $n($x['s'] ?? 0) . '</td></tr>';
+    $o .= '</table>';
+  } else $o .= '<p class="hint" style="margin-top:14px"><b>Which ads bring people:</b> nothing yet. Ad links look like sparkstudiosai.com/?a=zuri-holiday-card.</p>';
   $o .= '<p class="hint" style="margin-top:14px"><b>Visitors per day</b></p><div style="display:flex;align-items:flex-end;gap:2px;height:70px">';
   foreach ($daily as $day => $v) $o .= '<div title="' . h(date('M j', strtotime($day)) . ': ' . $v . ' visitors') . '" style="flex:1;min-width:2px;background:#31C971;border-radius:2px 2px 0 0;height:' . max(1, round(66 * $v / $mx)) . 'px;opacity:' . ($v ? 1 : .12) . '"></div>';
   $o .= '</div><div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px"><span>' . h(date('M j', strtotime(array_key_first($daily)))) . '</span><span>Today</span></div>';
