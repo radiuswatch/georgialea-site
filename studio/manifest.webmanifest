@@ -1,0 +1,16 @@
+{
+  "name": "Spark Studios",
+  "short_name": "Spark Studios",
+  "description": "Make pictures, videos and more with AI. Pay only for what you make.",
+  "start_url": "./?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#2563EB",
+  "icons": [
+    {"src": "img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "img/favicon.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}

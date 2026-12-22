@@ -1,0 +1,531 @@
+<?php
+/* Spark Studios API. Every call: api.php?a=<action>. POSTs only from this site.
+ *   me (GET)         who is signed in, balance, creations, price list, free try left
+ *   send_code        {email, human}     email a 6-digit sign-in code
+ *   verify           {email, code}      sign in
+ *   logout
+ *   checkout         {pack}             Stripe Checkout link for a top-up
+ *   create           form: tool, model, prompt, style, shape, photo (file)   start a creation (credits come off now)
+ *   job (GET id)     check a creation; finished results are saved, failed ones refunded
+ *   free             {prompt, style, shape, human, device}   the one free picture for visitors
+ *   app_off          {id}   disconnect an AI app that uses the connector (mcp.php) */
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+
+$a = (string)($_GET['a'] ?? '');
+$post = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($post && !st_same_origin()) st_json(['ok' => false, 'error' => 'Bad request.'], 400);
+$in = $post && str_starts_with((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json')
+  ? (json_decode((string)file_get_contents('php://input'), true) ?: []) : $_POST;
+$cfg = st_config();
+$ip = st_ip();
+
+function need_user(): array {
+  $u = st_user(st_uid());
+  if (!$u) st_json(['ok' => false, 'error' => 'Please sign in first.', 'signin' => true], 401);
+  return $u;
+}
+function free_left(): int {
+  $c = st_config();
+  if (!$c['free_try'] || st_uid() !== '') return 0;
+  $dev = (string)($_COOKIE['spark_dev'] ?? '');
+  $used = st_read(ST_DATA . '/free.json', []);
+  if (isset($used['ip:' . hash('sha256', st_ip())]) || ($dev !== '' && isset($used['dev:' . hash('sha256', $dev)]))) return 0;
+  return 1;
+}
+
+switch ($a) {
+case 'me':
+  $u = st_user(st_uid());
+  $jobs = [];
+  if ($u) {
+    foreach (array_slice(array_reverse($u['jobs'] ?? []), 0, 60) as $id) {
+      $j = st_job($id);
+      if (!$j) continue;
+      if ($j['status'] === 'running') $j = st_advance($id);
+      $jobs[] = st_public_job($j);
+    }
+    foreach ($u['checkouts'] ?? [] as $c) if ($c['t'] > time() - 86400) st_settle_checkout($c['id']);   // a top-up whose return page was missed
+    $u = st_user($u['id']);
+  }
+  st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs, 'chars' => $u ? st_char_list($u) : [],
+    'catalog' => st_catalog(st_at_cost($u)), 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
+    'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
+    'apps' => $u ? array_values(array_map(fn($k, $a) => ['id' => $k, 'name' => $a['name'], 'since' => $a['since'], 'last' => $a['last'] ?? ''], array_keys($u['apps'] ?? []), $u['apps'] ?? [])) : []]);
+
+case 'send_code':
+  if (!$post) st_json(['ok' => false], 405);
+  $email = strtolower(trim((string)($in['email'] ?? '')));
+  if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) st_json(['ok' => false, 'error' => 'Please check the email address.'], 422);
+  // The human check first, so a failed check doesn't use up one of the person's tries.
+  if (!st_human_ok((string)($in['human'] ?? ''))) st_json(['ok' => false, 'error' => 'Please finish the "I am human" check, then tap again.', 'retry_human' => true], 422);
+  if (!st_rate_ok('code-ip:' . $ip, 10) || !st_rate_ok('code:' . $email, 5)) st_json(['ok' => false, 'error' => 'We already sent you several codes. Please check your email (and spam folder) for the newest one, or wait 15 minutes.', 'have_code' => true], 429);
+  if (!st_send_code($email)) st_json(['ok' => false, 'error' => 'We could not send the email. Please try again.'], 500);
+  st_json(['ok' => true]);
+
+case 'verify':
+  if (!$post) st_json(['ok' => false], 405);
+  $email = strtolower(trim((string)($in['email'] ?? '')));
+  if (!st_rate_ok('verify-ip:' . $ip, 20)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait 15 minutes.'], 429);
+  if (!st_check_code($email, (string)($in['code'] ?? ''))) st_json(['ok' => false, 'error' => 'That code is not right, or it has run out. Ask for a new one.'], 422);
+  $u = st_user_for_email($email);
+  st_session_start();
+  session_regenerate_id(true);
+  $_SESSION['uid'] = $u['id'];
+  st_remember_set($u['id']);
+  st_json(['ok' => true, 'credits' => $u['credits'], 'gift' => $u['gift_skipped'] ? 0 : (int)$cfg['signup_credits']]);
+
+case 'app_off':   // disconnect an AI app (Claude, ChatGPT...) from this account: its tokens stop working at once
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $cid = (string)($in['id'] ?? '');
+  st_locked('credits', function () use ($u, $cid) { $x = st_user($u['id']); unset($x['apps'][$cid]); st_save_user($x); });
+  st_log('mcp app disconnected', ['uid' => $u['id']]);
+  st_json(['ok' => true]);
+
+case 'logout':
+  st_session_start();
+  st_remember_clear();
+  $_SESSION = [];
+  session_destroy();
+  st_json(['ok' => true]);
+
+case 'checkout':
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $pack = ST_PACKS[(string)($in['pack'] ?? '')] ?? null;
+  $mode = st_stripe_mode();
+  if (!$pack) st_json(['ok' => false, 'error' => 'Pick a top-up.'], 422);
+  if ($mode === '') st_json(['ok' => false, 'error' => 'Top-ups open soon.'], 503);
+  if (!st_rate_ok('topup:' . $u['id'], 20)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait a few minutes.'], 429);
+  $key = array_search($pack, ST_PACKS, true);
+  $p = ['mode' => 'payment', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',
+    'customer_email' => $u['email'], 'client_reference_id' => $u['id'], 'metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'],
+    'line_items' => [[ 'quantity' => 1] + ($mode === 'live' ? ['price' => $pack['price']]
+      : ['price_data' => ['currency' => 'usd', 'unit_amount' => $pack['cents'], 'product_data' => ['name' => 'Spark Studios ' . $pack['label'] . ' top-up (' . number_format($pack['credits']) . ' credits)', 'tax_code' => ST_TAX_CODE]]])]];
+  $s = st_stripe('POST', '/v1/checkout/sessions', $p);
+  if (empty($s['url'])) { st_log('checkout failed', ['error' => $s['error']['message'] ?? '?']); st_json(['ok' => false, 'error' => 'We could not open the payment page. Please try again.'], 502); }
+  st_locked('credits', function () use ($u, $s) {
+    $x = st_user($u['id']);
+    $x['checkouts'] = array_slice(array_merge($x['checkouts'] ?? [], [['id' => $s['id'], 't' => time()]]), -20);
+    st_save_user($x);
+  });
+  st_json(['ok' => true, 'url' => $s['url']]);
+
+case 'create':
+case 'free':
+  if (!$post) st_json(['ok' => false], 405);
+  $free = $a === 'free';
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  if ($free) {
+    if (!free_left()) st_json(['ok' => false, 'error' => 'Your free try is used. Sign in to keep going; new accounts get free credits.', 'signin' => true], 403);
+    if (!st_human_ok((string)($in['human'] ?? ''))) st_json(['ok' => false, 'error' => 'Please finish the "I am human" check.'], 422);
+    $u = ['id' => 'guest', 'email' => ''];
+    $tool = ST_FREE_TOOL; $mid = ST_FREE_MODEL;
+  } else {
+    $u = need_user();
+    $tool = (string)($in['tool'] ?? ''); $mid = (string)($in['model'] ?? '');
+    if (!isset(ST_TOOLS[$tool]) || !empty(ST_TOOLS[$tool]['hidden'])) st_json(['ok' => false, 'error' => isset(ST_SOON[$tool]) ? 'This one is coming soon.' : 'Pick a tool.'], 422);
+    if ($mid === '' || !isset(ST_TOOLS[$tool]['models'][$mid])) $mid = array_key_first(ST_TOOLS[$tool]['models']);
+  }
+  $m = st_model($tool, $mid);
+  $secs = st_secs($m, (int)($in['secs'] ?? 5));
+  [$price, $cost] = st_price($m, $secs);
+  // "Continue this scene": the clip this one follows (one of the person's own finished videos).
+  $after = '';
+  if (!$free && ($aid = (string)($in['after'] ?? '')) !== '') {
+    $prev = st_job($aid);
+    if ($prev && $prev['uid'] === $u['id'] && $prev['kind'] === 'video' && $prev['status'] === 'done') $after = $aid;
+  }
+  $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
+  // Storyboard: 2-3 shots in one clip (Kling 3 only). Each shot 2-10 s, 15 s in all at most; priced at the next length up.
+  $shots = [];
+  if (!$free && $m['in'] === 'kling3' && ($raw = json_decode((string)($in['shots'] ?? ''), true)) && is_array($raw)) {
+    foreach (array_slice($raw, 0, 3) as $x) {
+      $p = trim(preg_replace('/\s+/', ' ', (string)($x['p'] ?? '')));
+      if ($p !== '') $shots[] = ['p' => mb_substr($p, 0, 400), 's' => max(2, min(10, (int)($x['s'] ?? 5)))];
+    }
+    if (count($shots) < 2) st_json(['ok' => false, 'error' => 'A storyboard needs at least 2 shots. Describe each one.'], 422);
+    $total = array_sum(array_column($shots, 's'));
+    if ($total > 15) st_json(['ok' => false, 'error' => 'A storyboard can be 15 seconds at most. Shorten a shot.'], 422);
+    $secs = $total <= 5 ? 5 : ($total <= 10 ? 10 : 15);
+    [$price, $cost] = st_price($m, $secs);
+    $secs = $total;
+    $prompt = implode(' → ', array_column($shots, 'p'));
+  }
+  // Characters: up to 3 of the person's saved people (models marked 'chars').
+  $chars = [];
+  if (!$free && !empty($m['chars']) && ($ids = array_filter(explode(',', (string)($in['chars'] ?? ''))))) {
+    $mine = array_column($u['chars'] ?? [], null, 'id');
+    foreach (array_slice(array_unique($ids), 0, st_max_chars($m)) as $cid) if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file']))
+      $chars[] = st_char_ref($mine[$cid]);
+  }
+  if (!$free && !empty(ST_TOOLS[$tool]['noprompt'])) $prompt = ST_TOOLS[$tool]['noprompt'];
+  if (mb_strlen($prompt) < 3) st_json(['ok' => false, 'error' => 'Please describe what you want.'], 422);
+  if (!empty($m['maxlens'][$secs]) && mb_strlen($prompt) > $m['maxlens'][$secs]) st_json(['ok' => false, 'error' => "For $secs seconds, please keep the words under {$m['maxlens'][$secs]} characters, or pick a longer length."], 422);
+  if (($m['in'] ?? '') === 'avatar' && mb_strlen($prompt) < 40) st_json(['ok' => false, 'error' => 'Please type at least one full sentence (40 characters or more) for them to say.'], 422);
+  if (!empty($m['maxlen']) && mb_strlen($prompt) > $m['maxlen']) st_json(['ok' => false, 'error' => 'Please keep a voiceover under ' . number_format($m['maxlen']) . ' characters (about a minute). Make longer ones in parts.'], 422);
+  [$voice, $voiceUrl] = st_pick_voice($u ?: [], (string)($in['voice'] ?? ''));
+  $speed = isset(ST_SPEEDS[$in['speed'] ?? '']) ? (string)$in['speed'] : 'normal';
+  if (mb_strlen($prompt) > 1500) st_json(['ok' => false, 'error' => 'Please keep it under 1,500 characters.'], 422);
+  $style = isset(ST_STYLES[$in['style'] ?? '']) ? (string)$in['style'] : 'none';
+  $shape = isset(ST_SHAPES[$in['shape'] ?? '']) ? (string)$in['shape'] : 'square';
+  $photo = '';
+  if (!$free && ($f = $_FILES['photo'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+    if ($f['size'] > 8 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That photo is too big. Please use one under 8 MB.'], 422);
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
+    $photo = 'data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']));
+  }
+  // An end picture: the clip finishes on it. It needs a starting picture too (a photo, or the characters' opening picture).
+  $endpic = '';
+  if (!$free && ($f = $_FILES['endphoto'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+    if (empty($m['endpic'])) st_json(['ok' => false, 'error' => 'This video model can\'t use an end picture. Pick Kling 3 or Seedance (budget).'], 422);
+    if ($f['size'] > 8 * 1024 * 1024) st_json(['ok' => false, 'error' => 'The end picture is too big. Please use one under 8 MB.'], 422);
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please use a JPG, PNG or WebP end picture.'], 422);
+    if ($photo === '' && !($chars && ($m['in'] ?? '') === 'kling3')) st_json(['ok' => false, 'error' => 'Add a starting photo too: the video goes from the start picture to the end picture.'], 422);
+    $endpic = 'data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']));
+  }
+  // Extend a talking clip from the video itself (keeps voices and movement): its last seconds go in, not its last frame.
+  $extUrl = '';
+  if ($after !== '' && !empty($m['ext']) && !empty($in['extend'])) {
+    $x = st_ext_make(st_job($after));
+    if (is_string($x)) st_json(['ok' => false, 'error' => $x], 422);
+    [$extUrl, $tail] = $x;
+    [$price, $cost] = st_ext_price($m, $tail, (int)$secs, st_at_cost($u));
+    $photo = '';   // the video carries the scene; its last frame isn't needed
+  }
+  if ($chars && $photo === '' && ST_TOOLS[$tool]['kind'] === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
+  // Picture check: a talking clip's opening picture is made first and waits for the person's OK.
+  $check = !$free && !empty($in['check']) && !empty($m['check']) && $chars && $photo === '' && $extUrl === '';
+  if ($check) { $price += ST_CHECK_PRICE; $cost += ST_CHECK_COST; }   // the opening picture with the characters
+  if (!$free && st_at_cost($u)) $price = max(1, $cost);   // the owner's own account pays only what the AI service charges
+  if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
+  // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) {
+    st_log('daily cap reached', ['spent' => st_spent_today()]);
+    st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
+  }
+  if ($free) {
+    $ok = st_locked('free', function () use ($cfg, $ip) {
+      $used = st_read(ST_DATA . '/free.json', []);
+      $today = date('Y-m-d');
+      $n = count(array_filter($used, fn($d) => $d === $today));
+      if ($n >= (int)$cfg['free_try_daily_cap']) return false;
+      $used['ip:' . hash('sha256', $ip)] = $today;
+      $dev = (string)($_COOKIE['spark_dev'] ?? '');
+      if ($dev !== '') $used['dev:' . hash('sha256', $dev)] = $today;
+      $used = array_filter($used, fn($d) => $d >= date('Y-m-d', time() - 90 * 86400));
+      st_write(ST_DATA . '/free.json', $used);
+      return true;
+    });
+    if (!$ok) st_json(['ok' => false, 'error' => 'Today\'s free tries are all used. Sign in to create; new accounts get free credits.', 'signin' => true], 403);
+  }
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => $tool, 'model' => $mid, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => $prompt,
+    'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $free ? 0 : $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'shots' => $shots, 'chars' => $chars, 'endpic' => $endpic, 'ext_url' => $extUrl, 'check' => $check,
+    'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
+  if (!$free) {
+    $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : ''), 'job:' . $j['id']);
+    if (!$paid) st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
+  }
+  $j = st_submit($j);
+  if (($m['in'] ?? '') !== 'avatar' || $j['status'] !== 'running') unset($j['photo']);
+  if (($j['stage'] ?? '') !== 'frame') unset($j['endpic']);   // kept only until the video step starts after the opening picture   // the photo is not kept after it is sent (a talking avatar keeps it until its video step starts)
+  if ($j['status'] === 'failed' && !$free) { st_credit($u['id'], $j['cost'], 'refund: ' . $tool . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+  st_save_job($j);
+  if ($free) { st_session_start(); $_SESSION['free_job'] = $j['id']; }
+  else st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => $tool, 'model' => $mid, 'free' => $free, 'status' => $j['status']]);
+  if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'The AI service did not take it. Your credits are back. Please try again.'], 502);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => $free ? 0 : st_user($u['id'])['credits']]);
+
+case 'char_add':
+  // Save a person as a character: from one of the person's finished pictures ('job') or an uploaded photo.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $name = trim(preg_replace('/[^\p{L}\p{N} \'-]/u', '', (string)($in['name'] ?? '')));
+  $kind = ($in['kind'] ?? '') === 'prop' ? 'prop' : 'char';
+  if ($name === '' || mb_strlen($name) > 30) st_json(['ok' => false, 'error' => $kind === 'prop' ? 'Give it a short name, like Grandma\'s house or the school bus.' : 'Give the character a short name, like Mia or Grandpa.'], 422);
+  if (($jid = (string)($in['job'] ?? '')) !== '') {
+    $j = st_job($jid);
+    if (!$j || $j['uid'] !== $u['id'] || $j['kind'] !== 'image' || $j['status'] !== 'done' || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
+    $f = basename((string)$j['file']); $src = is_file(ST_PUB . "/$f") ? ST_PUB . "/$f" : ST_DATA . "/media/$f";
+    $ext = pathinfo($f, PATHINFO_EXTENSION);
+  } elseif (($f = $_FILES['photo'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+    if ($f['size'] > 8 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That photo is too big. Please use one under 8 MB.'], 422);
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
+    if ($info[0] < 300 || $info[1] < 300) st_json(['ok' => false, 'error' => 'Please use a bigger photo (at least 300 by 300).'], 422);
+    $src = $f['tmp_name']; $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2]];
+  } else st_json(['ok' => false, 'error' => 'Pick a picture.'], 422);
+  st_json(st_char_add($u['id'], $name, $src, $ext, $kind));
+
+case 'char_voice':
+  // Give a saved character a voice: an uploaded recording or one of the person's own voiceovers, cut to the first
+  // 6 seconds of speech. Seedance then always speaks for them in it. 'remove' takes the voice off (the file is kept).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user(); $cid = (string)($in['id'] ?? '');
+  $c = null; foreach ($u['chars'] ?? [] as $x) if ($x['id'] === $cid) $c = $x;
+  if (!$c || ($c['kind'] ?? '') === 'prop') st_json(['ok' => false, 'error' => 'Not found.'], 404);
+  $speaker = mb_substr(trim(preg_replace('/[^\p{L}\p{N} \'-]/u', '', (string)($in['speaker'] ?? ''))), 0, 30);
+  $file = '';
+  if (empty($in['remove'])) {
+    if (($jid = (string)($in['job'] ?? '')) !== '') {
+      $j = st_job($jid);
+      if (!$j || $j['uid'] !== $u['id'] || $j['kind'] !== 'audio' || $j['status'] !== 'done' || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
+      $src = ST_PUB . '/' . basename((string)$j['file']);
+    } elseif (($f = $_FILES['voice'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+      if ($f['size'] > 15 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That recording is too big. Please use one under 15 MB.'], 422);
+      $src = $f['tmp_name'];
+    } else st_json(['ok' => false, 'error' => 'Pick a recording.'], 422);
+    if (!is_file($src) || !st_ep_probe($src)['audio']) st_json(['ok' => false, 'error' => 'That file has no sound we can use. Please try an MP3, M4A or WAV recording.'], 422);
+    $file = 'v_' . bin2hex(random_bytes(8)) . '.mp3';
+    $trim = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.25,areverse';
+    try {
+      st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -i ' . escapeshellarg($src) . " -vn -af $trim -t 6 -ac 1 -ar 44100 -b:a 128k " . escapeshellarg(ST_PUB . "/$file"));
+    } catch (Throwable $e) { st_json(['ok' => false, 'error' => 'Could not read that recording. Please try an MP3, M4A or WAV.'], 422); }
+    if (st_ep_probe(ST_PUB . "/$file")['dur'] < 2) { @unlink(ST_PUB . "/$file"); st_json(['ok' => false, 'error' => 'Please use a recording with at least 2 seconds of talking (3 to 6 is best).'], 422); }
+  }
+  $list = st_locked('credits', function () use ($u, $cid, $file, $speaker) {
+    $x = st_user($u['id']);
+    foreach ($x['chars'] as &$c) if ($c['id'] === $cid) {
+      if (!empty($c['voice'])) $c['voice_prev'][] = $c['voice'];   // the old recording stays on file
+      if ($file === '') unset($c['voice'], $c['speaker']); else { $c['voice'] = $file; if ($speaker !== '') $c['speaker'] = $speaker; else unset($c['speaker']); }
+    }
+    unset($c);
+    st_save_user($x);
+    return st_char_list($x);
+  });
+  st_log('character voice', ['uid' => $u['id'], 'char' => $cid, 'file' => $file]);
+  st_json(['ok' => true, 'chars' => $list]);
+
+case 'char_del':
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user(); $cid = (string)($in['id'] ?? '');
+  $list = st_locked('credits', function () use ($u, $cid) {
+    $x = st_user($u['id']);
+    foreach ($x['chars'] ?? [] as $c) if ($c['id'] === $cid) @unlink(ST_PUB . '/' . basename($c['file']));
+    $x['chars'] = array_values(array_filter($x['chars'] ?? [], fn($c) => $c['id'] !== $cid));
+    st_save_user($x);
+    return st_char_list($x);
+  });
+  st_json(['ok' => true, 'chars' => $list]);
+
+case 'manage':
+  // Archive (hide from the main list), bring back, or delete creations for good (files removed; the ledger keeps the charges).
+  // One id, or 'ids' for many at once (Select all).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $do = (string)($in['do'] ?? '');
+  if (!in_array($do, ['archive', 'unarchive', 'delete'], true)) st_json(['ok' => false, 'error' => 'Unknown.'], 422);
+  $ids = is_array($in['ids'] ?? null) ? array_slice(array_map('strval', $in['ids']), 0, 200) : [(string)($in['id'] ?? '')];
+  $done = []; $busy = 0;
+  foreach (array_unique($ids) as $id) {
+    $j = st_job($id);
+    if (!$j || $j['uid'] !== $u['id'] || !empty($j['deleted'])) continue;
+    if ($j['status'] === 'running' || $j['status'] === 'review') { $busy++; continue; }
+    if ($do === 'delete') {
+      foreach ([ST_PUB, ST_DATA . '/media'] as $d) if (!empty($j['file'])) @unlink($d . '/' . basename((string)$j['file']));
+      if (($j['tool'] ?? '') === 'book') foreach (['-interior.pdf', '-cover.pdf', '-ebook.jpg', '.zip'] as $x) @unlink(ST_PUB . '/' . basename($j['id']) . $x);
+      $j['deleted'] = date('c'); unset($j['src']);
+    } else $j['archived'] = $do === 'archive';
+    st_save_job($j); $done[] = $id;
+  }
+  if ($do === 'delete' && $done) {
+    st_locked('credits', function () use ($u, $done) { $x = st_user($u['id']); $x['jobs'] = array_values(array_diff($x['jobs'] ?? [], $done)); st_save_user($x); });
+    st_log('jobs deleted', ['count' => count($done)]);
+  }
+  if (!$done) st_json(['ok' => false, 'error' => $busy ? 'Please wait until it is finished.' : 'Not found.'], $busy ? 409 : 404);
+  st_json(['ok' => true, 'done' => $done, 'busy' => $busy]);
+
+case 'join':
+  // Joins a longer scene into one video: the clip given, plus every clip before it ("Continue this scene" links).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $chain = []; $id = (string)($in['id'] ?? '');
+  while ($id !== '' && count($chain) < 12) {
+    $c = st_job($id);
+    if (!$c || !empty($c['deleted']) || $c['uid'] !== $u['id'] || $c['kind'] !== 'video' || $c['status'] !== 'done' || isset($chain[$id])) break;
+    $chain[$id] = $c; $id = (string)($c['after'] ?? '');
+  }
+  $chain = array_reverse($chain, true);
+  if (count($chain) < 2) st_json(['ok' => false, 'error' => 'Make at least two clips with "Continue this scene" first.'], 422);
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  $m = st_model('join', 'merge');
+  $urls = array_map(fn($c) => (string)($c['src'] ?? '') !== '' ? $c['src'] : ST_SITE . '/media.php?id=' . $c['id'], array_values($chain));
+  $secs = array_sum(array_map(fn($c) => (int)($c['secs'] ?? 5), $chain));
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'join', 'model' => 'merge', 'kind' => 'video',
+    'prompt' => 'Full scene: ' . count($chain) . ' clips joined', 'style' => 'none', 'shape' => 'wide', 'photo' => '', 'urls' => $urls,
+    'parts' => array_keys($chain), 'cost' => (int)$m['price'], 'wholesale' => (int)$m['cost'], 'secs' => $secs, 'after' => '',
+    'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  if (!st_credit($u['id'], -$j['cost'], 'join a scene (' . count($chain) . ' clips)', 'job:' . $j['id']))
+    st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
+  $j = st_submit($j);
+  if ($j['status'] === 'failed') { st_credit($u['id'], $j['cost'], 'refund: join not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => 'join', 'clips' => count($chain), 'status' => $j['status']]);
+  if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'The joiner did not take it. Your credits are back. Please try again.'], 502);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'vfix':
+  // A fix for one finished video: 'sharpen' (upscale to 1080p) or 'voice' (new words, mouths synced to them).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $do = (string)($in['do'] ?? '');
+  if (!isset(ST_VFIX[$do])) st_json(['ok' => false, 'error' => 'Unknown fix.'], 422);
+  $c = st_job((string)($in['id'] ?? ''));
+  if (!$c || !empty($c['deleted']) || $c['uid'] !== $u['id'] || $c['kind'] !== 'video' || $c['status'] !== 'done') st_json(['ok' => false, 'error' => 'Not found.'], 404);
+  $secs = max(1, min(60, (int)($c['secs'] ?? 5)));
+  $prompt = 'Sharpened: ' . mb_substr((string)$c['prompt'], 0, 300);
+  $voice = 'evie'; $voiceUrl = ''; $speed = 'normal';
+  if ($do === 'tall' || $do === 'tallcrop') {
+    $prompt = 'Made tall: ' . mb_substr((string)$c['prompt'], 0, 300);
+    if (($c['shape'] ?? '') === 'tall') st_json(['ok' => false, 'error' => 'This video is already tall.'], 422);
+    if ($do === 'tallcrop' && is_file($src = ST_PUB . '/' . basename((string)($c['file'] ?? ''))) && !st_ep_probe($src)['audio'])
+      st_json(['ok' => false, 'error' => 'The smart crop follows whoever is talking, so it needs a video with sound. Please pick AI fill.'], 422);
+  }
+  if ($do === 'voicek' && $secs > 10) st_json(['ok' => false, 'error' => 'The budget lip-sync works on videos up to 10 seconds. Please pick Best quality.'], 422);
+  if ($do === 'voice' || $do === 'voicek') {
+    $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
+    $max = $secs * 16;
+    if (mb_strlen($prompt) < 10) st_json(['ok' => false, 'error' => 'Please type what they should say (a full sentence).'], 422);
+    if (mb_strlen($prompt) > $max) st_json(['ok' => false, 'error' => "This video is $secs seconds, so please keep the words under $max characters."], 422);
+    [$voice, $voiceUrl] = st_pick_voice($u, (string)($in['voice'] ?? ''));
+    $speed = isset(ST_SPEEDS[$in['speed'] ?? '']) ? (string)$in['speed'] : 'normal';
+  }
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  [$price, $cost] = st_vfix_price($do, $secs, st_at_cost($u));
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'vfix', 'model' => $do, 'kind' => 'video', 'prompt' => $prompt,
+    'style' => 'none', 'shape' => in_array($do, ['tall', 'tallcrop'], true) ? 'tall' : (string)($c['shape'] ?? 'wide'), 'photo' => '', 'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed,
+    // The AI service's own copy first: the web host's filter refuses some services' downloads (406).
+    'src_url' => (string)($c['src'] ?? '') ?: ST_SITE . '/m/' . basename((string)($c['file'] ?? '')), 'from' => $c['id'],
+    'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '',
+    'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  $what = $do === 'sharpen' ? 'sharpen a video' : (in_array($do, ['tall', 'tallcrop'], true) ? 'make a video tall' : 'new voice for a video');
+  if (!st_credit($u['id'], -$price, $what, 'job:' . $j['id']))
+    st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
+  $j = st_submit($j);
+  if ($j['status'] === 'failed') { st_credit($u['id'], $price, 'refund: ' . $what . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => 'vfix', 'do' => $do, 'status' => $j['status']]);
+  if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'That did not start. Your credits are back. Please try again.'], 502);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'book':
+  // Book author (book.php): a cover, or a coloring book, as files for Amazon KDP.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $kind = (string)($in['kind'] ?? '');
+  if (!isset(ST_BOOK_KINDS[$kind])) st_json(['ok' => false, 'error' => 'Pick what to make.'], 422);
+  $clean = fn($k, $max) => mb_substr(trim(preg_replace('/\s+/', ' ', str_replace(['"', '“', '”'], "'", (string)($in[$k] ?? '')))), 0, $max);
+  $book = ['title' => $clean('title', 120), 'author' => $clean('author', 80), 'about' => $clean('about', 800),
+    'blurb' => mb_substr(trim(preg_replace("/[ \t]+/", ' ', str_replace("\r", '', (string)($in['blurb'] ?? '')))), 0, 1200),
+    'audience' => ($in['audience'] ?? '') === 'adults' ? 'adults' : 'kids',
+    'trim' => $kind === 'coloring' ? '8.5x11' : (isset(ST_TRIMS[$in['trim'] ?? '']) ? (string)$in['trim'] : '6x9'),
+    'pages' => $kind === 'coloring' ? 42 : max(24, min(828, (int)($in['pages'] ?? 200)))];
+  $book['blurb_own'] = $book['blurb'] !== '';
+  if ($kind === 'picture') {
+    $book['trim'] = '8.5x8.5'; $book['pages'] = 24; $book['audience'] = 'kids';
+    $book['style'] = isset(ST_BOOK_STYLES[$in['style'] ?? '']) ? (string)$in['style'] : 'story';
+  }
+  if ($kind === 'novel') {
+    $book['audience'] = isset(ST_NOVEL_READERS[$in['audience'] ?? '']) ? (string)$in['audience'] : 'adults';
+    $book['trim'] = in_array($in['trim'] ?? '', ['5x8', '5.5x8.5', '6x9'], true) ? (string)$in['trim'] : '6x9';
+    $book['genre'] = in_array($in['genre'] ?? '', ST_NOVEL_GENRES, true) ? (string)$in['genre'] : '';
+    $book['pages'] = 0;
+  }
+  // Saved characters (any kind of book): every picture is drawn from their reference pictures, so they look the same throughout.
+  $book['chars'] = [];
+  $mine = array_column($u['chars'] ?? [], null, 'id');
+  foreach (array_slice(array_unique(array_filter(explode(',', (string)($in['chars'] ?? '')))), 0, ST_MAX_CHARS) as $cid)
+    if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file'])) $book['chars'][] = ['name' => $mine[$cid]['name'], 'url' => ST_SITE . '/m/' . $mine[$cid]['file']];
+  if (mb_strlen($book['title']) < 2) st_json(['ok' => false, 'error' => 'Please type the book\'s title.'], 422);
+  if (mb_strlen($book['author']) < 2) st_json(['ok' => false, 'error' => 'Please type the author\'s name, as it should show on the cover.'], 422);
+  if (mb_strlen($book['about']) < 10) st_json(['ok' => false, 'error' => 'Please say in a sentence or two what the book is about.'], 422);
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  $bk = ST_BOOK_KINDS[$kind];
+  $cost = $bk['cost']; $price = st_at_cost($u) ? $cost : $bk['price'];
+  if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'book', 'model' => $kind, 'kind' => 'book', 'prompt' => $book['title'] . ' · ' . $bk['name'],
+    'book' => $book, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => $cost, 'secs' => 0, 'after' => '',
+    'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  if (!st_credit($u['id'], -$price, strtolower($bk['name']), 'job:' . $j['id']))
+    st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
+  $j = st_book_start($j);
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => 'book', 'kind' => $kind]);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'episode':
+  // Episode builder (episode.php): joins the person's own clips into one video on our server.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $ep = st_ep_plan($u, $in);
+  if (is_string($ep)) st_json(['ok' => false, 'error' => $ep], 422);
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  $price = st_at_cost($u) ? 0 : ST_EP_PRICE;
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'episode', 'model' => 'episode', 'kind' => 'video', 'prompt' => $ep['title'] . ' · Episode',
+    'ep' => $ep, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => 0, 'secs' => 0, 'after' => '',
+    'status' => 'new', 'demo' => false, 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  if ($price > 0 && !st_credit($u['id'], -$price, 'episode', 'job:' . $j['id']))
+    st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
+  $j = st_ep_launch($j);
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $j['id'], 'tool' => 'episode', 'clips' => count($ep['clips'])]);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'pic_review':
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $res = st_pic_review($u, (string)($in['id'] ?? ''), (string)($in['do'] ?? ''), (string)($in['change'] ?? ''));
+  if (!$res['ok']) st_json($res, 422);
+  st_json($res + ['credits' => (int)st_user($u['id'])['credits']]);
+
+case 'book_review':
+  // A picture book's story is written: make the pictures (with the person's edits), write it again (free, 3 times), or cancel (refund).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $do = (string)($in['do'] ?? '');
+  $res = st_locked('job-' . (string)($in['id'] ?? ''), function () use ($u, $in, $do) {
+    $j = st_job((string)($in['id'] ?? ''));
+    if (!$j || $j['uid'] !== $u['id'] || ($j['tool'] ?? '') !== 'book' || $j['status'] !== 'review') return ['ok' => false, 'error' => 'Not found.'];
+    if ($do === 'go') {
+      $j = st_book_approve($j, is_array($in['texts'] ?? null) ? array_values($in['texts']) : []);
+      st_log('book approved', ['job' => $j['id']]);
+    } elseif ($do === 'redo') {
+      if ((int)($j['redos'] ?? 0) >= 3) return ['ok' => false, 'error' => 'You can have the story written again 3 times. Edit the words yourself, or cancel for a refund.'];
+      $j['redos'] = (int)($j['redos'] ?? 0) + 1; unset($j['plan']);
+      $j = st_book_start($j);
+    } elseif ($do === 'cancel') {
+      $j['status'] = 'failed'; $j['error'] = 'Cancelled.'; $j['finished'] = date('c');
+      if (empty($j['refunded']) && $j['cost'] > 0) { st_credit($j['uid'], $j['cost'], 'refund: book cancelled', 'refund:' . $j['id']); $j['refunded'] = true; }
+    } else return ['ok' => false, 'error' => 'Unknown.'];
+    st_save_job($j);
+    return ['ok' => true, 'job' => st_public_job($j)];
+  });
+  if (!$res['ok']) st_json($res, 422);
+  st_json($res + ['credits' => (int)st_user($u['id'])['credits']]);
+
+case 'job':
+  $id = (string)($_GET['id'] ?? '');
+  $j = st_job($id);
+  st_session_start();
+  $mine = $j && ($j['uid'] === st_uid() || ($j['uid'] === 'guest' && ($_SESSION['free_job'] ?? '') === $id));
+  if (!$mine) st_json(['ok' => false, 'error' => 'Not found.'], 404);
+  if ($j['status'] === 'running') $j = st_advance($id);
+  $u = st_user(st_uid());
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => (int)($u['credits'] ?? 0)]);
+
+default:
+  st_json(['ok' => false, 'error' => 'Unknown action.'], 404);
+}

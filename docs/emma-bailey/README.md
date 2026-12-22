@@ -20,6 +20,15 @@ Bailey barks at it, and Emma finds the magic coloring book.
 Hip hop versions of the theme (3 tries, Go 13, 2026-12-04): Joseph: "None of those sound good scrap that for now".
 Files removed; do not use. Revisit only if Joseph asks.
 
+## RULE: show Joseph the finished video before posting, and give the dollar cost (Joseph, 2026-12-21)
+- "Show me the finished video always before posting and Give me the dollar cost of this episode when we finish it."
+- Every finished video (episode, Short, ad) goes to Joseph as a link to the FINAL file (appplanetusa.com/studio/m/...) and he
+  says yes to that exact file before anything is scheduled or posted. "Fix X then release it" is NOT a yes to the fixed
+  file: fix it, send the new link, wait. (On 2026-12-21 the Big Bus Ride was posted straight after the fix; that broke
+  this rule.)
+- With every finished episode, give the dollar cost: sum the studio jobs for it (1 credit = 1 cent at Joseph's at-cost
+  price; leave out refunded/failed ones), split into what is in the final cut and the retakes/tests.
+
 ## No episodes go public before the book is on Amazon (Joseph, 2026-12-06)
 - "Remember no episodes get posted until we have the book on Amazon." Do not post or schedule any episode on YouTube,
   TikTok or anywhere public until the Magic Book is live on Amazon. This holds even for the Feb 5, 2027 premiere date:
@@ -338,6 +347,40 @@ never on the ground on its own. Episode 2 v3: media 4ec9a2b8-dfa8-4c25-ab92-2938
 "Make sure the crayons are beside her when she is sitting down with the book." Every shot where Emma sits with the
 Magic Book (open or closed): the Emma & Bailey crayon box stands on the ground right beside her, lid open, front to
 the lens. When she walks or runs she carries book + box together (see Episode 2 v3).
+
+## RULE: vehicles move and park like real ones (Joseph, 2026-12-21)
+- Bus doors are shut whenever the bus is moving. They open only when it is stopped to let people on or off.
+- The look picture for the bus must show its doors shut: use the place "Town Bus" (plain background, doors shut) for
+  every driving shot, never "Bus Stop" (its doors are open, so every driving shot copied open doors).
+- At a drop-off the bus stops in the street (wheels on the road, never on the sidewalk) at the curb on the same side as
+  the house, facing the way traffic drives on that side, with its door right at the gate, so riders step straight off
+  in front of the house. Make a still of the bus parked that way first and start the shots from it.
+- Keep continuity: if the bus is parked in front of the house, every shot of the house from the street side shows it;
+  order shots so it has arrived or left when it should be there or gone.
+- Check every driving and parking shot for these before showing Joseph.
+
+## RULE: every episode starts from a reference video (Joseph, 2026-12-21)
+1. Find the most-watched kids' video on the episode's topic.
+2. Analyze it shot by shot (Higgsfield video analysis with the YouTube link; YouTube is blocked in cloud sessions).
+3. Write our shot list in the same structure and pacing (short shots, one action each) with our characters, places and
+   exact voices. Never copy their shots, characters or look.
+4. Joseph approves the shot list, then clips are made. Our rules (voices, location photos, two misses) always win.
+
+## Song episode structure (from the reference Joseph chose, 2026-12-21)
+Reference: a popular "Wheels on the Bus" kids' video, analyzed shot by shot with Higgsfield video analysis (49 shots in
+2:58, about 3 s each, none over ~5 s, one simple action per shot). We follow the structure, never copy shots.
+- Intro without singing: bus arrives, kids cheer, board one by one, buckle up, driver turns with a thumbs-up, bus drives off.
+- Every verse = 5 shots: (1) the thing sung about, outside (doors open/shut as the driver pulls the lever); (2) the same
+  thing from a second angle (looking out the door from inside); (3) the grown-up shows the hand move (Sweetpooh);
+  (4) the kids copy it (Emma, Bailey, later Pip); (5) "all through the town": wide shot of the bus in a new place.
+- Ending: quick montage of each character cheering, then the bus arrives at the destination (Grandma's house).
+- Song shots: Kling 3 (5 s, cut to the line) with the location photos and characters; Seedance only for spoken lines.
+
+## RULE: two misses, then stop and compare (Joseph, 2026-12-21)
+"After a few mistakes you should have brought that to my attention." If the same shot fails twice, spend nothing more on
+it. Compare it with the method that worked (the Magic Book method below), tell Joseph what is different and why, and wait
+for his answer. The Big Bus Ride clip 2 took four tries (about 900 credits) because it was made without a location photo,
+with Flash instead of full Seedance 2.5, and without the standing rules on every clip.
 
 ## RULE: same method for every episode (Joseph, 2026-12-05)
 "Use the same method on all episodes." Every episode is made exactly this way:

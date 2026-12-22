@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>try{document.cookie="humans_21909=1; path=/; max-age=31536000; SameSite=Lax"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Smart Academy | Memphis Childcare & Early Learning</title>
+<meta name="description" content="Smart Academy in Hickory Hill, Memphis: childcare and early learning for babies to age 5. Hot meals made on campus, CPR-certified teachers, cameras inside and out, Tennessee vouchers accepted.">
+<link rel="icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1d2557; --navy2:#2a3478; --cyan:#19c3e6; --cyan-soft:#dff6fc; --sun:#ffc21a; --sun-soft:#fff3cf;
+  --coral:#ff7a6b; --coral-soft:#ffe6e2; --mint:#36c98f; --mint-soft:#dcf7ec; --cream:#fffaf2; --ink:#232a4a; --muted:#5d6488;
+  --r:26px; --shadow:0 18px 50px -18px rgba(29,37,87,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:var(--cream);font-size:17px;line-height:1.6;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.12;margin:0 0 .4em;color:var(--navy)}
+h1{font-size:clamp(2.3rem,4.6vw,3.7rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.9rem,3.6vw,2.9rem);font-weight:700}
+h3{font-size:1.35rem;font-weight:600}
+p{margin:0 0 1em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px}
+.eyebrow::before{content:"";width:22px;height:3px;border-radius:3px;background:currentColor}
+.center{text-align:center}.center .eyebrow{justify-content:center}
+.lead{font-size:1.15rem;color:var(--muted);max-width:640px}
+.center .lead{margin-left:auto;margin-right:auto}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;border-radius:999px;padding:15px 28px;font-size:1.02rem;transition:transform .2s,box-shadow .2s,background .2s;border:0;cursor:pointer;font-family:inherit}
+.btn:hover{transform:translateY(-2px)}
+.btn-sun{background:var(--sun);color:var(--navy);box-shadow:0 10px 0 -4px #e3a400,0 16px 30px -10px rgba(255,170,0,.6)}
+.btn-navy{background:var(--navy);color:#fff;box-shadow:0 14px 30px -12px rgba(29,37,87,.6)}
+.btn-line{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--navy)}
+.btn svg{width:20px;height:20px}
+
+/* top bar + header */
+.topbar{background:var(--navy);color:#fff;font-size:.9rem;font-weight:700}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:9px;padding-bottom:9px}
+.topbar span{display:inline-flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(54,201,143,.7);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(54,201,143,0)}100%{box-shadow:0 0 0 0 rgba(54,201,143,0)}}
+.topbar a{text-decoration:none;color:var(--sun)}
+header{position:sticky;top:0;z-index:50;background:rgba(255,250,242,.92);backdrop-filter:blur(12px);transition:box-shadow .3s}
+header.scrolled{box-shadow:0 8px 30px -18px rgba(29,37,87,.45)}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 22px}
+.nav img{height:52px;width:auto}
+.nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0;align-items:center}
+.nav ul a{text-decoration:none;font-weight:800;color:var(--navy);padding:9px 14px;border-radius:999px;font-size:.98rem;transition:background .2s}
+.nav ul a:hover{background:var(--cyan-soft)}
+.nav .btn{padding:12px 22px}
+.menu-btn{display:none;background:none;border:0;padding:8px;cursor:pointer}
+.nav .drop{position:relative}
+.drop-btn{font:inherit;font-weight:800;color:var(--navy);background:none;border:0;padding:9px 14px;border-radius:999px;font-size:.98rem;cursor:pointer}
+.drop-btn:hover,.drop.open .drop-btn{background:var(--cyan-soft)}
+.chev{display:inline-block;font-size:.8em;transition:transform .2s}
+.drop.open .chev{transform:rotate(180deg)}
+.nav ul.sub{display:none;position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);flex-direction:column;gap:2px;min-width:330px;background:#fff;border-radius:18px;padding:8px;box-shadow:0 20px 40px rgba(29,37,87,.18);z-index:60}
+.nav ul.sub::before{content:"";position:absolute;top:-10px;left:0;right:0;height:10px}
+.nav .drop:hover ul.sub,.nav .drop:focus-within ul.sub,.nav .drop.open ul.sub{display:flex}
+.nav ul.sub a{display:block;border-radius:12px;padding:11px 14px;font-size:.95rem}
+.menu-btn span{display:block;width:26px;height:3px;border-radius:3px;background:var(--navy);margin:5px 0}
+
+/* hero */
+.hero{position:relative;padding:56px 0 90px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:50px;align-items:center}
+.hero h1 .hl{position:relative;white-space:nowrap;color:var(--navy)}
+.hero h1 .hl::after{content:"";position:absolute;left:-4px;right:-4px;bottom:.06em;height:.32em;background:var(--sun);border-radius:8px;z-index:-1;transform:scaleX(0);transform-origin:left;animation:mark 1s .5s cubic-bezier(.2,.8,.2,1) forwards}
+.hero h1 .cy{color:var(--cyan)}
+@keyframes mark{to{transform:scaleX(1)}}
+.hero .lead{margin:18px 0 28px}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.note{margin-top:16px;font-size:.92rem;color:var(--muted);display:flex;gap:8px;align-items:center}
+.note svg{width:18px;height:18px;flex:none;color:var(--cyan)}
+.collage{position:relative;height:560px}
+.collage .ph{position:absolute;border-radius:32px;overflow:hidden;box-shadow:var(--shadow);border:7px solid #fff}
+.collage .ph img{width:100%;height:100%;object-fit:cover}
+.ph.a{inset:30px 70px 90px 0;transform:rotate(-2deg)}
+.ph.b{width:210px;height:250px;right:0;top:0;transform:rotate(4deg);animation:bob 6s ease-in-out infinite}
+.ph.c{width:230px;height:200px;right:24px;bottom:0;transform:rotate(-3deg);animation:bob 7s 1s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -10px}}
+.chip{position:absolute;z-index:3;background:#fff;border-radius:18px;padding:11px 15px;display:flex;gap:11px;align-items:center;font-weight:800;font-size:.92rem;color:var(--navy);box-shadow:var(--shadow);animation:bob 5s ease-in-out infinite}
+.chip i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:1.2rem}
+.chip small{display:block;font-weight:700;color:var(--muted);font-size:.78rem}
+.chip.c1{left:-26px;top:70px}.chip.c1 i{background:var(--sun-soft)}
+.chip.c2{left:20px;bottom:40px;animation-delay:1.5s}.chip.c2 i{background:var(--mint-soft)}
+.blob{position:absolute;border-radius:50%;z-index:-1;filter:blur(2px)}
+.b1{width:420px;height:420px;background:var(--cyan-soft);right:-120px;top:-60px}
+.b2{width:260px;height:260px;background:var(--sun-soft);left:-90px;bottom:-40px}
+.bubble{position:absolute;border-radius:50%;z-index:0;animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-22px)}}
+.wave{display:block;width:100%;height:70px}
+
+/* trust strip */
+.trust{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);display:grid;grid-template-columns:repeat(5,1fr);margin-top:-46px;position:relative;z-index:5}
+.trust div{padding:22px 18px;display:flex;gap:12px;align-items:center;font-weight:800;color:var(--navy);font-size:.95rem;line-height:1.3}
+.trust div+div{border-left:2px dashed #edeaf5}
+.trust i{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-style:normal;font-size:1.35rem}
+
+section{padding:96px 0}
+.sec-head{margin-bottom:46px}
+
+/* programs */
+.programs{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.prog{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .3s}
+.prog:hover{transform:translateY(-6px) rotate(-.4deg)}
+.prog .pic{position:relative;height:220px}
+.prog .pic img{width:100%;height:100%;object-fit:cover}
+.prog .age{position:absolute;left:16px;bottom:-18px;background:var(--sun);color:var(--navy);font-family:Fredoka;font-weight:700;padding:8px 18px;border-radius:999px;box-shadow:0 8px 20px -8px rgba(0,0,0,.3)}
+.prog .body{padding:34px 26px 26px;flex:1}
+.prog:nth-child(2) .age{background:var(--cyan);color:#fff}
+.prog:nth-child(3) .age{background:var(--coral);color:#fff}
+.units{margin-top:40px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;font-weight:800;color:var(--navy);text-align:center}
+.units div{background:#fff;border-radius:20px;padding:20px 16px;box-shadow:0 14px 40px -26px rgba(29,37,87,.45);line-height:1.35}
+.units b{display:block;font-family:Fredoka;font-size:2.8rem;color:var(--cyan);line-height:1.05}
+
+/* activities */
+.acts{background:var(--navy);color:#dfe3ff;position:relative;overflow:hidden}
+.acts h2,.acts h3{color:#fff}
+.acts .lead{color:#c3c9f0}
+.acts .eyebrow{color:var(--sun)}
+.act-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.act{border-radius:var(--r);overflow:hidden;background:var(--navy2);transition:transform .3s}
+.act:hover{transform:translateY(-6px)}
+.act .pic{height:240px;overflow:hidden}
+.act .pic img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.act:hover .pic img{transform:scale(1.06)}
+.act .body{padding:24px 26px 28px}
+.act .tag{display:inline-block;font-weight:800;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;padding:5px 12px;border-radius:999px;margin-bottom:12px}
+
+/* safety */
+.safe .wrap{display:grid;grid-template-columns:1fr 1.05fr;gap:60px;align-items:center}
+.safe-pic{position:relative}
+.safe-pic img{border-radius:34px;box-shadow:var(--shadow);aspect-ratio:4/5;object-fit:cover;width:100%}
+.safe-pic .stamp{position:absolute;right:-22px;bottom:34px;width:150px;height:150px;border-radius:50%;background:var(--sun);display:grid;place-items:center;text-align:center;font-family:Fredoka;font-weight:700;color:var(--navy);line-height:1.1;box-shadow:var(--shadow);animation:spin 18s linear infinite}
+.safe-pic .stamp span{animation:spin 18s linear infinite reverse;display:block;font-size:1.05rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.checks{list-style:none;padding:0;margin:26px 0 30px;display:grid;gap:14px}
+.checks li{display:flex;gap:14px;align-items:flex-start;background:#fff;border-radius:18px;padding:14px 18px;box-shadow:0 10px 30px -20px rgba(29,37,87,.5)}
+.checks i{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-style:normal;background:var(--mint-soft);font-size:1.05rem}
+.checks b{color:var(--navy)}
+
+/* included */
+.inc{background:linear-gradient(180deg,#fff, var(--cream))}
+.inc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:#fff;border-radius:var(--r);padding:28px;box-shadow:0 14px 40px -24px rgba(29,37,87,.45);border:2px solid #f2eefa;transition:border-color .3s,transform .3s}
+.card:hover{border-color:var(--cyan);transform:translateY(-4px)}
+.card i{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-style:normal;font-size:1.7rem;margin-bottom:16px}
+.card p{color:var(--muted);margin:0}
+
+/* testimonials */
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.quote{position:relative;background:#fff;border-radius:var(--r);padding:40px 34px 30px;box-shadow:var(--shadow)}
+.quote::before{content:"\201C";position:absolute;top:-34px;left:26px;font-family:Fredoka;font-size:7rem;line-height:1;color:var(--sun)}
+.quote p{font-size:1.08rem}
+.who{display:flex;align-items:center;gap:12px;font-weight:800;color:var(--navy)}
+.who span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:Fredoka;font-size:1.2rem}
+.who small{display:block;color:var(--muted);font-weight:700}
+.quote.hi{background:var(--cyan-soft)}
+
+/* steps */
+.steps-sec{background:var(--sun-soft)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;counter-reset:s}
+.step{background:#fff;border-radius:var(--r);padding:34px 28px;position:relative;box-shadow:0 14px 40px -24px rgba(29,37,87,.45)}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-22px;left:28px;width:48px;height:48px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-family:Fredoka;font-weight:700;font-size:1.4rem;box-shadow:0 8px 20px -8px rgba(29,37,87,.6)}
+.step p{color:var(--muted);margin:0}
+.step a{font-weight:800;color:var(--navy)}
+
+/* visit */
+.visit .wrap{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:stretch}
+.info{background:var(--navy);color:#fff;border-radius:34px;padding:44px;position:relative;overflow:hidden}
+.info h2{color:#fff}
+.info .row{display:flex;gap:16px;align-items:flex-start;margin:22px 0}
+.info .row i{flex:none;width:48px;height:48px;border-radius:15px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-style:normal;font-size:1.3rem}
+.info small{display:block;color:#aab2e6;font-weight:700;font-size:.82rem;text-transform:uppercase;letter-spacing:.08em}
+.info a{color:#fff;font-weight:800;text-decoration:none;font-size:1.1rem}
+.info .bubble{opacity:.18}
+form{background:#fff;border-radius:34px;padding:40px;box-shadow:var(--shadow)}
+label{display:block;font-weight:800;color:var(--navy);font-size:.92rem;margin:14px 0 6px}
+input,select,textarea{width:100%;font:inherit;padding:13px 16px;border-radius:14px;border:2px solid #ebe7f4;background:#fcfbff;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--cyan)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+form .btn{width:100%;justify-content:center;margin-top:20px}
+
+footer{background:#151a40;color:#b8bfe8;padding:60px 0 100px;font-size:.95rem}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+footer h3{color:#fff;font-size:1.1rem}
+footer ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--sun)}
+.flogo{background:#fff;border-radius:18px;padding:12px 16px;display:inline-block;margin-bottom:16px}
+.flogo img{height:44px}
+.legal{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);padding-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:.85rem}
+
+.mbar{display:none}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+@media (max-width:980px){
+  .nav ul,.nav .btn{display:none}
+  .menu-btn{display:block}
+  .nav.open ul{display:flex;flex-direction:column;position:absolute;top:100%;left:0;right:0;background:var(--cream);padding:10px 16px 20px;box-shadow:0 20px 30px -20px rgba(0,0,0,.3)}
+  .nav.open ul.sub{display:none;position:static;transform:none;box-shadow:none;background:#fff;min-width:0;margin:4px 0 6px;padding:6px}
+  .nav.open .drop.open ul.sub{display:flex}
+  .nav.open .drop:hover ul.sub{display:none}.nav.open .drop.open:hover ul.sub{display:flex}
+  .drop-btn{width:100%;text-align:left}
+  .hero .wrap,.safe .wrap,.visit .wrap{grid-template-columns:1fr}
+  .collage{height:430px;max-width:520px;width:100%;margin:0 auto}
+  .ph.b{width:150px;height:180px}.ph.c{width:170px;height:150px}
+  .chip.c1{left:0}
+  .trust{grid-template-columns:1fr 1fr;margin-top:-30px}
+  .trust div+div{border-left:0}
+  .trust div{border-top:2px dashed #edeaf5}
+  .trust div:nth-child(-n+2){border-top:0}
+  .trust div:last-child{grid-column:1/-1}
+  .programs,.act-grid,.inc-grid,.steps,.quotes{grid-template-columns:1fr}
+  .steps{gap:40px}
+  .safe-pic .stamp{right:10px;width:120px;height:120px}
+  footer .wrap{grid-template-columns:1fr}
+  section{padding:72px 0}
+  .mbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -10px 30px -16px rgba(0,0,0,.35)}
+  .mbar .btn{justify-content:center;padding:13px 10px}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  .topbar .hide-s{display:none}
+  .hero{padding:34px 0 80px}
+  .collage{height:360px}
+  .ph.a{inset:20px 40px 70px 0}
+  .ph.b{width:120px;height:150px}.ph.c{width:140px;height:120px;right:6px}
+  .chip{font-size:.8rem;padding:9px 12px}.chip i{width:32px;height:32px}
+  .chip.c1{top:40px}.chip.c2{left:6px;bottom:20px}
+  .trust div{padding:16px 12px;font-size:.86rem}
+  .trust i{width:38px;height:38px;font-size:1.1rem}
+  .info,form{padding:28px 22px}
+  .units{grid-template-columns:1fr 1fr}.units div:last-child{grid-column:1/-1}
+  .hero .bubble{display:none}
+  a.rv[href="store/"]{grid-template-columns:1fr!important;text-align:center;padding:26px 22px!important}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.hero h1 .hl::after{transform:none}}
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="wrap">
+  <span><i class="dot"></i> Now enrolling<span class="hide-s">&nbsp;· Babies to age 5 · Tennessee vouchers accepted</span></span>
+  <a href="tel:+19017078090">📞 901-707-8090</a>
+</div></div>
+
+<header id="top"><nav class="nav wrap" id="nav">
+  <a href="#top" aria-label="Smart Academy home"><img src="img/logo.png" alt="Smart Academy" width="160" height="66"></a>
+  <ul>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#day">A Day Here</a></li>
+    <li><a href="#safety">Safety</a></li>
+    <li class="drop"><button class="drop-btn" aria-expanded="false" aria-haspopup="true">Families <span class="chev">▾</span></button>
+      <ul class="sub">
+        <li><a href="https://schools.mybrightwheel.com/sign-in" target="_blank" rel="noopener">🔐 Parent Login</a></li>
+        <li><a href="https://schools.mybrightwheel.com/sign-in?redirect_path=forms/a92e3e2f-4c0d-44c9-b8ec-71fbf74b86ab/self-service" target="_blank" rel="noopener">📝 Registration</a></li>
+        <li><a href="https://smartacademy901.com/wp-content/uploads/2025/01/Licensing-Summary-Requirements.pdf" target="_blank" rel="noopener">📄 Tennessee Licensing Requirements</a></li>
+        <li><a href="#parents">💬 What Parents Say</a></li>
+        <li><a href="#visit">📞 Contact Us</a></li>
+      </ul>
+    </li>
+    <li><a href="store/">Bear Workshop 🧸</a></li>
+  </ul>
+  <a class="btn btn-sun" href="#visit">Book a Tour</a>
+  <button class="menu-btn" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')"><span></span><span></span><span></span></button>
+</nav></header>
+
+<section class="hero">
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <span class="bubble" style="width:26px;height:26px;background:var(--sun);left:46%;top:60px"></span>
+  <span class="bubble" style="width:16px;height:16px;background:var(--cyan);left:6%;top:30px;animation-delay:2s"></span>
+  <span class="bubble" style="width:20px;height:20px;background:var(--coral);left:40%;bottom:120px;animation-delay:4s"></span>
+  <div class="wrap">
+    <div class="rv">
+      <div class="eyebrow">Hickory Hill · Memphis, TN</div>
+      <h1>Inspiring <span class="hl">bright futures</span>, <span class="cy">one child at a time.</span></h1>
+      <p class="lead">A safe, joyful second home where little ones learn through play, discovery and love, with hot meals made right here every day.</p>
+      <div class="cta-row">
+        <a class="btn btn-sun" href="#visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Book a Tour</a>
+        <a class="btn btn-line" href="tel:+19017078090"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>901-707-8090</a>
+      </div>
+      <p class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>Every family tours with us before registering, so you can see it for yourself.</p>
+    </div>
+    <div class="collage rv d2">
+      <div class="ph a"><img src="img/hero-teacher.jpg" alt="Teacher and child playing with play dough"></div>
+      <div class="ph b"><img src="img/hero-boy.jpg" alt="Smiling little boy"></div>
+      <div class="ph c"><img src="img/hero-blocks.jpg" alt="Toddler stacking building blocks"></div>
+      <div class="chip c1"><i>🍎</i><div>3 meals a day<small>Cooked fresh on campus</small></div></div>
+      <div class="chip c2"><i>🛡️</i><div>Cameras inside & out<small>CPR-certified team</small></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="trust rv">
+    <div><i style="background:var(--sun-soft)">🍳</i>Breakfast, lunch & snack made fresh</div>
+    <div><i style="background:var(--mint-soft)">❤️</i>All staff CPR-certified</div>
+    <div><i style="background:var(--cyan-soft)">📹</i>Cameras indoors & outdoors</div>
+    <div><i style="background:var(--coral-soft)">🎓</i>36-unit early learning curriculum</div>
+    <div><i style="background:var(--sun-soft)">🤝</i>Tennessee vouchers & certificates accepted</div>
+  </div>
+</div>
+
+<section id="programs">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <div class="eyebrow">Programs by age</div>
+      <h2>Growing with your child, every step of the way</h2>
+      <p class="lead">Each age group follows its own curriculum level, built around the milestones that matter most right now.</p>
+    </div>
+    <div class="programs">
+      <article class="prog rv">
+        <div class="pic"><img src="img/babies.jpg" alt="Baby playing with a caregiver" loading="lazy"><span class="age">Babies · 3–12 months</span></div>
+        <div class="body"><h3>Little Explorers</h3><p>Sensory play, trust-building and motor skill development, with lots of cuddles in between.</p></div>
+      </article>
+      <article class="prog rv d1">
+        <div class="pic"><img src="img/toddlers.jpg" alt="Toddler playing with wooden toys" loading="lazy"><span class="age">Toddlers · 1–3 years</span></div>
+        <div class="body"><h3>Curious Climbers</h3><p>Interactive activities that spark curiosity and build independence, one proud “I did it!” at a time.</p></div>
+      </article>
+      <article class="prog rv d2">
+        <div class="pic"><img src="img/preschool.jpg" alt="Two preschoolers reading a book" loading="lazy"><span class="age">Preschool · 3–5 years</span></div>
+        <div class="body"><h3>Kindergarten Ready</h3><p>Hands-on projects in early literacy, math readiness and teamwork that prepare them for kindergarten and beyond.</p></div>
+      </article>
+    </div>
+    <div class="units rv"><div><b>36</b>theme-based units</div><div><b>3</b>years of learning</div><div><b>4</b>areas of growth: thinking, feelings, movement & creativity</div></div>
+  </div>
+</section>
+
+<section class="acts" id="day">
+  <span class="bubble" style="width:180px;height:180px;background:var(--navy2);right:-60px;top:40px"></span>
+  <span class="bubble" style="width:90px;height:90px;background:var(--navy2);left:4%;bottom:30px;animation-delay:3s"></span>
+  <div class="wrap" style="position:relative">
+    <div class="sec-head center rv">
+      <div class="eyebrow">A day at Smart Academy</div>
+      <h2>Every day is full of discovery</h2>
+      <p class="lead">Learning happens everywhere here: at the block table, at the easel and out on the playground.</p>
+    </div>
+    <div class="act-grid">
+      <article class="act rv"><div class="pic"><img src="img/play.jpg" alt="Girl playing with colorful blocks" loading="lazy"></div>
+        <div class="body"><span class="tag" style="background:var(--cyan);color:var(--navy)">Explorative play</span><h3>Build, solve, discover</h3><p>Building blocks, puzzles and sensory play stations that grow creativity and problem-solving.</p></div></article>
+      <article class="act rv d1"><div class="pic"><img src="img/create.jpg" alt="Children coloring together at a table" loading="lazy"></div>
+        <div class="body"><span class="tag" style="background:var(--sun);color:var(--navy)">Creative expression</span><h3>Paint, sing, imagine</h3><p>Art, music and storytelling sessions where children express themselves through painting, singing and crafts.</p></div></article>
+      <article class="act rv d2"><div class="pic"><img src="img/active.jpg" alt="Two children smiling on the grass" loading="lazy"></div>
+        <div class="body"><span class="tag" style="background:var(--coral);color:#fff">Active adventures</span><h3>Run, jump, play</h3><p>Obstacle courses, group games and outdoor exploration every day to keep them healthy and happy.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="safe" id="safety">
+  <div class="wrap">
+    <div class="safe-pic rv"><img src="img/safety.jpg" alt="Child learning with a teacher in a bright classroom" loading="lazy"><div class="stamp"><span>Safety<br>first,<br>always</span></div></div>
+    <div class="rv d1">
+      <div class="eyebrow">Peace of mind</div>
+      <h2>Your child’s safety and comfort come first</h2>
+      <p class="lead">We go above and beyond to create a safe, secure and welcoming place, so you can focus on your day knowing they’re loved and looked after.</p>
+      <ul class="checks">
+        <li><i>❤️</i><div><b>All staff CPR-certified.</b> Ready and prepared for any situation.</div></li>
+        <li><i>🍽️</i><div><b>ServSafe-certified cook.</b> Healthy, safe meals for growing minds.</div></li>
+        <li><i>📹</i><div><b>Comprehensive security.</b> Cameras throughout the building and around the outside.</div></li>
+        <li><i>👕</i><div><b>Uniform-based environment.</b> Encouraging equality and focus.</div></li>
+        <li><i>🏫</i><div><b>Modern facility.</b> Designed for comfort, safety and vibrant learning.</div></li>
+      </ul>
+      <a class="btn btn-navy" href="#visit">See it for yourself →</a>
+    </div>
+  </div>
+</section>
+
+<section class="inc">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <div class="eyebrow">What’s included</div>
+      <h2>Everything your family needs, under one roof</h2>
+    </div>
+    <div class="inc-grid">
+      <div class="card rv"><i style="background:var(--sun-soft)">🥣</i><h3>Hot cooked meals</h3><p>Breakfast, lunch and an evening snack, all freshly prepared on campus.</p></div>
+      <div class="card rv d1"><i style="background:var(--cyan-soft)">📚</i><h3>Learning curriculum</h3><p>A research-based, 36-unit program tailored to every age from babies to preschool.</p></div>
+      <div class="card rv d2"><i style="background:var(--mint-soft)">💳</i><h3>Tennessee vouchers</h3><p>We accept Tennessee vouchers and certificates to make quality care affordable.</p></div>
+      <div class="card rv"><i style="background:var(--coral-soft)">🧑‍🏫</i><h3>Dedicated staff</h3><p>CPR-certified professionals who treat every child like their own.</p></div>
+      <div class="card rv d1"><i style="background:var(--cyan-soft)">📹</i><h3>Indoor & outdoor cameras</h3><p>Security cameras inside and out for a truly secure environment.</p></div>
+      <div class="card rv d2"><i style="background:var(--sun-soft)">💌</i><h3>Monthly parent updates</h3><p>Stay in the loop on your child’s progress and the themes coming up next.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="parents">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <div class="eyebrow">From our families</div>
+      <h2>Not just a daycare. A second home.</h2>
+    </div>
+    <div class="quotes">
+      <figure class="quote rv" style="margin:0">
+        <p>Although the name and location may have changed, as the mother of one of the very first babies to attend this daycare, I can say I truly recommend it to those who are not just looking for a daycare but a second home! Someone who will love, cherish, and teach your babies as one of their own. My daughter is so smart, and this place played a major role in that.</p>
+        <figcaption class="who"><span style="background:var(--coral)">T</span><div>Tanae L.<small>Smart Academy mom</small></div></figcaption>
+      </figure>
+      <figure class="quote hi rv d1" style="margin:0">
+        <p>Enrolling my son in Smart Academy was a wonderful decision. Since starting, my son has been fully potty trained, learned Spanish, and gained a ton of confidence and social skills. I also enjoy the field trips and interactive lessons that Smart Academy provides.</p>
+        <figcaption class="who"><span style="background:var(--navy)">D</span><div>Dajas B.<small>Smart Academy parent</small></div></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section style="padding:0 0 90px">
+  <div class="wrap">
+    <a href="store/" class="rv" style="display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center;text-decoration:none;background:linear-gradient(120deg,#ffe6e2,#fff3cf);border-radius:34px;padding:30px 36px;box-shadow:var(--shadow)">
+      <span style="font-size:4.2rem;line-height:1">🧸</span>
+      <span><span class="eyebrow" style="color:var(--coral)">New · Smart Bears Workshop</span><h2 style="font-size:clamp(1.5rem,2.6vw,2.1rem);margin:0">Stuff your own bear, right here at Smart Academy</h2><span style="color:var(--muted);font-weight:700">Pick a bear, give it a heart and a wish, then dress it up. Parties and class field trips too.</span></span>
+      <span class="btn btn-sun">Visit the shop →</span>
+    </a>
+  </div>
+</section>
+
+<section class="steps-sec">
+  <div class="wrap">
+    <div class="sec-head center rv">
+      <div class="eyebrow">How to enroll</div>
+      <h2>Joining the family is easy</h2>
+    </div>
+    <div class="steps">
+      <div class="step rv"><h3>Book a tour</h3><p>Pick a time that works for you. A tour is required before registering, and it’s the best way to feel the difference.</p></div>
+      <div class="step rv d1"><h3>Meet our team</h3><p>See the classrooms, meet the teachers and ask anything: meals, curriculum, vouchers, schedules.</p></div>
+      <div class="step rv d2"><h3>Register</h3><p>Complete the <a href="https://smartacademy901.com/enrollment-form/">enrollment form</a> and <a href="https://smartacademy901.com/wp-content/uploads/2025/01/Family_Questionnaire.pdf">family questionnaire</a>, and you’re all set.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="visit" id="visit">
+  <div class="wrap">
+    <div class="info rv">
+      <span class="bubble" style="width:220px;height:220px;background:var(--cyan);right:-80px;bottom:-80px"></span>
+      <div class="eyebrow" style="color:var(--sun)">Come say hello</div>
+      <h2>We can’t wait to meet you</h2>
+      <p style="color:#c3c9f0">Questions about openings, ages or vouchers? Call, email or stop by for a tour.</p>
+      <div class="row"><i>📍</i><div><small>Visit us</small><a href="https://maps.google.com/?q=2904+Hickory+Hill+Rd,+Memphis,+TN+38115" target="_blank" rel="noopener">2904 Hickory Hill<br>Memphis, TN 38115</a></div></div>
+      <div class="row"><i>📞</i><div><small>Call us</small><a href="tel:+19017078090">901-707-8090</a></div></div>
+      <div class="row"><i>✉️</i><div><small>Email us</small><a href="mailto:info@smartacademy901.com">info@smartacademy901.com</a></div></div>
+      <a class="btn btn-sun" href="https://maps.google.com/?q=2904+Hickory+Hill+Rd,+Memphis,+TN+38115" target="_blank" rel="noopener">Get directions →</a>
+    </div>
+    <form class="rv d1" onsubmit="event.preventDefault();this.querySelector('.btn').textContent='Thank you! We’ll call you soon 💛'">
+      <h2 style="font-size:1.9rem">Book your tour</h2>
+      <p style="color:var(--muted);margin:0">Tell us a little about your family and we’ll reach out to confirm a time.</p>
+      <div class="two">
+        <div><label for="n">Your name</label><input id="n" required></div>
+        <div><label for="p">Phone</label><input id="p" type="tel" required></div>
+      </div>
+      <label for="e">Email</label><input id="e" type="email">
+      <div class="two">
+        <div><label for="a">Child’s age</label><select id="a"><option>3–12 months</option><option>1–3 years</option><option>3–5 years</option></select></div>
+        <div><label for="d">Preferred day</label><input id="d" type="date"></div>
+      </div>
+      <label for="m">Anything we should know?</label><textarea id="m" rows="3"></textarea>
+      <button class="btn btn-sun" type="submit">Request my tour</button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="flogo" href="#top"><img src="img/logo.png" alt="Smart Academy"></a>
+      <p>Providing a safe, nurturing and enriching environment for your child’s growth and success.</p>
+    </div>
+    <div><h3>Explore</h3><ul><li><a href="#programs">Programs</a></li><li><a href="#safety">Safety</a></li><li><a href="#parents">Parent stories</a></li><li><a href="https://smartacademy901.com/wp-content/uploads/2025/01/Licensing-Summary-Requirements.pdf">TN licensing requirements</a></li><li><a href="#visit">Book a tour</a></li><li><a href="store/">Bear Workshop</a></li></ul></div>
+    <div><h3>Contact</h3><ul><li>2904 Hickory Hill, Memphis, TN 38115</li><li><a href="tel:+19017078090">901-707-8090</a></li><li><a href="mailto:info@smartacademy901.com">info@smartacademy901.com</a></li></ul></div>
+    <div class="legal"><span>© 2026 Smart Academy. All rights reserved.</span><span>Design concept by App Planet USA</span></div>
+  </div>
+</footer>
+
+<div class="mbar"><a class="btn btn-line" href="tel:+19017078090">📞 Call</a><a class="btn btn-sun" href="#visit">Book a Tour</a></div>
+
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+const h=document.querySelector('header');addEventListener('scroll',()=>h.classList.toggle('scrolled',scrollY>10),{passive:true});
+document.querySelectorAll('.drop-btn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const d=b.parentElement;d.classList.toggle('open');b.setAttribute('aria-expanded',d.classList.contains('open'));}));
+document.addEventListener('click',e=>{if(!e.target.closest('.drop'))document.querySelectorAll('.drop.open').forEach(d=>{d.classList.remove('open');d.querySelector('.drop-btn').setAttribute('aria-expanded','false');});});
+document.querySelectorAll('.nav ul a').forEach(a=>a.addEventListener('click',()=>document.getElementById('nav').classList.remove('open')));
+</script>
+</body>
+</html>

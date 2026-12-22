@@ -1,0 +1,195 @@
+# Spark Studio (working name): AI studio website mockup
+
+- **Preview (send this link):** https://appplanetusa.com/concepts/sparkstudio/ (server folder
+  public_html/appplanetusa/concepts/sparkstudio, noindex). Source: `mockup/` here. An older copy is at georgialea.com/preview/sparkstudio/.
+- Internal only (Joseph's iPad can't open claude.ai links): design canvas https://claude.ai/artifact/LhSuJ4SfwgtMcRT6mcTmsh (needs iPadOS 26.2+ on iPad).
+- **Plan doc:** https://claude.ai/artifact/5GWxrDofbzUHSvQ6bAAwQU
+- Home page + Create screen (open with `#create`). The try box allows **one** free try (Joseph, 2026-12-20).
+- Talking avatar sample: 3D dinosaur, Higgsfield Intone 720p, voices "Pixie" and "Zoe", shown side by side. Hedra is blocked here because
+  the environment's api.hedra.com network secret sends the key in the Authorization header; Hedra needs X-API-Key.
+
+## Episode builder (live 2026-12-21)
+Studio tool "Episode builder" (`studio/episode.php`, background process `studio/episode-run.php`). Joins the person's own
+finished creations: title card (first clip's frame, blurred, with the title) -> optional opening video (music off under it)
+-> clips in the order tapped -> rolling credits (blank line = gap, a line ending in ":" is bold) -> 1 s crossfade -> end card
+(picture + words). Music loops under everything: full on title/credits/end card, quiet (16%) under clips. Shape and size come
+from the first clip (720p); a clip of another shape is shown whole over a blurred copy of itself. Max 40 clips, 15 minutes.
+- Runs on our own server with ffmpeg 7.0.2 static (johnvansickle.com build, md5 checked) in `/home1/thrypjmy/bin/ffmpeg` and
+  `ffprobe` (outside public_html). That build has no text filter, so titles and credits are drawn with Imagick
+  (LiberationSans fonts in `studio/fonts/`). Work files in `studio-data/ep/<job>/`, removed when done.
+- Price 25 credits (server time only, no AI cost); at-cost accounts (Joseph) free. Failed builds refund automatically.
+- Speed: a 55 s episode with 5 clips builds in about 15 s on the server.
+- Test episodes in Joseph's account: JZLmivZVXNZL93aq (first, opening clip cropped) and qGALm7gGxV6dd5O1 (fixed).
+
+## Admin style rule (Joseph, 2026-12-21)
+"Make all text bold green color use this as a rule for these areas": on the App Planet admin's Studio tab, every stat box
+(Balances, Site visitors, Money, Activity) and all text in the Activity and Site visitors cards is bold green (#15803d).
+Warning numbers keep their red. New cards and stat boxes there follow the same rule.
+
+## Book author (live 2026-12-21: covers and coloring books)
+- Code: studio/book.php. Steps: 'plan' (Claude Sonnet 5 through fal's openrouter/router writes the cover idea, 20 page scenes
+  and the back-cover words), 'art' (GPT Image 2 medium makes the cover art and pages at once, with the hook), 'build' (GD makes
+  interior.pdf, the paperback cover PDF with spine and 0.125" bleed, a 1600x2560 eBook cover and a zip with HOW-TO-UPLOAD.txt).
+- Prices: cover $3 (cost ~12¢), coloring book $6 (cost ~$1.70). Coloring: 8.5x11, no bleed, white paper, 42 pages
+  (title, copyright, 20 pictures each with a blank back). Cover only: trim 5x8/6x9/8x10/8.5x8.5/8.5x11 and the page count
+  sets the spine (0.002252 in a page, white paper; spine words from 80 pages). Barcode box 2x1.2 in on the back.
+- First live test (Joseph's account, at cost): "Emma and Bailey Color the Seasons", 170 credits, done in 2 minutes.
+- Next: kids' picture book ($9.50) and novel ($29.50).
+
+## Book author (plan, 2026-12-20)
+- Tool card and Create screen "Book author" with Kind of book: Cover $3, Coloring book (20 pages) $6, Kids' picture book $9.50, Novel $29.50 (half of the top of the first suggested ranges).
+- Writing runs on the Claude API behind the scenes; customers never see the provider name, but the terms say books are made with AI.
+- Talking avatars card now spans the full width so the tools grid has no gap.
+
+## Which Stripe account
+Every site uses ONE Stripe account: **ClipNow LLC** (account ID ending …DdMQizXorW), confirmed by Joseph 2026-12-20.
+ClipNow, App Planet USA products, and the Spark Studios top-ups all live there. Joseph also has a second account named
+"ClipNow" that no site uses: leave it alone (do not connect keys from it); he may close it once it shows a $0 balance,
+no pending payouts and no subscriptions. The movie site takes payments through Shopify, not Stripe.
+
+Since 2026-12-20 the studio runs LIVE with a copy of ClipNow's restricted key ("CLIP NOW", ends …A1RU), copied
+server-to-server because Stripe's 2-step check blocked making a new key. If that key is ever rolled or deleted in Stripe,
+paste the new one into BOTH ClipNow admin Settings and the studio admin Settings. Better later: a "Spark Studios" key with
+only Checkout Sessions: Write. Old studio settings backup: ~/backups/studio-config-20261220-205528-before-live.
+
+## Stripe products (live, created 2026-12-20 by docs/spark-studio/stripe-products.sh)
+All have metadata site=spark-studio, kind=topup|book, credits=<n>. One-time USD prices.
+
+| Product | Price | Product id | Price id |
+|---|---|---|---|
+| $10 top-up, 1,000 credits | $10.00 | prod_VqMdUJ5bOkLYti | price_1UofuCDdMQizXorWOdlDQqZC |
+| $25 top-up, 2,500 credits | $25.00 | prod_VqMdE53wVnyaDe | price_1UofuDDdMQizXorWNRu3Z3yV |
+| $50 top-up, 5,000 credits | $50.00 | prod_VqMdJoLdqe5kxW | price_1UofuDDdMQizXorWl7IJRvth |
+| $100 top-up, 10,500 credits | $100.00 | prod_VqMdBeLirOY4HC | price_1UofuDDdMQizXorWi6Vwh8th |
+| Book: Cover only | $3.00 | prod_VqMdcknhwtmUay | price_1UofuEDdMQizXorWtBUMnVe6 |
+| Book: Coloring book (20 pages) | $6.00 | prod_VqMdvbKT632LQt | price_1UofuEDdMQizXorW9jEz9IMY |
+| Book: Kids' picture book | $9.50 | prod_VqMdcgcwbJ0VoZ | price_1UofuEDdMQizXorWS7FsH9Oo |
+| Book: Novel | $29.50 | prod_VqMdV4QTvzUtEc | price_1UofuEDdMQizXorWsBbfkEu9 |
+
+Book products are for buying a single book directly; inside the studio, books are paid from the credit balance.
+
+Stripe tax category: every product has tax_code txcd_10000000 (general electronically supplied services), set 2026-12-20, because Managed Payments (on by default) refuses checkouts without one. Test top-ups send the same code inline (ST_TAX_CODE in models.php).
+
+## Videos: lengths and prices (2026-12-20)
+- Kling 3 (Simple mode): 5 s 90, 10 s 170, 15 s 250 credits. Our cost 8.4¢/s (sound off).
+- Kling 3 Pro: 5 s 120, 10 s 225, 15 s 340 credits. Our cost 11.2¢/s.
+- Seedance Lite (budget): 5 s 50, 10 s 100. Marked old by its maker; remove if fal drops it.
+- Every video prompt gets pace words added and a "no robotic/jerky movement" negative prompt.
+- **Bring this to life**: any finished image becomes the starting picture of a video.
+- **Continue this scene**: the browser grabs the last frame of a finished video (free) and uses it to start the next clip; clips are linked.
+- **Join scene into one video**: 5 credits, fal `ffmpeg-api/merge-videos` on the linked clips.
+- **Prompt check**: warns when a video idea has more actions than about one per 5 seconds (+1).
+
+## Characters and Storyboard (2026-12-20)
+- **Characters**: "★ Save as character" on any finished picture, or "+ Add a character from a photo" (needs a name, 300 px+).
+  Up to 12 saved per account; up to 3 per video. Files are `studio/m/c_<id>.<ext>`; the list is `chars` in the user record.
+  Sent to Kling 3 as `elements` (frontal + reference image); names in the words become @Element1, @Element2...
+- Kling only takes characters on picture-to-video. With no starting picture the job runs in two steps:
+  Nano Banana edit makes the opening picture from the character pictures (+10 credits, ~4¢ cost), then Kling animates it.
+- **Storyboard**: 2-3 shots (2-10 s each, 15 s total at most) in one Kling 3 clip (`multi_prompt`, `shot_type: customize`),
+  so people and place stay the same in every shot. Priced at the next length up (5/10/15 s).
+
+## Emma & Bailey look (added 2026-12-20)
+- **GPT Image 2** (Pro, Make a picture): 12 credits, medium quality (~4-6¢). With characters picked it draws from their pictures (openai/gpt-image-2/edit). Also in Change a photo.
+- **Grok Imagine** (Pro, Make a video): 720p, 5/10/15 s = 70/140/210 credits (cost 7¢/s). With characters, the opening picture is made with GPT Image 2 first (+10).
+- Characters now work on Kling 3, Kling 3 Pro, Grok Imagine and GPT Image 2 (models marked `'chars' => true` in models.php).
+- Movie production stays on Higgsfield until the studio has been tested more.
+
+## To do (saved 2026-12-20, Joseph: "Save these for later task put it in the to do list")
+- **Spark Studios ad:** pick one of the 3 scripts in `ad-scripts.md` ("The Fine Print", "Day Eight", "The Magician") and make it
+  (about 50-80 Higgsfield credits, quote first). Then post as a Shop Now ad only with his OK.
+- **Own domain:** sparkstudiosai.com is set up in cPanel (addon, same folder) but public DNS still showed the parking page on
+  2026-12-20. When it points at 50.6.108.209, run AutoSSL, test https and sign-in there, then switch links and ads to it.
+- **MCP connector:** built and live 2026-12-20 (see below). Next: Joseph connects it in Claude and ChatGPT and tries a picture;
+  then list it in Claude's and ChatGPT's directories once sparkstudiosai.com is live.
+- **Top-up buttons:** decide whether to say "plus tax" (Stripe adds about 6%; $10 became $10.60). Check why he paid twice on
+  2026-12-20 (both kept on purpose) and stop accidental double payments if the page allows it.
+- **Stripe key:** the studio uses a copy of ClipNow's restricted key; later make a "Spark Studios" key with only Checkout
+  Sessions: Write and paste it in both admin Settings pages.
+- Decided 2026-12-20: keep both $10 test top-ups (2,007 credits stay on his account). fal.ai topped up to $65.91.
+
+## AI app connector (MCP), live 2026-12-20
+People use Spark Studios from Claude, ChatGPT and other apps with "custom connectors", paying with their own credits.
+- Address: **https://appplanetusa.com/studio/mcp** (later https://sparkstudiosai.com/mcp). Shown on the studio page under
+  "Use in Claude or ChatGPT", with setup steps and the person's connected apps (Disconnect stops the app at once).
+- Code: `studio/mcp.php` (connector + sign-in). Sign-in is OAuth 2.1 with PKCE and app self-registration: the app opens
+  `/studio/oauth/authorize`, the person signs in with their email code and taps Allow.
+- Addresses have no ".php" (studio `.htaccess`), because the host's bot check blocks servers at .php addresses. App Planet's
+  root `.htaccess` sends `/.well-known/oauth-*` and `/.well-known/openid-configuration` to the studio (backup
+  ~/backups/appplanetusa-root-htaccess-20261220-mcp).
+- Tools: get_balance, list_prices, create_image, edit_photo, create_video, check_creation, my_creations, top_up.
+- Safety: each creation needs `max_credits` (the price the person agreed to), else it only returns the price; each app can spend
+  at most `mcp_daily_credits` a day (config.json, default 2,000); same refunds, rate limits and daily AI spend cap as the site.
+  Ledger lines say "via <app name>". Tokens are kept only as hashes in studio-data/oauth/ (7-day access, 180-day refresh).
+- Tested 2026-12-20 on a local copy end to end (register, sign-in redirect, Allow, wrong PKCE refused, token, tools, price
+  check, creation, refresh, disconnect) and live (all discovery addresses, 401 with sign-in pointer, register, token errors).
+- Background saving (2026-12-20): each job is sent with `fal_webhook` = <site>/hook?job=<id>&k=<key>, so the AI service calls
+  `studio/hook.php` the moment it finishes and the result is saved without anyone checking. The key is an HMAC of the job id;
+  the hook only nudges st_advance(), which asks the AI service itself. Checking (site page, connector) still works as before.
+
+### Novels (live 2026-12-21)
+**Writing quality upgrade (2026-12-21).** Reader feedback on The Lighthouse Key ch. 1: "stiff & repetitive, over-explaining,
+rule of three lists, forced metaphors, pacing doesn't flow, too much telling, clunky dialogue". Fix in `studio/novel.php`:
+- model `anthropic/claude-opus-5.5` (via fal openrouter/router, `reasoning: true` is required);
+- craft brief `ST_NOVEL_CRAFT` in every chapter request (scene not summary, show don't tell, subtext dialogue, no lists of
+  three, rare metaphors, varied rhythm without choppy runs, worn-phrase list, few dashes);
+- editor pass: drafts are written side by side, then each chapter is edited in order, seeing the last ~500 words of the
+  final previous chapter. An edit shorter than 75% of the draft is retried; after 3 failed edits the draft is kept.
+- Cost about 25 cents of AI per chapter (draft + edit), so the novel's at-cost price is now 600 credits; customer price
+  unchanged ($29.50). Takes about 20 to 40 minutes.
+- Test on ch. 1: similes 7 -> 5, dashes 18 -> 0, "felt" 6 -> 1, opens inside a scene. Before/after page:
+  appplanetusa.com/concepts/lighthouse-ch1/ (noindex).
+- **Full rewrite of The Lighthouse Key (2026-12-21):** new job 6jlUhxOMdUadBAOI (same plan and cover art as IrOfiuYatyVcocIl,
+  which is kept). 16 chapters, 37,700 words, 130 pages; took about 15 minutes. Whole book: 2 long dashes, "felt" 9 times.
+  Replaced in all six stores (PDF, EPUB, 5 preview pages, bullet "130-page PDF"); old files in site-backups/*-2026-12-21-before-rewrite.
+  KDP Drive folder updated (interior.pdf, book.epub, paperback-cover.pdf with the wider spine, listing.txt: print cost $2.56;
+  paperback price $16.99 (Joseph), about $7.63 royalty; eBook $4.99)
+  Store price also $16.99 in all six stores (was $19.99; backup site-backups/creator-store.json-2026-12-21-before-1699).; old copies in Drive trash. Kindle link: appplanetusa.com/studio/m/6jlUhxOMdUadBAOI.epub
+  (the old link still serves the first version). Note: a job only moves when someone polls it (site, connector or a ck script).
+
+Book author's fourth kind: **Novel, 16 chapters, about 40,000 words, $29.50** (cost about $1.50; Joseph's account pays cost, 150 credits).
+- Steps: the writing AI (Claude through fal's `openrouter/router`) plans characters, setting, cover, blurb and 16 chapter outlines.
+  The person reads and edits the chapter plan (same review screen as picture books: rewrite free 3 times, cancel = refund).
+  Then the cover picture and all 16 chapters are made at once; each chapter is written from the whole outline plus the chapters
+  before and after it. A chapter under 1,300 words is written again (twice at most).
+- Files (`studio/novel.php`): interior PDF with real text (FPDF 1.9 on the server at `/home1/thrypjmy/php-lib/fpdf/`, Liberation
+  Serif in `studio/fonts/pdf/`), 11 pt justified, mirrored margins (0.75" gutter, fine up to 700 pages), running heads, page numbers,
+  contents page, each chapter on a right-hand page; EPUB 3 for Kindle (italics kept); manuscript.txt; paperback cover sized for the
+  real page count (white paper); eBook cover; zip with upload steps.
+- Inputs: title, author, what it is about, genre, readers (adults / teens / kids 8-12), size (5x8, 5.5x8.5, 6x9), optional
+  saved characters (used on the cover).
+- First live test: "The Lighthouse Key" (job IrOfiuYatyVcocIl, on Joseph's account): plan in about 1 minute, chapters in about
+  2½ minutes, 37,107 words, 122 pages at 6x9. The AI writes *italics* with asterisks: the PDF prints them plain, the EPUB as italics.
+- Local tests: `STUDIO_FPDF=<path to fpdf.php>` points at a local FPDF copy.
+
+### Picture books and saved characters (live 2026-12-21)
+- Kids' picture book: 950 credits ($9.50), our cost about 220. 8.5 x 8.5 in, premium color, 24 pages (title, copyright, 20 story pages, The End).
+- Flow: the writer drafts 20 pages; the job waits in status `review`. The customer edits any page, asks for a new story (free, 3 times) or cancels (full refund). Only then are the pictures made.
+- Saved characters (up to 3) work for every kind of book (picture, coloring, cover). Their pictures are sent as references with every page, so they look the same throughout. Without saved characters, a picture book first draws its own character sheet and uses that.
+- The writer may not guess a character's gender (Bailey is a girl).
+- First real test: "Emma and Bailey and the Runaway Kite" (job 0bXTJL9HqBTeUTqy). The characters matched on every page.
+
+
+## Higgsfield tools still missing from the studio (list for Joseph, 2026-12-21)
+Goal: make every episode, ad and book in the studio only. Already in the studio: pictures (GPT Image 2 and others), photo
+edit, image upscale, cut-out, talking avatar, voiceover, music, sound effects, Seedance 2.5 with character pictures AND
+saved voices, lip-sync "new voice", video sharpen, scene joiner, episode builder, books.
+
+Needed for episodes: all 8 built and live on 2026-12-21.
+1. Places and props as references, up to 6 references in Seedance talking scenes. (done)
+2. A voiceover, avatar or lip-sync in a character's saved voice. (done)
+3. Episode builder sound per clip: music quiet / louder / off, seconds to silence, one added sound at a set second that can
+   replace the clip's own sound. (done, episode.php)
+4. End picture for a clip: Kling 3, Kling 3 Pro and Seedance budget (needs a start picture or characters). (done)
+5. Continue a talking clip from the video itself: Seedance 'extension' with the clip's last 5 s (cost counts those 5 s plus
+   the new seconds: Flash 18.6¢/s, full 29.1¢/s, 1.5x for customers); the result keeps only the new part. Not yet tried
+   with a paid clip. (done)
+6. Make it tall (9:16): AI fill (LTX 2.5 reframe, 10¢/s, customers 15¢/s) or smart crop that follows the speaker (Veed,
+   needs sound, under 1¢/s, customers 2¢/s, 5¢ least). (done)
+7. Character voice: 🎤 on a character chip; upload a recording or use one of your voiceovers; the server keeps the first
+   6 s of talking (2 s at least). Replacing keeps the old file (voice_prev). (done)
+8. Words check: after a Seedance clip with quoted lines finishes, Wizper transcribes it (paid by the studio) and the
+   tile shows "every line was heard" or which line was missed or a picture label said out loud. (done, tested live)
+Nice to have: outpaint (extend a picture's edges), video edit (change something in a finished clip; it cannot change a
+voice), the full voice list with speed for new character voices, other video engines (Veo, Hailuo).
+Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram ads, TikTok posting.

@@ -33,7 +33,7 @@ full-wrap `cover.pdf` and `listing.txt` built the same day and uploaded to the G
 (`1Bg-kuEzB7GkN4JY8sFHMLvjyr6XIyEv9`), one subfolder per book. See `daily/RUNBOOK.md` step 9. For an older daily book whose
 files are gone, rebuild with `python3 daily/kdp_only.py NN dog <workdir>` (it needs the page art in `<workdir>/raw/`).
 Already in the folder: Cozy Paws, Dog Breed Mandalas, Golden Hearts, Puppy Playtime, Dogs Doing Human Things (zips),
-Kawaii Puppies, My First Puppies, Bible Adventures, Amazing 2026; Zentangle Dogs has its listing only (interior 10.3 MB, cover 9.8 MB are too big for the connector).
+Kawaii Puppies, My First Puppies, Bible Adventures, Amazing 2026, Emma and Bailey Color the Seasons and Emma and Bailey and the Runaway Kite (2026-12-21, made in Spark Studios; the connector stops at about 7 MB, so the coloring interior is stored as 1-bit black and white (1.6 MB) and the picture book's at JPEG quality 42 (6.9 MB). Same pages and sizes, and the words are still sharp; the full-quality files are in the studio's book zip); Zentangle Dogs has its listing only (interior 10.3 MB, cover 9.8 MB are too big for the connector).
 
 ### KDP ISBNs (free KDP ISBN, imprint Independently published)
 | Book | ISBN | Date |
@@ -55,3 +55,19 @@ put back the same day. Backup: site-backups/creator-store.php-2026-12-17-before-
 portal/creator-store.php now has Facebook, Instagram (@mydoglovers220), TikTok (@dog.lovers476) and YouTube (@Coloryourdog,
 new red 'yt' look). "Make them uniform in size" -> every follow button is 158px wide, centered (2 per row on a phone, no
 sideways scroll). Backups: site-backups/creator-store.php-2026-12-17-before-dog-social.php and -before-uniform-buttons.php.
+
+## Novels tab + "The Lighthouse Key" in every store (2026-12-21)
+- Joseph: "Put it in the store $19.99" / "Add novel tab to every store and add the book", author "Joseph Townsel", PDF + Kindle file.
+- Book: Spark Studios novel job IrOfiuYatyVcocIl, remade with author Joseph Townsel (new cover art). 122 pages, 6x9, 37,107 words.
+- Items (one per store, cats ['novel'], "$19.99", `author` field = byline on the card): zurilk1, dariuslk1, elenalk1, solomonlk1,
+  dllk1, cllk1. Each has its own media copy in portal-data/creators/<id>.pdf plus `"epub": "<id>.epub"` on the media record.
+- portal/creator-store.php: ST_CATS 'novel' => 'Novels'; 📖 Novels tab and section; novels never count as a creator's
+  "newest book" in "More from our creators"; card byline uses the item's `author` when set; note says "PDF + Kindle file (EPUB)".
+- portal/creator-shop.php: doglovers and catlovers 'cats' include 'novel'.
+- portal/creator-download.php: when the media has an epub, a second button "Download for Kindle (EPUB)" (&f=epub), not stamped;
+  it uses the same one-time link, so the buyer gets both on the same device within the 15-minute retry window.
+- Backups: site-backups/*-2026-12-21-before-novels (php) and *-2026-12-21-before-novel (json).
+- Download names: The-Lighthouse-Key.pdf and The-Lighthouse-Key.epub in every store (media "name").
+- KDP Ready Books / "The Lighthouse Key" (Drive folder 1foHlmFDdSVzsZz5M6xti4Ppi6A0T3oOo, 2026-12-21): interior.pdf (122 pages,
+  6x9, no bleed), paperback-cover.pdf (122 pages, white paper), book.epub, ebook-cover.jpg, listing.txt (title, subtitle,
+  description, categories, 7 keywords, AI disclosure, suggested prices $4.99 eBook / $12.99 paperback). Joseph uploads in KDP.

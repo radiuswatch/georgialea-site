@@ -13,21 +13,56 @@ const BRAND = 'Emma and Bailey';
 const PHOTO_DAYS_AFTER_DELIVERY = 7;              // promise on the site: photo deleted 7 days after delivery
 const MAX_UPLOAD = 15 * 1024 * 1024;
 const ORDERS_PER_IP_PER_HOUR = 6;
-// Shopify checkout for the full movie. Empty until the price is approved: the page then says we'll email a payment link.
-const CHECKOUT_URL = '';
+// Shopify checkout for the full movie: product "Personalized Emma and Bailey Movie" ($39.99 since 2026-12-19, was $29.99),
+// one variant per adventure. The cart link carries the order key as a line item property ("Movie order"), so each
+// Shopify order says which movie it pays for. SELLING is true since 2026-12-18 (product ACTIVE on the Online Store).
+const SELLING = true;
+const SHOP = 'https://xt0tep-42.myshopify.com';
+const PRICE = '$39.99';
+// Free gifts with every movie (Joseph, 2026-12-19; no bundle price): a personalized coloring book made from the child's
+// photo (PDF) and a random Emma and Bailey poster (printable image). Uploaded with `producer.sh gift KEY coloring|poster FILE`
+// before `deliver`; shown on the review page and, after approval, on the customer's page.
+const GIFTS = [
+  'coloring' => ['label' => 'Personalized coloring book', 'value' => '$9.99', 'icon' => '🖍️'],
+  'poster' => ['label' => 'Emma and Bailey poster', 'value' => '$3.69', 'icon' => '🖼️'],
+];
+const GIFTS_LINE = 'Free with every movie: a 20-page personalized coloring book ($9.99 value) and an Emma and Bailey poster ($3.69 value).';
+function gifts_of(string $key): array { $g = []; foreach (GIFTS as $k => $_) if (media_file($key, $k)) $g[] = $k; return $g; }
+const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274',
+  'dinosaur' => '68511527567530'];
+function checkout_url(array $o): string {
+  if (!SELLING || empty(VARIANTS[$o['adventure']])) return '';
+  $props = rtrim(strtr(base64_encode(json_encode(['Movie order' => $o['key'], 'Child' => $o['child']['name'], 'Style' => STYLES[style_of($o)]['label']])), '+/', '-_'), '=');
+  return SHOP . '/cart/' . VARIANTS[$o['adventure']] . ':1?properties=' . $props . '&checkout[email]=' . rawurlencode($o['email']);
+}
 
 // Adventures shown on the landing page. 'img' is in movie/img/.
 const ADVENTURES = [
   'berry-woods' => ['title' => 'The Berry Woods Adventure', 'badge' => 'Best seller', 'img' => 'adv-berry-woods.jpg',
+    'clips' => ['cartoon' => 'adv-berry-woods-cartoon.mp4', 'real' => 'adv-berry-woods-real.mp4'],
     'blurb' => 'Your child joins Emma and Bailey in Berry Woods, where the Magic Book shows them the way home.'],
+  'dinosaur' => ['title' => 'The Lost Baby Dinosaur', 'badge' => 'New', 'img' => 'adv-dinosaur.jpg',
+    'clips' => ['cartoon' => 'adv-dinosaur-cartoon.mp4', 'real' => 'adv-dinosaur-real.mp4'],
+    'blurb' => 'A baby dinosaur is lost in Berry Woods. Your child, Emma and Bailey bring it home to its mom.'],
   'christmas' => ['title' => 'Christmas in Berry Woods', 'badge' => 'Hot this month', 'img' => 'adv-christmas.jpg',
+    'clips' => ['cartoon' => 'adv-christmas-cartoon.mp4', 'real' => 'adv-christmas-real.mp4'],
     'blurb' => 'Snow falls on Berry Woods and Santa needs a helper. Guess who Emma and Bailey pick?'],
   'birthday' => ['title' => "Bailey's Big Birthday Party", 'badge' => '', 'img' => 'adv-birthday.jpg',
+    'clips' => ['cartoon' => 'adv-birthday-cartoon.mp4', 'real' => 'adv-birthday-real.mp4'],
     'blurb' => 'Bailey is throwing a party and your child is the guest of honor.'],
 ];
+// Movie styles (Joseph, 2026-12-19: photoreal added as a second style after a test). 'cartoon' is the default.
+//   cartoon: 3D animated, the Emma and Bailey episode look (tools/movie/birthday-scenes.py STYLE).
+//   real:    live-action look, real-looking child, Emma and Bailey (README: "Photoreal style").
+const STYLES = [
+  'cartoon' => ['label' => 'Cartoon', 'movie' => 'Cartoon movie', 'long' => '3D animated cartoon', 'img' => 'style-cartoon.jpg', 'clip' => 'style-cartoon.mp4'],
+  'real' => ['label' => 'Real movie', 'movie' => 'Real movie', 'long' => 'Live-action, real-looking movie', 'img' => 'style-real.jpg', 'clip' => 'style-real.mp4'],
+];
+function style_of(array $o): string { return isset(STYLES[$o['style'] ?? '']) ? $o['style'] : 'cartoon'; }
+function style_long(array $o): string { return STYLES[style_of($o)]['long']; }
 const OCCASIONS = ['Birthday', 'Christmas', 'Just because', 'A big achievement', 'Something else'];
 const RELATIONSHIPS = ['Parent', 'Grandparent', 'Aunt or Uncle', 'Sibling', 'Family friend', 'Other'];
-const STATUSES = ['new', 'preview_ready', 'paid', 'in_production', 'delivered', 'cancelled'];
+const STATUSES = ['new', 'preview_ready', 'paid', 'in_production', 'awaiting_approval', 'redo_requested', 'delivered', 'cancelled'];
 
 function data_dir(): string { return rtrim(getenv('MOVIE_DATA') ?: '/home1/thrypjmy/movie-orders', '/'); }
 function order_dir(string $key): string { return data_dir() . '/orders/' . $key; }
@@ -54,18 +89,103 @@ function clean_line(string $s, int $max): string {
   $s = trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $s) ?? '');
   return mb_substr($s, 0, $max);
 }
-function send_mail(string $to, string $subject, string $body, string $replyTo = ''): bool {
-  $headers = ['From: ' . BRAND . ' Movies <' . FROM_EMAIL . '>', 'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: 8bit'];
+// $html (optional) adds an HTML part next to the plain text (multipart/alternative), e.g. for buttons.
+function send_mail(string $to, string $subject, string $body, string $replyTo = '', string $html = ''): bool {
+  $headers = ['From: ' . BRAND . ' Movies <' . FROM_EMAIL . '>', 'MIME-Version: 1.0'];
+  if ($html === '') { $headers[] = 'Content-Type: text/plain; charset=UTF-8'; $headers[] = 'Content-Transfer-Encoding: 8bit'; }
+  else {
+    $b = 'eb' . bin2hex(random_bytes(8)); $headers[] = "Content-Type: multipart/alternative; boundary=\"$b\"";
+    $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body)) .
+      "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--\r\n";
+  }
   if ($replyTo !== '') $headers[] = "Reply-To: $replyTo";
   if ($f = getenv('MOVIE_MAIL_FILE'))
     return (bool)file_put_contents($f, "To: $to\n" . implode("\n", $headers) . "\nSubject: $subject\n\n$body\n-----\n", FILE_APPEND);
   return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers), '-f' . FROM_EMAIL);
 }
 function preview_url(string $key): string { return SITE_URL . '/p.php?k=' . $key; }
+// Owner approval (Joseph, 2026-12-19: "I would still like to approve each movie for now before it goes out"):
+// a finished movie waits in status awaiting_approval; the owner gets an email with review.php?k=KEY&t=TOKEN and
+// only the Approve button there (or the producer API's approve) sends it to the customer.
+function review_url(array $o): string { return SITE_URL . '/review.php?k=' . $o['key'] . '&t=' . $o['review_token']; }
+// Owner alert with three buttons: Review (watch), Approve, Redo (say what to change). All open review.php; nothing
+// changes until a button on that page is pressed (so mail scanners that open links can't approve anything).
+function alert_owner_review(array $o): bool {
+  $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Adventure'; $u = review_url($o);
+  $gifts = implode(', ', array_map(fn($g) => GIFTS[$g]['label'], gifts_of($o['key']))) ?: 'none attached yet';
+  $text = "A finished movie is waiting for your OK.\n\nChild: $name\nAdventure: $adv\nStyle: " . style_long($o) . "\nFree gifts: $gifts\nMessage: " . ($o['message'] ?? '') .
+    "\n\nReview: $u\nApprove: $u&go=approve\nRedo: $u&go=redo\n\nThe customer gets it only after you approve.\n";
+  $btn = fn($href, $label, $bg) => '<a href="' . h($href) . '" style="display:inline-block;margin:6px 6px 6px 0;padding:12px 22px;border-radius:999px;background:' . $bg . ';color:#1b2340;font:600 17px Arial,sans-serif;text-decoration:none">' . $label . '</a>';
+  $html = '<div style="font:16px Arial,sans-serif;color:#1b2340"><p>A finished movie is waiting for your OK.</p>' .
+    '<p><b>' . h($name) . '</b> · ' . h($adv) . '<br>Style: ' . h(style_long($o)) . '<br>Free gifts: ' . h($gifts) . '<br>Message: ' . h($o['message'] ?? '') . '</p><p>' .
+    $btn($u, '▶ Review', '#cfe3ff') . $btn("$u&go=approve", '✓ Approve', '#ffd54a') . $btn("$u&go=redo", '↻ Redo', '#ffd0d0') .
+    '</p><p style="color:#667">The customer gets it only after you approve.</p></div>';
+  return send_mail(OWNER_EMAIL, "Approve movie: $name ($adv)", $text, '', $html);
+}
+function review_ok(array $o, string $t): bool { return !empty($o['review_token']) && hash_equals($o['review_token'], $t); }
+function deliver_to_customer(array &$o, string $note = ''): bool {
+  $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'your adventure';
+  $o['status'] = 'delivered'; $o['delivered_at'] = gmdate('c');
+  $o['history'][] = ['at' => gmdate('c'), 'status' => 'delivered'] + ($note !== '' ? ['note' => $note] : []);
+  return send_mail($o['email'], "$name's movie is ready! 🎉",
+    "Hi!\n\n$name's movie $adv is ready to watch and download:\n" . preview_url($o['key']) .
+    (gifts_of($o['key']) ? "\n\nYour free gifts are on the same page: " . implode(' and ', array_map(fn($g) => ['coloring' => "$name's personalized coloring book", 'poster' => 'an Emma and Bailey poster'][$g], gifts_of($o['key']))) . ". Print them as often as you like!" : '') .
+    "\n\nWe hope $name loves it! As promised, we'll delete $name's photo in " . PHOTO_DAYS_AFTER_DELIVERY . " days.\n\nEmma and Bailey\n");
+}
 function media_file(string $key, string $kind): ?string {
-  foreach (['jpg', 'png', 'mp4'] as $ext) { $f = order_dir($key) . "/$kind.$ext"; if (is_file($f)) return $f; }
+  foreach (['jpg', 'png', 'mp4', 'pdf'] as $ext) { $f = order_dir($key) . "/$kind.$ext"; if (is_file($f)) return $f; }
   return null;
+}
+// ---- Site tracker (Joseph 2026-12-19: "add the same site tracking as I did for home tours"). Same cookie-free counter as the
+// App Planet USA tours page (lv_track): one visit per visitor per day by a salted hash, the source, and what they clicked.
+// The admin's Movies tab (App Planet USA portal, movies-admin.php) reads <data_dir>/stats/<day>.json.
+const MV_TEV = ['view' => 'Page views', 'clip' => 'Sample clip plays', 'card' => 'Adventure picked', 'begin' => 'Started the order form',
+  'start' => 'Free preview requested', 'preview' => 'Preview page views', 'buy' => 'Buy button clicks'];
+function stats_dir(): string { $d = data_dir() . '/stats'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
+function mv_is_bot(string $ua): bool {
+  return $ua === '' || (bool)preg_match('/bot|crawl|spider|slurp|preview|fetch|monitor|headless|lighthouse|curl|wget|python|scrapy|httpclient|facebookexternalhit|whatsapp|telegram|discord|skype|embedly|uptime|pingdom/i', $ua);
+}
+/** Where a visit came from: ?s= / utm_source first, then the referring site (same names as the portal's tr_source). */
+function mv_source(string $tag, string $ref): string {
+  $tag = strtolower(preg_replace('/[^a-z0-9]/i', '', $tag));
+  $alias = ['fb' => 'facebook', 'ig' => 'instagram', 'tt' => 'tiktok', 'yt' => 'youtube', 'twitter' => 'x', 'link' => 'direct'];
+  $tag = $alias[$tag] ?? $tag;
+  $known = ['google', 'bing', 'yahoo', 'duckduckgo', 'facebook', 'instagram', 'tiktok', 'youtube', 'x', 'linkedin', 'pinterest', 'snapchat', 'reddit', 'email', 'direct'];
+  if ($tag !== '' && in_array($tag, $known, true)) return $tag;
+  $host = preg_replace('/^(www|m|l|lm|mobile)\./', '', strtolower((string)parse_url($ref, PHP_URL_HOST)));
+  if ($host === '' || $host === 'doglovers.space') return 'direct';
+  $map = ['google' => '/(^|\.)google\./', 'bing' => '/(^|\.)bing\.com$/', 'yahoo' => '/yahoo\./', 'duckduckgo' => '/duckduckgo\.com$/',
+    'facebook' => '/facebook\.com$|fb\.me$|fb\.com$/', 'instagram' => '/instagram\.com$/', 'tiktok' => '/tiktok\.com$/', 'youtube' => '/youtube\.com$|youtu\.be$/',
+    'x' => '/(^|\.)(x|twitter)\.com$|t\.co$/', 'linkedin' => '/linkedin\.com$|lnkd\.in$/', 'pinterest' => '/pinterest\./', 'snapchat' => '/snapchat\.com$/',
+    'reddit' => '/reddit\.com$/', 'email' => '/mail\.|outlook\.|proton/'];
+  foreach ($map as $k => $re) if (preg_match($re, $host)) return $k;
+  return 'site:' . substr($host, 0, 60);
+}
+function mv_track(array $in): bool {
+  $ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400); if (mv_is_bot($ua)) return false;
+  $e = (string)($in['e'] ?? ''); if (!isset(MV_TEV[$e])) return false;
+  $day = gmdate('Y-m-d'); $dir = stats_dir();
+  $sf = "$dir/salt.txt"; if (!is_file($sf)) { @file_put_contents($sf, bin2hex(random_bytes(16))); @chmod($sf, 0640); }
+  $who = substr(hash('sha256', $day . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . $ua . '|' . trim((string)@file_get_contents($sf))), 0, 16);
+  $h = @fopen("$dir/$day.json", 'c+'); if (!$h) return false; flock($h, LOCK_EX);
+  $j = json_decode(stream_get_contents($h) ?: '{}', true); if (!is_array($j)) $j = [];
+  if (in_array($e, ['view', 'preview'], true) && empty($j['u'][$who]) && count($j['u'] ?? []) < 50000) {
+    $j['u'][$who] = 1; $src = mv_source((string)($in['s'] ?? ''), (string)($in['r'] ?? '')); $j['src'][$src] = ($j['src'][$src] ?? 0) + 1; }
+  $j['e'][$e] = ($j['e'][$e] ?? 0) + 1;
+  ftruncate($h, 0); rewind($h); fwrite($h, json_encode($j, JSON_UNESCAPED_SLASHES)); fflush($h); flock($h, LOCK_UN); fclose($h);
+  return true;
+}
+/** Tracker script. $page: 'home' (landing page) or 'preview' (a customer's preview page). Skipped for viewers who turned
+ *  tracking off (localStorage "tr-off" = "1", the same switch as the stores). movie.js calls mvT("start") after an order is sent. */
+function track_js(string $page): string {
+  $js = '(function(){function T(e){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);'
+    . 'var b=JSON.stringify({e:e,r:document.referrer,s:q.get("s")||q.get("utm_source")||""});'
+    . 'if(navigator.sendBeacon)navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"}));else fetch("track.php",{method:"POST",body:b,keepalive:true});}window.mvT=T;';
+  if ($page === 'home') $js .= 'T("view");document.querySelectorAll(".pv,.styles .play").forEach(function(b){b.addEventListener("click",function(){T("clip");});});'
+    . 'document.querySelectorAll(".card").forEach(function(c){c.addEventListener("click",function(){T("card");});});'
+    . 'var f=document.getElementById("f");if(f){var bg=0;f.addEventListener("input",function(){if(!bg){bg=1;T("begin");}},true);}';
+  else $js .= 'T("preview");document.querySelectorAll("form[method=post]").forEach(function(f){f.addEventListener("submit",function(){T("buy");},true);});';
+  return '<script>' . $js . '})();</script>';
 }
 // Deletes children's photos PHOTO_DAYS_AFTER_DELIVERY days after delivery (and from cancelled orders after 30 days).
 function purge_old_photos(): int {
@@ -79,4 +199,24 @@ function purge_old_photos(): int {
     if (time() >= $t) { unlink($photo); $o['photo_deleted_at'] = gmdate('c'); $o['key'] = basename(dirname($f)); save_order($o); $n++; }
   }
   return $n;
+}
+// ---- Daily ad agent, step 1 (Joseph 2026-12-20). tools/movie/ad-agent.sh makes 15-second reels from existing clips and posts each
+// here (admin/api.php a=ad_new). The reel is kept as a plain file in ../adq/ (iPhones play plain files, not PHP-served video) under an
+// unguessable name; the record is <data_dir>/ads/<id>.json. Joseph gets an email with Review / Approve / Redo / Skip (adreview.php).
+// Nothing is posted or spent in step 1: Approve only marks the reel ready for step 2 (posting + a new Shop Now ad).
+function ads_dir(): string { $d = data_dir() . '/ads'; if (!is_dir($d)) @mkdir($d, 0750, true); return $d; }
+function ad_load(string $id): ?array { $id = preg_replace('/[^a-z0-9-]/', '', $id) ?? ''; $f = ads_dir() . "/$id.json";
+  return $id !== '' && is_file($f) ? (json_decode((string)file_get_contents($f), true) ?: null) : null; }
+function ad_save(array $a): void { file_put_contents(ads_dir() . '/' . $a['id'] . '.json', json_encode($a, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX); }
+function ad_url(array $a): string { return SITE_URL . '/adreview.php?id=' . $a['id'] . '&t=' . $a['token']; }
+function alert_owner_ad(array $a): bool {
+  $u = ad_url($a); $hook = implode(' ', $a['hook']) . ' ' . implode(' ', $a['hook2']);
+  $text = "A new 15-second ad is ready for your OK.\n\nHook: $hook\nCaption: {$a['caption']}\n\nReview: $u\nApprove: $u&go=approve\nRedo: $u&go=redo\nSkip: $u&go=skip\n\nNothing is posted until you approve.\n";
+  $btn = fn($href, $label, $bg) => '<a href="' . h($href) . '" style="display:inline-block;margin:6px 6px 6px 0;padding:12px 22px;border-radius:999px;background:' . $bg . ';color:#1b2340;font:600 17px Arial,sans-serif;text-decoration:none">' . $label . '</a>';
+  $html = '<div style="font:16px Arial,sans-serif;color:#1b2340"><p>A new 15-second ad is ready for your OK.</p>'
+    . '<p><a href="' . h($u) . '"><img src="' . h(SITE_URL . '/adq/' . $a['poster']) . '" alt="" width="240" style="border-radius:12px;border:3px solid #e8b64c"></a></p>'
+    . '<p><b>' . h($hook) . '</b></p><p style="color:#445">' . h($a['caption']) . '</p><p>'
+    . $btn($u, '▶ Review', '#cfe3ff') . $btn("$u&go=approve", '✓ Approve', '#ffd54a') . $btn("$u&go=redo", '↻ Redo', '#ffd0d0') . $btn("$u&go=skip", '✕ Skip', '#e6e6ee')
+    . '</p><p style="color:#667">Nothing is posted until you approve.</p></div>';
+  return send_mail(OWNER_EMAIL, 'New ad to approve: ' . $hook, $text, '', $html);
 }

@@ -1,0 +1,920 @@
+/* Spark Studios page: sign-in, balance, top-ups, the free try and the Create screen, all talking to api.php. */
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = c => c >= 100 ? '$' + (c / 100).toFixed(2) : c + '¢';
+try { if (!/spark_dev=/.test(document.cookie)) document.cookie = 'spark_dev=' + crypto.randomUUID().replace(/-/g, '') + '; path=/studio; max-age=31536000; SameSite=Lax; Secure'; } catch (e) {}
+
+let S = {signedIn: false, credits: 0, jobs: [], catalog: {tools: {}, soon: {}}, freeLeft: 0, demo: false, payments: '', human: ''};
+const api = async (a, body, isForm) => {
+  const o = body ? {method: 'POST', body: isForm ? body : JSON.stringify(body), headers: isForm ? {} : {'Content-Type': 'application/json'}} : {};
+  try { const r = await fetch('api.php?a=' + a, {credentials: 'same-origin', ...o}); return await r.json(); }
+  catch (e) { return {ok: false, error: 'No connection. Please try again.'}; }
+};
+
+/* ---------- static parts of the page ---------- */
+const tools = [['Book author','Book covers and 20-page coloring books, ready to upload to Amazon KDP: the inside pages, the paperback cover with spine, and the eBook cover. Kids\' picture books and novels are next.','From $3'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
+const fig = (src, alt, cap, vid) => `<figure><div class="ph" style="--pic:url(${src})">${vid ? `<video src="${vid}" poster="${src}" controls playsinline preload="none"></video>` : `<img src="${src}" alt="${alt}">`}</div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
+$('toolgrid').innerHTML = tools.map(([h, p, c]) => h === 'Book author'
+  ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">New</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>$9.50</b></li><li>Novel <b>$29.50</b></li></ul></div></div>`
+  : h === 'One-click templates' ? `<div class="card tool wide slim"><div><h3>${h}</h3><p>${p}</p></div><span class="price">${c}</span></div>`
+  : h === 'Talking avatars' ? `<div class="card tool wide"><div class="pair">${fig('img/avatar2-poster.jpg','','Voice: Pixie','img/avatar2.mp4')}${fig('img/avatar3-poster.jpg','','Voice: Zoe','img/avatar3.mp4')}</div><div><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div></div>`
+  : `<div class="card tool"><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
+const why = [['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing what a credit is worth.'],['$0 a month','No subscription. Top up only when you want to create.'],['Failed? Free.','If a creation fails, your credits come back automatically.'],['Simple mode','Just say what you want. We choose the model and settings for you.'],['Pro mode','Pick the model yourself when you want full control.'],['A real person to ask','Stuck? Ask a person and get help from someone who knows the tools.']];
+$('whygrid').innerHTML = why.map(([h, p]) => `<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
+const cmp = [['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
+$('cmp').innerHTML = cmp.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
+const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Talking avatar','from $1.35'],['Voiceover','from 35¢'],['Book cover','$3'],['Coloring book','$6']];
+$('costs').innerHTML = costs.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
+const packs = [['p10','$10','1,000 credits','','',100,''],['p25','$25','2,500 credits','Most popular','pop',100,''],['p50','$50','5,000 credits','','',100,''],['p100','$100','10,000 + 500 bonus credits','Best value','',105,'5% bonus']];
+$('packs').innerHTML = packs.map(([id, p, c, t, k, r, b]) => `<div class="card pack ${k}"><span class="tag"${t ? '' : ' style="visibility:hidden" aria-hidden="true"'}>${t || 'Top-up'}</span><div class="big">${p}</div><p class="rate"><b>${r}</b> credits per $1</p><p class="bonus${b ? '' : ' none'}">${b || 'Standard rate'}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn pri" data-pack="${id}" style="width:100%">Top up ${p}</button><p class="packmsg" id="pm-${id}" role="status"></p></div>`).join('');
+
+/* ---------- messages ---------- */
+function toast(text, bad) {
+  const t = $('toast'); t.textContent = text; t.className = bad ? 'bad' : ''; t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 6000);
+}
+
+/* ---------- sign-in ---------- */
+let afterSignIn = null, human = {};
+function needHuman(where) {
+  if (!S.human || !window.turnstile) return;
+  // Already on the page: start over if the pass is old, so the first tap always carries a fresh one.
+  if (human[where] !== undefined) { if (!human[where + 'Tok'] || Date.now() - (human[where + 'At'] || 0) > 240000) { human[where + 'Tok'] = ''; window.turnstile.reset(human[where]); } return; }
+  // A pass lasts 5 minutes; when it runs out, clear it and let Cloudflare make a new one by itself.
+  human[where] = window.turnstile.render('#' + where, {sitekey: S.human, callback: t => { human[where + 'Tok'] = t; human[where + 'At'] = Date.now(); },
+    'expired-callback': () => { human[where + 'Tok'] = ''; }, 'refresh-expired': 'auto'});
+}
+function openSignIn(then) {
+  afterSignIn = then || null;
+  $('siStep1').hidden = false; $('siStep2').hidden = true; $('siErr').textContent = '';
+  $('signin').showModal(); $('siEmail').focus();
+  needHuman('siHuman');
+}
+async function sendCode() {
+  const email = $('siEmail').value.trim();
+  $('siSend').disabled = true;
+  if (S.human && human.siHumanTok && Date.now() - (human.siHumanAt || 0) > 240000) { human.siHumanTok = ''; if (window.turnstile && human.siHuman !== undefined) window.turnstile.reset(human.siHuman); }
+  if (S.human && !human.siHumanTok) { $('siErr').textContent = 'One moment: the "I am human" check is still running. Tap again when it shows Success.'; $('siSend').disabled = false; return; }
+  const r = await api('send_code', {email, human: human.siHumanTok || ''});
+  $('siSend').disabled = false;
+  // The human check's pass works once: get a fresh one for the next tap.
+  human.siHumanTok = ''; if (window.turnstile && human.siHuman !== undefined) window.turnstile.reset(human.siHuman);
+  if (!r.ok) {
+    $('siErr').textContent = r.error;
+    if (r.have_code) { $('siStep1').hidden = true; $('siStep2').hidden = false; $('siTo').textContent = email; $('siCode').value = ''; $('siCode').focus(); $('siErr').textContent = r.error; }
+    return;
+  }
+  $('siStep1').hidden = true; $('siStep2').hidden = false; $('siErr').textContent = ''; $('siTo').textContent = email; $('siCode').value = ''; $('siCode').focus();
+}
+async function verify() {
+  const r = await api('verify', {email: $('siEmail').value.trim(), code: $('siCode').value});
+  if (!r.ok) { $('siErr').textContent = r.error; return; }
+  $('signin').close();
+  await load();
+  toast(r.gift ? `You're in! ${r.gift} free credits are in your account.` : 'You\'re signed in.');
+  if (afterSignIn) { const f = afterSignIn; afterSignIn = null; f(); }
+}
+
+/* ---------- AI apps (the connector, mcp.php) ---------- */
+function openApps() {
+  let d = $('appsDlg');
+  if (!d) { d = document.createElement('dialog'); d.id = 'appsDlg'; d.className = 'appsdlg'; document.body.appendChild(d);
+    d.addEventListener('click', async e => {
+      const off = e.target.closest('[data-off]');
+      if (off) { off.disabled = true; const r = await api('app_off', {id: off.dataset.off}); if (r.ok) { toast('Disconnected.'); await load(); openApps(); } else toast(r.error || 'Please try again.', 1); }
+      if (e.target.closest('[data-copy]')) { navigator.clipboard?.writeText(S.mcp).then(() => toast('Copied.')); }
+      if (e.target.closest('[data-close]') || e.target === d) { d.querySelector('video')?.pause(); d.close(); }
+    }); }
+  const apps = S.apps || [];
+  d.innerHTML = `<h2>Use Spark Studios in Claude or ChatGPT</h2>
+<video class="howvid" src="img/connect-mcp-${/sparkstudiosai/.test(S.mcp || '') ? 'v5' : 'v4'}.mp4" poster="img/connect-mcp-poster.jpg" controls playsinline preload="none"></video>
+<p>Make pictures and videos just by asking your AI assistant. It uses your Spark Studios credits and always tells you the price first.</p>
+<p><b>Your connector address</b></p><div class="cpy"><code>${esc(S.mcp || '')}</code><button type="button" class="btn" data-copy>Copy</button></div>
+<ol><li><b>Claude:</b> Settings → Connectors → Add custom connector. Name it Spark Studios and paste the address.</li>
+<li><b>ChatGPT:</b> Settings → Apps &amp; Connectors → Advanced → turn on Developer mode, then Create, and paste the address.</li>
+<li>Sign in with your email code and tap <b>Allow</b>. Then ask: "Make me a picture of a puppy in a teacup with Spark Studios."</li></ol>
+${S.signedIn ? `<p><b>Connected apps</b></p>${apps.length ? apps.map(a => `<div class="approw"><span>${esc(a.name)}<small> since ${esc((a.since || '').slice(0, 10))}</small></span><button type="button" class="btn" data-off="${esc(a.id)}">Disconnect</button></div>`).join('') : '<p class="mut">None yet.</p>'}` : ''}
+<p style="text-align:right;margin-top:16px"><button type="button" class="btn" data-close>Close</button></p>`;
+  if (!d.open) d.showModal();
+}
+let nextDone = false;
+function goNext() {   // came from "Connect" in an AI app: sign in, then back to the Allow page
+  const n = new URLSearchParams(location.search).get('next') || '';
+  if (nextDone || !n.startsWith('oauth/authorize?')) return;
+  nextDone = true;
+  if (S.signedIn) { location.href = n; return; }
+  toast('Sign in to connect your AI app.');
+  openSignIn(() => { location.href = n; });
+}
+
+/* ---------- top-ups ---------- */
+let opening = false;
+async function topUp(pack) {
+  if (!S.signedIn) return openSignIn(() => topUp(pack));
+  const m = $('pm-' + pack), say = (t, bad) => { for (const x of document.querySelectorAll('.packmsg')) x.textContent = ''; m.textContent = t; m.className = 'packmsg' + (bad ? ' bad' : ''); };
+  if (!S.payments) return say('Top-ups open very soon.', 1);
+  if (opening) return;
+  opening = true; say('Opening the secure payment page…');
+  const r = await api('checkout', {pack});
+  opening = false;
+  if (r.ok) location.href = r.url; else say(r.error || 'Something went wrong. Please try again.', 1);
+}
+
+/* ---------- the free try (home page) ---------- */
+const styles = [['photo','Photo'],['cinematic','Cinematic'],['d3','3D cartoon'],['anime','Anime'],['illus','Illustration'],['product','Product']];
+const kinds = [['image','Image'],['video','Video'],['edit','Edit a photo']];
+const ideas = ['A cozy coffee shop on a rainy evening, warm lights, people reading by the window','A red sports car on a mountain road at sunset','A golden retriever astronaut floating in space, playful','A modern living room with big windows and plants, bright morning','A fantasy castle on a cliff above the clouds'];
+let st = {kind: 'image', style: 'cinematic', job: null, busy: false, idea: 0};
+const price = (tool, model) => { const t = S.catalog.tools[tool]; if (!t) return 0; const m = t.models.find(x => x.id === model) || t.models[0]; return m.price; };
+function renderTry() {
+  $('kinds').innerHTML = kinds.map(([id, n]) => `<button type="button" class="tab" data-k="${id}" aria-pressed="${st.kind === id}">${n}<small>${id === 'image' && S.freeLeft ? 'free' : 'from ' + money(price(id))}</small></button>`).join('');
+  $('styles').innerHTML = styles.map(([id, n]) => `<button type="button" class="chip" data-s="${id}" aria-pressed="${st.style === id}">${n}</button>`).join('');
+  const t = S.catalog.tools[st.kind];
+  $('model').textContent = t ? t.models[0].name : '';
+  $('left').textContent = S.signedIn ? `You have ${S.credits} credits.` : S.freeLeft ? '1 free try left.' : 'Free try used. Sign in to keep going; new accounts get free credits.';
+  $('photo').hidden = st.kind === 'image';
+  const free = st.kind === 'image' && S.freeLeft && !S.signedIn;
+  $('go').textContent = st.busy ? 'Creating…' : free ? 'Create · free' : S.signedIn ? `Create · ${money(price(st.kind))}` : 'Sign in to create';
+  $('go').disabled = st.busy;
+  $('tryHuman').hidden = !(free && S.human);
+  if (free) needHuman('tryHuman');
+  const j = st.job;
+  $('after').hidden = !(j && j.status === 'done');
+  $('stage').innerHTML = st.busy || (j && j.status === 'running')
+    ? `<div><b>Making your ${j && j.kind === 'video' ? 'video' : 'image'}…</b><div class="bar"><i></i></div><p class="note">Pictures take about 10 seconds; videos 1 to 3 minutes.</p></div>`
+    : j && j.status === 'done' ? (j.kind === 'video' ? `<video src="${j.url}#t=0.1" autoplay muted loop playsinline controls preload="metadata"></video>` : `<img src="${j.url}" alt="${esc(j.prompt)}">`)
+    : j && j.status === 'failed' ? `<div><b>It didn't work this time.</b><p class="note">${S.signedIn ? 'Your credits are back. ' : ''}Try different words.</p></div>`
+    : `<img src="img/cinematic.jpg" alt="Example: cinematic forest scene">`;
+  if (j && j.status === 'done') { $('dl').href = j.dl || j.url; }
+}
+async function tryCreate() {
+  const free = st.kind === 'image' && S.freeLeft && !S.signedIn;
+  if (!free && !S.signedIn) return openSignIn(() => tryCreate());
+  if (st.kind !== 'image') { cs.tool = st.kind; $('cIdea').value = $('prompt').value; location.hash = '#create'; return; }
+  st.busy = true; renderTry();
+  const prompt = $('prompt').value;
+  const r = free ? await api('free', {prompt, style: st.style, shape: 'wide', human: human.tryHumanTok || ''})
+                 : await api('create', form({tool: 'image', prompt, style: st.style, shape: 'wide'}), true);
+  st.busy = false;
+  if (!r.ok) { renderTry(); if (r.signin) { S.freeLeft = 0; renderTry(); openSignIn(); } else if (r.topup) { toast(r.error, 1); location.hash = '#pricing'; } else toast(r.error, 1); if (window.turnstile && human.tryHuman !== undefined) window.turnstile.reset(human.tryHuman); return; }
+  if (free) S.freeLeft = 0; else S.credits = r.credits;
+  st.job = r.job; renderTry(); watch(r.job.id, j => { st.job = j; renderTry(); });
+}
+
+/* ---------- Create screen ---------- */
+const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, or a 20-page coloring book, ready to upload to Amazon KDP.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
+const shapes = [['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
+/* The Emma & Bailey personalized movie has its own site and order flow; this tab sends people there. */
+const MOVIE = 'https://doglovers.space/movie/';
+let cs = {mode: 'simple', tool: 'image', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false,
+  sb: false, shots: [{p: '', s: 5}, {p: '', s: 5}, {p: '', s: 5}], chars: new Set(), voice: 'evie', speed: 'normal'};
+/* ---------- Templates: one-tap recipes that set up an existing tool (no extra cost) ---------- */
+const HOL = {Christmas: 'Merry Christmas', Thanksgiving: 'Happy Thanksgiving', Easter: 'Happy Easter', 'New Year': 'Happy New Year', Hanukkah: 'Happy Hanukkah', "Valentine's Day": "Happy Valentine's Day", "Mother's Day": "Happy Mother's Day", "Father's Day": "Happy Father's Day"};
+const TPL = [
+  {id: 'card', icon: '💌', name: 'Holiday card', desc: 'A greeting card with your names on it.', tool: 'image', mode: 'pro', model: 'gptimg', style: 'illus', shape: 'tall',
+   fields: [['hol', 'Holiday', Object.keys(HOL)], ['from', 'From', 'For example: the Johnson family']],
+   make: v => `A warm, joyful ${v.hol} greeting card with a festive scene and the words "${HOL[v.hol]}${v.from ? ' from ' + v.from : ''}" in elegant lettering`},
+  {id: 'bday', icon: '🎂', name: 'Birthday video', desc: 'Cake, candles, balloons and confetti. Add their photo to put them in it.', tool: 'video', style: 'cinematic', shape: 'tall', secs: 5,
+   fields: [['name', 'Name', 'For example: Grandma Rose'], ['age', 'Age (optional)', 'For example: 80']],
+   make: v => `A joyful birthday celebration for ${v.name || 'someone special'}: a big cake with glowing candles${v.age ? ' and a gold number ' + v.age + ' balloon' : ''}, colorful balloons and confetti falling, warm party lights, gentle camera push-in`},
+  {id: 'wish', icon: '🎤', name: 'Talking birthday wish', desc: 'Their photo says happy birthday out loud.', tool: 'avatar', photo: 'a face photo', voice: 'evie',
+   fields: [['name', 'Who is it for?', 'For example: Maya']],
+   make: v => `Happy birthday, ${v.name || 'my friend'}! I hope your day is full of fun, laughter and cake. Have the best year ever!`},
+  {id: 'product', icon: '🛍️', name: 'Product photo', desc: 'Your product on a clean, pro background.', tool: 'edit', style: 'product', shape: 'square', photo: 'a product photo',
+   fields: [['where', 'Background', ['a white marble counter', 'a plain white studio background', 'a sunny beach', 'a cozy kitchen counter', 'a wooden table with plants']]],
+   make: v => `Place this product on ${v.where}, professional studio lighting, soft natural shadow, clean and sharp. Keep the product exactly the same`},
+  {id: 'ad', icon: '📣', name: 'Product ad video', desc: 'A slow, premium camera move around your product.', tool: 'video', style: 'product', shape: 'tall', secs: 5, photo: 'a product photo', fields: [],
+   make: () => 'Slow cinematic camera orbit around the product, soft studio light, gentle sparkle highlights, premium commercial look'},
+  {id: 'home', icon: '🏡', name: 'Home tour', desc: 'A smooth walk-through video from a room photo.', tool: 'video', style: 'photo', shape: 'wide', secs: 5, photo: 'a photo of the room', fields: [],
+   make: () => 'Smooth, slow camera glide forward through this room, natural daylight, real estate video, steady and calm'},
+  {id: 'old', icon: '🖼️', name: 'Bring an old photo to life', desc: 'Gentle smiles, blinks and movement.', tool: 'video', style: 'photo', shape: 'square', secs: 5, photo: 'the old photo', fields: [],
+   make: () => 'The people in this photo gently come to life: soft natural smiles, small head movements, blinking, a light breeze. Keep their faces exactly the same'},
+  {id: 'pet', icon: '🐶', name: 'Pet as a cartoon', desc: 'Your pet as a cute 3D movie character.', tool: 'edit', style: 'd3', shape: 'square', photo: 'a photo of your pet', fields: [],
+   make: () => 'Turn this pet into a cute 3D animated movie character with the same fur colors and markings, big expressive eyes, soft studio background'},
+  {id: 'kids', icon: '🎬', name: "Kids' movie scene", desc: 'Your saved characters in a talking 3D scene.', tool: 'video', mode: 'pro', model: 'seed25f', style: 'd3', shape: 'wide', secs: 10, chars: true,
+   fields: [['what', 'What happens?', 'For example: Emma and Bailey find a glowing book in the attic. Emma says "Look, Bailey!"']],
+   make: v => `${v.what || 'Two friends go on a happy adventure in a sunny park'}. 3D animated family-film style, bright and cheerful`},
+];
+/* ---------- Book author (book.php): a cover or a coloring book, as KDP files ---------- */
+let bk = {kind: 'picture', busy: false, chars: new Set()};
+const GENRES = ['Mystery', 'Thriller', 'Romance', 'Fantasy', 'Science fiction', 'Adventure', 'Historical', 'Literary', 'Horror', 'Comedy', 'Family drama', 'Inspirational'];
+const TRIMS = [['5x8', '5 x 8 in'], ['6x9', '6 x 9 in (most novels)'], ['8x10', '8 x 10 in'], ['8.5x8.5', '8.5 x 8.5 in (picture books)'], ['8.5x11', '8.5 x 11 in (workbooks)']];
+function renderBook() {
+  const box = $('bookBox');
+  if (!box.dataset.built) {
+    box.dataset.built = 1;
+    box.innerHTML = `<div class="bk">
+      <div class="row" role="group" aria-label="What to make"><button type="button" class="chip" data-bk="picture">Kids' picture book</button><button type="button" class="chip" data-bk="novel">Novel</button><button type="button" class="chip" data-bk="coloring">Coloring book (20 pages)</button><button type="button" class="chip" data-bk="cover">Book cover</button></div>
+      <p class="bkn" id="bkWhat" style="margin:0"></p>
+      <div class="two"><label>Book title<input id="bkTitle" maxlength="120" placeholder="For example: Ocean Friends to Color"></label>
+      <label>Author name (as it shows on the cover)<input id="bkAuthor" maxlength="80" placeholder="For example: Joseph Smith"></label></div>
+      <label>What is it about?<textarea id="bkAbout" maxlength="800" placeholder="For example: friendly sea animals for little kids: dolphins, turtles, octopus, a whale, under-the-sea scenes."></textarea></label>
+      <label id="bkStyleL">Art style<select id="bkStyle"><option value="story">Storybook painting</option><option value="d3">3D animated movie</option><option value="cartoon">Bright cartoon</option></select></label>
+      <div id="bkCharsL"><b>Your characters</b> <span class="bkn">(optional: tap up to 3 so they look the same on every page. Save characters from any picture with ★ Save as character.)</span><div class="cchips" id="bkChars" style="margin-top:8px"></div></div>
+      <div class="two" id="bkNov"><label>Genre<select id="bkGenre">${GENRES.map(g => `<option>${g}</option>`).join('')}</select></label>
+      <label>Readers<select id="bkReaders"><option value="adults">Adults</option><option value="teens">Teens (13 to 17)</option><option value="kids">Kids (8 to 12)</option></select></label>
+      <label>Book size<select id="bkNTrim"><option value="5x8">5 x 8 in</option><option value="5.5x8.5">5.5 x 8.5 in</option><option value="6x9" selected>6 x 9 in (most novels)</option></select></label></div>
+      <label id="bkAud">Who is it for?<select id="bkAudience"><option value="kids">Kids (big, simple pictures)</option><option value="adults">Adults (detailed patterns)</option></select></label>
+      <div class="two" id="bkSize"><label>Book size<select id="bkTrim">${TRIMS.map(([v, l]) => `<option value="${v}"${v === '6x9' ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label>Number of pages<input id="bkPages" type="number" min="24" max="828" value="200" inputmode="numeric"><span class="bkn">Sets the spine width. Use your book's real page count.</span></label></div>
+      <label>Back cover words <span class="bkn">(optional: leave empty and we'll write them)</span><textarea id="bkBlurb" maxlength="1200"></textarea></label>
+      <button type="button" class="btn pri" id="bkGo" style="justify-self:start"></button>
+      <p class="bkn" style="margin:0">Takes about 2 to 5 minutes. It shows up under Your creations. Check the spelling on the cover before you publish; you can make it again.</p></div>`;
+  }
+  const kinds = S.catalog.book || {cover: 300, coloring: 600};
+  box.querySelectorAll('[data-bk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bk === bk.kind));
+  const col = bk.kind === 'coloring', pic = bk.kind === 'picture', nov = bk.kind === 'novel';
+  $('bkAud').hidden = !col; $('bkSize').hidden = col || pic || nov; $('bkStyleL').hidden = !pic; $('bkNov').hidden = !nov;
+  for (const id of [...bk.chars]) if (!(S.chars || []).some(c => c.id === id)) bk.chars.delete(id);
+  $('bkChars').innerHTML = (S.chars || []).length ? S.chars.map(c => `<span class="cchip" role="button" tabindex="0" data-bkch="${c.id}" aria-pressed="${bk.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}</span>`).join('') : '<span class="bkn">No saved characters yet. We\'ll draw the characters from your story.</span>';
+  $('bkWhat').textContent = nov ? 'You get: a complete novel of about 40,000 words in 16 chapters, as a print-ready paperback interior (PDF), a Kindle eBook (EPUB), the paperback cover with spine and an eBook cover. You read and change the chapter plan first; then every chapter is written. Your characters (optional) go on the cover.'
+    : pic ? 'You get: a 24-page full-color picture book, 8.5 x 8.5 in: 20 story pages with a picture on every page, a title page and "The End", plus the paperback cover and an eBook cover. You read the story first and can change any words before the pictures are made.'
+    : col ? 'You get: 20 pictures to color on 8.5 x 11 in pages (each on its own page with a blank back), a title page, the paperback cover with spine, and an eBook cover.'
+    : 'You get: the paperback cover (back, spine and front, sized for your page count) and an eBook cover, with the back cover words.';
+  $('bkGo').disabled = bk.busy;
+  $('bkGo').textContent = bk.busy ? 'Starting…' : S.signedIn ? `Make it · ${money(kinds[bk.kind])}` : 'Sign in to make it';
+}
+async function bookGo() {
+  if (!S.signedIn) return openSignIn();
+  const v = id => $(id).value.trim();
+  if (v('bkTitle').length < 2) return toast('Please type the book\'s title.', 1);
+  if (v('bkAuthor').length < 2) return toast('Please type the author name for the cover.', 1);
+  if (v('bkAbout').length < 10) return toast('Please say in a sentence or two what the book is about.', 1);
+  bk.busy = true; renderBook();
+  const nov = bk.kind === 'novel';
+  const r = await api('book', {kind: bk.kind, title: v('bkTitle'), author: v('bkAuthor'), about: v('bkAbout'), audience: nov ? $('bkReaders').value : $('bkAudience').value,
+    genre: $('bkGenre').value, trim: nov ? $('bkNTrim').value : $('bkTrim').value, pages: $('bkPages').value, blurb: $('bkBlurb').value, style: $('bkStyle').value, chars: [...bk.chars].join(',')});
+  bk.busy = false; renderBook();
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+  toast(nov ? 'Planning your novel. In a minute or two you can read the chapter plan under Your creations.' : bk.kind === 'picture' ? 'Writing your story. In about a minute you can read it under Your creations.' : 'Started. Your book shows up under Your creations in a few minutes.');
+}
+/* A picture book's story, waiting to be read: every page's words can be changed before the pictures are made. */
+const bkEdits = {};
+const picEdits = {};
+const picTile = j => `<div class="bkrev"><b>Check the opening picture</b><p class="bkn">Is everyone there and facing the right way? The video starts from this picture.</p>`
+  + `<a href="${esc(j.pic)}" target="_blank" rel="noopener"><img src="${esc(j.pic)}" alt="Opening picture" style="width:100%;border-radius:10px;display:block"></a>`
+  + `<label>Something to fix? (optional)<textarea data-picfix="${j.id}" maxlength="400" placeholder="Example: Emma and Sweetpooh face James, not the camera">${esc(picEdits[j.id] || '')}</textarea></label>`
+  + `<div class="row"><button type="button" class="btn pri" data-picgo="${j.id}">Looks right: make the video</button>${j.picRedos > 0 ? `<button type="button" class="chip" data-picagain="${j.id}">New picture · ${money(S.catalog.check ?? 12)}</button>` : ''}<button type="button" class="chip" data-piccancel="${j.id}">Cancel and refund the video</button></div></div>`;
+async function picReview(id, d) {
+  if (d === 'cancel' && !confirm('Stop here and get the video credits back? The picture is kept.')) return;
+  if (d === 'again' && !(picEdits[id] || '').trim() && !confirm('Make a new picture without changing the words?')) return;
+  const r = await api('pic_review', {id, do: d, change: picEdits[id] || ''});
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  delete picEdits[id]; S.credits = r.credits;
+  const i = S.jobs.findIndex(j => j.id === id); if (i >= 0) S.jobs[i] = r.job;
+  crender(); if (r.job.status === 'running') watch(id);
+  toast(d === 'go' ? 'Making the video from this picture. It takes about 2 to 6 minutes.' : d === 'again' ? 'Making a new picture…' : 'Cancelled. The video credits are back.');
+}
+const reviewTile = j => { const nov = (j.labels || []).length > 0; return `<div class="bkrev"><b>${esc(j.kindName)}: ${nov ? 'read your chapter plan' : 'read your story'}</b><p class="bkn">${nov ? 'Change anything you like: each chapter is written from these words.' : 'Change any words you like, then make the pictures.'} ${esc(j.prompt.split(' · ')[0])}</p>`
+  + j.story.map((t, i) => `<label>${nov ? esc(j.labels[i]) : `Page ${i + 1}`}<textarea data-bkrev="${j.id}" data-i="${i}" maxlength="${nov ? 1000 : 400}">${esc((bkEdits[j.id] || {})[i] ?? t)}</textarea></label>`).join('')
+  + `<div class="row"><button type="button" class="btn pri" data-bkgo="${j.id}" data-nov="${nov ? 1 : ''}">${nov ? 'Write the book' : 'Make the pictures'}</button>${j.redos > 0 ? `<button type="button" class="chip" data-bkredo="${j.id}">Write it again (free, ${j.redos} left)</button>` : ''}<button type="button" class="chip" data-bkcancel="${j.id}">Cancel and refund</button></div></div>`; };
+async function bookReview(id, d) {
+  if (d === 'cancel' && !confirm('Cancel this book and get your credits back?')) return;
+  const texts = d === 'go' ? [...document.querySelectorAll(`[data-bkrev="${id}"]`)].map(t => t.value) : [];
+  const r = await api('book_review', {id, do: d, texts});
+  if (!r.ok) return toast(r.error, 1);
+  delete bkEdits[id]; S.credits = r.credits;
+  const i = S.jobs.findIndex(j => j.id === id); if (i >= 0) S.jobs[i] = r.job;
+  crender(); if (r.job.status === 'running') watch(id);
+  toast(d === 'go' ? (r.job.model === 'novel' || /Novel/.test(r.job.kindName || '') ? 'Writing your novel: every chapter is drafted, then edited. It takes about 20 to 40 minutes.' : 'Making the pictures. It takes about 3 to 5 minutes.') : d === 'redo' ? 'Writing a new story…' : 'Cancelled. Your credits are back.');
+}
+const bookTile = j => `<div class="ph" style="--pic:url(${j.url})"><a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a></div>`
+  + `<figcaption><b>${esc(j.kindName || 'Book')}</b>${j.demo ? ' · sample' : ''}<div class="bkf">${(j.files || []).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></figcaption>`;
+function renderTpl() {
+  const box = $('tplBox'); if (box.dataset.built) return; box.dataset.built = 1;
+  box.innerHTML = '<div class="tpls">' + TPL.map(t => `<div class="card tpl"><div class="ti">${t.icon}</div><b>${t.name}</b><p class="td">${t.desc}</p>`
+    + t.fields.map(([k, l, o]) => `<label>${l}${Array.isArray(o) ? `<select data-tf="${k}">${o.map(x => `<option>${esc(x)}</option>`).join('')}</select>` : `<input data-tf="${k}" placeholder="${esc(o)}" maxlength="200">`}</label>`).join('')
+    + `<button type="button" class="btn pri" data-tpl="${t.id}">Use this</button></div>`).join('') + '</div>';
+}
+function useTpl(id, card) {
+  const t = TPL.find(x => x.id === id); if (!t) return;
+  const v = {}; card.querySelectorAll('[data-tf]').forEach(e => v[e.dataset.tf] = e.value.trim());
+  cs.tool = t.tool; cs.mode = t.mode || 'simple'; cs.model = t.model || ''; if (t.style) cs.style = t.style; if (t.shape) cs.shape = t.shape; if (t.secs) cs.secs = t.secs;
+  if (t.voice) cs.voice = t.voice; cs.sb = false; if (!t.chars) cs.chars.clear(); cs.needPhoto = t.photo || '';
+  if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; } cs.after = '';
+  $('cIdea').value = t.make(v); crender();
+  $('cForm').scrollIntoView({behavior: 'smooth', block: 'start'});
+  toast(t.photo ? `Now add ${t.photo}, check the price, and tap Create.` : t.chars ? 'Tap your characters, check the words and price, then tap Create.' : 'All set. Check the words and price, then tap Create.');
+}
+/* The model this creation will use, its lengths, and its price for the chosen length. */
+// Simple mode: the first model, or with characters picked, the first model that can use them.
+const cModelNow = tool => tool.models.length > 1 && cs.tool === 'voice' ? (tool.models.find(x => x.id === cs.model) || tool.models[0]) : cs.mode === 'pro' ? (tool.models.find(x => x.id === cs.model) || tool.models[0])
+  : (cs.chars.size && !tool.models[0].chars && tool.models.find(x => x.chars)) || tool.models[0];
+const cSecs = m => !m.secs ? 0 : m.secs[cs.secs] !== undefined ? cs.secs : +Object.keys(m.secs)[0];
+const isKling = m => /^kling3/.test(m.id);
+const sbTotal = () => cs.shots.filter(x => x.p.trim()).reduce((a, x) => a + x.s, 0);
+const sbTier = t => t <= 5 ? 5 : t <= 10 ? 10 : 15;
+const cPrice = m => {
+  if (!m.secs) return m.price;
+  const k = isKling(m), base = k && cs.sb ? (m.secs[sbTier(sbTotal() || 10)] ?? m.secs[15]) : m.secs[cSecs(m)];
+  if (useExt(m)) { const pj = S.jobs.find(j => j.id === cs.after), cost = Math.ceil(m.ext * (Math.min(5, pj?.secs || 5) + cSecs(m)));
+    return m.extx === 1 ? Math.max(1, cost) : Math.ceil(cost * m.extx); }   // extending a talking clip: its last 5 s + the new seconds
+  return base + (m.chars && !m.noframe && cs.chars.size && !cs.start ? (S.catalog.frame ?? 10) : 0) + (useChk(m) ? (S.catalog.check ?? 12) : 0);   // + the opening picture with the characters
+};
+const useChk = m => !!(m.check && cs.tool === 'video' && cs.chars.size && !cs.start && $('cChk').checked);
+const useExt = m => !!(m.ext && cs.tool === 'video' && cs.after && cs.start && $('cExt').checked);
+/* "Is this too much for one clip?": counts the separate actions in a video idea. About one action per 5 seconds looks natural. */
+/* ---------- Episode builder (episode.php): the person's own clips joined into one episode on our server ---------- */
+const ep = {clips: [], busy: false, snd: {}};   // snd: sound settings per clip id
+function renderEpisode() {
+  const box = $('epBox');
+  const done = S.jobs.filter(j => j.status === 'done' && !j.archived);
+  const vids = done.filter(j => j.kind === 'video'), auds = done.filter(j => j.kind === 'audio'), pics = done.filter(j => j.kind === 'image');
+  ep.clips = ep.clips.filter(id => vids.some(j => j.id === id));
+  if (!box.dataset.built) {
+    box.dataset.built = 1;
+    box.innerHTML = `<div class="bk">
+      <p class="bkn" style="margin:0">Joins videos you made here into one episode: a title card, your opening video, the clips in your order, rolling credits, then your end card. Music plays quietly under the clips and full on the title and credits. Make the clips first with Video or Talking avatar.</p>
+      <div class="two"><label>Episode title<input id="epTitle" maxlength="80" placeholder="For example: Emma &amp; Bailey: The Snow Day"></label>
+      <label>Line under the title <span class="bkn">(optional)</span><input id="epSub" maxlength="80" placeholder="For example: Episode 7"></label></div>
+      <div><b>Clips, in order</b> <span class="bkn">(tap them in the order they play; tap again to take one out)</span><div class="epgrid" id="epClips" style="margin-top:8px"></div></div>
+      <div id="epSoundBox" hidden><b>Sound for each clip</b> <span class="bkn">(optional: music level, seconds to make silent, and one of your own sounds, like a voiceover or song, starting at a set second)</span><div id="epSound" style="display:grid;gap:8px;margin-top:8px"></div></div>
+      <div class="two"><label>Opening video <span class="bkn">(optional, like your theme song)</span><select id="epIntro"></select></label>
+      <label>Music <span class="bkn">(optional)</span><select id="epMusic"></select></label></div>
+      <label>Credits <span class="bkn">(optional: one line each; a line ending with : is bold; leave a blank line between roles)</span><textarea id="epCredits" maxlength="2500" placeholder="Written by:&#10;Your name&#10;&#10;Starring:&#10;Emma and Bailey"></textarea></label>
+      <div class="two"><label>End card picture <span class="bkn">(optional)</span><select id="epEnd"></select></label>
+      <label>End card words <span class="bkn">(optional)</span><input id="epEndText" maxlength="90" placeholder="For example: www.doglovers.space"></label></div>
+      <button type="button" class="btn pri" id="epGo" style="justify-self:start"></button>
+      <p class="bkn" style="margin:0">Takes about a minute for every few minutes of video. It shows up under Your creations.</p></div>`;
+  }
+  const opt = (list, none) => `<option value="">${none}</option>` + list.map(j => `<option value="${j.id}">${esc((j.prompt || '').slice(0, 60))}${j.secs ? ` (${j.secs} s)` : ''}</option>`).join('');
+  for (const [id, list, none] of [['epIntro', vids, 'No opening video'], ['epMusic', auds, 'No music'], ['epEnd', pics, 'Plain dark end card']]) {
+    const sel = $(id), was = sel.value; sel.innerHTML = opt(list, none); if (list.some(j => j.id === was)) sel.value = was;
+  }
+  $('epClips').innerHTML = vids.length ? vids.map(j => { const n = ep.clips.indexOf(j.id) + 1;
+    return `<button type="button" class="epc" data-epc="${j.id}" aria-pressed="${n > 0}" title="${esc(j.prompt || '')}"><video src="${j.url}#t=0.1" muted playsinline preload="metadata"></video>${n ? `<b>${n}</b>` : ''}<span>${esc((j.prompt || '').slice(0, 40))}</span></button>`; }).join('')
+    : '<span class="bkn">No finished videos yet. Make some with Video or Talking avatar first.</span>';
+  // One row of sound settings per chosen clip, in play order.
+  $('epSoundBox').hidden = !ep.clips.length;
+  const aopt = `<option value="">No added sound</option>` + auds.map(j => `<option value="${j.id}">${esc((j.prompt || '').slice(0, 50))}${j.secs ? ` (${j.secs} s)` : ''}</option>`).join('');
+  $('epSound').innerHTML = ep.clips.map((id, i) => { const x = ep.snd[id] || {}, j = vids.find(v => v.id === id);
+    return `<div class="bk" data-eps="${id}" style="padding:10px;gap:6px"><b>Clip ${i + 1}</b> <span class="bkn">${esc((j?.prompt || '').slice(0, 60))}</span>
+      <div class="two"><label>Music under this clip<select data-k="music"><option value="soft">Quiet (normal)</option><option value="song">Louder (a song)</option><option value="lead">The song leads (full music, clip sound low)</option><option value="off">No music</option></select></label>
+      <label>Make the clip's own sound silent <span class="bkn">(seconds, like 2-4)</span><input data-k="mute" maxlength="40" placeholder="For example: 2-4, 7-8"></label></div>
+      <div class="two"><label>Add one of your sounds<select data-k="add">${aopt}</select></label>
+      <label>Starts at second<input data-k="at" type="number" min="0" max="600" step="0.5" placeholder="0"></label></div>
+      <label style="display:flex;gap:6px;align-items:center"><input data-k="rep" type="checkbox" style="width:auto"> Silence the clip's own sound while the added sound plays</label></div>`; }).join('');
+  for (const row of $('epSound').querySelectorAll('[data-eps]')) { const x = ep.snd[row.dataset.eps] || {};
+    for (const el of row.querySelectorAll('[data-k]')) { const v = x[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else if (v !== undefined && (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === String(v)))) el.value = v; } }
+  if (!$('epSound').dataset.on) { $('epSound').dataset.on = 1;
+    $('epSound').addEventListener('input', e => { const row = e.target.closest('[data-eps]'), k = e.target.dataset.k; if (!row || !k) return;
+      (ep.snd[row.dataset.eps] ||= {})[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; }); }
+  const price = S.catalog.episode ?? 25;
+  $('epGo').disabled = ep.busy;
+  $('epGo').textContent = ep.busy ? 'Starting…' : !S.signedIn ? 'Sign in to build it' : `Build the episode · ${ep.clips.length} clip${ep.clips.length === 1 ? '' : 's'} · ${price ? money(price) : 'free'}`;
+}
+async function episodeGo() {
+  if (!S.signedIn) return openSignIn();
+  if ($('epTitle').value.trim().length < 2) return toast('Please type the episode\'s title.', 1);
+  if (!ep.clips.length) return toast('Tap the clips you want, in order.', 1);
+  ep.busy = true; renderEpisode();
+  const r = await api('episode', {title: $('epTitle').value, sub: $('epSub').value, clips: ep.clips, intro: $('epIntro').value, music: $('epMusic').value,
+    credits: $('epCredits').value, end: $('epEnd').value, endtext: $('epEndText').value,
+    sound: Object.fromEntries(ep.clips.map(id => { const x = ep.snd[id] || {};
+      return [id, {music: x.music || 'soft', mute: x.mute || '', adds: x.add ? [{id: x.add, at: +x.at || 0, rep: !!x.rep}] : []}]; }))});
+  ep.busy = false; renderEpisode();
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+  toast('Building your episode. It shows up under Your creations when it is ready.');
+}
+const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|stands|stood|enter|enters|entering|leave|leaves|leaving|come|comes|coming|came|go|goes|going|went|greet|greets|greeting|take|takes|taking|took|order|orders|ordering|talk|talks|talking|chat|chats|chatting|turn|turns|turning|open|opens|opening|close|closes|pick|picks|picking|hand|hands|hug|hugs|hugging|wave|waves|waving|dance|dances|dancing|jump|jumps|jumping|eat|eats|eating|drink|drinks|drinking|pour|pours|pouring|laugh|laughs|laughing|kiss|kisses|throw|throws|catch|catches|drive|drives|driving|climb|climbs|fly|flies|flying|fall|falls|serve|serves|serving|bring|brings|brought|give|gives|gave|hold|holds|look|looks|cook|cooks|write|writes|read|reads|play|plays|playing|continue|continues|arrive|arrives)\b/gi;
+function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
+function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
+function crender() {
+  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', soon = !tool && !tpl && !book && !epi;
+  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
+    + (t[0] === 'edit' ? `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>` : '')).join('')
+    + '<button type="button" id="mcpTab" class="mcptab">Connect MCP</button>';
+  $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
+  const au = cs.tool === 'voice', av = cs.tool === 'avatar';
+  $('cForm').hidden = soon || tpl || book || epi; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
+  $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
+  $('cMid').innerHTML = `<button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` <small class="conn">(${S.apps.length} connected)</small>` : ''}</button>`;
+  $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
+  if (tpl) renderTpl();
+  if (book) renderBook();
+  if (epi) renderEpisode();
+  if (soon || tpl || book || epi) return renderMine();
+  if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
+  const m = cModelNow(tool), vid = cs.tool === 'video';
+  if (!vid) { cs.start = null; cs.after = ''; $('cWarn').hidden = true; }
+  $('cLabel').textContent = av ? 'Type what they should say' : cs.tool === 'edit' ? 'What should change?' : au && m.voices ? 'Type the words to say' : au && m.id === 'music' ? 'Describe the song or music' : au ? 'Describe the sound' : 'Describe what you want';
+  $('kindBox').hidden = !au;
+  if (au) $('kindBox').innerHTML = tool.models.map(x => `<button type="button" class="chip" data-kd="${x.id}" aria-pressed="${x.id === m.id}">${esc(x.name)}</button>`).join('');
+  $('voiceBox').hidden = !m.voices;
+  if (m.voices) {
+    const vk = voiceKey(); if ($('cVoice').dataset.k !== vk) { $('cVoice').innerHTML = voiceOptions(cs.voice); $('cVoice').dataset.k = vk; }
+    $('cVoice').value = cs.voice;
+    $('cSpeeds').innerHTML = [['slow', 'A bit slower'], ['normal', 'Normal'], ['fast', 'A bit faster']].map(([id, n]) => `<button type="button" class="chip" data-spd="${id}" aria-pressed="${cs.speed === id}">${n}</button>`).join('');
+  }
+  $('cIdea').placeholder = av ? 'For example: Hi everyone! Welcome to my shop. Today I want to show you our brand-new spring collection.' : au && m.voices ? 'For example: Once upon a time, Emma and Bailey found a glowing book under the old oak tree.'
+    : au && m.id === 'music' ? 'For example: a happy, bouncy kids\' song about a puppy, ukulele and hand claps, instrumental'
+    : au ? 'For example: a big wooden door creaking open slowly'
+    : cs.tool === 'edit' ? 'For example: make it a snowy winter day'
+    : vid && cs.after ? 'What happens next? For example: they sit down slowly at a table by the window'
+    : vid && cs.start ? 'What should move? For example: she smiles and slowly turns toward the window'
+    : vid ? 'For example: two women walk slowly into a cozy coffee shop on a rainy evening' : 'For example: a cozy coffee shop on a rainy evening, warm lights';
+  $('cTip').textContent = av ? `Up to ${m.maxlens ? m.maxlens[cSecs(m)] : m.maxlen} characters for ${cSecs(m)} seconds. A clear, front-facing face photo works best.` : au && m.voices ? `Up to ${m.maxlen} characters (about a minute). Commas and periods add pauses.` : au ? 'Tip: say the mood, the instruments or the sound, and how long.' : vid ? 'Tip: one moment per clip, and say the pace (slowly, gently).' : 'Tip: say what, where, and the mood.';
+  const kl = vid && isKling(m);
+  if (!kl) cs.sb = false;
+  $('sbMode').hidden = !kl;
+  for (const b of document.querySelectorAll('[data-sb]')) b.setAttribute('aria-pressed', (b.dataset.sb === '1') === cs.sb);
+  const np = !!tool.noprompt;
+  $('cIdea').hidden = cs.sb || np; $('cLabel').hidden = cs.sb || np; $('sbShots').hidden = !cs.sb;
+  $('cHelp').hidden = np || au || av; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au || av; $('cStyles').hidden = np || au || av;
+  if (cs.sb) renderShots();
+  const ch = (cs.mode === 'simple' ? tool.models.some(x => x.chars) : !!m.chars) && (vid || cs.tool === 'image');
+  $('charBox').hidden = !ch || !S.signedIn;
+  if (ch && S.signedIn) {
+    for (const id of [...cs.chars]) if (!(S.chars || []).some(c => c.id === id)) cs.chars.delete(id);
+    $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}${c.kind === 'prop' ? ' <small class="soft">place/thing</small>' : `<button type="button" class="x" data-chvoice="${c.id}" aria-label="${c.voice ? 'Change' : 'Add'} ${esc(c.name)}'s voice" title="${c.voice ? 'Has a voice: tap to hear or change it' : 'Give them a voice'}">${c.voice ? '🔊' : '🎤'}</button>`}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
+      + `<button type="button" class="chip" id="charAdd">+ Character from a photo</button><button type="button" class="chip" id="propAdd">+ Place or thing from a photo</button>`
+      + (vid && cs.chars.size && !cs.start ? `<p class="soft" style="flex-basis:100%;margin:4px 0 0">${m.noframe ? 'Your characters go straight into the scene. Write what each one says in quotes to hear them talk.' : `We'll first make the opening picture with your characters in it (+${S.catalog.frame ?? 10} credits), then bring it to life.`}</p>` : '');
+  }
+  $('lenBox').hidden = !m.secs || cs.sb;
+  if (m.secs) $('cLens').innerHTML = Object.entries(m.secs).map(([k, p]) => `<button type="button" class="chip" data-len="${k}" aria-pressed="${+k === cSecs(m)}">${k} seconds · ${money(p)}</button>`).join('');
+  $('cStart').hidden = !(vid && cs.start);
+  $('cChkL').hidden = !(vid && m.check && cs.chars.size && !cs.start);
+  $('cChkP').textContent = money(S.catalog.check ?? 12);
+  if (vid && cs.start) {
+    if (cs.start.url !== $('cThumb').dataset.u) { $('cThumb').src = cs.start.url; $('cThumb').dataset.u = cs.start.url; }
+    $('cStartT').textContent = cs.after ? 'Continuing your scene' : 'Starting picture added';
+    $('cExtL').hidden = !(cs.after && m.ext);
+    $('cStartP').textContent = useExt(m) ? 'The new clip carries on from the end of your video, with the same voices and movement.' : cs.after ? 'The new clip starts from the last moment of your video.' : 'Your video starts from this picture.';
+  }
+  $('cStyles').innerHTML = [['none','No style'], ...styles].map(([id, n]) => `<button type="button" class="chip" data-cs="${id}" aria-pressed="${cs.style === id}">${n}</button>`).join('');
+  $('cShapes').innerHTML = shapes.map(([id, n]) => `<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape === id}">${n}</button>`).join('');
+  $('shapeBox').hidden = cs.tool === 'edit' || np || au || av;
+  $('cPhoto').hidden = tool.photo === 'no' || (vid && !!cs.start);
+  $('cEnd').hidden = !(vid && m.endpic);
+  $('cEnd').textContent = $('cEndFile').files[0] ? 'End picture added ✓ (tap to remove)' : 'Add an end picture (optional)';
+  $('cPhoto').textContent = $('cFile').files[0] ? 'Photo added ✓ (tap to change)' : tool.photo === 'required' ? (av ? 'Add a face photo' : np ? 'Add your photo' : 'Add the photo to change') : 'Add a photo (optional)';
+  $('mSimple').setAttribute('aria-pressed', cs.mode === 'simple'); $('mPro').setAttribute('aria-pressed', cs.mode === 'pro');
+  $('proBox').hidden = cs.mode !== 'pro' || au; $('simpleBox').hidden = cs.mode === 'pro' || au;
+  $('cModel').innerHTML = tool.models.map(x => `<option value="${x.id}" ${x.id === cs.model ? 'selected' : ''}>${esc(x.name)} · ${x.secs ? 'from ' : ''}${money(x.secs ? Math.min(...Object.values(x.secs)) : x.price)}</option>`).join('');
+  $('simpleBox').innerHTML = np ? `We'll use <b>${esc(m.name)}</b>. Add your photo, then tap Create.` : `We'll use <b>${esc(m.name)}</b>, a great pick for this. Want to choose yourself? Switch to Pro at the top.`;
+  $('cGo').textContent = cs.busy ? 'Starting…' : S.signedIn ? `Create · ${money(cPrice(m))}` : 'Sign in to create';
+  $('cGo').disabled = cs.busy;
+  renderMine();
+}
+let showArch = false, picking = false; const picked = new Set();
+function renderMine() {
+  const nArch = S.jobs.filter(j => j.archived).length;
+  if (!nArch) showArch = false;
+  const jobs = S.jobs.filter(j => !!j.archived === showArch);
+  $('archTog').hidden = !nArch && !showArch;
+  $('archTog').textContent = showArch ? '← Back to my creations' : `Archived (${nArch})`;
+  const can = jobs.filter(j => j.status !== 'running');
+  for (const id of [...picked]) if (!can.some(j => j.id === id)) picked.delete(id);
+  if (!can.length) picking = false;
+  $('pickTog').hidden = !can.length; $('pickTog').textContent = picking ? 'Cancel' : 'Select';
+  $('pickBar').hidden = !picking;
+  pickLabels(can.length);
+  const fa = document.activeElement, fid = fa && fa.closest && fa.closest('.nvp') ? fa.closest('.nvp').id : '', fsel = fid && fa.tagName === 'TEXTAREA' ? [fa.selectionStart, fa.selectionEnd] : null;
+  $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
+    ? j.kind === 'book' ? bookTile(j) : `<div class="ph" style="--pic:${j.kind !== 'image' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
+    : j.status === 'review' ? (j.pic ? picTile(j) : reviewTile(j))
+    : j.status === 'running' ? `<div class="ph"><div class="busy">${j.progress ? esc(j.progress) + '…' : j.stage === 'check' ? 'Almost done: listening to check the words…' : j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
+    : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && j.status !== 'review' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
+    : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
+  if (fid && $(fid)) { const el = $(fid).querySelector(fa.tagName === 'SELECT' ? 'select' : 'textarea'); if (el) { el.focus(); if (fsel) el.setSelectionRange(fsel[0], fsel[1]); } }
+}
+/* Storyboard rows: one per shot, typed into directly (no redraw while typing). */
+function renderShots() {
+  const box = $('sbShots');
+  if (!box.dataset.built) {
+    box.innerHTML = cs.shots.map((x, i) => `<div class="shot"><b>Shot ${i + 1}${i === 2 ? ' <span class="soft">(optional)</span>' : ''}</b>
+      <textarea data-shot="${i}" placeholder="${['For example: two women walk slowly into a cozy coffee shop', 'For example: they sit down at a table by the window', 'For example: they smile and start chatting'][i]}"></textarea>
+      <div class="row"><label class="soft" for="ss${i}">Length</label><select id="ss${i}" data-shots="${i}">${[2,3,4,5,6,7,8,9,10].map(n => `<option value="${n}" ${n === x.s ? 'selected' : ''}>${n} seconds</option>`).join('')}</select></div></div>`).join('')
+      + `<p class="sbtot" id="sbTot"></p>`;
+    box.dataset.built = '1';
+  }
+  for (const t of box.querySelectorAll('[data-shot]')) if (t.value !== cs.shots[+t.dataset.shot].p) t.value = cs.shots[+t.dataset.shot].p;
+  const tot = sbTotal(), tool = S.catalog.tools.video, m = tool && cModelNow(tool);
+  $('sbTot').textContent = tot > 15 ? `Total ${tot} seconds: please keep it to 15 or less.` : `Total ${tot || 0} seconds${m ? ' · ' + money(cPrice(m)) : ''}. One clip, so the same people stay in every shot.`;
+  $('sbTot').style.color = tot > 15 ? '#EF4444' : '';
+}
+/* Buttons under each finished creation. */
+const nvOpen = {};   // New voice boxes that are open, with what was typed (the list redraws while jobs run)
+function vfixPrice(d, secs) { const r = (S.catalog?.vfix || {})[d]; return r ? Math.max(r[2], Math.ceil(Math.max(1, secs || 5) * r[0]) + r[1]) : 0; }
+function acts(j) {
+  if (j.kind === 'image') return `<div class="acts"><button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save as character</button></div>`;
+  if (j.kind !== 'video') return '';
+  const scene = j.tool === 'avatar' || j.tool === 'vfix' ? '' : `<button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}`;
+  const max = Math.max(1, j.secs || 5) * 16, vo = voiceOptions(nvOpen[j.id]?.voice);
+  // Words check (talking scenes): what the clip says compared with the lines in quotes.
+  const sp = j.speech, miss = sp ? sp.lines.filter(l => !l.ok) : [];
+  const words = !sp ? '' : sp.ok ? `<p class="soft" style="margin:4px 0">✓ Words check: every line was heard.</p>`
+    : `<p style="margin:4px 0;color:#b91c1c"><b>⚠ Words check:</b> ${sp.label ? 'the clip says a picture label out loud. ' : ''}${miss.length ? `We didn't clearly hear ${miss.map(l => '"' + esc(l.said) + '"').join(', ')}. ` : ''}<span class="soft">Heard: "${esc(sp.heard)}"</span></p>`;
+  return `${words}<div class="acts">${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button>${j.shape !== 'tall' ? `<button type="button" data-tall="${j.id}">📱 Make it tall</button>` : ''}</div>
+<div class="nvp" id="tall-${j.id}" hidden><p class="bkn" style="margin:0">Turn it into a tall 9:16 video for Shorts, Reels and TikTok:</p><div class="acts"><button type="button" data-tallgo="${j.id}" data-how="tall">AI fills in the top and bottom · ${money(vfixPrice('tall', j.secs))}</button><button type="button" data-tallgo="${j.id}" data-how="tallcrop">Smart crop that follows the speaker · ${money(vfixPrice('tallcrop', j.secs))}</button></div></div>
+<div class="nvp" id="nv-${j.id}"${nvOpen[j.id] ? '' : ' hidden'}><textarea maxlength="${max}" rows="3" placeholder="What should they say? Their lips will follow your words. (up to ${max} characters)">${esc(nvOpen[j.id]?.text || '')}</textarea>
+<div class="nvr"><select aria-label="Voice">${vo}</select><select class="nvm" aria-label="Quality">${(j.secs || 5) <= 10 ? [['voice', 'Best quality'], ['voicek', 'Budget']] .map(([k, n]) => `<option value="${k}"${(nvOpen[j.id]?.model || 'voice') === k ? ' selected' : ''}>${n} · ${money(vfixPrice(k, j.secs))}</option>`).join('') : `<option value="voice">Best quality · ${money(vfixPrice('voice', j.secs))}</option>`}</select><button type="button" data-nvgo="${j.id}">Make it</button></div></div>`;
+}
+/* The last moment of a finished video, as a picture (made on this device, free). */
+function lastFrame(url) {
+  return new Promise((ok, no) => {
+    const v = document.createElement('video');
+    v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', '');
+    v.style.cssText = 'position:fixed;left:-9999px;width:2px;height:2px';
+    document.body.appendChild(v);
+    const done = (f, x) => { v.remove(); clearTimeout(t); f(x); }, t = setTimeout(() => done(no, new Error('timeout')), 25000);
+    v.addEventListener('loadedmetadata', () => { v.currentTime = Math.max(0, v.duration - 0.08); }, {once: true});
+    v.addEventListener('seeked', () => {
+      try {
+        const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);
+        c.toBlob(b => b ? done(ok, b) : done(no, new Error('empty')), 'image/jpeg', 0.92);
+      } catch (e) { done(no, e); }
+    }, {once: true});
+    v.addEventListener('error', () => done(no, new Error('load')), {once: true});
+    v.src = url; v.load();
+  });
+}
+function useStart(blob, after) {
+  if (cs.start) URL.revokeObjectURL(cs.start.url);
+  cs.start = {blob, url: URL.createObjectURL(blob)}; cs.after = after || '';
+  cs.tool = 'video'; $('cFile').value = ''; $('cIdea').value = ''; cs.okWarn = false;
+  if (location.hash !== '#create') location.hash = '#create'; else crender();
+  scrollTo(0, 0); setTimeout(() => $('cIdea').focus(), 300);
+}
+async function bringToLife(id) {
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  try { const r = await fetch(j.url); if (!r.ok) throw 0; useStart(await r.blob()); toast('Picture added. Now describe what should move.'); }
+  catch (e) { toast('Could not load that picture. Please try again.', 1); }
+}
+async function continueScene(id) {
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  toast('Getting the last moment of your video…');
+  try { useStart(await lastFrame(j.url), id); toast('Ready. Describe what happens next.'); }
+  catch (e) { toast('Could not read the end of that video on this device. Please try again.', 1); }
+}
+async function vfix(id, how) {
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  const body = {id, do: how};
+  if (how === 'sharpen') { if (!confirm(`Make this video sharper (1080p)? It costs ${money(vfixPrice('sharpen', j.secs))}.`)) return; }
+  else if (how === 'tall' || how === 'tallcrop') { if (!confirm(`${how === 'tall' ? 'Make it tall, with AI filling in the top and bottom' : 'Make it tall with a smart crop that follows the speaker'}? It costs ${money(vfixPrice(how, j.secs))}.`)) return; }
+  else {
+    const p = $('nv-' + id); body.prompt = p.querySelector('textarea').value.trim(); body.voice = p.querySelector('select').value; body.do = p.querySelector('.nvm').value;
+    if (body.prompt.length < 10) return toast('Please type what they should say (a full sentence).', 1);
+  }
+  const r = await api('vfix', body);
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+  if (how === 'voice') delete nvOpen[id];
+  toast(how === 'sharpen' ? 'Making it sharper. It takes a few minutes.' : how === 'tall' || how === 'tallcrop' ? 'Making it tall. It takes a few minutes.' : 'Making the new voice and moving the lips. It takes a few minutes.');
+}
+async function joinScene(id) {
+  if (!confirm('Join all the clips of this scene into one video? It costs 5 credits.')) return;
+  const r = await api('join', {id});
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+  toast('Joining your scene. It takes about a minute.');
+}
+async function manage(id, how) {
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  if (how === 'delete' && !confirm('Delete this for good? It cannot be brought back. Download it first if you want to keep it.')) return;
+  const r = await api('manage', {id, do: how});
+  if (!r.ok) return toast(r.error, 1);
+  if (how === 'delete') S.jobs = S.jobs.filter(x => x.id !== id); else j.archived = how === 'archive';
+  renderMine();
+  toast(how === 'delete' ? 'Deleted.' : how === 'archive' ? 'Archived. Find it under "Archived".' : 'Back in your creations.');
+}
+/* The Select bar's labels. Ticking a box only changes that box and these labels, so the list never jumps. */
+function pickLabels(total) {
+  if (!picking) return;
+  if (total === undefined) total = S.jobs.filter(j => !!j.archived === showArch && j.status !== 'running').length;
+  $('pickAll').textContent = picked.size === total ? 'Unselect all' : `Select all (${total})`;
+  $('pickDel').textContent = `Delete (${picked.size})`; $('pickDel').disabled = !picked.size;
+  $('pickArch').textContent = `${showArch ? 'Unarchive' : 'Archive'} (${picked.size})`; $('pickArch').disabled = !picked.size;
+}
+function pickOne(btn) {
+  const id = btn.dataset.pick, on = !picked.has(id);
+  on ? picked.add(id) : picked.delete(id);
+  btn.setAttribute('aria-pressed', on); btn.textContent = on ? '✓' : '';
+  btn.closest('figure').classList.toggle('picked', on);
+  pickLabels();
+}
+/* Characters named in the idea are picked by themselves (up to 3), so "Emma and Bailey at the beach" uses the saved Emma and Bailey. */
+function autoChars() {
+  const text = cs.sb ? cs.shots.map(x => x.p).join(' ') : $('cIdea').value;
+  let changed = false;
+  for (const c of S.chars || []) {
+    if (cs.chars.size >= maxChars() || cs.chars.has(c.id) || !c.name) continue;
+    if (new RegExp('\\b' + c.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i').test(text)) { cs.chars.add(c.id); changed = true; }
+  }
+  return changed;
+}
+function maxChars() { const tool = S.catalog.tools[cs.tool]; const m = tool ? cModelNow(tool) : null; return (m && m.maxchars) || 3; }
+let addKind = 'char';
+async function saveChar(jobId, file, kind = 'char') {
+  const name = (prompt(kind === 'prop' ? 'Name this place or thing (for example: Grandma\'s house, the school bus, the magic book):' : 'Name this character (for example: Mia, Grandpa, Woman in red):') || '').trim();
+  if (!name) return;
+  const f = form({name, kind}); if (jobId) f.append('job', jobId); else f.append('photo', file);
+  const r = await api('char_add', f, true);
+  if (!r.ok) return toast(r.error, 1);
+  S.chars = r.chars;
+  const added = r.chars.find(c => c.name === name); if (added && cs.chars.size < maxChars()) cs.chars.add(added.id);
+  crender();
+  toast(`${name} is saved. Write "${name}" in your idea and ${kind === 'prop' ? 'it' : 'they'}'ll be in it.`);
+}
+/* A character's voice: an uploaded recording or one of the person's voiceovers (the server keeps the first 6 s of talking). */
+let voiceFor = '';
+function openVoice(id) {
+  const c = (S.chars || []).find(x => x.id === id), box = $('chVoice');
+  if (!c || (voiceFor === id && !box.hidden)) { box.hidden = true; voiceFor = ''; return; }
+  voiceFor = id;
+  const auds = S.jobs.filter(j => j.kind === 'audio' && j.status === 'done' && !j.archived);
+  box.innerHTML = `<b>${esc(c.name)}'s voice</b>
+    ${c.voice ? `<p class="bkn" style="margin:0">Their voice now:</p><audio controls preload="none" src="${c.voice}" style="width:100%"></audio>` : '<p class="bkn" style="margin:0">In talking scenes (Seedance) they will always speak in this voice.</p>'}
+    <div class="acts"><button type="button" id="vUp">${c.voice ? 'Replace with a recording' : 'Upload a recording'}</button>${c.voice ? '<button type="button" id="vDel">Remove the voice</button>' : ''}</div>
+    ${auds.length ? `<label>Or use one of your voiceovers<select id="vJob" style="width:100%;display:block"><option value="">Pick one…</option>${auds.map(j => `<option value="${j.id}">${esc((j.prompt || '').slice(0, 50))}</option>`).join('')}</select></label>` : ''}
+    <label>Who talks in it <span class="bkn">(only if the picture shows more than one, like "Emma")</span><input id="vSpk" maxlength="30" style="width:100%;display:block" value="${esc(c.speaker || '')}"></label>
+    <p class="bkn" style="margin:0">Best: 3 to 6 seconds of just them talking clearly, with no music.</p>`;
+  box.hidden = false;
+  $('vUp').onclick = () => $('chVoiceFile').click();
+  if ($('vDel')) $('vDel').onclick = () => saveVoice(null, '', true);
+  if ($('vJob')) $('vJob').onchange = e => e.target.value && saveVoice(null, e.target.value);
+}
+async function saveVoice(file, job, remove) {
+  const c = (S.chars || []).find(x => x.id === voiceFor); if (!c) return;
+  if (remove ? !confirm(`Remove ${c.name}'s voice? The recording stays on file.`) : c.voice && !confirm(`Replace ${c.name}'s voice? Their videos from now on will use the new one.`)) { if ($('vJob')) $('vJob').value = ''; return; }
+  const f = form({id: c.id, speaker: $('vSpk').value, remove: remove ? 1 : '', job: job || ''}); if (file) f.append('voice', file);
+  toast('Saving the voice…');
+  const r = await api('char_voice', f, true);
+  if (!r.ok) return toast(r.error, 1);
+  S.chars = r.chars; voiceFor = ''; $('chVoice').hidden = true; crender();
+  toast(remove ? `${c.name} has no voice now.` : `${c.name}'s voice is saved. Tap 🔊 to hear it.`);
+}
+async function delChar(id) {
+  const c = (S.chars || []).find(x => x.id === id);
+  if (!c || !confirm(`Delete the character ${c.name}? Videos already made are not changed.`)) return;
+  const r = await api('char_del', {id});
+  if (!r.ok) return toast(r.error, 1);
+  S.chars = r.chars; cs.chars.delete(id); crender();
+}
+async function manageMany(how) {
+  const ids = [...picked]; if (!ids.length) return;
+  if (how === 'delete' && !confirm(`Delete ${ids.length} creation${ids.length > 1 ? 's' : ''} for good? They cannot be brought back. Download anything you want to keep first.`)) return;
+  const r = await api('manage', {ids, do: how});
+  if (!r.ok) return toast(r.error, 1);
+  const done = new Set(r.done);
+  if (how === 'delete') S.jobs = S.jobs.filter(x => !done.has(x.id)); else for (const j of S.jobs) if (done.has(j.id)) j.archived = how === 'archive';
+  picked.clear(); picking = false; renderMine();
+  toast(`${how === 'delete' ? 'Deleted' : how === 'archive' ? 'Archived' : 'Brought back'}: ${done.size}.`);
+}
+async function cCreate() {
+  if (!S.signedIn) return openSignIn(() => cCreate());
+  const tool = S.catalog.tools[cs.tool], file = cs.tool === 'video' && cs.start ? cs.start.blob : $('cFile').files[0];
+  if (tool.photo === 'required' && !file) return toast('Please add the photo you want to change.', 1);
+  if (cs.needPhoto && !file) return toast(`This template needs ${cs.needPhoto}. Tap Add a photo first.`, 1);
+  const m = cModelNow(tool), secs = cSecs(m);
+  if (m.chars && autoChars()) { crender(); toast('Your characters named in the idea are added. Check the price, then tap Create.'); return; }
+  const sb = cs.tool === 'video' && isKling(m) && cs.sb, shots = sb ? cs.shots.filter(x => x.p.trim()) : [];
+  if (sb) {
+    if (shots.length < 2) return toast('Describe at least 2 shots for a storyboard.', 1);
+    if (sbTotal() > 15) return toast('A storyboard can be 15 seconds at most. Shorten a shot.', 1);
+  }
+  if (cs.tool === 'video' && !cs.okWarn) {
+    const parts = sb ? shots.map(x => [x.p, x.s]) : [[$('cIdea').value, secs]];
+    for (const [t, sec] of parts) {
+      const n = countActs(t), ok = Math.ceil(sec / 5) + 1;
+      if (n > ok) { $('cWarnS').textContent = sec; $('cWarnN').textContent = n; $('cWarn').hidden = false; $('cWarn').scrollIntoView({block: 'center'}); return; }
+    }
+  }
+  $('cWarn').hidden = true; cs.okWarn = false;
+  cs.busy = true; crender();
+  const f = form({tool: cs.tool, model: m.id, prompt: sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value, style: cs.style, shape: cs.shape, secs,
+    after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: m.chars ? [...cs.chars].join(',') : '', voice: cs.voice, speed: cs.speed, extend: useExt(m) ? 1 : '', check: useChk(m) ? 1 : ''});
+  if (file && tool.photo !== 'no') f.append('photo', file, 'start.jpg');
+  if (cs.tool === 'video' && m.endpic && $('cEndFile').files[0]) f.append('endphoto', $('cEndFile').files[0], 'end.jpg');
+  const r = await api('create', f, true);
+  cs.busy = false;
+  if (!r.ok) { crender(); toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job);
+  if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; }
+  $('cEndFile').value = '';
+  crender(); watch(r.job.id);
+}
+/* Keep checking a running creation until it is done or failed. */
+const watching = new Set();
+function watch(id, cb) {
+  if (watching.has(id)) return; watching.add(id);
+  const tick = async () => {
+    const r = await api('job&id=' + encodeURIComponent(id));
+    if (r.ok) {
+      const i = S.jobs.findIndex(j => j.id === id); if (i >= 0) S.jobs[i] = r.job;
+      if (S.signedIn) S.credits = r.credits;
+      if (cb) cb(r.job);
+      crender();
+      if (r.job.status === 'running') return setTimeout(tick, r.job.kind === 'video' || r.job.kind === 'book' ? 5000 : 2500);
+      if (r.job.status === 'review') toast(r.job.pic ? 'Your opening picture is ready. Check it under Your creations before the video is made.' : 'Your story is ready to read. Check it under Your creations, then tap Make the pictures.');
+      if (r.job.status === 'failed') toast('That one didn\'t work. ' + (r.job.cost ? 'Your credits are back.' : ''), 1);
+    } else return setTimeout(tick, 8000);
+    watching.delete(id);
+  };
+  setTimeout(tick, 2000);
+}
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,a'); if (!t) return;
+  const d = t.dataset;
+  if (d.pack) topUp(d.pack);
+  else if (d.k) { st.kind = d.k; renderTry(); }
+  else if (d.s) { st.style = d.s; renderTry(); }
+  else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); }
+  else if (d.tpl) useTpl(d.tpl, t.closest('.tpl'));
+  else if (d.cs) { cs.style = d.cs; crender(); }
+  else if (d.sh) { cs.shape = d.sh; crender(); }
+  else if (d.kd) { cs.model = d.kd; crender(); }
+  else if (d.spd) { cs.speed = d.spd; crender(); }
+  else if (d.len) { cs.secs = +d.len; $('cWarn').hidden = true; crender(); }
+  else if (d.life) bringToLife(d.life);
+  else if (d.next) continueScene(d.next);
+  else if (d.join) joinScene(d.join);
+  else if (d.sharp) vfix(d.sharp, 'sharpen');
+  else if (d.tall) { const b = $('tall-' + d.tall); if (b) b.hidden = !b.hidden; }
+  else if (d.tallgo) vfix(d.tallgo, d.how);
+  else if (d.nv) { const p = $('nv-' + d.nv); p.hidden = !p.hidden; if (p.hidden) delete nvOpen[d.nv]; else { nvOpen[d.nv] = nvOpen[d.nv] || {text: '', voice: p.querySelector('select').value}; p.querySelector('textarea').focus(); } }
+  else if (d.nvgo) vfix(d.nvgo, 'voice');
+  else if (d.arch) manage(d.arch, S.jobs.find(x => x.id === d.arch)?.archived ? 'unarchive' : 'archive');
+  else if (d.del) manage(d.del, 'delete');
+  else if (d.pick) pickOne(t);
+  else if (d.savech) saveChar(d.savech);
+  else if (d.chdel) { e.stopPropagation(); delChar(d.chdel); }
+  else if (d.sb !== undefined) { cs.sb = d.sb === '1'; $('cWarn').hidden = true; crender(); }
+  else switch (t.id) {
+    case 'go': case 'again': tryCreate(); break;
+    case 'tovid': cs.tool = 'video'; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
+    case 'surprise': $('prompt').value = ideas[st.idea++ % ideas.length]; break;
+    case 'help': { const p = $('prompt'); if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus'; break; }
+    case 'photo': cs.tool = st.kind; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
+    case 'cHelp': { const p = $('cIdea');
+      if (cs.tool === 'video') { if (!p.value.includes('slowly')) p.value = p.value.trim().replace(/[.,]$/, '') + ', moving slowly and naturally, relaxed real-life pace, gentle steady camera'; }
+      else if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus';
+      break; }
+    case 'cPhoto': $('cFile').click(); break;
+    case 'cEnd': if ($('cEndFile').files[0]) { $('cEndFile').value = ''; crender(); } else $('cEndFile').click(); break;
+    case 'cGo': cCreate(); break;
+    case 'archTog': showArch = !showArch; picked.clear(); picking = false; renderMine(); break;
+    case 'pickTog': picking = !picking; picked.clear(); hdh(); renderMine(); break;
+    case 'pickAll': { const can = S.jobs.filter(j => !!j.archived === showArch && j.status !== 'running'), all = picked.size !== can.length;
+      picked.clear(); if (all) for (const j of can) picked.add(j.id);
+      for (const b of document.querySelectorAll('#mine [data-pick]')) { const on = picked.has(b.dataset.pick); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : ''; b.closest('figure').classList.toggle('picked', on); }
+      pickLabels(can.length); break; }
+    case 'pickDel': manageMany('delete'); break;
+    case 'charAdd': addKind = 'char'; $('charFile').click(); break;
+    case 'propAdd': addKind = 'prop'; $('charFile').click(); break;
+    case 'pickDone': picking = false; picked.clear(); renderMine(); break;
+    case 'pickArch': manageMany(showArch ? 'unarchive' : 'archive'); break;
+    case 'cWarnGo': cs.okWarn = true; cCreate(); break;
+    case 'cWarnEdit': $('cWarn').hidden = true; $('cIdea').focus(); break;
+    case 'cUnstart': if (cs.start) URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; crender(); break;
+    case 'mSimple': case 'mPro': cs.mode = t.id === 'mPro' ? 'pro' : 'simple'; crender(); break;
+    case 'siSend': sendCode(); break;
+    case 'siVerify': verify(); break;
+    case 'siBack': $('siStep1').hidden = false; $('siStep2').hidden = true; break;
+    case 'siClose': $('signin').close(); break;
+    case 'signin1': case 'signin2': openSignIn(); break;
+    case 'aiApps': case 'mcpTab': openApps(); break;
+    case 'signout': api('logout', {}).then(() => { location.hash = '#top'; load(); }); break;
+  }
+});
+$('cModel').addEventListener('change', e => { cs.model = e.target.value; crender(); });
+let voiceAud = null;
+/* Voice list: the person's own characters with a saved voice first ("c:<id>"), then the stock voices. */
+const myVoices = () => (S.chars || []).filter(c => c.voice);
+const voiceKey = () => myVoices().map(c => c.id).join(',') + '|' + (S.catalog?.voices || []).length;
+function voiceOptions(sel) {
+  const o = (id, n) => `<option value="${id}"${sel === id ? ' selected' : ''}>${esc(n)}</option>`;
+  const mine = myVoices().map(c => o('c:' + c.id, c.name + ' (their own voice)')).join('');
+  const stock = (S.catalog?.voices || []).map(([id, n]) => o(id, n)).join('');
+  return mine ? `<optgroup label="Your characters">${mine}</optgroup><optgroup label="Voices">${stock}</optgroup>` : stock;
+}
+const voiceSample = id => id.startsWith('c:') ? ((S.chars || []).find(c => 'c:' + c.id === id)?.voice || '') : 'img/voices/' + encodeURIComponent(id) + '.mp3';
+$('cVoice').addEventListener('change', e => { cs.voice = e.target.value; if (voiceAud) { voiceAud.pause(); voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; } });
+$('voicePlay').addEventListener('click', () => {
+  if (voiceAud) { voiceAud.pause(); voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; return; }
+  voiceAud = new Audio(voiceSample(cs.voice));
+  voiceAud.onended = () => { voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; };
+  voiceAud.play().catch(() => {}); $('voicePlay').textContent = '■ Stop';
+});
+$('cExt').addEventListener('change', () => crender());
+$('cChk').addEventListener('change', () => crender());
+$('chVoiceFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveVoice(f, ''); });
+$('cEndFile').addEventListener('change', () => { if ($('cEndFile').files[0] && !$('cFile').files[0] && !cs.start && !cs.chars.size) toast('Add a starting photo too: the video goes from it to the end picture.'); crender(); });
+$('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
+const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
+$('mine').addEventListener('input', e => { const t = e.target.closest('[data-bkrev]'); if (t) (bkEdits[t.dataset.bkrev] ||= {})[t.dataset.i] = t.value; const p = e.target.closest('[data-picfix]'); if (p) picEdits[p.dataset.picfix] = p.value; });
+$('mine').addEventListener('click', e => {
+  const pb = e.target.closest('[data-picgo],[data-picagain],[data-piccancel]');
+  if (pb) return picReview(pb.dataset.picgo || pb.dataset.picagain || pb.dataset.piccancel, pb.dataset.picgo ? 'go' : pb.dataset.picagain ? 'again' : 'cancel');
+  const b = e.target.closest('[data-bkgo],[data-bkredo],[data-bkcancel]'); if (!b) return;
+  bookReview(b.dataset.bkgo || b.dataset.bkredo || b.dataset.bkcancel, b.dataset.bkgo ? 'go' : b.dataset.bkredo ? 'redo' : 'cancel');
+});
+$('mine').addEventListener('input', e => { const p = e.target.closest('.nvp'); if (!p) return; const id = p.id.slice(3);
+  nvOpen[id] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value, model: p.querySelector('.nvm').value}; });
+$('mine').addEventListener('change', e => { const p = e.target.closest('.nvp'); if (p) nvOpen[p.id.slice(3)] = {text: p.querySelector('textarea').value, voice: p.querySelector('select').value, model: p.querySelector('.nvm').value}; });
+$('cIdea').addEventListener('input', () => { $('cWarn').hidden = true; charsLive(); });
+$('charFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveChar('', f, addKind); });
+$('sbShots').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.shot !== undefined) cs.shots[+t.dataset.shot].p = t.value;
+  $('cWarn').hidden = true; renderShots(); crenderPrice(); charsLive();
+});
+$('sbShots').addEventListener('change', e => { const t = e.target; if (t.dataset.shots !== undefined) { cs.shots[+t.dataset.shots].s = +t.value; renderShots(); crenderPrice(); } });
+function crenderPrice() { const tool = S.catalog.tools[cs.tool]; if (tool && !cs.busy && S.signedIn) $('cGo').textContent = `Create · ${money(cPrice(cModelNow(tool)))}`; }
+/* Character chips: tap to include in the video (up to 3, or 6 with Seedance). */
+$('cChars').addEventListener('click', e => {
+  const vb = e.target.closest('[data-chvoice]'); if (vb) return openVoice(vb.dataset.chvoice);
+  const c = e.target.closest('[data-ch]'); if (!c || e.target.closest('[data-chdel]')) return;
+  const id = c.dataset.ch;
+  const mx = maxChars();
+  if (cs.chars.has(id)) cs.chars.delete(id); else if (cs.chars.size >= mx) return toast(mx > 3 ? `Up to ${mx} characters, places and things in one video.` : 'Up to 3 with this model. Seedance (talking scenes) takes up to 6.', 1); else cs.chars.add(id);
+  crender();
+});
+$('siEmail').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendCode(); } });
+$('siCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); verify(); } });
+
+/* Day / night switch: remembered on this device; otherwise follows the iPad's own setting. */
+const isDark = () => { const t = document.documentElement.getAttribute('data-theme'); return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
+function themeLabel() { for (const b of document.querySelectorAll('[data-theme-toggle]')) b.textContent = isDark() ? '☀ Day' : '☾ Night'; }
+$('epBox').addEventListener('click', e => {
+  const c = e.target.closest('[data-epc]');
+  if (c) { const id = c.dataset.epc, i = ep.clips.indexOf(id); if (i >= 0) ep.clips.splice(i, 1); else if (ep.clips.length < 40) ep.clips.push(id); else toast('Up to 40 clips.', 1); renderEpisode(); return; }
+  if (e.target.closest('#epGo')) episodeGo();
+});
+$('bookBox').addEventListener('click', e => {
+  const k = e.target.closest('[data-bk]'); if (k) { bk.kind = k.dataset.bk; renderBook(); return; }
+  const ch = e.target.closest('[data-bkch]');
+  if (ch) { const id = ch.dataset.bkch; if (bk.chars.has(id)) bk.chars.delete(id); else if (bk.chars.size < 3) bk.chars.add(id); else toast('Up to 3 characters.', 1); renderBook(); return; }
+  if (e.target.closest('#bkGo')) bookGo();
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-theme-toggle]')) return;
+  const t = isDark() ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('spark-theme', t); } catch (x) {}
+  themeLabel();
+});
+themeLabel();
+
+function route() {
+  const c = location.hash === '#create'; $('create').hidden = !c; $('home').hidden = c;
+  if (c) { scrollTo(0, 0); crender(); return; }
+  const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1));   // e.g. Top up → #pricing, after the home page is shown again
+  if (el) requestAnimationFrame(() => el.scrollIntoView());
+}
+addEventListener('hashchange', route);
+
+async function load() {
+  const r = await api('me');
+  if (r.ok) S = r;
+  $('hdAcct').innerHTML = S.signedIn ? `<a href="#create" style="font-weight:600">${S.credits} credits</a>` : `<button type="button" class="lnk" id="signin1">Sign in</button>`;
+  $('demoNote').hidden = !S.demo;
+  renderTry(); crender();
+  for (const j of S.jobs) if (j.status === 'running') watch(j.id);
+  goNext();
+  if (S.human && !window.turnstile && !document.getElementById('tsjs')) {
+    const s = document.createElement('script'); s.id = 'tsjs'; s.async = true;
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=sparkTs&render=explicit';
+    window.sparkTs = () => renderTry(); document.head.appendChild(s);
+  }
+}
+const q = new URLSearchParams(location.search);
+if (q.get('paid') === '1') toast('Thank you! Your credits are in your account.');
+if (q.get('paid') === 'wait') { toast('Thank you! Your credits will show in a minute.'); setTimeout(load, 15000); }
+if (q.has('paid')) history.replaceState(null, '', location.pathname + location.hash);
+const hdh = () => document.documentElement.style.setProperty('--hdh', (document.querySelector('#create header')?.offsetHeight || 120) + 'px');
+addEventListener('resize', hdh); setTimeout(hdh, 300);
+route(); load();
+})();
+
+/* Home-screen app: register the service worker, and show a one-time tip on how to install. */
+(function () {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  let seen = false; try { seen = localStorage.getItem('installTip') === 'no'; } catch (e) {}
+  if (standalone || seen) return;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const safari = ios && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+  let promptEv = null;
+  function show(msg, btn) {
+    if (document.getElementById('installTip')) return;
+    const d = document.createElement('div'); d.id = 'installTip';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;max-width:520px;margin:0 auto;background:var(--bg);color:var(--ink);border:2px solid var(--acc);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(15,23,42,.18);font-size:15px';
+    d.innerHTML = '<img src="img/apple-touch-icon.png" alt="" width="36" height="36" style="border-radius:9px;flex:none"><div style="flex:1"><b>Get the Spark Studios app</b><br><span style="color:var(--mut)">' + msg + '</span></div>'
+      + (btn ? '<button type="button" id="installGo" style="background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer">Install</button>' : '')
+      + '<button type="button" id="installNo" aria-label="Close" style="background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer;padding:4px 6px">×</button>';
+    document.body.appendChild(d);
+    const close = () => { d.remove(); try { localStorage.setItem('installTip', 'no'); } catch (e) {} };
+    d.querySelector('#installNo').onclick = close;
+    const go = d.querySelector('#installGo');
+    if (go) go.onclick = () => { if (promptEv) { promptEv.prompt(); promptEv.userChoice.finally(close); } };
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEv = e; show('Open it from your home screen, like any app.', true); });
+  if (safari) setTimeout(() => show('Tap the Share button <b>⬆︎</b>, then <b>Add to Home Screen</b>.', false), 4000);
+})();

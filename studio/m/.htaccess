@@ -1,0 +1,9 @@
+# Finished creations (images and videos) with long random names. Files only: no listing, no scripts.
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar|html?|js|svg)$">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Cache-Control "public, max-age=2592000"
+</IfModule>

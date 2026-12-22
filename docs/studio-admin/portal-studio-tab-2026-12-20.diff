@@ -1,0 +1,12 @@
+288c288
+< if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators', 'users', 'affiliates', 'homes', 'youtube', 'movies'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
+---
+> if (((!$cid && !isset($_GET['new']) && !$isPartnerView) || (($_GET['tab'] ?? '') === 'partners' && !isset($_GET['p']))) && !in_array($_GET['tab'] ?? '', ['cards', 'sites', 'products', 'marketing', 'sales', 'traffic', 'ads', 'paidads', 'designs', 'promos', 'today', 'creators', 'users', 'affiliates', 'homes', 'youtube', 'movies', 'studio'], true)) echo admin_tabs($isPartnerView ? 'partners' : 'clients', $openPW);
+354a355,359
+>   page_end(); exit;
+> }
+> if (($_GET['tab'] ?? '') === 'studio') {   // Spark Studio: AI studio status, money, accounts and creations (Joseph, 2026-12-20)
+>   require_once __DIR__ . '/studio-admin.php';
+>   echo admin_tabs('studio', $openPW); if ($flash) echo '<div class="sent ok" role="status">' . h($flash) . '</div>'; ssa_admin_view();
+370a371
+>     . $t('admin.php?tab=studio', 'Studio' . (($ssN = (function () { if (!is_file(__DIR__ . '/studio-admin.php')) return 0; require_once __DIR__ . '/studio-admin.php'; return ssa_failed_today(); })()) ? ' <span class="tab-n">' . $ssN . '</span>' : ''), $active === 'studio')   // Spark Studio (2026-12-20)

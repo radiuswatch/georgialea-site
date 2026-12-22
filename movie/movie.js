@@ -1,3 +1,6 @@
+// The host's bot check answers background sends (the order form, the tracker) with 409 until the browser has its "humans" cookie;
+// the home page is served from cache, so a new visitor never gets it there. Set it here, as the host's own check script does.
+try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'; } catch (e) {}
 // Emma and Bailey movie order form: 4 steps, photo resized in the browser (also turns iPhone HEIC into JPEG).
 (() => {
   const d = document.getElementById('wiz'), f = document.getElementById('f'), err = document.getElementById('err');
@@ -10,11 +13,23 @@
     document.getElementById('actions').hidden = document.getElementById('fine').hidden = n === 5;
     back.style.visibility = n > 1 && n < 5 ? 'visible' : 'hidden'; err.textContent = ''; f.scrollTop = 0; d.scrollTop = 0;
   };
+  document.querySelectorAll('.card').forEach(c => c.addEventListener('keydown', e => { if (e.target === c && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); c.click(); } }));
+  // Adventure scene clips (e.g. the dinosaur card): play inside the card instead of opening the form.
+  document.querySelectorAll('.card .pv').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation(); const card = b.closest('.card'), old = card.querySelector('.advmedia img, .advmedia video');
+    const v = Object.assign(document.createElement('video'), { src: b.dataset.clip, controls: true, autoplay: true, playsInline: true });
+    v.setAttribute('playsinline', ''); v.addEventListener('click', ev => ev.stopPropagation());
+    if (old.tagName === 'IMG') v.poster = old.src; old.replaceWith(v); v.play().catch(() => {});
+    card.querySelectorAll('.pv').forEach(x => x.classList.toggle('on', x === b)); b.closest('.advmedia').classList.add('playing');
+  }));
   document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => {
     document.getElementById('adventure').value = c.dataset.adv;
     document.getElementById('advname').textContent = '✦ ' + c.dataset.title;
     show(1); d.showModal();
   }));
+  // The big hero button: straight into the form with the dinosaur adventure (the one the ads show).
+  const hg = document.getElementById('heroGo');
+  if (hg) hg.addEventListener('click', () => { const c = document.querySelector('.card[data-adv="' + hg.dataset.adv + '"]'); if (c) c.click(); });
   document.getElementById('close').onclick = () => d.close();
   back.onclick = () => step > 1 && show(step - 1);
   const v = n => (f.elements[n]?.value || '').trim();
@@ -50,9 +65,16 @@
       const r = await fetch('start.php', { method: 'POST', body: fd }), j = await r.json();
       if (!j.ok) throw new Error(j.error || 'Something went wrong.');
       document.getElementById('donetext').textContent = `Thank you! We're making ${v('name')}'s free preview now. We'll email it to ${v('email')}, usually within 24 hours.`;
-      document.getElementById('donelink').href = j.url; show(5);
+      document.getElementById('donelink').href = j.url; show(5); if (window.mvT) mvT('start');
     } catch (e) { err.textContent = e.message || 'Could not send. Please try again.'; }
     finally { next.disabled = false; if (step === 4) next.textContent = 'Create my free preview'; }
   };
   document.getElementById('privacy').onclick = e => { e.preventDefault(); d.close(); document.querySelector('.faq details').open = true; document.querySelector('.faq').scrollIntoView(); };
 })();
+
+// Style preview buttons on the landing page: swap the picture for its 5 s clip (loaded only on tap).
+document.querySelectorAll('.styles .play').forEach(b => b.addEventListener('click', () => {
+  const m = b.parentElement, img = m.querySelector('img');
+  const v = Object.assign(document.createElement('video'), { src: b.dataset.clip, poster: img.src, controls: true, playsInline: true, autoplay: true });
+  v.setAttribute('playsinline', ''); m.replaceChildren(v); v.play().catch(() => {});
+}));

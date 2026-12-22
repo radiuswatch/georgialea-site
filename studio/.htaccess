@@ -1,0 +1,27 @@
+# Spark Studios: only the page, the API and the media links are public. Not in search results while it is tested.
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+<FilesMatch "^(lib|models|book|novel|episode|episode-run)\.php$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
+AddType application/manifest+json .webmanifest
+AddType application/epub+zip .epub
+
+# AI app connector (mcp.php): addresses without .php, because the host's bot check stops servers at .php addresses (2026-12-20)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # This file's rewrite rules replace App Planet's for this folder, so https (and no www) is set here too.
+  RewriteCond %{HTTPS} off [OR]
+  RewriteCond %{HTTP_HOST} ^www\. [NC]
+  RewriteCond %{REQUEST_URI} !/\.well-known/acme-challenge/
+  RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+  RewriteRule ^mcp/?$ mcp.php [L,QSA]
+  RewriteRule ^hook$ hook.php [L,QSA]
+  RewriteRule ^oauth/(register|authorize|token)$ mcp.php?oauth=$1 [L,QSA]
+  RewriteRule ^\.well-known/(oauth-protected-resource|oauth-authorization-server|openid-configuration)(/.*)?$ mcp.php?wk=$1 [L,QSA]
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+</IfModule>

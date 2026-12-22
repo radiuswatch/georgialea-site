@@ -1,0 +1,635 @@
+<?php
+/* Spark Studios: shared code for the working studio (appplanetusa.com/studio/, test home while it is built).
+ *
+ * Private data lives OUTSIDE public_html, in STUDIO_HOME/studio-data/ (server: /home1/thrypjmy/studio-data/):
+ *   config.json   keys and settings, entered by the owner on the admin Settings page (never in this repo)
+ *   users/        one file per account: email, credit balance, open Stripe checkouts
+ *   jobs/         one file per creation: tool, model, prompt, price, status, result file
+ *   media/        finished pictures and videos, and photos people added
+ *   ledger.jsonl  every credit change, one line each (top-ups, creations, refunds, gifts)
+ *   codes/ rate/ sessions/  sign-in codes, rate limits, sign-in sessions
+ * 1 credit = 1 US cent. Credits come off when a creation starts and go back automatically if it fails.
+ * Local testing: STUDIO_HOME=/some/dir STUDIO_MAIL_FILE=/tmp/mail.txt php -S ... (fake Stripe: STUDIO_STRIPE_BASE). */
+declare(strict_types=1);
+
+define('ST_HOME', getenv('STUDIO_HOME') ?: dirname(__DIR__, 3));
+define('ST_DATA', ST_HOME . '/studio-data');
+// Two addresses serve this same folder: sparkstudiosai.com (its own domain) and appplanetusa.com/studio (the first test home).
+define('ST_OWN_DOMAIN', (bool)preg_match('/^(www\.)?sparkstudiosai\.com$/i', $_SERVER['HTTP_HOST'] ?? ''));
+define('ST_SITE', getenv('STUDIO_SITE') ?: (ST_OWN_DOMAIN ? 'https://sparkstudiosai.com' : 'https://appplanetusa.com/studio'));
+define('ST_FROM', 'studio@appplanetusa.com');
+define('ST_BRAND', 'Spark Studios');
+require __DIR__ . '/models.php';
+require __DIR__ . '/book.php';
+require __DIR__ . '/episode.php';
+
+/* ---------- files ---------- */
+function st_dir(string $sub): string {
+  $d = ST_DATA . '/' . $sub;
+  if (!is_dir($d)) @mkdir($d, 0750, true);
+  return $d;
+}
+/* Finished creations are plain files in studio/m/ (long random names). The host's bot check blocks PHP pages for
+   requests without its cookie, and the iPad's video player sends none, so videos must not go through media.php. */
+const ST_PUB = __DIR__ . '/m';
+function st_pub_dir(): string {
+  if (!is_dir(ST_PUB)) @mkdir(ST_PUB, 0755, true);
+  return ST_PUB;
+}
+function st_read(string $path, $default = []) {
+  if (!is_file($path)) return $default;
+  $j = json_decode((string)file_get_contents($path), true);
+  return is_array($j) ? $j : $default;
+}
+function st_write(string $path, array $data): bool {
+  if (!is_dir(dirname($path))) @mkdir(dirname($path), 0750, true);
+  $tmp = $path . '.' . bin2hex(random_bytes(4));
+  if (@file_put_contents($tmp, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) === false) return false;
+  @chmod($tmp, 0600);
+  if (!@rename($tmp, $path)) { @unlink($tmp); return false; }
+  return true;
+}
+/** Run $fn while holding an exclusive lock named $name (one writer at a time). */
+function st_locked(string $name, callable $fn) {
+  $lk = fopen(st_dir('locks') . '/' . preg_replace('/[^a-z0-9_-]/i', '_', $name) . '.lock', 'c');
+  flock($lk, LOCK_EX);
+  try { return $fn(); } finally { flock($lk, LOCK_UN); fclose($lk); }
+}
+function st_id(int $bytes = 12): string { return rtrim(strtr(base64_encode(random_bytes($bytes)), '+/', 'AB'), '='); }
+function st_log(string $what, array $ctx = []): void {
+  @file_put_contents(st_dir('') . '/events.jsonl', json_encode(['t' => date('c'), 'e' => $what] + $ctx, JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
+}
+
+/* ---------- config (owner enters keys on the admin Settings page) ---------- */
+const ST_DEFAULTS = [
+  'stripe_key' => '', 'fal_key' => '', 'turnstile_site' => '', 'turnstile_secret' => '',
+  'admin_emails' => [], 'signup_credits' => 10, 'free_try' => true, 'free_try_daily_cap' => 200,
+  'open' => true, 'daily_spend_cap_cents' => 2000, 'secret' => '',
+  'fal_admin_key' => '', 'fal_low_usd' => 20,
+];
+function st_config(): array {
+  if (isset($GLOBALS['st_cfg'])) return $GLOBALS['st_cfg'];
+  $c = st_read(ST_DATA . '/config.json', []) + ST_DEFAULTS;
+  if ($c['secret'] === '') { $c['secret'] = bin2hex(random_bytes(32)); st_write(ST_DATA . '/config.json', $c); }
+  return $GLOBALS['st_cfg'] = $c;
+}
+function st_save_config(array $c): bool { unset($GLOBALS['st_cfg']); return st_write(ST_DATA . '/config.json', $c); }
+/** 'live', 'test' or '' (no Stripe key yet). */
+function st_stripe_mode(): string {
+  $k = st_config()['stripe_key'];
+  return $k === '' ? '' : (str_contains($k, '_live_') ? 'live' : 'test');
+}
+/** True when no AI key is saved: creations use sample results so the whole flow can be tried. */
+function st_demo(): bool { return st_config()['fal_key'] === ''; }
+
+/* ---------- output ---------- */
+function st_json(array $out, int $code = 200): never {
+  http_response_code($code);
+  header('Content-Type: application/json; charset=utf-8');
+  header('Cache-Control: no-store');
+  echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+  exit;
+}
+function st_same_origin(): bool {
+  $o = (string)($_SERVER['HTTP_ORIGIN'] ?? '');
+  if ($o === '') return true;   // same-origin GETs and some browsers' POSTs send none
+  $host = (string)($_SERVER['HTTP_HOST'] ?? '');
+  $u = parse_url($o);
+  return ($u['host'] ?? '') . (isset($u['port']) ? ':' . $u['port'] : '') === $host;
+}
+function st_ip(): string { return (string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '?'); }
+
+/* ---------- rate limits ---------- */
+function st_rate_ok(string $key, int $max, int $window = 900): bool {
+  return st_locked('rate', function () use ($key, $max, $window) {
+    $f = st_dir('rate') . '/' . hash('sha256', $key) . '.json';
+    $hits = array_values(array_filter(st_read($f, []), fn($t) => $t > time() - $window));
+    if (count($hits) >= $max) return false;
+    $hits[] = time();
+    st_write($f, $hits);
+    return true;
+  });
+}
+
+/* ---------- mail ---------- */
+function st_mail(string $to, string $subject, string $text, string $html = ''): bool {
+  $headers = ['From: ' . ST_BRAND . ' <' . ST_FROM . '>', 'MIME-Version: 1.0'];
+  $body = $text;
+  if ($html === '') { $headers[] = 'Content-Type: text/plain; charset=UTF-8'; }
+  else {
+    $b = 'ss' . bin2hex(random_bytes(8)); $headers[] = "Content-Type: multipart/alternative; boundary=\"$b\"";
+    $body = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($text)) .
+      "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--\r\n";
+  }
+  if ($f = getenv('STUDIO_MAIL_FILE')) return (bool)file_put_contents($f, "To: $to\nSubject: $subject\n\n$text\n-----\n", FILE_APPEND);
+  return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers), '-f' . ST_FROM);
+}
+
+/* ---------- sign-in: 6-digit code by email ---------- */
+function st_send_code(string $email): bool {
+  $code = (string)random_int(100000, 999999);
+  st_write(st_dir('codes') . '/' . hash('sha256', $email) . '.json',
+    ['hash' => password_hash($code, PASSWORD_DEFAULT), 'until' => time() + 900, 'tries' => 0]);
+  $t = "Your Spark Studios sign-in code is $code\n\nIt works for 15 minutes. If you didn't ask for it, you can ignore this email.";
+  $h = '<div style="font-family:Arial,sans-serif;font-size:16px;color:#0F172A"><p>Your Spark Studios sign-in code is</p>'
+     . '<p style="font-size:32px;font-weight:700;letter-spacing:6px">' . $code . '</p><p style="color:#64748B">It works for 15 minutes. '
+     . 'If you didn\'t ask for it, you can ignore this email.</p></div>';
+  return st_mail($email, "$code is your Spark Studios code", $t, $h);
+}
+/** True if $code is right for $email (5 tries, then the code is spent). */
+function st_check_code(string $email, string $code): bool {
+  $f = st_dir('codes') . '/' . hash('sha256', $email) . '.json';
+  $c = st_read($f, []);
+  if (!$c || $c['until'] < time() || $c['tries'] >= 5) return false;
+  if (!password_verify(preg_replace('/\D/', '', $code), $c['hash'])) { $c['tries']++; st_write($f, $c); return false; }
+  @unlink($f);
+  return true;
+}
+function st_session_start(): void {
+  if (session_status() === PHP_SESSION_ACTIVE) return;
+  session_save_path(st_dir('sessions'));
+  session_name('spark');
+  session_set_cookie_params(['lifetime' => 60 * 86400, 'path' => ST_OWN_DOMAIN ? '/' : '/studio', 'secure' => !empty($_SERVER['HTTPS']) || getenv('STUDIO_HOME') === false, 'httponly' => true, 'samesite' => 'Lax']);
+  ini_set('session.gc_maxlifetime', (string)(60 * 86400));
+  @session_start();
+}
+function st_uid(): string {
+  st_session_start();
+  if (empty($_SESSION['uid'])) st_remember_restore();
+  return (string)($_SESSION['uid'] ?? '');
+}
+/* Remember this device: a sign-in also gets a one-year device key (cookie spark_rem; only its hash is kept, in remember/).
+   When the normal sign-in is gone (its file cleaned up, or the session ended), the key signs the person back in
+   and its year starts again. Signing out deletes it. */
+const ST_REMEMBER_DAYS = 365;
+function st_remember_file(string $tok): string { return st_dir('remember') . '/' . hash('sha256', $tok) . '.json'; }
+function st_remember_cookie(string $tok, int $exp): void {
+  setcookie('spark_rem', $tok, ['expires' => $exp, 'path' => ST_OWN_DOMAIN ? '/' : '/studio',
+    'secure' => !empty($_SERVER['HTTPS']) || getenv('STUDIO_HOME') === false, 'httponly' => true, 'samesite' => 'Lax']);
+}
+function st_remember_set(string $uid): void {
+  $tok = bin2hex(random_bytes(32)); $exp = time() + ST_REMEMBER_DAYS * 86400;
+  st_write(st_remember_file($tok), ['uid' => $uid, 'exp' => $exp, 'since' => date('c')]);
+  st_remember_cookie($tok, $exp);
+}
+function st_remember_restore(): void {
+  $tok = (string)($_COOKIE['spark_rem'] ?? '');
+  if (!preg_match('/^[a-f0-9]{64}$/', $tok)) return;
+  $f = st_remember_file($tok); $r = st_read($f, []);
+  if (empty($r['uid']) || (int)($r['exp'] ?? 0) < time() || !st_user((string)$r['uid'])) { @unlink($f); return; }
+  session_regenerate_id(true);
+  $_SESSION['uid'] = (string)$r['uid'];
+  $exp = time() + ST_REMEMBER_DAYS * 86400; $r['exp'] = $exp;
+  st_write($f, $r); st_remember_cookie($tok, $exp);
+}
+function st_remember_clear(): void {
+  $tok = (string)($_COOKIE['spark_rem'] ?? '');
+  if (preg_match('/^[a-f0-9]{64}$/', $tok)) @unlink(st_remember_file($tok));
+  st_remember_cookie('', time() - 3600);
+}
+function st_is_admin(): bool { st_session_start(); return !empty($_SESSION['admin']); }
+
+/* ---------- accounts ---------- */
+function st_user_file(string $uid): string { return st_dir('users') . '/' . preg_replace('/[^A-Za-z0-9]/', '', $uid) . '.json'; }
+function st_user(string $uid): array { return $uid === '' ? [] : st_read(st_user_file($uid), []); }
+function st_save_user(array $u): bool { return st_write(st_user_file($u['id']), $u); }
+function st_email_index(): array { return st_read(ST_DATA . '/emails.json', []); }
+/** The account for $email, made on first sign-in (with the sign-up gift, once per network address a month). */
+function st_user_for_email(string $email): array {
+  $email = strtolower($email);
+  return st_locked('credits', function () use ($email) {
+    $idx = st_email_index();
+    if (isset($idx[$email]) && ($u = st_user($idx[$email]))) return $u;
+    $u = ['id' => st_id(9), 'email' => $email, 'credits' => 0, 'created' => date('c'), 'ip' => st_ip(), 'jobs' => [], 'checkouts' => []];
+    $idx[$email] = $u['id'];
+    st_write(ST_DATA . '/emails.json', $idx);
+    $gift = (int)st_config()['signup_credits'];
+    $u['gift_skipped'] = false;
+    if ($gift > 0) {
+      $seen = st_read(ST_DATA . '/gift-ips.json', []);
+      $ipk = hash('sha256', st_ip());
+      if (($seen[$ipk] ?? 0) > time() - 30 * 86400) $u['gift_skipped'] = true;
+      else { $seen[$ipk] = time(); st_write(ST_DATA . '/gift-ips.json', $seen); $u['credits'] = $gift; st_ledger($u, $gift, 'sign-up gift', 'signup'); }
+    }
+    st_save_user($u);
+    return $u;
+  });
+}
+const ST_REFILL_AT = 2500, ST_REFILL_ADD = 10000;
+function st_ledger(array $u, int $delta, string $why, string $ref): void {
+  @file_put_contents(ST_DATA . '/ledger.jsonl', json_encode(['t' => date('c'), 'uid' => $u['id'], 'email' => $u['email'], 'delta' => $delta,
+    'balance' => $u['credits'], 'why' => $why, 'ref' => $ref], JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
+}
+/** Change a balance under the credits lock. Returns the new user, or [] if it would go below zero.
+ *  $ref makes it happen once: the same ref (a Stripe checkout, a job refund) is never applied twice. */
+function st_credit(string $uid, int $delta, string $why, string $ref): array {
+  return st_locked('credits', function () use ($uid, $delta, $why, $ref) {
+    $u = st_user($uid);
+    if (!$u) return [];
+    $done = $u['refs'] ?? [];
+    if (in_array($ref, $done, true)) return $u;
+    // The owner's at-cost account refills itself: no card charge, because its real cost is paid
+    // straight from the AI service balance. 10,000 credits each time it would drop below 2,500.
+    if ($delta < 0 && st_at_cost($u) && !empty($u['auto_refill'])) {
+      for ($n = 0; $u['credits'] + $delta < ST_REFILL_AT && $n < 10; $n++) {
+        $u['credits'] += ST_REFILL_ADD;
+        st_ledger($u, ST_REFILL_ADD, 'owner auto-refill (no charge)', 'refill');
+      }
+    }
+    if ($u['credits'] + $delta < 0) return [];
+    $u['credits'] += $delta;
+    $done[] = $ref;
+    $u['refs'] = array_slice($done, -500);
+    st_save_user($u);
+    st_ledger($u, $delta, $why, $ref);
+    return $u;
+  });
+}
+
+/* ---------- Stripe ---------- */
+function st_stripe(string $method, string $path, array $params = []): array {
+  $key = st_config()['stripe_key'];
+  if ($key === '') return ['error' => ['message' => 'Payments are not set up yet.']];
+  $base = getenv('STUDIO_STRIPE_BASE') ?: 'https://api.stripe.com';
+  $ch = curl_init($base . $path . ($method === 'GET' && $params ? '?' . http_build_query($params) : ''));
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_CUSTOMREQUEST => $method,
+    CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Stripe-Version: 2025-03-31.basil']]);
+  if ($method !== 'GET') curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($params));
+  $r = curl_exec($ch);
+  curl_close($ch);
+  $j = json_decode((string)$r, true);
+  return is_array($j) ? $j : ['error' => ['message' => 'Stripe did not answer.']];
+}
+/** Add the credits for a paid checkout, once. True if this checkout is (now) credited. */
+function st_settle_checkout(string $sid): bool {
+  if (!preg_match('/^cs_[A-Za-z0-9_]+$/', $sid)) return false;
+  $s = st_stripe('GET', '/v1/checkout/sessions/' . $sid);
+  $why = function (string $r) use ($sid, $s) {
+    st_log('settle skipped', ['sid' => substr($sid, 0, 24), 'reason' => $r, 'status' => $s['payment_status'] ?? ($s['error']['message'] ?? '?'),
+      'subtotal' => $s['amount_subtotal'] ?? null, 'total' => $s['amount_total'] ?? null]);
+    return false;
+  };
+  if (($s['payment_status'] ?? '') !== 'paid') return ($s['status'] ?? '') === 'open' ? false : $why('not paid');
+  $uid = (string)($s['metadata']['uid'] ?? ''); $pack = ST_PACKS[$s['metadata']['pack'] ?? ''] ?? null;
+  if ($uid === '' || !$pack) return $why('no metadata');
+  // Stripe Managed Payments adds sales tax on top, so check the pre-tax amount.
+  if ((int)($s['amount_subtotal'] ?? $s['amount_total'] ?? 0) !== $pack['cents']) return $why('amount mismatch');
+  $u = st_credit($uid, $pack['credits'], 'top-up ' . $pack['label'] . ' (' . ($s['livemode'] ? 'live' : 'test') . ')', 'stripe:' . $sid);
+  if (!$u) return false;
+  st_locked('credits', function () use ($uid, $sid) {
+    $u = st_user($uid);
+    $u['checkouts'] = array_values(array_filter($u['checkouts'] ?? [], fn($c) => $c['id'] !== $sid));
+    st_save_user($u);
+  });
+  return true;
+}
+
+/* ---------- Turnstile (human check), only when keys are saved ---------- */
+function st_human_ok(string $token): bool {
+  $secret = st_config()['turnstile_secret'];
+  if ($secret === '') return true;
+  $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_POST => true,
+    CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token, 'remoteip' => st_ip()])]);
+  $raw = curl_exec($ch); $err = curl_error($ch);
+  curl_close($ch);
+  $j = json_decode((string)$raw, true);
+  if (empty($j['success'])) st_log('human check failed', ['codes' => $j['error-codes'] ?? [], 'net' => $err, 'host' => $j['hostname'] ?? '']);
+  return !empty($j['success']);
+}
+
+/* ---------- creations ---------- */
+/** The last seconds of a finished clip, saved where the AI service can fetch them: [public link, seconds] or an error. */
+function st_ext_make(array $prev): array|string {
+  $src = ST_PUB . '/' . basename((string)($prev['file'] ?? ''));
+  $dur = $prev && is_file($src) ? st_ep_probe($src)['dur'] : 0;
+  if ($dur < 1.9) return 'That clip is too short to continue from. Turn off "Continue from the video itself".';
+  $tail = min(ST_EXT_TAIL, $dur);
+  $name = 'ext_' . st_id(16) . '.mp4';
+  try {
+    st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -ss ' . sprintf('%.2f', $dur - $tail) . ' -i ' . escapeshellarg($src)
+      . ' -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart ' . escapeshellarg(ST_PUB . "/$name"));
+  } catch (Throwable $e) { st_log('extension tail failed', ['error' => $e->getMessage()]); return 'Could not read that clip. Please try again.'; }
+  return [ST_SITE . "/m/$name", $tail];
+}
+/** A finished extension: keep only the new part if the old clip's seconds came back too, and remove the uploaded tail. */
+function st_ext_done(array $j): void {
+  $f = ST_PUB . '/' . $j['file']; $secs = (float)($j['secs'] ?? 0);
+  try {
+    $d = st_ep_probe($f)['dur'];
+    if ($secs > 0 && $d > $secs + 1.5) {
+      st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -ss ' . sprintf('%.2f', $d - $secs) . ' -i ' . escapeshellarg($f)
+        . ' -c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart -f mp4 ' . escapeshellarg("$f.part"));
+      rename("$f.part", $f);
+    }
+  } catch (Throwable $e) { st_log('extension trim failed', ['job' => $j['id'], 'error' => $e->getMessage()]); }
+  @unlink(ST_PUB . '/' . basename((string)$j['ext_url']));
+}
+/* Words check for talking scenes: a speech-to-text pass (Wizper, a fraction of a cent, paid by the studio) on the finished
+   clip, compared with the lines written in quotes. Catches a clip that says a picture label or skips a line. */
+const ST_SPEECH_FAL = 'fal-ai/wizper';
+function st_speech_lines(string $prompt): array {
+  preg_match_all('/"([^"]{2,300})"|\x{201C}([^\x{201D}]{2,300})\x{201D}/u', $prompt, $m, PREG_SET_ORDER);
+  return array_values(array_filter(array_map(fn($x) => trim(($x[1] ?? '') !== '' ? $x[1] : ($x[2] ?? '')), $m)));
+}
+function st_speech_start(array $j, string $url): array {
+  $m = st_model($j['tool'], $j['model']);
+  if (($m['in'] ?? '') !== 'seedref' || !st_speech_lines($j['prompt']) || $url === '') return $j;
+  $r = st_fal('POST', st_queue_url(ST_SPEECH_FAL, $j['id'] . '-check'), ['audio_url' => $url, 'task' => 'transcribe', 'language' => 'en', 'chunk_level' => 'segment']);
+  if ($r['code'] >= 300 || empty($r['body']['status_url'])) return $j;
+  $j['status'] = 'running'; $j['stage'] = 'check'; $j['check_started'] = time(); $j['checked'] = time();
+  $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
+  return $j;
+}
+function st_speech_check(string $prompt, string $heard): array {
+  $words = fn($t) => array_values(array_filter(preg_split('/[^\p{L}\p{N}]+/u', mb_strtolower(str_replace(['’', "'"], '', $t)))));
+  $hw = $words($heard); $got = array_count_values($hw); $lines = [];
+  for ($i = 1; $i < count($hw); $i++) $got[$hw[$i - 1] . $hw[$i]] = ($got[$hw[$i - 1] . $hw[$i]] ?? 0) + 1;   // a name heard as two words (Sweet Pooh)
+  foreach (st_speech_lines($prompt) as $l) {
+    $w = $words($l); $hit = 0; $left = $got;
+    foreach ($w as $x) if (!empty($left[$x])) { $hit++; $left[$x]--; }
+    $lines[] = ['said' => mb_substr($l, 0, 200), 'ok' => !$w || $hit / count($w) >= 0.75];
+  }
+  $label = (bool)preg_match('/\b(at\s+)?image\s*\d|@\s*image|\baudio\s*\d/iu', $heard);
+  return ['heard' => mb_substr(trim($heard), 0, 600), 'lines' => $lines, 'label' => $label, 'ok' => !$label && !in_array(false, array_column($lines, 'ok'), true)];
+}
+function st_job_file(string $id): string { return st_dir('jobs') . '/' . preg_replace('/[^A-Za-z0-9]/', '', $id) . '.json'; }
+function st_job(string $id): array { return st_read(st_job_file($id), []); }
+function st_save_job(array $j): bool { return st_write(st_job_file($j['id']), $j); }
+/** Money sent to the AI service today (estimated wholesale), for the daily safety limit. */
+function st_spent_today(): int { return (int)(st_read(ST_DATA . '/spend.json', [])[date('Y-m-d')] ?? 0); }
+function st_add_spend(int $cents): void {
+  st_locked('spend', function () use ($cents) {
+    $s = st_read(ST_DATA . '/spend.json', []);
+    $d = date('Y-m-d'); $s[$d] = (int)($s[$d] ?? 0) + $cents;
+    st_write(ST_DATA . '/spend.json', array_slice($s, -90, null, true));
+  });
+}
+function st_fal(string $method, string $url, ?array $body = null): array {
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_CUSTOMREQUEST => $method,
+    CURLOPT_HTTPHEADER => ['Authorization: Key ' . st_config()['fal_key'], 'Content-Type: application/json']]);
+  if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_SLASHES));
+  $r = curl_exec($ch);
+  $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+  curl_close($ch);
+  $j = json_decode((string)$r, true);
+  return ['code' => $code, 'body' => is_array($j) ? $j : ['raw' => mb_substr((string)$r, 0, 300)]];
+}
+/** fal.ai account balance in dollars, read with the separate ADMIN-scope key (the normal key cannot see billing).
+ *  Cached in fal-balance.json (also read by the App Planet admin tab); checked again after $maxAge seconds.
+ *  Emails the owners once a day while the balance is below the "low" setting. */
+function st_fal_balance(int $maxAge = 900): array {
+  $f = ST_DATA . '/fal-balance.json';
+  $b = st_read($f, []);
+  $k = (string)st_config()['fal_admin_key'];
+  if ($k === '') return ['usd' => null, 't' => 0, 'err' => 'no admin key'];
+  if (!empty($b['t']) && time() - (int)$b['t'] < $maxAge) return $b;
+  $ch = curl_init('https://api.fal.ai/v1/account/billing?expand=credits');
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_HTTPHEADER => ['Authorization: Key ' . $k]]);
+  $r = json_decode((string)curl_exec($ch), true); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  $usd = $r['credits']['current_balance'] ?? null;
+  $b = ['usd' => is_numeric($usd) ? round((float)$usd, 2) : null, 't' => time(),
+        'err' => is_numeric($usd) ? '' : ('fal.ai said ' . $code . ': ' . mb_substr((string)($r['error']['message'] ?? $r['detail'] ?? ''), 0, 120)),
+        'alert_t' => (int)($b['alert_t'] ?? 0), 'low' => (float)st_config()['fal_low_usd']];
+  if ($b['usd'] !== null && $b['usd'] < $b['low'] && time() - $b['alert_t'] > 86400) {
+    $b['alert_t'] = time();
+    $msg = 'Your fal.ai balance is $' . number_format($b['usd'], 2) . ', below your $' . number_format($b['low'], 2) . " alert level.\n\n"
+      . "Studio creations stop working if it runs out. Add credits at fal.ai/dashboard/usage-billing/credits\n\nSpark Studios";
+    foreach ((array)st_config()['admin_emails'] as $to) st_mail($to, 'Spark Studios: fal.ai balance is low ($' . number_format($b['usd'], 2) . ')', $msg);
+    st_log('fal balance low', ['usd' => $b['usd']]);
+  }
+  st_write($f, $b);
+  return $b;
+}
+/** The AI service's queue address for a model, asking it to call hook.php the moment the job is finished
+ *  (so results are saved in the background, without waiting for someone to check). 2026-12-20. */
+function st_hook_key(string $id): string { return substr(hash_hmac('sha256', $id, st_config()['fal_key'] . 'hook'), 0, 20); }
+function st_queue_url(string $model, string $id): string {
+  if (str_starts_with(ST_SITE, 'http://')) return 'https://queue.fal.run/' . $model;   // local tests: the service can't reach us
+  return 'https://queue.fal.run/' . $model . '?fal_webhook=' . rawurlencode(ST_SITE . '/hook?job=' . $id . '&k=' . st_hook_key($id));
+}
+/** Send a job to the AI service (or the sample maker in demo mode). Updates and returns the job. */
+function st_submit(array $j): array {
+  if ($j['demo']) { $j['status'] = 'running'; $j['ready_at'] = time() + ($j['kind'] === 'video' ? 8 : 4); return $j; }
+  $m = st_model($j['tool'], $j['model']);
+  if (in_array($m['in'] ?? '', ['avatar', 'lipsync', 'lipsync_k'], true) && empty($j['audio'])) {
+    // Talking avatar step 1 of 2: the voice (step 2, the video, starts in st_advance).
+    $r = st_fal('POST', st_queue_url(ST_TTS_FAL, $j['id']), st_tts_input($j));
+    if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
+      $j['status'] = 'failed'; $j['error'] = 'Voice not taken (' . $r['code'] . '): ' . st_err_text($r['body']);
+      return $j;
+    }
+    $j['status'] = 'running'; $j['stage'] = 'voice';
+    $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
+    return $j;
+  }
+  if ($j['kind'] === 'video' && !empty($j['chars']) && ($j['photo'] ?? '') === '' && empty($j['frame']) && (empty($m['noframe']) || !empty($j['check']))) {
+    // Step 1 of 2: the opening picture with the characters in it (step 2, the video, starts in st_advance).
+    $j['frame_model'] = $m['frame'] ?? '';
+    $r = st_fal('POST', st_queue_url($j['frame_model'] === 'gpt' ? ST_FRAME_GPT : ST_FRAME_FAL, $j['id']), st_frame_input($j));
+    if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
+      $j['status'] = 'failed'; $j['error'] = 'Opening picture not taken (' . $r['code'] . '): ' . st_err_text($r['body']);
+      return $j;
+    }
+    st_add_spend(!empty($j['check']) ? ST_CHECK_COST : ST_FRAME_COST);
+    $j['status'] = 'running'; $j['stage'] = 'frame';
+    $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
+    return $j;
+  }
+  $input = st_model_input($m, $j);
+  $r = st_fal('POST', st_queue_url($m['fal'], $j['id']), $input);
+  if ($r['code'] >= 300 || empty($r['body']['status_url'])) {
+    $j['status'] = 'failed'; $j['error'] = 'The AI service would not take it (' . $r['code'] . '): ' . st_err_text($r['body']);
+    return $j;
+  }
+  st_add_spend((int)($j['wholesale'] ?? $m['cost']));
+  st_fal_balance();   // keeps the balance fresh and sends the low-balance email
+  $j['status'] = 'running';
+  $j['fal'] = ['status' => $r['body']['status_url'], 'response' => $r['body']['response_url'], 'request' => (string)($r['body']['request_id'] ?? '')];
+  return $j;
+}
+function st_err_text(array $b): string {
+  $d = $b['detail'] ?? $b['error'] ?? $b['message'] ?? $b['raw'] ?? '';
+  if (is_array($d)) $d = json_encode($d, JSON_UNESCAPED_SLASHES);
+  return mb_substr((string)$d, 0, 300);
+}
+/** Check a running job once; save the result when it is done; refund when it fails. Returns the job. */
+function st_advance(string $id): array {
+  return st_locked('job-' . $id, function () use ($id) {
+    $j = st_job($id);
+    if (!$j || $j['status'] !== 'running') return $j;
+    if (($j['tool'] ?? '') === 'book') {
+      $j = st_book_step($j);   // book.php: plan, pictures, files
+      if ($j['status'] === 'running' || $j['status'] === 'review') { st_save_job($j); return $j; }   // 'review': the story waits for the person
+    }
+    elseif (($j['tool'] ?? '') === 'episode') {
+      $j = st_ep_poll($j);   // episode.php: the build runs on our server in the background
+      if ($j['status'] === 'running') { st_save_job($j); return $j; }
+    }
+    elseif (($j['stage'] ?? '') === 'check' && time() - (int)($j['check_started'] ?? 0) > 5 * 60) { $j['status'] = 'done'; }   // the words check is extra: never hold the video back
+    elseif (time() - max(strtotime($j['created']), (int)($j['restarted'] ?? 0)) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
+    elseif ($j['demo']) {
+      if (time() < $j['ready_at']) return $j;
+      if (!empty($j['check']) && empty($j['frame'])) {   // demo picture check: a sample picture waits for the OK
+        $pic = $j['id'] . '_p' . (int)($j['pics'] ?? 0) . '.jpg';
+        @copy(__DIR__ . '/img/character3d.jpg', st_pub_dir() . "/$pic");
+        $j['frame'] = ST_SITE . '/m/' . $pic; $j['status'] = 'review'; $j['stage'] = 'picture'; st_save_job($j); return $j;
+      }
+      $src = __DIR__ . '/img/' . st_demo_sample($j);
+      $ext = pathinfo($src, PATHINFO_EXTENSION);
+      if (@copy($src, st_pub_dir() . "/{$j['id']}.$ext")) { $j['status'] = 'done'; $j['file'] = "{$j['id']}.$ext"; }
+      else { $j['status'] = 'failed'; $j['error'] = 'Sample file missing.'; }
+    } else {
+      if (time() - (int)($j['checked'] ?? 0) < 2) return $j;
+      $j['checked'] = time();
+      $s = st_fal('GET', $j['fal']['status']);
+      $state = (string)($s['body']['status'] ?? '');
+      if (($j['stage'] ?? '') === 'check' && ($state === 'COMPLETED' || ($s['code'] >= 400 && $s['code'] !== 404) || in_array($state, ['FAILED', 'ERROR'], true))) {
+        // The words check finished (or failed: then the video is simply done without it).
+        if ($state === 'COMPLETED') { $r = st_fal('GET', $j['fal']['response']); if ($r['code'] < 300) $j['speech'] = st_speech_check($j['prompt'], (string)($r['body']['text'] ?? '')); }
+        $j['status'] = 'done';
+      }
+      elseif ($s['code'] >= 400 && $s['code'] !== 404) { $j['status'] = 'failed'; $j['error'] = 'Status check failed (' . $s['code'] . '): ' . st_err_text($s['body']); }
+      elseif ($state === 'COMPLETED') {
+        $r = st_fal('GET', $j['fal']['response']);
+        $url = (string)($r['body']['images'][0]['url'] ?? $r['body']['image']['url'] ?? $r['body']['video']['url'] ?? $r['body']['audio']['url'] ?? '');
+        if ($r['code'] >= 300 || $url === '') { $j['status'] = 'failed'; $j['error'] = 'No result (' . $r['code'] . '): ' . st_err_text($r['body']); }
+        elseif (($j['stage'] ?? '') === 'voice') {
+          // The voice is ready: keep it, then make the talking video with it.
+          $j['audio'] = $url; $j['stage'] = 'video'; $j['checked'] = 0;
+          $j = st_submit($j);
+          unset($j['photo']);   // sent: not kept any longer
+          if ($j['status'] !== 'failed') { st_save_job($j); return $j; }
+        }
+        elseif (($j['stage'] ?? '') === 'frame') {
+          if (!empty($j['check'])) {
+            // Picture check: keep the opening picture and wait for the person's OK before the (costly) video.
+            $pic = st_download($url, $j['id'] . '_p' . (int)($j['pics'] ?? 0), 'image');
+            if ($pic === '') { $j['status'] = 'failed'; $j['error'] = 'Could not save the opening picture.'; }
+            else { $j['frame'] = ST_SITE . '/m/' . $pic; $j['status'] = 'review'; $j['stage'] = 'picture'; st_save_job($j); return $j; }
+          } else {
+          // The opening picture is ready: keep it, then start the video from it.
+          $j['frame'] = $url; $j['photo'] = $url; $j['stage'] = 'video'; $j['checked'] = 0;
+          $j = st_submit($j);
+          unset($j['photo'], $j['endpic']);
+          if ($j['status'] !== 'failed') { st_save_job($j); return $j; }
+          }
+        }
+        elseif ($file = st_download($url, $j['id'], $j['kind'])) { $j['status'] = 'done'; $j['file'] = $file; $j['src'] = $url; if (!empty($j['ext_url'])) st_ext_done($j); $j = st_speech_start($j, empty($j['ext_url']) ? $url : ST_SITE . '/m/' . $file); }
+        else { $j['status'] = 'failed'; $j['error'] = 'Could not save the result.'; }
+      } else { st_save_job($j); return $j; }
+    }
+    if ($j['status'] === 'running') { st_save_job($j); return $j; }   // the video is saved and its words check has started
+    if ($j['status'] === 'failed' && empty($j['refunded']) && $j['cost'] > 0) {
+      st_credit($j['uid'], $j['cost'], 'refund: ' . $j['tool'] . ' failed', 'refund:' . $j['id']);
+      $j['refunded'] = true;
+    }
+    unset($j['photo'], $j['endpic']);   // a finished job never keeps an uploaded photo
+    if (!empty($j['ext_url']) && $j['status'] === 'failed') @unlink(ST_PUB . '/' . basename((string)$j['ext_url']));
+    $j['finished'] = date('c');
+    st_save_job($j);
+    st_log('job ' . $j['status'], ['job' => $j['id'], 'tool' => $j['tool'], 'model' => $j['model'], 'error' => $j['error'] ?? '']);
+    return $j;
+  });
+}
+function st_download(string $url, string $id, string $kind): string {
+  if (!preg_match('#^https://#', $url)) return '';
+  $ext = $kind === 'video' ? 'mp4' : ($kind === 'audio' ? (preg_match('/\.wav(\?|$)/i', $url) ? 'wav' : 'mp3') : (preg_match('/\.(png|webp|jpe?g)(\?|$)/i', $url, $m) ? strtolower($m[1]) : 'png'));
+  if ($ext === 'jpeg') $ext = 'jpg';
+  $path = st_pub_dir() . "/$id.$ext";
+  $fh = fopen($path, 'w');
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [CURLOPT_FILE => $fh, CURLOPT_TIMEOUT => 120, CURLOPT_FOLLOWLOCATION => true, CURLOPT_MAXFILESIZE => 200 * 1024 * 1024]);
+  $ok = curl_exec($ch) && curl_getinfo($ch, CURLINFO_HTTP_CODE) < 300;
+  curl_close($ch); fclose($fh);
+  if (!$ok || filesize($path) < 100) { @unlink($path); return ''; }
+  return "$id.$ext";
+}
+/** Picture check: the person looked at a talking clip's opening picture. 'go' makes the video from it, 'again' makes a new
+ *  picture (with an optional change to the words), 'cancel' keeps the picture and gives back the video's credits. */
+function st_pic_review(array $u, string $id, string $do, string $change): array {
+  return st_locked('job-' . $id, function () use ($u, $id, $do, $change) {
+    $j = st_job($id);
+    if (!$j || $j['uid'] !== $u['id'] || empty($j['check']) || $j['status'] !== 'review') return ['ok' => false, 'error' => 'Not found, or not waiting for a picture check.'];
+    $change = trim(mb_substr(preg_replace('/\s+/u', ' ', $change), 0, 400));
+    if ($change !== '') $j['prompt'] .= ' ' . $change;
+    if ($do === 'go') {
+      $j['photo'] = $j['frame']; $j['stage'] = 'video'; $j['status'] = 'new'; $j['restarted'] = time(); $j['checked'] = 0;
+      $j = st_submit($j);
+      unset($j['photo']);
+      st_log('picture approved', ['job' => $j['id']]);
+    } elseif ($do === 'again') {
+      if ((int)($j['pics'] ?? 0) >= ST_CHECK_REDOS) return ['ok' => false, 'error' => 'That is ' . ST_CHECK_REDOS . ' new pictures. Make the video from this one, or cancel for a refund of the video.'];
+      $p = st_at_cost($u) ? ST_CHECK_COST : ST_CHECK_PRICE;
+      $n = (int)($j['pics'] ?? 0) + 1;
+      if (!st_credit($u['id'], -$p, 'new opening picture', 'pic:' . $j['id'] . ':' . $n)) return ['ok' => false, 'error' => "A new picture needs $p credits. Top up to keep going.", 'topup' => true];
+      $j['pics'] = $n; $j['cost'] += $p; $j['wholesale'] += ST_CHECK_COST;
+      unset($j['frame']); $j['status'] = 'new'; $j['stage'] = ''; $j['restarted'] = time(); $j['checked'] = 0;
+      $j = st_submit($j);
+    } elseif ($do === 'cancel') {
+      // Keep the pictures (they were made); give back everything else.
+      $back = $j['cost'] - (st_at_cost($u) ? ST_CHECK_COST : ST_CHECK_PRICE) * ((int)($j['pics'] ?? 0) + 1);
+      if ($back > 0 && empty($j['refunded'])) { st_credit($j['uid'], $back, 'refund: video not made after picture check', 'refund:' . $j['id']); $j['refunded'] = true; }
+      $j['status'] = 'failed'; $j['error'] = 'Cancelled after the picture check.'; $j['finished'] = date('c');
+      return ['ok' => true, 'job' => st_public_job($j), 'back' => $back, 'saved' => st_save_job($j)];
+    } else return ['ok' => false, 'error' => 'Unknown.'];
+    if ($j['status'] === 'failed' && empty($j['refunded']) && $j['cost'] > 0) { st_credit($j['uid'], $j['cost'], 'refund: ' . $j['tool'] . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+    st_save_job($j);
+    return ['ok' => $j['status'] !== 'failed', 'job' => st_public_job($j)] + ($j['status'] === 'failed' ? ['error' => 'The AI service did not take it. Your credits are back.'] : []);
+  });
+}
+function st_media_url(array $j): string {
+  $f = basename((string)($j['file'] ?? ''));
+  if ($f === '') return 'media.php?id=' . $j['id'];
+  // Creations made before 2026-12-20 are in studio-data/media: copy each to the public folder the first time it is shown.
+  $old = ST_DATA . '/media/' . $f;
+  if (is_file($old) && (!is_file(ST_PUB . "/$f") || filesize(ST_PUB . "/$f") !== filesize($old))) @copy($old, st_pub_dir() . "/$f");
+  return is_file(ST_PUB . "/$f") ? 'm/' . $f : 'media.php?id=' . $j['id'];
+}
+/* ---------- characters (saved people for videos) ---------- */
+function st_char_list(array $u): array {
+  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c), 'speaker' => (string)($c['speaker'] ?? ''), 'kind' => ($c['kind'] ?? '') === 'prop' ? 'prop' : 'char'] : null, $u['chars'] ?? [])));
+}
+/** A character's saved voice recording (public link), or '' if it has none. Seedance always speaks for them in this voice. */
+function st_char_voice(array $c): string {
+  $v = (string)($c['voice'] ?? '');
+  return $v !== '' && is_file(ST_PUB . '/' . basename($v)) ? ST_SITE . '/m/' . basename($v) : '';
+}
+/** The voice for a voiceover or lip-sync: a stock voice id, or a saved character's own voice ("c:<id>" on the site,
+    or the character's name from an AI app). Returns [voice id, recording link ('' for stock voices)]. */
+function st_pick_voice(array $u, string $v): array {
+  if (isset(ST_VOICES[$v])) return [$v, ''];
+  foreach ($u['chars'] ?? [] as $c)
+    if (($v === 'c:' . $c['id'] || mb_strtolower($v) === mb_strtolower($c['name'])) && ($url = st_char_voice($c)) !== '') return ['c:' . $c['id'], $url];
+  return ['evie', ''];
+}
+/** What a creation needs to know about a saved character: name, picture and (if saved) voice. */
+function st_char_ref(array $c): array {
+  $v = st_char_voice($c);
+  return ['name' => $c['name'], 'url' => ST_SITE . '/m/' . $c['file']] + (($c['kind'] ?? '') === 'prop' ? ['kind' => 'prop'] : []) + ($v !== '' ? ['voice' => $v] + (!empty($c['speaker']) ? ['speaker' => (string)$c['speaker']] : []) : []);
+}
+/** Saves a picture file as a character. $src is a local file. */
+function st_char_add(string $uid, string $name, string $src, string $ext, string $kind = 'char'): array {
+  return st_locked('credits', function () use ($uid, $name, $src, $ext, $kind) {
+    $u = st_user($uid);
+    if (count($u['chars'] ?? []) >= 30) return ['ok' => false, 'error' => 'You can keep up to 30 characters, places and things. Delete one first.'];
+    $id = st_id(10); $file = "c_{$id}.$ext";
+    if (!@copy($src, st_pub_dir() . "/$file")) return ['ok' => false, 'error' => 'Could not save the picture.'];
+    $u['chars'][] = ['id' => $id, 'name' => $name, 'file' => $file, 'created' => date('c')] + ($kind === 'prop' ? ['kind' => 'prop'] : []);
+    st_save_user($u);
+    return ['ok' => true, 'chars' => st_char_list($u)];
+  });
+}
+/** What a person may see of their job. */
+function st_public_job(array $j): array {
+  return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
+    'prompt' => $j['prompt'], 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
+    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'stage' => (string)($j['stage'] ?? ''), 'chars' => array_column($j['chars'] ?? [], 'name'), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : '']
+    + (($j['tool'] ?? '') === 'book' ? ['files' => $j['status'] === 'done' ? ($j['files'] ?? []) : [], 'progress' => st_book_progress($j), 'kindName' => ST_BOOK_KINDS[$j['model']]['name'] ?? 'Book',
+        'story' => $j['status'] === 'review' ? array_column($j['plan']['story'] ?? [], 'text') : [],
+        'labels' => $j['status'] === 'review' && $j['model'] === 'novel' ? array_map(fn($c, $i) => 'Chapter ' . ($i + 1) . ': ' . $c['title'], $j['plan']['story'], array_keys($j['plan']['story'])) : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : [])
+    + (!empty($j['check']) && $j['status'] === 'review' ? ['pic' => 'm/' . basename((string)($j['frame'] ?? '')), 'picRedos' => ST_CHECK_REDOS - (int)($j['pics'] ?? 0)] : [])
+    + (!empty($j['speech']) && $j['status'] === 'done' ? ['speech' => $j['speech']] : [])
+    + (($j['tool'] ?? '') === 'episode' ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);
+}

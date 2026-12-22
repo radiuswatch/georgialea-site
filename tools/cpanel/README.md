@@ -15,3 +15,9 @@ App Planet portal `/home1/thrypjmy/public_html/appplanetusa/portal`, portal data
 (`creators.json`, `creators/<id>.mp4|pdf|jpg`), creator galleries `/home1/thrypjmy/public_html/appplanetusa/ai-creators/<creator>/`,
 backups `/home1/thrypjmy/site-backups` (name them `<what>-YYYY-MM-DD-before-<change>`, then read them back and compare).
 Binary files on the server can't be downloaded with this token; keep local masters of anything you upload.
+
+## Server PHP is cached: give each one-off script a new name
+The server caches PHP files (opcache). Uploading new code over a script you already ran can still run the **old**
+code for a while (2026-12-21: a rebuild ran the previous script and remade the old video). For one-off check/build
+scripts, use a new file name every time (e.g. `ck-<job>-<token>.php`), and afterwards overwrite it with
+`<?php http_response_code(404);` and confirm the 404. Real site files are fine: their own version numbers move on.
