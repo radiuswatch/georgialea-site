@@ -39,5 +39,7 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
   straight to the Card Designer, not through the studio: one card job per person, ref `TEAM-…`, waiting for payment until
   Stripe confirms it (`dj_paid`), with the client's original card (link + approved pictures) attached to match. Each one
   waits for Joseph's Approve in Admin → Designs. Backup: `site-backups/portal-team.php-2026-12-22-before-designer`.
-  The 10 Stripe team links (1–10 cards, $50 each) have the quantity LOCKED at checkout (2026-12-22), so the paid count
-  always matches the named people.
+  The 10 Stripe team links (1–10 cards) have the quantity LOCKED at checkout (2026-12-22), so the paid count always
+  matches the named people. Price $49 each from 2026-12-22 (Joseph): new price price_1UpRxzDdMQizXorWTzvPpCHi is also the
+  product's default (the "Add" option on the $250 card checkout, which had been $100); old $50 links turned off; partner
+  commission per team card $24.50; past team orders keep the price they were sold at. Backups: `site-backups/*before-49`.
