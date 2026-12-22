@@ -252,3 +252,14 @@ Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram a
 - Links in: App Planet USA footer ("Spark Studios: AI pictures & videos", `?s=appplanet`, backup in
   `backups/apu-20261222-before-spark-link/`) and ClipNow footer Guides ("AI pictures & videos: Spark Studios", `?s=clipnow`,
   sw `clipnow-v66`).
+
+## Ad: "The Fine Print" (made 2026-12-22, 44 credits: 1,146.49 → 1,102.49)
+- 22.5 s, 9:16. Scenes: man on phone "I bought the UNLIMITED plan" → support agent with a giant scroll ("Unlimited... after the
+  daily limit... in the slow line... on weekends") → record scratch, deadpan "So... not unlimited." → sofa, tablet,
+  "Video · 70¢" pill, "See the price first. Pay only for what you make." → end card (No subscription. No fine print.
+  See the price first. Easy for beginners. Powerful for pros. Opening soon · sparkstudiosai.com).
+- Joseph's audience note: beginners first, but great for seasoned users too (end card says both).
+- Pictures: Seedream (auto) ×4; clips: Kling 3, 5 s ×4. Music and sounds: Higgsfield's sound library (pizzicato loop, record
+  scratch, paper unroll), mixed to -16 LUFS. Captions/end card: `ads/fineprint/render.cjs` + `end.html` (Playwright).
+- Video: `ads/fineprint/spark-fineprint-ad.mp4` (web copy). Preview: appplanetusa.com/concepts/sparkad/ (noindex).
+- After launch: change the end card's "Opening soon" to "Try it free".
