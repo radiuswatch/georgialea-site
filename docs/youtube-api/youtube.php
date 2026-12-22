@@ -40,25 +40,26 @@ function yt_finish(string $code): string {
   $c = yt_cfg();
   [$st, $j] = yt_post_form('https://oauth2.googleapis.com/token', ['code' => $code, 'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'redirect_uri' => yt_redirect_uri(), 'grant_type' => 'authorization_code']);
   if ($st !== 200 || empty($j['access_token'])) { yt_log('connect failed (' . $st . ' ' . ($j['error'] ?? '') . ')'); return 'Google did not accept the sign-in (' . ($j['error_description'] ?? $j['error'] ?? $st) . '). Check the client ID and secret, then try again.'; }
-  $tgt = (string)($_SESSION['yt_target'] ?? ''); unset($_SESSION['yt_target']); yt_use($tgt === 'new' ? '_new' : '');
+  unset($_SESSION['yt_target']); yt_use('_new');   // every sign-in lands in a temporary slot; below decides where it belongs
   if (empty($j['refresh_token']) && yt_acct()['refresh'] === '') return 'Google did not send a long-term key. Remove App Planet from your Google account\'s third-party access, then press Connect again.';
   $v = ['access' => $j['access_token'], 'access_exp' => time() + (int)($j['expires_in'] ?? 3600) - 60, 'connected' => date('c')];
   if (!empty($j['refresh_token'])) $v['refresh'] = $j['refresh_token'];
   yt_acct_set($v);
   [$s2, $ch] = yt_api('GET', 'channels', ['part' => 'snippet,statistics', 'mine' => 'true']);
   $it = $ch['items'][0] ?? null;
-  if (!$it && $GLOBALS['yt_acct'] === '_new') store_update('youtube', function (&$d) { unset($d['more']['_new']); });
+  if (!$it) store_update('youtube', function (&$d) { unset($d['more']['_new']); });
   if (!$it) { yt_log('connected, but no channel found'); return 'Connected to Google, but that account has no YouTube channel. Press Connect again and pick the Google account (or brand account) that owns the channel.'; }
   $chan = ['id' => $it['id'], 'title' => $it['snippet']['title'] ?? '', 'subs' => $it['statistics']['subscriberCount'] ?? '', 'videos' => $it['statistics']['videoCount'] ?? ''];
-  if ($GLOBALS['yt_acct'] === '_new') {   // another channel: keep it under its channel id; the same channel as the first one is not added twice
-    $first = yt_cfg()['channel']['id'] ?? '';
-    store_update('youtube', function (&$d) use ($chan, $first) { $n = $d['more']['_new'] ?? []; unset($d['more']['_new']);
-      if ($chan['id'] !== $first) $d['more'][$chan['id']] = array_merge($d['more'][$chan['id']] ?? [], $n, ['channel' => $chan]); });
-    yt_use($chan['id'] === $first ? '' : $chan['id']);
-    if ($chan['id'] === $first) { yt_log('second sign-in was the same channel'); return 'That sign-in was ' . $chan['title'] . ', which is already connected. Press Connect another channel again and pick the other channel (or its Google account).'; }
-  } else yt_acct_set(['channel' => $chan]);
+  // The first channel (Emma and Bailey, used by the scheduled posts) is only ever filled when it is empty or by the same channel;
+  // any other channel goes to Other channels (Joseph's App Planet sign-in replaced it once, 2026-12-22).
+  $first = yt_cfg()['channel']['id'] ?? ''; $main = ($first === '' || $first === $chan['id']);
+  store_update('youtube', function (&$d) use ($chan, $main) { $n = $d['more']['_new'] ?? []; unset($d['more']['_new']);
+    $n['channel'] = $chan;
+    if ($main) { foreach ($n as $a => $b) if ($a !== 'refresh' || $b !== '') $d[$a] = $b; unset($d['more'][$chan['id']]); }
+    else $d['more'][$chan['id']] = array_merge($d['more'][$chan['id']] ?? [], $n); });
+  yt_use($main ? '' : $chan['id']);
   yt_log('connected to ' . ($it['snippet']['title'] ?? $it['id']));
-  return 'Connected to YouTube: ' . ($it['snippet']['title'] ?? $it['id']) . '.';
+  return 'Connected to YouTube: ' . ($it['snippet']['title'] ?? $it['id']) . ($main ? '' : ' (under Other channels)') . '.';
 }
 function yt_token(): string {
   $c = yt_cfg(); $a = yt_acct(); if ($a['refresh'] === '') return '';
@@ -188,7 +189,7 @@ function yt_admin_view(): void {
   if ($ok) echo '<form method="post" style="display:inline">' . csrf_field() . '<input type="hidden" name="a" value="yt_test"><button class="pill" type="submit">Test the connection</button></form> '
     . '<form method="post" style="display:inline">' . csrf_field() . '<input type="hidden" name="a" value="yt_disconnect"><button class="ghostbtn" type="submit" onclick="return confirm(\'Disconnect YouTube?\')">Disconnect</button></form>';
   echo '</section>';
-  if ($ok) {
+  if ($ok || array_diff(array_keys($c['more']), ['_new'])) {
     echo '<section class="q"><h3>Other channels</h3><p class="hint">Connect more YouTube channels (for example App Planet USA) with the same Google keys. Each one is used only where we choose it.</p>';
     foreach ($c['more'] as $k => $m) { if ($k === '_new' || ($m['refresh'] ?? '') === '') continue; $mc = $m['channel'] ?? [];
       echo '<p><b style="color:#1a7f37">Connected</b> to <b>' . h($mc['title'] ?? $k) . '</b>' . (($mc['subs'] ?? '') !== '' ? ' · ' . h(number_format((int)$mc['subs'])) . ' subscribers' : '') . (($mc['videos'] ?? '') !== '' ? ' · ' . h(number_format((int)$mc['videos'])) . ' videos' : '') . '<br>'

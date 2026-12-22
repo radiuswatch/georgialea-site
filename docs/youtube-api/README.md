@@ -70,3 +70,7 @@ Joseph asked whether I could reach his App Planet USA channel; only Emma & Baile
 - Code: `yt_use('<channel id>')` points every yt_* call at that channel; `yt_use('')` is the first channel. `yt_channels()` lists them.
 - Scheduled posting is unchanged: the poster still sends only `doglovers` to the first channel. App Planet uploads use `yt_use`.
 - Backup: site-backups/portal-youtube.php-2026-12-22-before-more-channels.
+- Same day: Joseph's App Planet sign-in landed in the first slot (replacing We love Dogs), probably through the old "Connect again"
+  button. Fixed: every sign-in now lands in a temporary slot and only fills the first slot when it is empty or the same
+  channel; any other channel goes to Other channels. App Planet USA was moved to Other channels (tested: 200). The first slot is
+  empty until Joseph presses **Connect YouTube** and picks We love Dogs again. No YouTube posts were sent or waiting meanwhile.
