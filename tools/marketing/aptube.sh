@@ -12,7 +12,7 @@ $n = 0;
 foreach ($todo as $slug => $p) {
   if (isset($done[$slug])) continue; if (++$n > 2) break;
   $file = pd_dir() . '/creators/' . ($D['media'][$p['media'][0]]['stored'] ?? '');
-  $lines = explode("\n", trim($p['caption'])); $title = mb_substr(trim($lines[0]), 0, 95);
+  $lines = explode("\n", trim($p['caption'])); $title = mb_substr(trim(preg_replace('/^#ad\s*/i', '', trim($lines[0]))), 0, 95);
   yt_use($APT); [$vid, $msg] = yt_upload($file, ['title' => $title, 'description' => $p['caption'] . "\n\nsparkstudiosai.com", 'kids' => false, 'ai' => true, 'tags' => ['Spark Studios', 'AI video', 'AI pictures']]); yt_use('');
   if ($vid === '') { echo "$slug: $msg\n"; continue; }
   store_update('creators', function (&$d) use ($slug, $vid) { foreach ($d['posts'] as &$q) if (str_starts_with($q['note'] ?? '', "spark-daily:$slug ")) $q['aptube'] = $vid; });
