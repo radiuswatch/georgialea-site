@@ -25,3 +25,10 @@ Never print, export or save the API key (PLAYBOOK 55). $10 cap per job.
 ## Stuck-order alarm
 `portal/design-alarm.php` (server cron, hourly) emails Joseph when a paid design job has waited more than 24 hours,
 and Admin → Designs shows a red notice, so a broken run is noticed within a day.
+
+## Network note (2026-12-22)
+The card designer's agent service refuses requests from cloud sessions with limited network access
+("Requests sent from a sandbox with restricted network access are not allowed"). Joseph approved full
+network access for the `clipnow.vip` environment on 2026-12-22, and earlier turned on "Allow API keys and
+sign-ins from other organizations" in claude.ai Settings > Capabilities, so the card key (from the separate
+developer account) is accepted.
