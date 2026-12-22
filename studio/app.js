@@ -123,13 +123,16 @@ async function topUp(pack) {
 
 /* ---------- the free try (home page) ---------- */
 const styles = [['photo','Photo'],['cinematic','Cinematic'],['d3','3D cartoon'],['anime','Anime'],['illus','Illustration'],['product','Product']];
+const styChip = (attr, id, n, on) => `<button type="button" class="chip sty" ${attr}="${id}" aria-pressed="${on}">${id === 'none' ? '' : `<img src="img/style-${id}.jpg" alt="" loading="lazy">`}${n}</button>`;
+const styPrev = id => { const s = styles.find(x => x[0] === id); return s ? `<img src="img/style-${id}.jpg" alt="Example of the ${s[1]} style"><span><b>${s[1]}</b> looks like this.<br>Tap another style to compare.</span>` : ''; };
 const kinds = [['image','Image'],['video','Video'],['edit','Edit a photo']];
 const ideas = ['A cozy coffee shop on a rainy evening, warm lights, people reading by the window','A red sports car on a mountain road at sunset','A golden retriever astronaut floating in space, playful','A modern living room with big windows and plants, bright morning','A fantasy castle on a cliff above the clouds'];
 let st = {kind: 'image', style: 'cinematic', job: null, busy: false, idea: 0};
 const price = (tool, model) => { const t = S.catalog.tools[tool]; if (!t) return 0; const m = t.models.find(x => x.id === model) || t.models[0]; return m.price; };
 function renderTry() {
   $('kinds').innerHTML = kinds.map(([id, n]) => `<button type="button" class="tab" data-k="${id}" aria-pressed="${st.kind === id}">${n}<small>${id === 'image' && S.freeLeft ? 'free' : 'from ' + money(price(id))}</small></button>`).join('');
-  $('styles').innerHTML = styles.map(([id, n]) => `<button type="button" class="chip" data-s="${id}" aria-pressed="${st.style === id}">${n}</button>`).join('');
+  $('styles').innerHTML = styles.map(([id, n]) => styChip('data-s', id, n, st.style === id)).join('');
+  $('stylesPrev').innerHTML = styPrev(st.style);
   const t = S.catalog.tools[st.kind];
   $('model').textContent = t ? t.models[0].name : '';
   $('left').textContent = S.signedIn ? `You have ${S.credits} credits.` : S.freeLeft ? '1 free try left.' : 'Free try used. Sign in to keep going; new accounts get free credits.';
@@ -175,8 +178,8 @@ let cs = {mode: 'simple', tool: 'start', model: '', style: 'photo', shape: 'wide
 const HOL = {Christmas: 'Merry Christmas', Thanksgiving: 'Happy Thanksgiving', Easter: 'Happy Easter', 'New Year': 'Happy New Year', Hanukkah: 'Happy Hanukkah', "Valentine's Day": "Happy Valentine's Day", "Mother's Day": "Happy Mother's Day", "Father's Day": "Happy Father's Day"};
 const TPL = [
   {id: 'card', icon: '💌', name: 'Holiday card', desc: 'A greeting card with your names on it.', tool: 'image', mode: 'pro', model: 'gptimg', style: 'illus', shape: 'tall',
-   fields: [['hol', 'Holiday', Object.keys(HOL)], ['from', 'From', 'For example: the Johnson family']],
-   make: v => `A warm, joyful ${v.hol} greeting card with a festive scene and the words "${HOL[v.hol]}${v.from ? ' from ' + v.from : ''}" in elegant lettering`},
+   fields: [['hol', 'Holiday', Object.keys(HOL)], ['to', 'To', 'For example: Grandma and Grandpa'], ['from', 'From', 'For example: the Johnson family']],
+   make: v => `A warm, joyful ${v.hol} greeting card with a festive scene and the words "${HOL[v.hol]}${v.to ? ', ' + v.to : ''}!" in elegant lettering${v.from ? `, and smaller underneath: "With love from ${v.from}"` : ''}`},
   {id: 'bday', icon: '🎂', name: 'Birthday video', desc: 'Cake, candles, balloons and confetti. Add their photo to put them in it.', tool: 'video', style: 'cinematic', shape: 'tall', secs: 5,
    fields: [['name', 'Name', 'For example: Grandma Rose'], ['age', 'Age (optional)', 'For example: 80']],
    make: v => `A joyful birthday celebration for ${v.name || 'someone special'}: a big cake with glowing candles${v.age ? ' and a gold number ' + v.age + ' balloon' : ''}, colorful balloons and confetti falling, warm party lights, gentle camera push-in`},
@@ -569,7 +572,7 @@ function crender() {
   for (const b of document.querySelectorAll('[data-sb]')) b.setAttribute('aria-pressed', (b.dataset.sb === '1') === cs.sb);
   const np = !!tool.noprompt;
   $('cIdea').hidden = cs.sb || np; $('cLabel').hidden = cs.sb || np; $('sbShots').hidden = !cs.sb;
-  $('cHelp').hidden = np || au || av; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au || av; $('cStyles').hidden = np || au || av;
+  $('cHelp').hidden = np || au || av; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au || av; $('cStyles').hidden = np || au || av; $('cStylesPrev').hidden = np || au || av;
   if (cs.sb) renderShots();
   const ch = (cs.mode === 'simple' ? tool.models.some(x => x.chars) : !!m.chars) && (vid || cs.tool === 'image');
   $('charBox').hidden = !ch || !S.signedIn;
@@ -590,7 +593,8 @@ function crender() {
     $('cExtL').hidden = !(cs.after && m.ext);
     $('cStartP').textContent = useExt(m) ? 'The new clip carries on from the end of your video, with the same voices and movement.' : cs.after ? 'The new clip starts from the last moment of your video.' : 'Your video starts from this picture.';
   }
-  $('cStyles').innerHTML = [['none','No style'], ...styles].map(([id, n]) => `<button type="button" class="chip" data-cs="${id}" aria-pressed="${cs.style === id}">${n}</button>`).join('');
+  $('cStyles').innerHTML = [['none','No style'], ...styles].map(([id, n]) => styChip('data-cs', id, n, cs.style === id)).join('');
+  $('cStylesPrev').innerHTML = styPrev(cs.style);
   $('cShapes').innerHTML = shapes.map(([id, n]) => `<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape === id}">${n}</button>`).join('');
   $('shapeBox').hidden = cs.tool === 'edit' || np || au || av;
   $('cPhoto').hidden = tool.photo === 'no' || (vid && !!cs.start);
