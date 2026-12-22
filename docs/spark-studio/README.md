@@ -8,6 +8,27 @@
 - Talking avatar sample: 3D dinosaur, Higgsfield Intone 720p, voices "Pixie" and "Zoe", shown side by side. Hedra is blocked here because
   the environment's api.hedra.com network secret sends the key in the Authorization header; Hedra needs X-API-Key.
 
+## Coming-soon page (live 2026-12-22)
+Joseph: "Build a coming soon landing page for the studio until we get all fixes done." Every visitor to sparkstudiosai.com and
+appplanetusa.com/studio/ now sees `studio/soon.html` ("Opening soon", examples, what you'll be able to make, an "Email me when it
+opens" form). The real studio is unchanged behind it.
+- Address rule in `studio/.htaccess`: the front page (`/` and `/index.html`) goes to soon.html unless the browser has the owner's
+  `spark_preview` cookie. Everything else keeps working: the Claude/ChatGPT connector (/mcp, /oauth, /.well-known), api.php,
+  paid.php, media, admin.
+- Owner preview: `studio/preview.php?k=<key>` sets the cookie for a year and opens the studio; `preview.php?off=1` removes it.
+  The key and cookie value live only in preview.php and .htaccess on the server (not in this public repo).
+- Email list: `studio/waitlist.php` saves each address once to `studio-data/waitlist.json` (email, time, source tag `?s=`),
+  logs "waitlist join", hidden bot field, 5 tries an hour per IP. Promise on the page: one email at launch, with free credits
+  (new accounts already get signup credits).
+- To open the studio: delete the two coming-soon lines in `studio/.htaccess` (backup of the old file:
+  ~/backups/studio-20261222-before-soon/), then email the list.
+
+## Beginner fixes in progress (2026-12-22)
+Findings from the beginner review, being fixed in this order: 1) wrong labels ("test version", avatar "coming soon", video
+"from 50¢" now 70¢), install tip only after the first finished creation, 4 main tools + "More tools", free first picture on the
+Create screen; 2) goal-based "What do you want to make?" start screen, one-tap recipes, "Make one like this"; 3) "Fix it" retry,
+ready-to-post sizes, help guides, follow-up emails; 4) search pages, connector directory listing, ad, links from our other sites.
+
 ## Episode builder (live 2026-12-21)
 Studio tool "Episode builder" (`studio/episode.php`, background process `studio/episode-run.php`). Joins the person's own
 finished creations: title card (first clip's frame, blurred, with the title) -> optional opening video (music off under it)
