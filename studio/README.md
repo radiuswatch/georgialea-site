@@ -35,3 +35,7 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
   "Open my account" (their App Planet USA portal, made with the order, where they order team cards at TEAM_PRICE each).
   The email lists the file links, the portal and their own team-card link. Change rounds email the updated files.
 - `STUDIO_PORTAL` points at a portal copy for local tests; `STUDIO_FPDF` at FPDF.
+- Team cards ordered from the App Planet portal (`portal/team.php` + `portal/team-jobs.php`, server only, 2026-12-22) go
+  straight to the Card Designer, not through the studio: one card job per person, ref `TEAM-…`, waiting for payment until
+  Stripe confirms it (`dj_paid`), with the client's original card (link + approved pictures) attached to match. Each one
+  waits for Joseph's Approve in Admin → Designs. Backup: `site-backups/portal-team.php-2026-12-22-before-designer`.
