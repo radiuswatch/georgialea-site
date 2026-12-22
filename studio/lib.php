@@ -24,6 +24,19 @@ require __DIR__ . '/book.php';
 require __DIR__ . '/episode.php';
 require __DIR__ . '/kit.php';   // business suite: card + letterhead + envelope (2026-12-22)
 
+/* A photo (data: URL) made smaller for services that refuse big inline pictures: OmniHuman could not "download" a
+   700 KB face photo while a 640px one worked (service test 2026-12-22). Longest side $max px, JPEG. */
+function st_small_photo(string $data, int $max = 768): string {
+  if (!preg_match('#^data:image/[a-z]+;base64,(.+)$#s', $data, $mm) || !function_exists('imagecreatefromstring')) return $data;
+  $im = @imagecreatefromstring((string)base64_decode($mm[1])); if (!$im) return $data;
+  $w = imagesx($im); $h = imagesy($im); $k = min(1, $max / max($w, $h));
+  $out = imagecreatetruecolor(max(1, (int)round($w * $k)), max(1, (int)round($h * $k)));
+  imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
+  imagecopyresampled($out, $im, 0, 0, 0, 0, imagesx($out), imagesy($out), $w, $h);
+  ob_start(); imagejpeg($out, null, 85); $jpg = (string)ob_get_clean(); imagedestroy($im); imagedestroy($out);
+  return 'data:image/jpeg;base64,' . base64_encode($jpg);
+}
+
 /* ---------- files ---------- */
 function st_dir(string $sub): string {
   $d = ST_DATA . '/' . $sub;

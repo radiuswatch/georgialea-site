@@ -196,11 +196,15 @@ case 'free':
     [$price, $cost] = st_ext_price($m, $tail, (int)$secs, st_at_cost($u));
     $photo = '';   // the video carries the scene; its last frame isn't needed
   }
+  // Seedance 2.5 builds the scene from pictures: with no photo, character or clip to continue, the AI service refuses it (service test 2026-12-22).
+  if (($m['in'] ?? '') === 'seedref' && !$chars && $photo === '' && $extUrl === '')
+    st_json(['ok' => false, 'error' => 'Talking scenes need at least one picture: add a photo or pick one of your saved characters. Or choose another video model.'], 422);
   if ($chars && $photo === '' && ST_TOOLS[$tool]['kind'] === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
   // Picture check: a talking clip's opening picture is made first and waits for the person's OK.
   $check = !$free && !empty($in['check']) && !empty($m['check']) && $chars && $photo === '' && $extUrl === '';
   if ($check) { $price += ST_CHECK_PRICE; $cost += ST_CHECK_COST; }   // the opening picture with the characters
   if (!$free && st_at_cost($u)) $price = max(1, $cost);   // the owner's own account pays only what the AI service charges
+  if ($photo !== '' && ($m['in'] ?? '') === 'avatar') $photo = st_small_photo($photo);   // talking avatars refuse big inline photos
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
   // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);

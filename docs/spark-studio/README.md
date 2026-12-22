@@ -291,3 +291,15 @@ Joseph: "I would like to see were the traffic is coming from so I know who's get
   (e.g. `?a=zuri-bio`) to see those visitors too.
 - soon.html (the coming-soon page served to the public by the live .htaccess) is now in the repo. The live .htaccess has the
   preview cookie rule, which stays out of git.
+
+## Service test, every AI tool (2026-12-22)
+Joseph: "test each service to make sure they all run correctly". One real creation per tool/model on the owner's at-cost account
+(about $9 in AI charges; jobs marked `test: service test 2026-12-22`, all visible in the owner's creations). All 24 pass:
+pictures (FLUX, FLUX Pro, Nano Banana, GPT Image 2), photo edits (Nano Banana, FLUX Kontext, GPT Image 2, Seedream), upscale,
+cut-out, voiceover, music, sound effect, videos (Kling 3, Kling 3 Pro, Seedance 2.5, Seedance 2.5 Flash, Grok, Seedance budget),
+talking avatars (OmniHuman, Kling Avatar), video fixes (sharpen, new voice, new voice budget, made tall AI fill, smart crop), scene joiner.
+Fixed on the way:
+- Seedance 2.5 / Flash with no photo, character or clip always failed at the AI service ("at least one reference image").
+  api.php now says so before charging. With a photo both work.
+- OmniHuman refused a 700 KB inline face photo ("failed to download"); talking-avatar photos are now shrunk to 768 px
+  (`st_small_photo` in lib.php). A cartoon (non-human) face was refused by OmniHuman's content checker: real faces only.
