@@ -76,4 +76,7 @@ sideways scroll). Backups: site-backups/creator-store.php-2026-12-17-before-dog-
 - Suspense novel by Joseph Townsel, 60 chapters, about 90,000 words. Written in this repo's session from a master prompt + stage plan.
 - Drive folder "The Listing (novel)" 132vJYYBPRJY_ykwFmUf-NQ0J3h02FzH9: EPUB, 6x9 PDF (320 pages), DOCX, source chapters zip.
 - Share page (noindex): appplanetusa.com/concepts/the-listing/ (server folder public_html/appplanetusa/concepts/the-listing/:
-  index.html, The-Listing.epub, The-Listing-6x9.pdf). No cover yet; not in any store.
+  index.html, cover.jpg, The-Listing.epub, The-Listing-6x9.pdf). Not in any store.
+- Cover (Go 3, 2026-12-22): option 4, phone recording the house, one lit window. Options page concepts/the-listing/covers/.
+  Drive: "The Listing - Kindle cover.jpg" (1600x2560), "The Listing - paperback cover (6x9, 320 pages).pdf" (12.97 x 9.25 in,
+  spine 0.721 in white paper, barcode box left blank for KDP). EPUB now has the cover inside.
