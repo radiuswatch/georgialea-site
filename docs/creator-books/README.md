@@ -80,3 +80,8 @@ sideways scroll). Backups: site-backups/creator-store.php-2026-12-17-before-dog-
 - Cover (Go 3, 2026-12-22): option 4, phone recording the house, one lit window. Options page concepts/the-listing/covers/.
   Drive: "The Listing - Kindle cover.jpg" (1600x2560), "The Listing - paperback cover (6x9, 320 pages).pdf" (12.97 x 9.25 in,
   spine 0.721 in white paper, barcode box left blank for KDP). EPUB now has the cover inside.
+- In the stores (Joseph 2026-12-22: "Put it in all the same stores $16.99" / "Not the dog and cats stores"): items zuritl1,
+  dariustl1, elenatl1, solomontl1 (cats ['novel'], $16.99, author Joseph Townsel, released 2026-12-21 because the server
+  date was still the 21st). Media 7baa0a6c82 / 38a585c979 / 96c9a94214 / a8ce4f3b3f ("The-Listing.pdf" + epub). Cover
+  item-<id>.jpg (900x1200), previews prev-<id>-1..5.jpg = PDF pages 1-5. Not in Dog Lovers or Cat Lovers.
+  Backups: site-backups/creator-store.json- and creators.json-2026-12-22-before-listing. Server stamp test: 320 pages OK.
