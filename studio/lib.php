@@ -22,6 +22,7 @@ define('ST_BRAND', 'Spark Studios');
 require __DIR__ . '/models.php';
 require __DIR__ . '/book.php';
 require __DIR__ . '/episode.php';
+require __DIR__ . '/kit.php';   // business suite: card + letterhead + envelope (2026-12-22)
 
 /* ---------- files ---------- */
 function st_dir(string $sub): string {
@@ -631,5 +632,7 @@ function st_public_job(array $j): array {
         'labels' => $j['status'] === 'review' && $j['model'] === 'novel' ? array_map(fn($c, $i) => 'Chapter ' . ($i + 1) . ': ' . $c['title'], $j['plan']['story'], array_keys($j['plan']['story'])) : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : [])
     + (!empty($j['check']) && $j['status'] === 'review' ? ['pic' => 'm/' . basename((string)($j['frame'] ?? '')), 'picRedos' => ST_CHECK_REDOS - (int)($j['pics'] ?? 0)] : [])
     + (!empty($j['speech']) && $j['status'] === 'done' ? ['speech' => $j['speech']] : [])
+    + (($j['tool'] ?? '') === 'kit' ? ['files' => $j['files'] ?? [], 'kindName' => 'Business suite', 'card' => st_kit_card_status($j), 'changesLeft' => max(0, ST_KIT_CHANGES - (int)($j['changes'] ?? 0)),
+        'sheet' => array_diff_key($j['kit'] ?? [], ['logo' => 1, 'photo' => 1, 'notes' => 1]) + ['hasLogo' => ($j['kit']['logo'] ?? '') !== '']] : [])
     + (($j['tool'] ?? '') === 'episode' ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);
 }

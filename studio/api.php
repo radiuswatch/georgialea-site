@@ -49,7 +49,7 @@ case 'me':
     $u = st_user($u['id']);
   }
   st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs, 'chars' => $u ? st_char_list($u) : [],
-    'catalog' => st_catalog(st_at_cost($u)), 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
+    'catalog' => st_catalog(st_at_cost($u)) + ['kit' => ST_KIT_PRICE], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
     'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
     'apps' => $u ? array_values(array_map(fn($k, $a) => ['id' => $k, 'name' => $a['name'], 'since' => $a['since'], 'last' => $a['last'] ?? ''], array_keys($u['apps'] ?? []), $u['apps'] ?? [])) : []]);
 
@@ -463,6 +463,46 @@ case 'book':
   st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('job started', ['job' => $j['id'], 'tool' => 'book', 'kind' => $kind]);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'kit':
+  // Business suite (kit.php): one brand sheet → digital card (Card Designer agent, Joseph approves) + letterhead + envelope.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  if (!st_rate_ok('kit:' . $u['id'] . ':' . $ip, 5, 3600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a little while.'], 429);
+  [$sheet, $err] = st_kit_sheet($in);
+  if ($err !== '') st_json(['ok' => false, 'error' => $err], 422);
+  $id = st_id(12);
+  foreach (['logo', 'photo'] as $k) { $f = st_kit_upload($k, $id); if ($f !== '' && $f[0] === '!') st_json(['ok' => false, 'error' => substr($f, 1)], 422); $sheet[$k] = $f; }
+  $price = ST_KIT_PRICE;
+  $j = ['id' => $id, 'uid' => $u['id'], 'tool' => 'kit', 'model' => 'kit', 'kind' => 'book', 'prompt' => ($sheet['business'] ?: $sheet['name']) . ' · Business suite',
+    'kit' => $sheet, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => 0, 'secs' => 0, 'after' => '', 'changes' => 0,
+    'status' => 'done', 'demo' => false, 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  try { $j = st_kit_build($j); } catch (Throwable $e) { st_log('kit: build failed', ['err' => $e->getMessage()]); st_json(['ok' => false, 'error' => 'Something went wrong making your files. Nothing was charged. Please try again.'], 500); }
+  if (!st_credit($u['id'], -$price, 'business suite', 'job:' . $id)) {
+    foreach (array_merge([$j['file']], array_column($j['files'], 1)) as $p) @unlink(ST_PUB . '/' . basename((string)$p));
+    st_json(['ok' => false, 'error' => "The business suite is $price credits (\$" . number_format($price / 100, 2) . "). Top up to keep going.", 'topup' => true], 402);
+  }
+  $j['dj'] = st_kit_card_job($j, $u);
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('job started', ['job' => $id, 'tool' => 'kit', 'card' => $j['dj']]);
+  if ($j['dj'] === '') st_mail(ST_FROM, 'Business suite needs a card job', "Kit $id was paid but the card job could not be created. Make it by hand from studio-data/jobs/$id.json.");
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'kit_change':
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $res = st_locked('job-' . (string)($in['id'] ?? ''), function () use ($u, $in) {
+    $j = st_job((string)($in['id'] ?? ''));
+    if (!$j || $j['uid'] !== $u['id'] || ($j['tool'] ?? '') !== 'kit') return ['ok' => false, 'error' => 'Not found.'];
+    if ((int)($j['changes'] ?? 0) >= ST_KIT_CHANGES) return ['ok' => false, 'error' => 'Both free change rounds are used. Please use Contact us for more changes.'];
+    try { [$j, $err] = st_kit_change($j, $in); } catch (Throwable $e) { return ['ok' => false, 'error' => 'Something went wrong. Please try again.']; }
+    if ($err !== '') return ['ok' => false, 'error' => $err];
+    st_save_job($j);
+    return ['ok' => true, 'job' => st_public_job($j)];
+  });
+  st_json($res, $res['ok'] ? 200 : 422);
 
 case 'episode':
   // Episode builder (episode.php): joins the person's own clips into one video on our server.

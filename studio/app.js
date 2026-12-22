@@ -13,7 +13,7 @@ const api = async (a, body, isForm) => {
 };
 
 /* ---------- static parts of the page ---------- */
-const tools = [['Book author','Book covers and 20-page coloring books, ready to upload to Amazon KDP: the inside pages, the paperback cover with spine, and the eBook cover. Kids\' picture books and novels are next.','From $3'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 50¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
+const tools = [['Book author','Book covers and 20-page coloring books, ready to upload to Amazon KDP: the inside pages, the paperback cover with spine, and the eBook cover. Kids\' picture books and novels are next.','From $3'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 70¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
 const fig = (src, alt, cap, vid) => `<figure><div class="ph" style="--pic:url(${src})">${vid ? `<video src="${vid}" poster="${src}" controls playsinline preload="none"></video>` : `<img src="${src}" alt="${alt}">`}</div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 $('toolgrid').innerHTML = tools.map(([h, p, c]) => h === 'Book author'
   ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">New</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>$9.50</b></li><li>Novel <b>$29.50</b></li></ul></div></div>`
@@ -24,7 +24,7 @@ const why = [['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing wh
 $('whygrid').innerHTML = why.map(([h, p]) => `<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
 const cmp = [['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
 $('cmp').innerHTML = cmp.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
-const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 50¢'],['Talking avatar','from $1.35'],['Voiceover','from 35¢'],['Book cover','$3'],['Coloring book','$6']];
+const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video','from 70¢'],['Talking avatar','from $1.35'],['Voiceover','from 35¢'],['Book cover','$3'],['Coloring book','$6']];
 $('costs').innerHTML = costs.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
 const packs = [['p10','$10','1,000 credits','','',100,''],['p25','$25','2,500 credits','Most popular','pop',100,''],['p50','$50','5,000 credits','','',100,''],['p100','$100','10,000 + 500 bonus credits','Best value','',105,'5% bonus']];
 $('packs').innerHTML = packs.map(([id, p, c, t, k, r, b]) => `<div class="card pack ${k}"><span class="tag"${t ? '' : ' style="visibility:hidden" aria-hidden="true"'}>${t || 'Top-up'}</span><div class="big">${p}</div><p class="rate"><b>${r}</b> credits per $1</p><p class="bonus${b ? '' : ' none'}">${b || 'Standard rate'}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn pri" data-pack="${id}" style="width:100%">Top up ${p}</button><p class="packmsg" id="pm-${id}" role="status"></p></div>`).join('');
@@ -163,11 +163,13 @@ async function tryCreate() {
 }
 
 /* ---------- Create screen ---------- */
-const T = [['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Upscale','Upscale a photo','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, or a 20-page coloring book, ready to upload to Amazon KDP.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
-const shapes = [['square','Square'],['tall','Tall (phone)'],['wide','Wide']];
+const T = [['start','Start here','What do you want to make?','Tap one. We pick the right AI and set it up for you, and you always see the price before anything is made.'],['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Make sharper','Make a photo sharper','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, or a 20-page coloring book, ready to upload to Amazon KDP.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['kit','Business suite','Start my business look','Your digital business card, plus a matching letterhead and envelope, made from one form.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
+/* Beginners see four tools first; the rest sit under More tools. */
+const MAIN = ['start', 'image', 'video', 'edit', 'avatar'];
+const shapes = [['tall','Tall · TikTok, Reels, Shorts'],['square','Square · Instagram, Facebook post'],['wide','Wide · YouTube, websites']];
 /* The Emma & Bailey personalized movie has its own site and order flow; this tab sends people there. */
 const MOVIE = 'https://doglovers.space/movie/';
-let cs = {mode: 'simple', tool: 'image', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false,
+let cs = {mode: 'simple', tool: 'start', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false,
   sb: false, shots: [{p: '', s: 5}, {p: '', s: 5}, {p: '', s: 5}], chars: new Set(), voice: 'evie', speed: 'normal'};
 /* ---------- Templates: one-tap recipes that set up an existing tool (no extra cost) ---------- */
 const HOL = {Christmas: 'Merry Christmas', Thanksgiving: 'Happy Thanksgiving', Easter: 'Happy Easter', 'New Year': 'Happy New Year', Hanukkah: 'Happy Hanukkah', "Valentine's Day": "Happy Valentine's Day", "Mother's Day": "Happy Mother's Day", "Father's Day": "Happy Father's Day"};
@@ -298,6 +300,132 @@ function useTpl(id, card) {
   $('cForm').scrollIntoView({behavior: 'smooth', block: 'start'});
   toast(t.photo ? `Now add ${t.photo}, check the price, and tap Create.` : t.chars ? 'Tap your characters, check the words and price, then tap Create.' : 'All set. Check the words and price, then tap Create.');
 }
+/* ---------- Business suite (kit.php): digital card + matching letterhead + envelope, from one brand sheet (2026-12-22) ---------- */
+const KITF = [['business', 'Business name', 'For example: Smith Family Realty', 80], ['name', 'Your name', 'For example: Dana Smith', 80], ['title', 'Your title', 'For example: Owner and Broker', 80],
+  ['phone', 'Phone', 'For example: (404) 555-0123', 40], ['email', 'Email for the card', 'For example: dana@smithrealty.com', 120], ['website', 'Website', 'For example: smithrealty.com', 120],
+  ['address', 'Business address', 'For example: 120 Main St, Suite 4, Atlanta, GA 30303', 160], ['slogan', 'Slogan (optional)', 'For example: Helping families find home', 120]];
+let kitBusy = false;
+const kitFields = (p, v = {}) => `<div class="two">${KITF.map(([k, l, ph, m]) => `<label>${l}<input data-${p}="${k}" maxlength="${m}" placeholder="${esc(ph)}" value="${esc(v[k] || '')}"${k === 'email' ? ' type="email"' : k === 'phone' ? ' type="tel"' : ''}></label>`).join('')}</div>
+  <div class="two"><label>Main color<input type="color" data-${p}="c1" value="${esc(v.c1 || '#1f3a68')}"></label><label>Accent color<input type="color" data-${p}="c2" value="${esc(v.c2 || '#c9a227')}"></label></div>`;
+function renderKit() {
+  const box = $('kitBox');
+  if (!box.dataset.built) {
+    box.dataset.built = 1;
+    box.innerHTML = `<div class="bk">
+      <p class="bkn" style="margin:0"><b style="color:var(--ink)">You get:</b> your digital business card (designed for you by our card designer, with a link and QR code to share, hosted for as long as you like), plus a matching letterhead (print PDF and a Word file to type your letters in) and a matching #10 envelope (print PDF). Same colors, logo and details on all three.</p>
+      ${kitFields('kf')}
+      <div class="two"><label>Logo (optional, JPG or PNG)<input type="file" id="kfLogo" accept="image/png,image/jpeg"></label><label>Your headshot for the card (optional)<input type="file" id="kfPhoto" accept="image/png,image/jpeg"></label></div>
+      <label>Anything else for the card? <span class="bkn">(optional: buttons you want, like Book now or Call me; social media links; a deadline)</span><textarea id="kfNotes" maxlength="1500"></textarea></label>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="kfNoShow" style="width:auto"> Please don't show my card in your examples</label>
+      <p class="bkn" style="margin:0">Fixed price: 10,000 credits ($100.00), shown before anything is made. Your letterhead and envelope are ready right away; your card usually takes 1 to 2 days, and every card is checked by a person before it goes out. Includes 2 free change rounds.</p>
+      <button type="button" class="btn pri" id="kfGo" style="justify-self:start"></button></div>`;
+  }
+  $('kfGo').disabled = kitBusy;
+  $('kfGo').textContent = kitBusy ? 'Making your files…' : S.signedIn ? `Make my business look · ${money(S.catalog.kit || 10000)}` : 'Sign in to make it';
+}
+async function kitGo() {
+  if (!S.signedIn) return openSignIn();
+  const f = new FormData();
+  document.querySelectorAll('[data-kf]').forEach(e => f.append(e.dataset.kf, e.value.trim()));
+  if ((f.get('business') || '').length < 2 && (f.get('name') || '').length < 2) return toast('Please type your business name or your name.', 1);
+  if (!f.get('phone') && !f.get('email')) return toast('Please add a phone number or an email for the card.', 1);
+  if ((S.credits || 0) < (S.catalog.kit || 10000)) { toast(`The business suite is ${money(S.catalog.kit || 10000)}. Top up to keep going.`, 1); setTimeout(() => location.hash = '#pricing', 1200); return; }
+  if (!confirm(`Make your business look for ${money(S.catalog.kit || 10000)} (${(S.catalog.kit || 10000).toLocaleString()} credits)?`)) return;
+  f.append('notes', $('kfNotes').value.trim()); f.append('no_showcase', $('kfNoShow').checked ? '1' : '0');
+  if ($('kfLogo').files[0]) f.append('logo', $('kfLogo').files[0]);
+  if ($('kfPhoto').files[0]) f.append('photo', $('kfPhoto').files[0]);
+  kitBusy = true; renderKit();
+  const r = await api('kit', f, true);
+  kitBusy = false; renderKit();
+  if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender();
+  toast('Your letterhead and envelope are ready under Your creations. Your card is being designed now.');
+  $('mine').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+const kitOpen = new Set(), kitDraft = {};
+document.addEventListener('input', e => { const w = e.target.closest('[data-kitform]'); if (w && e.target.dataset.kc) (kitDraft[w.dataset.kitform] ||= {})[e.target.dataset.kc] = e.target.value; });
+const kitTile = j => `<div class="ph" style="--pic:url(${j.url})"><a href="${j.files && j.files[0] ? j.files[0][1] : j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="Your letterhead" loading="lazy"></a></div>`
+  + `<figcaption class="kitw"><b>Business suite</b> · ${esc(j.prompt.split(' · ')[0])}<p class="bkn" style="margin:6px 0">${j.card && j.card[0] === 'ready' ? '✅ ' : '⏳ '}${esc(j.card ? j.card[1] : '')}</p>`
+  + `<div class="bkf">${(j.files || []).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`
+  + (j.changesLeft > 0 ? (kitOpen.has(j.id) ? `<div class="bkrev bk" style="margin-top:10px" data-kitform="${j.id}"><b>Change something</b> <span class="bkn">(${j.changesLeft} free change round${j.changesLeft > 1 ? 's' : ''} left)</span>${kitFields('kc', Object.assign({}, j.sheet || {}, kitDraft[j.id] || {}))}`
+      + `<label>Logo <span class="bkn">(only to replace it)</span><input type="file" id="kcLogo${j.id}" accept="image/png,image/jpeg"></label>`
+      + `<label>What should change on the card?<textarea id="kcNote${j.id}" data-kc="note" maxlength="1500" placeholder="For example: make my name bigger and add a Book now button">${esc((kitDraft[j.id] || {}).note || '')}</textarea></label>`
+      + `<div class="row"><button type="button" class="btn pri" data-kitsend="${j.id}">Send my changes</button><button type="button" class="chip" data-kitopen="${j.id}">Close</button></div></div>`
+    : `<div class="row" style="margin-top:8px"><button type="button" class="chip" data-kitopen="${j.id}">Change something (${j.changesLeft} free left)</button></div>`) : '')
+  + `</figcaption>`;
+async function kitSend(id) {
+  const f = new FormData(); f.append('id', id);
+  document.querySelectorAll(`[data-kitform="${id}"] [data-kc]`).forEach(e => f.append(e.dataset.kc, e.value.trim()));
+  if ($('kcLogo' + id).files[0]) f.append('logo', $('kcLogo' + id).files[0]);
+  if (!confirm('Send these changes? This uses one of your free change rounds.')) return;
+  const r = await api('kit_change', f, true);
+  if (!r.ok) return toast(r.error, 1);
+  kitOpen.delete(id); delete kitDraft[id]; const i = S.jobs.findIndex(x => x.id === id); if (i >= 0) S.jobs[i] = r.job; crender();
+  toast('Done. Your letterhead and envelope are updated, and your note went to the card designer.');
+}
+/* ---------- Start here: pick a goal, not a tool (beginner review, 2026-12-22) ---------- */
+// Each goal opens the right tool with words and settings filled in, or a ready template. "price" is the cheapest it can cost.
+const GOALS = [
+  {id: 'pic', icon: '🖼️', name: 'A picture from my words', sub: 'Art, scenes, logos, characters.', tool: 'image', style: 'cinematic', price: 5,
+   idea: 'A cozy coffee shop on a rainy evening, warm lights, people reading by the window', tip: 'Change the words to what you want, then tap Create.'},
+  {id: 'life', icon: '🎞️', name: 'Bring a photo to life', sub: 'Your photo becomes a moving video.', tool: 'video', price: 70, needPhoto: 'the photo to bring to life',
+   idea: 'Gentle natural movement, soft smiles, a slow camera push-in', tip: 'Tap Add a photo, then tap Create.'},
+  {id: 'bday', icon: '🎂', name: 'A birthday video', sub: 'Cake, candles and confetti, with their name.', tpl: 'bday', price: 70},
+  {id: 'talk', icon: '🎤', name: 'A talking photo', sub: 'A face photo says your message out loud.', tool: 'avatar', price: 135, needPhoto: 'a face photo',
+   idea: 'Hi! I just wanted to say I love you and I am so proud of you.', tip: 'Add a face photo, change the words, then tap Create.'},
+  {id: 'biz', icon: '🛍️', name: 'A product photo for my business', sub: 'Your product on a clean, pro background.', tpl: 'product', price: 10},
+  {id: 'ad', icon: '📣', name: 'A video ad for my product', sub: 'A slow, premium camera move.', tpl: 'ad', price: 70},
+  {id: 'card', icon: '💌', name: 'A holiday or greeting card', sub: 'With your names on it.', tpl: 'card', price: 12},
+  {id: 'pet', icon: '🐶', name: 'My pet as a cartoon', sub: 'A cute 3D movie character.', tpl: 'pet', price: 10},
+  {id: 'fix', icon: '🪄', name: 'Change something in a photo', sub: 'New background, outfit, colors.', tool: 'edit', price: 8, needPhoto: 'the photo to change',
+   idea: 'Change the background to a sunny beach', tip: 'Add your photo, say what to change, then tap Create.'},
+  {id: 'brand', icon: '💼', name: 'Start my business look', sub: 'A digital business card, plus a matching letterhead and envelope.', tool: 'kit', price: 10000, fixed: true},
+  {id: 'book', icon: '📚', name: 'A kids\' book or coloring book', sub: 'Ready to print or sell on Amazon.', tool: 'book', price: 600},
+  {id: 'voice', icon: '🎵', name: 'A voiceover or a song', sub: 'Type the words or describe the music.', tool: 'voice', price: 35},
+  {id: 'sharp', icon: '🔍', name: 'Make a photo sharper', sub: 'Bigger and clearer, no words needed.', tool: 'upscale', price: 5, needPhoto: 'the photo to sharpen'},
+  {id: 'cut', icon: '✂️', name: 'Remove a background', sub: 'A clean cut-out of your photo.', tool: 'cutout', price: 5, needPhoto: 'your photo'}
+];
+function renderGoals() {
+  const box = $('startBox'); if (box.dataset.built) return; box.dataset.built = 1;
+  box.innerHTML = '<div class="goals">' + GOALS.map(g => `<button type="button" class="goal" data-goal="${g.id}"><span class="gi" aria-hidden="true">${g.icon}</span>`
+    + `<span class="gt"><b>${esc(g.name)}</b><small>${esc(g.sub)}</small></span><span class="gp">${g.fixed ? '' : 'from '}${money(g.price)}</span></button>`).join('') + '</div>'
+    + '<p class="note" style="margin-top:16px">New here? Every account starts with free credits, and if something fails your credits come back automatically.</p>';
+}
+function useGoal(id) {
+  const g = GOALS.find(x => x.id === id); if (!g) return;
+  if (g.tpl) {
+    cs.tool = 'templates'; crender();
+    const card = document.querySelector(`#tplBox [data-tpl="${g.tpl}"]`); const c = card && card.closest('.tpl');
+    if (c) { c.classList.add('flash'); c.scrollIntoView({behavior: 'smooth', block: 'center'}); setTimeout(() => c.classList.remove('flash'), 2600); }
+    toast('Fill in the box, then tap Use this.');
+    return;
+  }
+  cs.tool = g.tool; cs.mode = 'simple'; cs.model = ''; cs.sb = false; cs.chars.clear(); cs.needPhoto = g.needPhoto || '';
+  if (g.style) cs.style = g.style;
+  if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; } cs.after = '';
+  if (g.idea) $('cIdea').value = g.idea;
+  crender();
+  const f = g.tool === 'book' ? $('bookBox') : g.tool === 'kit' ? $('kitBox') : $('cForm'); f.scrollIntoView({behavior: 'smooth', block: 'start'});
+  if (g.tip) toast(g.tip);
+}
+/* Home gallery: "Make one like this" opens the studio with the same kind of creation set up. */
+const LIKE = [
+  {tool: 'image', style: 'photo', shape: 'wide', idea: 'A bright modern living room with big windows, green plants and soft morning light, interior design photo'},
+  {tool: 'image', style: 'd3', shape: 'wide', idea: 'A cheerful animated scene of two friends flying a kite on a green hill, bright colors'},
+  {tool: 'image', style: 'product', shape: 'square', idea: 'A teddy bear superhero with a red cape and mask, studio product photo on a soft mint background'},
+  {goal: 'book'}, {goal: 'book'},
+  {tool: 'video', style: 'cinematic', shape: 'wide', idea: 'Kids dancing at a colorful birthday party with balloons and confetti, happy and bright'},
+  {tool: 'image', style: 'd3', shape: 'square', idea: 'A friendly baby dinosaur, 3D cartoon character, big eyes, white background'},
+  {goal: 'life'}
+];
+function useLike(i) {
+  const l = LIKE[i]; if (!l) return;
+  location.hash = '#create';
+  if (l.goal) return setTimeout(() => useGoal(l.goal), 50);
+  cs.tool = l.tool; cs.mode = 'simple'; cs.model = ''; cs.style = l.style; cs.shape = l.shape; cs.needPhoto = ''; cs.sb = false; cs.chars.clear();
+  $('cIdea').value = l.idea;
+  setTimeout(() => { crender(); $('cForm').scrollIntoView({behavior: 'smooth', block: 'start'}); toast('All set up. Change the words if you like, then tap Create.'); }, 50);
+}
 /* The model this creation will use, its lengths, and its price for the chosen length. */
 // Simple mode: the first model, or with characters picked, the first model that can use them.
 const cModelNow = tool => tool.models.length > 1 && cs.tool === 'voice' ? (tool.models.find(x => x.id === cs.model) || tool.models[0]) : cs.mode === 'pro' ? (tool.models.find(x => x.id === cs.model) || tool.models[0])
@@ -383,20 +511,25 @@ const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|
 function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
-  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', soon = !tool && !tpl && !book && !epi;
-  $('ctools').innerHTML = T.map(t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`
-    + (t[0] === 'edit' ? `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>` : '')).join('')
-    + '<button type="button" id="mcpTab" class="mcptab">Connect MCP</button>';
+  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', goal = cs.tool === 'start', kit = cs.tool === 'kit', soon = !tool && !tpl && !book && !epi && !goal && !kit;
+  const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
+  if (!MAIN.includes(cs.tool)) cs.more = true;
+  $('ctools').innerHTML = T.filter(t => MAIN.includes(t[0])).map(tb).join('')
+    + `<button type="button" id="moreTog" class="more" aria-expanded="${!!cs.more}">${cs.more ? 'Fewer tools ▴' : 'More tools ▾'}</button>`
+    + (cs.more ? T.filter(t => !MAIN.includes(t[0])).map(tb).join('') + `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`
+      + '<button type="button" id="mcpTab" class="mcptab">Use in Claude or ChatGPT</button>' : '');
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
-  $('cForm').hidden = soon || tpl || book || epi; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
+  $('cForm').hidden = soon || tpl || book || epi || goal || kit; $('kitBox').hidden = !kit; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   $('cMid').innerHTML = `<button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` <small class="conn">(${S.apps.length} connected)</small>` : ''}</button>`;
   $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
+  if (goal) renderGoals();
   if (book) renderBook();
   if (epi) renderEpisode();
-  if (soon || tpl || book || epi) return renderMine();
+  if (kit) renderKit();
+  if (soon || tpl || book || epi || goal || kit) return renderMine();
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
   const m = cModelNow(tool), vid = cs.tool === 'video';
   if (!vid) { cs.start = null; cs.after = ''; $('cWarn').hidden = true; }
@@ -455,8 +588,10 @@ function crender() {
   $('proBox').hidden = cs.mode !== 'pro' || au; $('simpleBox').hidden = cs.mode === 'pro' || au;
   $('cModel').innerHTML = tool.models.map(x => `<option value="${x.id}" ${x.id === cs.model ? 'selected' : ''}>${esc(x.name)} · ${x.secs ? 'from ' : ''}${money(x.secs ? Math.min(...Object.values(x.secs)) : x.price)}</option>`).join('');
   $('simpleBox').innerHTML = np ? `We'll use <b>${esc(m.name)}</b>. Add your photo, then tap Create.` : `We'll use <b>${esc(m.name)}</b>, a great pick for this. Want to choose yourself? Switch to Pro at the top.`;
-  $('cGo').textContent = cs.busy ? 'Starting…' : S.signedIn ? `Create · ${money(cPrice(m))}` : 'Sign in to create';
+  const cfree = cFree();
+  $('cGo').textContent = cs.busy ? 'Starting…' : S.signedIn ? `Create · ${money(cPrice(m))}` : cfree ? 'Create · free (your free try)' : 'Sign in to create';
   $('cGo').disabled = cs.busy;
+  $('cHuman').hidden = !(cfree && S.human); if (cfree) needHuman('cHuman');
   renderMine();
 }
 let showArch = false, picking = false; const picked = new Set();
@@ -474,7 +609,7 @@ function renderMine() {
   pickLabels(can.length);
   const fa = document.activeElement, fid = fa && fa.closest && fa.closest('.nvp') ? fa.closest('.nvp').id : '', fsel = fid && fa.tagName === 'TEXTAREA' ? [fa.selectionStart, fa.selectionEnd] : null;
   $('mine').innerHTML = jobs.length ? jobs.map(j => `<figure${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
-    ? j.kind === 'book' ? bookTile(j) : `<div class="ph" style="--pic:${j.kind !== 'image' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
+    ? j.kind === 'book' ? (j.tool === 'kit' ? kitTile(j) : bookTile(j)) : `<div class="ph" style="--pic:${j.kind !== 'image' ? 'none' : 'url(' + j.url + ')'}">${j.kind === 'video' ? `<video src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'review' ? (j.pic ? picTile(j) : reviewTile(j))
     : j.status === 'running' ? `<div class="ph"><div class="busy">${j.progress ? esc(j.progress) + '…' : j.stage === 'check' ? 'Almost done: listening to check the words…' : j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && j.status !== 'review' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
@@ -499,8 +634,36 @@ function renderShots() {
 /* Buttons under each finished creation. */
 const nvOpen = {};   // New voice boxes that are open, with what was typed (the list redraws while jobs run)
 function vfixPrice(d, secs) { const r = (S.catalog?.vfix || {})[d]; return r ? Math.max(r[2], Math.ceil(Math.max(1, secs || 5) * r[0]) + r[1]) : 0; }
+/* "Fix it" (beginner review): pick what's wrong, and the studio sets up a new try with the same words plus the fix. */
+const FIXES = [['face','Faces or hands look wrong','Natural, realistic faces and hands with the right number of fingers.'],
+  ['ask',"It's not what I asked for",'Follow the description closely: '],['color','Colors or light are off','Bright, natural colors and soft, even light.'],
+  ['bg','Change the background','Background: '],['text','Words or letters are wrong','Keep any text short and spelled exactly: '],
+  ['move','Movement looks strange','Smooth, slow, natural movement with a steady camera.']];
+const fixBtn = j => j.status === 'done' && j.prompt && (j.kind === 'image' || j.kind === 'video') && !['upscale','cutout','join'].includes(j.tool)
+  ? `<button type="button" data-fix="${j.id}">🔧 Fix it</button>` : '';
+function fixPanel(btn) {
+  const old = document.querySelector('.fixp'); if (old) { const same = old.dataset.id === btn.dataset.fix; old.remove(); if (same) return; }
+  const j = S.jobs.find(x => x.id === btn.dataset.fix); if (!j) return;
+  const p = document.createElement('div'); p.className = 'fixp'; p.dataset.id = j.id;
+  p.innerHTML = '<b>What would you like to fix?</b><div class="chips">' + FIXES.filter(f => f[0] !== 'move' || j.kind === 'video').map(f => `<button type="button" class="chip" data-fx="${f[0]}">${f[1]}</button>`).join('') + '</div>'
+    + '<p class="note">We copy your words with the fix added. You check the price, then tap Create. Your first result stays saved.</p>';
+  btn.closest('.acts').after(p);
+}
+function useFix(id, fx) {
+  const j = S.jobs.find(x => x.id === id), f = FIXES.find(x => x[0] === fx); if (!j || !f) return;
+  document.querySelector('.fixp')?.remove();
+  const tool = j.kind === 'video' ? (j.tool === 'avatar' ? 'avatar' : 'video') : (j.tool === 'edit' ? 'edit' : 'image');
+  cs.tool = tool; cs.mode = 'simple'; cs.model = ''; cs.sb = false; cs.needPhoto = tool === 'edit' || tool === 'avatar' ? 'the same photo again' : '';
+  const base = (j.prompt || '').replace(/\s+$/, '');
+  const open = f[2].endsWith(': ');
+  $('cIdea').value = open ? base + '\n' + f[2] : base + ' ' + f[2];
+  crender(); $('cForm').scrollIntoView({behavior: 'smooth', block: 'start'});
+  const t = $('cIdea'); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
+  toast(open ? 'Finish the last line with what you want, check the price, then tap Create.' : 'Fix added to your words. Check the price, then tap Create.');
+}
 function acts(j) {
-  if (j.kind === 'image') return `<div class="acts"><button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save as character</button></div>`;
+  if (!S.signedIn) return `<div class="acts"><button type="button" id="signin3">Keep it and make more: sign in free</button></div>`;
+  if (j.kind === 'image') return `<div class="acts">${fixBtn(j)}<button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save as character</button></div>`;
   if (j.kind !== 'video') return '';
   const scene = j.tool === 'avatar' || j.tool === 'vfix' ? '' : `<button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}`;
   const max = Math.max(1, j.secs || 5) * 16, vo = voiceOptions(nvOpen[j.id]?.voice);
@@ -508,7 +671,7 @@ function acts(j) {
   const sp = j.speech, miss = sp ? sp.lines.filter(l => !l.ok) : [];
   const words = !sp ? '' : sp.ok ? `<p class="soft" style="margin:4px 0">✓ Words check: every line was heard.</p>`
     : `<p style="margin:4px 0;color:#b91c1c"><b>⚠ Words check:</b> ${sp.label ? 'the clip says a picture label out loud. ' : ''}${miss.length ? `We didn't clearly hear ${miss.map(l => '"' + esc(l.said) + '"').join(', ')}. ` : ''}<span class="soft">Heard: "${esc(sp.heard)}"</span></p>`;
-  return `${words}<div class="acts">${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button>${j.shape !== 'tall' ? `<button type="button" data-tall="${j.id}">📱 Make it tall</button>` : ''}</div>
+  return `${words}<div class="acts">${fixBtn(j)}${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button>${j.shape !== 'tall' ? `<button type="button" data-tall="${j.id}">📱 Make it tall</button>` : ''}</div>
 <div class="nvp" id="tall-${j.id}" hidden><p class="bkn" style="margin:0">Turn it into a tall 9:16 video for Shorts, Reels and TikTok:</p><div class="acts"><button type="button" data-tallgo="${j.id}" data-how="tall">AI fills in the top and bottom · ${money(vfixPrice('tall', j.secs))}</button><button type="button" data-tallgo="${j.id}" data-how="tallcrop">Smart crop that follows the speaker · ${money(vfixPrice('tallcrop', j.secs))}</button></div></div>
 <div class="nvp" id="nv-${j.id}"${nvOpen[j.id] ? '' : ' hidden'}><textarea maxlength="${max}" rows="3" placeholder="What should they say? Their lips will follow your words. (up to ${max} characters)">${esc(nvOpen[j.id]?.text || '')}</textarea>
 <div class="nvr"><select aria-label="Voice">${vo}</select><select class="nvm" aria-label="Quality">${(j.secs || 5) <= 10 ? [['voice', 'Best quality'], ['voicek', 'Budget']] .map(([k, n]) => `<option value="${k}"${(nvOpen[j.id]?.model || 'voice') === k ? ' selected' : ''}>${n} · ${money(vfixPrice(k, j.secs))}</option>`).join('') : `<option value="voice">Best quality · ${money(vfixPrice('voice', j.secs))}</option>`}</select><button type="button" data-nvgo="${j.id}">Make it</button></div></div>`;
@@ -665,7 +828,18 @@ async function manageMany(how) {
   picked.clear(); picking = false; renderMine();
   toast(`${how === 'delete' ? 'Deleted' : how === 'archive' ? 'Archived' : 'Brought back'}: ${done.size}.`);
 }
+const cFree = () => !S.signedIn && S.freeLeft && cs.tool === 'image';
 async function cCreate() {
+  if (cFree()) {
+    if ($('cIdea').value.trim().length < 3) return toast('Type a few words about the picture you want.', 1);
+    cs.busy = true; crender();
+    const r = await api('free', {prompt: $('cIdea').value, style: cs.style, shape: cs.shape, human: human.cHumanTok || ''});
+    cs.busy = false;
+    if (!r.ok) { if (r.signin) { S.freeLeft = 0; openSignIn(); } else toast(r.error, 1); crender(); if (window.turnstile && human.cHuman !== undefined) window.turnstile.reset(human.cHuman); return; }
+    S.freeLeft = 0; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+    toast('Making your free picture. It shows up below in about 10 seconds.');
+    return;
+  }
   if (!S.signedIn) return openSignIn(() => cCreate());
   const tool = S.catalog.tools[cs.tool], file = cs.tool === 'video' && cs.start ? cs.start.blob : $('cFile').files[0];
   if (tool.photo === 'required' && !file) return toast('Please add the photo you want to change.', 1);
@@ -709,6 +883,7 @@ function watch(id, cb) {
       if (S.signedIn) S.credits = r.credits;
       if (cb) cb(r.job);
       crender();
+      if (r.job.status === 'done' && window.installTip) setTimeout(window.installTip, 3000);
       if (r.job.status === 'running') return setTimeout(tick, r.job.kind === 'video' || r.job.kind === 'book' ? 5000 : 2500);
       if (r.job.status === 'review') toast(r.job.pic ? 'Your opening picture is ready. Check it under Your creations before the video is made.' : 'Your story is ready to read. Check it under Your creations, then tap Make the pictures.');
       if (r.job.status === 'failed') toast('That one didn\'t work. ' + (r.job.cost ? 'Your credits are back.' : ''), 1);
@@ -727,6 +902,10 @@ document.addEventListener('click', e => {
   else if (d.s) { st.style = d.s; renderTry(); }
   else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); }
   else if (d.tpl) useTpl(d.tpl, t.closest('.tpl'));
+  else if (d.goal) useGoal(d.goal);
+  else if (d.kitopen) { if (kitOpen.has(d.kitopen)) kitOpen.delete(d.kitopen); else kitOpen.add(d.kitopen); renderMine(); }
+  else if (d.kitsend) kitSend(d.kitsend);
+  else if (d.like) useLike(+d.like);
   else if (d.cs) { cs.style = d.cs; crender(); }
   else if (d.sh) { cs.shape = d.sh; crender(); }
   else if (d.kd) { cs.model = d.kd; crender(); }
@@ -780,6 +959,8 @@ document.addEventListener('click', e => {
     case 'siClose': $('signin').close(); break;
     case 'signin1': case 'signin2': openSignIn(); break;
     case 'aiApps': case 'mcpTab': openApps(); break;
+    case 'moreTog': cs.more = !cs.more; crender(); break;
+    case 'signin3': openSignIn(); break;
     case 'signout': api('logout', {}).then(() => { location.hash = '#top'; load(); }); break;
   }
 });
@@ -810,6 +991,8 @@ $('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectUR
 const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
 $('mine').addEventListener('input', e => { const t = e.target.closest('[data-bkrev]'); if (t) (bkEdits[t.dataset.bkrev] ||= {})[t.dataset.i] = t.value; const p = e.target.closest('[data-picfix]'); if (p) picEdits[p.dataset.picfix] = p.value; });
 $('mine').addEventListener('click', e => {
+  const fb = e.target.closest('[data-fix]'); if (fb) return fixPanel(fb);
+  const fx = e.target.closest('[data-fx]'); if (fx) return useFix(fx.closest('.fixp').dataset.id, fx.dataset.fx);
   const pb = e.target.closest('[data-picgo],[data-picagain],[data-piccancel]');
   if (pb) return picReview(pb.dataset.picgo || pb.dataset.picagain || pb.dataset.piccancel, pb.dataset.picgo ? 'go' : pb.dataset.picagain ? 'again' : 'cancel');
   const b = e.target.closest('[data-bkgo],[data-bkredo],[data-bkcancel]'); if (!b) return;
@@ -847,6 +1030,7 @@ $('epBox').addEventListener('click', e => {
   if (c) { const id = c.dataset.epc, i = ep.clips.indexOf(id); if (i >= 0) ep.clips.splice(i, 1); else if (ep.clips.length < 40) ep.clips.push(id); else toast('Up to 40 clips.', 1); renderEpisode(); return; }
   if (e.target.closest('#epGo')) episodeGo();
 });
+$('kitBox').addEventListener('click', e => { if (e.target.closest('#kfGo')) kitGo(); });
 $('bookBox').addEventListener('click', e => {
   const k = e.target.closest('[data-bk]'); if (k) { bk.kind = k.dataset.bk; renderBook(); return; }
   const ch = e.target.closest('[data-bkch]');
@@ -878,6 +1062,9 @@ async function load() {
   renderTry(); crender();
   for (const j of S.jobs) if (j.status === 'running') watch(j.id);
   goNext();
+  // Arriving from a search page (sparkstudiosai.com/<page>.html): ?goal=<id> opens the studio with that goal set up.
+  const g = new URLSearchParams(location.search).get('goal');
+  if (g && GOALS.some(x => x.id === g)) { history.replaceState(null, '', location.pathname + '#create'); route(); setTimeout(() => useGoal(g), 60); }
   if (S.human && !window.turnstile && !document.getElementById('tsjs')) {
     const s = document.createElement('script'); s.id = 'tsjs'; s.async = true;
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=sparkTs&render=explicit';
@@ -915,6 +1102,6 @@ route(); load();
     const go = d.querySelector('#installGo');
     if (go) go.onclick = () => { if (promptEv) { promptEv.prompt(); promptEv.userChoice.finally(close); } };
   }
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEv = e; show('Open it from your home screen, like any app.', true); });
-  if (safari) setTimeout(() => show('Tap the Share button <b>⬆︎</b>, then <b>Add to Home Screen</b>.', false), 4000);
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptEv = e; });
+  window.installTip = () => { if (safari) show('Tap the Share button <b>⬆︎</b>, then <b>Add to Home Screen</b>.', false); else if (promptEv) show('Open it from your home screen, like any app.', true); };
 })();

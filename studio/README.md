@@ -19,3 +19,16 @@ Local test: `STUDIO_HOME=<dir> STUDIO_MAIL_FILE=<file> STUDIO_STRIPE_BASE=<fake 
 from a folder that has `studio/` in it.
 
 Not built yet: talking avatars, voice, upscale, background removal, Book author, templates (shown as "soon").
+
+## Business suite (`kit.php`, 2026-12-22)
+"Start my business look" (Start here goal + Business suite tab): one brand sheet (business, name, title, phone, email,
+website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits ($100, Joseph's price).
+- Made at once: letterhead (print PDF + Word .docx to type letters in) and a #10 envelope (print PDF), same colors and logo,
+  plus a preview picture for Your creations. Files in `studio/m/` (long random names).
+- The digital card: a paid `card` design job in the App Planet portal (`portal/design-jobs.php`, ref `SPK-<job id>`), so the
+  Card Designer agent makes it and Joseph approves it in Admin → Designs like every card. The customer also gets an App Planet
+  portal account (their verified sign-in email) where the card order shows. Cards stay up for good (never disable a card).
+- 2 free change rounds (`kit_change`): new details rebuild the letterhead and envelope; the note goes to the card job
+  (a card waiting for review is sent back to the agent).
+- Your creations shows where the card is (designing / being checked / approved).
+- `STUDIO_PORTAL` points at a portal copy for local tests; `STUDIO_FPDF` at FPDF.
