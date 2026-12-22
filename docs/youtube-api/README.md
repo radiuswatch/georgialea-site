@@ -74,3 +74,10 @@ Joseph asked whether I could reach his App Planet USA channel; only Emma & Baile
   button. Fixed: every sign-in now lands in a temporary slot and only fills the first slot when it is empty or the same
   channel; any other channel goes to Other channels. App Planet USA was moved to Other channels (tested: 200). The first slot is
   empty until Joseph presses **Connect YouTube** and picks We love Dogs again. No YouTube posts were sent or waiting meanwhile.
+
+## Old Upload-Post YouTube bookings moved to direct (2026-12-22)
+Upload-Post's shared YouTube limit failed "Page of the Day: Santa's Dog Helpers, Santa's List" (7fe60fe921, Dec 22 13:00 ET).
+Joseph sent the failure email and approved moving everything: that post was re-approved (direct), and all 85 future Dog Lovers
+YouTube-only posts still booked at Upload-Post were cancelled there (`up_cancel`) and set back to Approved with the up_* fields
+cleared, so the poster uploads them directly (earliest first, about 6 a day, Private with publishAt). 0 failed to cancel.
+Backup: site-backups/creators.json-2026-12-22-before-yt-direct-move.
