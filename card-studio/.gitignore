@@ -1,0 +1,12 @@
+# Private (customer cards, internal notes): downloaded by tools/fetch-private.py, never committed (public repo)
+PLAYBOOK.md
+private.json
+art-templates/
+cards/
+# Working files
+jobs/
+sample/
+gate/
+agents/card-designer/models/
+__pycache__/
+*.tar.gz
