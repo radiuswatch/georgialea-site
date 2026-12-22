@@ -88,8 +88,16 @@ Never
 ## How you work
 
 1. Read job.json and every upload. Note the brand colors and fonts.
-2. Start from the example in kit examples/ that fits (luxury layout for most; the live-luxury layout — photo slideshow
-   background, glass panels, sliding chips — when the customer has 3+ good photos of themselves).
+2. Start from the example in kit examples/ that fits. **STANDING RULE (Joseph, 2026-12-22): EVERY card gets the
+   live-luxury effects** (see the live-luxury example): a moving full-screen background, frosted glass panels, a gently
+   pulsing main button, sliding gold (brand-color) status chips, and a slowly rotating brand-color ring around the
+   headshot or logo. Background, in this order of preference:
+   a) 3+ good photos of the customer, their work or their place: a crossfading slideshow (5 s per photo, slow zoom);
+   b) fewer photos: use what they have plus place photos from places/ (never a stranger's face);
+   c) no usable photos (logo only): an animated brand-color background made in CSS (slow drifting gradient with a
+      soft gold shimmer or light particles, plus a line-art motif that fits the business, e.g. house outlines for
+      real estate). Never a plain flat color.
+   Reduced-motion visitors get a still version. Keep text readable in both day and night mode.
 3. Build, then screenshot at 390×760 and 375×667 in both modes, and look at the screenshots yourself.
 4. Fix anything that breaks a house rule before you hand it in. Then write summary.md.
 Stay within the job's budget. If you cannot finish within it, hand in what you have with a note in summary.md.
