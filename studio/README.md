@@ -39,3 +39,5 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
   straight to the Card Designer, not through the studio: one card job per person, ref `TEAM-…`, waiting for payment until
   Stripe confirms it (`dj_paid`), with the client's original card (link + approved pictures) attached to match. Each one
   waits for Joseph's Approve in Admin → Designs. Backup: `site-backups/portal-team.php-2026-12-22-before-designer`.
+  The 10 Stripe team links (1–10 cards, $50 each) have the quantity LOCKED at checkout (2026-12-22), so the paid count
+  always matches the named people.
