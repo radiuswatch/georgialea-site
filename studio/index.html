@@ -37,7 +37,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .pri{background:var(--acc);color:#fff}
 .sec{background:var(--tint);color:var(--acc2)}
 .chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:15px}
-.chip[aria-pressed=true]{background:var(--tint);border-color:var(--acc);color:var(--acc2)}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 30%,transparent)}.chip[aria-pressed=true]::after{content:'✓';margin-left:6px;font-weight:900}.chip.sty[aria-pressed=true] img{box-shadow:0 0 0 2px #fff}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
 .hd{display:flex;align-items:center;gap:20px;padding-block:12px}
@@ -343,7 +343,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 
 <script>(function(){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);var b=JSON.stringify({e:"view",r:document.referrer,s:q.get("s")||q.get("utm_source")||""});try{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"})))return;}catch(x){}fetch("track.php",{method:"POST",body:b,keepalive:true}).catch(function(){});})();</script>
-<script src="app.js?v=65" defer></script>
+<script src="app.js?v=66" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>
