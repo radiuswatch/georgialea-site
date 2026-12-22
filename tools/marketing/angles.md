@@ -1,0 +1,11 @@
+# Ad angles (rotate)
+- see-the-price: "See the price before you make anything. Pay only for what you make."
+- first-video: "Never made an AI video? Type one line, get a video."
+- holiday-card: "Make your family's holiday card in a minute." (until Dec 31)
+- business-suite: "Your business starts here: card, letterhead and envelope that match."
+- photo-fix: "Old photo? Fix it, color it, bring it to life."
+- talking-picture: "Make your picture talk."
+- no-subscription: "No subscription. No fine print."
+- for-pros: "Pros: every top model in one place, one balance."
+- kids-book: "Turn your child's drawing into a story book."
+- try-it: "Try it free" (only after launch; until then "Opening soon").
