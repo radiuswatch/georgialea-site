@@ -339,8 +339,21 @@ async function kitGo() {
   kitBusy = false; renderKit();
   if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
   S.credits = r.credits; S.jobs.unshift(r.job); crender();
-  toast('Your letterhead and envelope are ready under Your creations. Your card is being designed now.');
-  $('mine').scrollIntoView({behavior: 'smooth', block: 'start'});
+  kitDone(r);
+}
+/* After the order: files come by email, and their App Planet USA account (made with the order) is where more cards are ordered. */
+function kitDone(r) {
+  const a = r.account || {}, d = document.createElement('dialog'); d.className = 'appsdlg';
+  d.innerHTML = `<h2>🎉 Your order is in!</h2>
+    <p>Your letterhead and envelope are ready now under Your creations, and we emailed them to <b>${esc(r.email || 'you')}</b>.</p>
+    <p>Your digital business card is being designed now. When it's finished (usually 1 to 2 days), <b>we'll email you your completed card</b> with its link.</p>
+    <div class="bkrev" style="margin:14px 0"><b>Want more cards for your team?</b><p class="bkn" style="margin:4px 0 0">Your App Planet USA account is set up with this email. Sign in there to see your card and order more cards in the same design for <b>$${esc(String(a.price || 50))} each</b>.</p></div>
+    <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-close>Not now</button>
+    <a class="btn pri" href="${esc(a.portal || 'https://appplanetusa.com/portal/')}" target="_blank" rel="noopener">Open my account</a></div>`;
+  document.body.appendChild(d);
+  d.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === d) d.close(); });
+  d.addEventListener('close', () => { d.parentNode && d.parentNode.removeChild(d); $('mine').scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  d.showModal();
 }
 const kitOpen = new Set(), kitDraft = {};
 document.addEventListener('input', e => { const w = e.target.closest('[data-kitform]'); if (w && e.target.dataset.kc) (kitDraft[w.dataset.kitform] ||= {})[e.target.dataset.kc] = e.target.value; });

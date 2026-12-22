@@ -487,8 +487,10 @@ case 'kit':
   st_save_job($j);
   st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('job started', ['job' => $id, 'tool' => 'kit', 'card' => $j['dj']]);
+  $acct = st_kit_account($u);
+  st_kit_email($j, $u, $acct);
   if ($j['dj'] === '') st_mail(ST_FROM, 'Business suite needs a card job', "Kit $id was paid but the card job could not be created. Make it by hand from studio-data/jobs/$id.json.");
-  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits'], 'account' => $acct, 'email' => $u['email']]);
 
 case 'kit_change':
   if (!$post) st_json(['ok' => false], 405);
@@ -500,6 +502,7 @@ case 'kit_change':
     try { [$j, $err] = st_kit_change($j, $in); } catch (Throwable $e) { return ['ok' => false, 'error' => 'Something went wrong. Please try again.']; }
     if ($err !== '') return ['ok' => false, 'error' => $err];
     st_save_job($j);
+    st_kit_email($j, $u, st_kit_account($u), true);
     return ['ok' => true, 'job' => st_public_job($j)];
   });
   st_json($res, $res['ok'] ? 200 : 422);

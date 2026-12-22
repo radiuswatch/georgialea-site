@@ -246,6 +246,31 @@ function st_kit_card_job(array $j, array $u): string {
     return '';
   }
 }
+/** The customer's App Planet USA account (made with the card order): sign-in page and their own link to order more cards. */
+function st_kit_account(array $u): array {
+  $out = ['portal' => 'https://appplanetusa.com/portal/', 'team' => '', 'price' => 50];
+  try {
+    if (!is_file(st_kit_portal_dir() . '/design-jobs.php')) return $out;
+    require_once st_kit_portal_dir() . '/design-jobs.php';
+    $out['portal'] = PORTAL_URL; $out['price'] = TEAM_PRICE;
+    $d = store_read('data'); $id = client_by_email($d, norm_email($u['email'] ?? ''));
+    if ($id !== null && !empty($d['clients'][$id]['key'])) $out['team'] = team_link($d['clients'][$id]);
+  } catch (Throwable $e) { st_log('kit: account lookup failed', ['err' => $e->getMessage()]); }
+  return $out;
+}
+/** Email the files (first order, or after a change round). The finished card's link is emailed when it is approved. */
+function st_kit_email(array $j, array $u, array $acct, bool $changed = false): void {
+  if (empty($u['email'])) return;
+  $who = $j['kit']['business'] ?: $j['kit']['name'];
+  $files = implode("\n", array_map(fn($f) => '- ' . $f[0] . ': ' . ST_SITE . '/' . $f[1], $j['files'] ?? []));
+  $txt = ($changed ? "Your changes are in. Here are your updated files for $who:\n\n" : "Thank you for your order! Here are your files for $who:\n\n") . $files . "\n\n"
+    . ($changed ? "Your note went to our card designer, and we'll email you when your updated digital card is ready.\n"
+      : "Your digital business card is being designed now. It usually takes 1 to 2 days. We'll email you your completed card and its link as soon as it's ready.\n")
+    . "\nYour App Planet USA account: " . $acct['portal'] . "\nSign in with this email address (we send you a code, no password). That's where your card lives, "
+    . "and where you can order more cards in the same design for your team for \$" . $acct['price'] . ' each' . ($acct['team'] !== '' ? ":\n" . $acct['team'] : '.') . "\n"
+    . "\nYou also have " . max(0, ST_KIT_CHANGES - (int)($j['changes'] ?? 0)) . " free change round(s) left under Your creations: " . ST_SITE . "/#create\n\n" . ST_BRAND;
+  st_mail($u['email'], ($changed ? 'Your updated business files: ' : 'Your business suite: ') . $who, $txt);
+}
 /** Where the card is, in plain words, for Your creations. */
 function st_kit_card_status(array $j): array {
   $id = (string)($j['dj'] ?? '');

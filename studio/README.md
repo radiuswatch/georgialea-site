@@ -31,4 +31,7 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
 - 2 free change rounds (`kit_change`): new details rebuild the letterhead and envelope; the note goes to the card job
   (a card waiting for review is sent back to the agent).
 - Your creations shows where the card is (designing / being checked / approved).
+- After ordering: a pop-up says the files were emailed and the completed card will be emailed when it's finished, with
+  "Open my account" (their App Planet USA portal, made with the order, where they order team cards at TEAM_PRICE each).
+  The email lists the file links, the portal and their own team-card link. Change rounds email the updated files.
 - `STUDIO_PORTAL` points at a portal copy for local tests; `STUDIO_FPDF` at FPDF.
