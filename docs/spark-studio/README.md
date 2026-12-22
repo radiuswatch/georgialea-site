@@ -231,3 +231,12 @@ Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram a
 - Help has FAQs and the Contact us form (`contact.php`). No email address anywhere.
 - Owner listed as App Planet USA, a Georgia Lea company, Austell, Georgia.
 - **No refunds** (Joseph, 2026-12-22): all credit purchases are final. Failed creations still return their credits automatically.
+
+## Fix it, size names, tips emails (2026-12-22)
+- **Fix it** button under finished pictures and videos: the customer picks what's wrong (faces/hands, not what I asked,
+  colors, background, words, movement) and the studio sets up a new try with the same words plus the fix.
+- Size choices now read "Tall · TikTok, Reels, Shorts", "Square · Instagram, Facebook post", "Wide · YouTube, websites".
+- **Tips emails**: `studio/followup.php` runs daily from the server's schedule (15:43 server time, log in
+  `studio-data/followup.log`). It sends tips on day 1, 3 and 7 after an account is made, once each and only within 3 days
+  of the due day. Each email has an unsubscribe link (sets `no_tips` on the account). `php followup.php --dry` lists
+  who would get what. Coming-soon page pictures now show in full (no cropping), with labels under them.
