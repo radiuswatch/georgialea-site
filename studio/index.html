@@ -102,7 +102,7 @@ textarea::placeholder{color:var(--mut);opacity:1;font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px;margin-top:28px}
 .tool h3{font-size:19px}.tool p{color:var(--mut);margin:8px 0 14px;font-size:15px}
 .price{font-weight:700;color:var(--acc2)}
-[hidden]{display:none!important}
+[hidden]{display:none!important}button,a,select,input,label,textarea{touch-action:manipulation}
 #toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #toolgrid .wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
 #toolgrid .wide .pair{margin:0;padding:0}
@@ -343,7 +343,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 
 <script>(function(){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);var b=JSON.stringify({e:"view",r:document.referrer,s:q.get("s")||q.get("utm_source")||""});try{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"})))return;}catch(x){}fetch("track.php",{method:"POST",body:b,keepalive:true}).catch(function(){});})();</script>
-<script src="app.js?v=67" defer></script>
+<script src="app.js?v=68" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>

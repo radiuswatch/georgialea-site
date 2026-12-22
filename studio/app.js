@@ -125,8 +125,13 @@ async function topUp(pack) {
 const styles = [['photo','Photo'],['cinematic','Cinematic'],['d3','3D cartoon'],['anime','Anime'],['illus','Illustration'],['product','Product']];
 const styChip = (attr, id, n, on) => `<button type="button" class="chip sty" ${attr}="${id}" aria-pressed="${on}">${id === 'none' ? '' : `<img src="img/style-${id}.jpg?v=3" alt="" loading="lazy">`}${n}</button>`;
 const STY_B = ['photo', 'cinematic', 'd3', 'anime', 'illus', 'product'];   // every style shows two examples: a = African American family, b = the first family
+const fillRow = (el, html) => { if (el.dataset.html === html.replace(/aria-pressed="(true|false)"/g, '')) {
+    const tmp = document.createElement('div'); tmp.innerHTML = html; const nb = tmp.querySelectorAll('button'), ob = el.querySelectorAll('button');
+    nb.forEach((b, i) => ob[i] && ob[i].setAttribute('aria-pressed', b.getAttribute('aria-pressed'))); return; }
+  el.innerHTML = html; el.dataset.html = html.replace(/aria-pressed="(true|false)"/g, ''); };   // taps move the highlight without redrawing the pictures (2026-12-22)
 let look = '';   // the example the customer tapped ('a' or 'b'); people in the picture follow it (2026-12-22)
 const lookText = tool => !look || tool === 'edit' || tool === 'avatar' ? '' : look === 'a' ? ' If there are people in the picture, show them as an African American family, like the chosen example.' : ' If there are people in the picture, show them as a white family, like the chosen example.';
+const fillPrev = (el, id) => { if (el.dataset.id === id && el.firstChild) { el.querySelectorAll('.styEx').forEach(b => b.setAttribute('aria-pressed', look === b.dataset.look)); const sp = el.querySelector('span'); const t = document.createElement('div'); t.innerHTML = styPrev(id); const ns = t.querySelector('span'); if (sp && ns) sp.innerHTML = ns.innerHTML; return; } el.innerHTML = styPrev(id); el.dataset.id = id; };
 const styPrev = id => { const s = styles.find(x => x[0] === id); if (!s) return ''; const two = STY_B.includes(id);
   const ex = (k, src, alt) => `<button type="button" class="styEx" data-look="${k}" aria-pressed="${look === k}" aria-label="${alt}"><img src="${src}" alt=""></button>`;
   return `<div class="styPics">${ex('a', `img/style-${id}.jpg?v=3`, `Choose this look: ${s[1]}, first example`)}${two ? ex('b', `img/style-${id}-b.jpg?v=3`, `Choose this look: ${s[1]}, second example`) : ''}</div><span><b>${s[1]}</b> looks like ${two ? 'these' : 'this'}. ${look ? '✓ Your picture will follow the example you picked. Tap it again to unpick.' : 'Tap an example to choose that look (optional).'}<br>Tap another style to compare.</span>`; };
@@ -136,8 +141,8 @@ let st = {kind: 'image', style: 'cinematic', job: null, busy: false, idea: 0};
 const price = (tool, model) => { const t = S.catalog.tools[tool]; if (!t) return 0; const m = t.models.find(x => x.id === model) || t.models[0]; return m.price; };
 function renderTry() {
   $('kinds').innerHTML = kinds.map(([id, n]) => `<button type="button" class="tab" data-k="${id}" aria-pressed="${st.kind === id}">${n}<small>${id === 'image' && S.freeLeft ? 'free' : 'from ' + money(price(id))}</small></button>`).join('');
-  $('styles').innerHTML = styles.map(([id, n]) => styChip('data-s', id, n, st.style === id)).join('');
-  $('stylesPrev').innerHTML = styPrev(st.style);
+  fillRow($('styles'), styles.map(([id, n]) => styChip('data-s', id, n, st.style === id)).join(''));
+  fillPrev($('stylesPrev'), st.style);
   const t = S.catalog.tools[st.kind];
   $('model').textContent = t ? t.models[0].name : '';
   $('left').textContent = S.signedIn ? `You have ${S.credits} credits.` : S.freeLeft ? '1 free try left.' : 'Free try used. Sign in to keep going; new accounts get free credits.';
@@ -603,8 +608,8 @@ function crender() {
     $('cExtL').hidden = !(cs.after && m.ext);
     $('cStartP').textContent = useExt(m) ? 'The new clip carries on from the end of your video, with the same voices and movement.' : cs.after ? 'The new clip starts from the last moment of your video.' : 'Your video starts from this picture.';
   }
-  $('cStyles').innerHTML = [['none','No style'], ...styles].map(([id, n]) => styChip('data-cs', id, n, cs.style === id)).join('');
-  $('cStylesPrev').innerHTML = styPrev(cs.style);
+  fillRow($('cStyles'), [['none','No style'], ...styles].map(([id, n]) => styChip('data-cs', id, n, cs.style === id)).join(''));
+  fillPrev($('cStylesPrev'), cs.style);
   $('cShapes').innerHTML = shapes.map(([id, n]) => `<button type="button" class="chip" data-sh="${id}" aria-pressed="${cs.shape === id}">${n}</button>`).join('');
   $('shapeBox').hidden = cs.tool === 'edit' || np || au || av;
   $('cPhoto').hidden = tool.photo === 'no' || (vid && !!cs.start);
