@@ -174,6 +174,7 @@ const shapes = [['tall','Tall · TikTok, Reels, Shorts'],['square','Square · In
 const MOVIE = 'https://doglovers.space/movie/';
 let cs = {mode: 'simple', tool: 'start', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false,
   sb: false, shots: [{p: '', s: 5}, {p: '', s: 5}, {p: '', s: 5}], chars: new Set(), voice: 'evie', speed: 'normal'};
+try { const t = sessionStorage.getItem('sparkTool'); if (t && location.hash === '#create') cs.tool = t; } catch (e) {}
 /* ---------- Templates: one-tap recipes that set up an existing tool (no extra cost) ---------- */
 const HOL = {Christmas: 'Merry Christmas', Thanksgiving: 'Happy Thanksgiving', Easter: 'Happy Easter', 'New Year': 'Happy New Year', Hanukkah: 'Happy Hanukkah', "Valentine's Day": "Happy Valentine's Day", "Mother's Day": "Happy Mother's Day", "Father's Day": "Happy Father's Day"};
 const TPL = [
@@ -527,6 +528,7 @@ const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|
 function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
+  try { sessionStorage.setItem('sparkTool', cs.tool); } catch (e) {}   // a refresh reopens the same tab (2026-12-22)
   const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', goal = cs.tool === 'start', kit = cs.tool === 'kit', soon = !tool && !tpl && !book && !epi && !goal && !kit;
   const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
   if (!MAIN.includes(cs.tool)) cs.more = true;
