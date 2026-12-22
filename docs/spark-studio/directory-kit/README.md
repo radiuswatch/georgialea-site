@@ -1,0 +1,75 @@
+# Spark Studios: Claude and ChatGPT directory submission kit
+
+Prepared 2026-12-22 for Joseph. Submit after the studio is open to the public (reviewers who visit sparkstudiosai.com must
+see the real studio, not "Coming soon"). Joseph submits from his own accounts; the forms ask for business details only he has.
+Preview for Joseph: https://appplanetusa.com/concepts/spark-directory-kit/
+
+## Ready
+- Connector address: `https://sparkstudiosai.com/mcp` (remote MCP, Streamable HTTP).
+- Sign-in: OAuth 2.1 with PKCE and app self-registration. Discovery at
+  `https://sparkstudiosai.com/.well-known/oauth-protected-resource` and `/.well-known/oauth-authorization-server`.
+- 13 tools, each with a title and safety labels (readOnlyHint / destructiveHint), live 2026-12-22. Read tools and spending
+  tools are separate; nothing deletes or changes what the person already has.
+- Privacy policy has a section on what AI apps can see and send (live 2026-12-22): https://sparkstudiosai.com/privacy.html
+- Terms: https://sparkstudiosai.com/terms.html · Support (contact form, no email shown): https://sparkstudiosai.com/help.html#contact
+- Icons: `spark-icon-512.png`, `spark-icon-64.png` (1.2 KB, for ChatGPT's 64 × 64, under 5 KB rule).
+
+## Not ready yet
+1. **Studio open to the public** (today soon.html is shown to visitors).
+2. **Reviewer test login.** The sign-in emails a code, which reviewers can't receive. Planned: one test address
+   (reviewer@sparkstudiosai.com) with a fixed code kept only on the server (`studio-data/review.json`, hash only) and 500
+   test credits. Code change is ready but not live; waiting for Joseph's OK.
+3. **Screenshots** of Spark Studios working inside Claude and ChatGPT (take after Joseph connects it in each app).
+
+## Listing text
+- **Name:** Spark Studios
+- **Short description (under 80 characters):** Make pictures, videos, voiceovers and talking avatars right from your chat.
+- **Long description:**
+  Spark Studios turns your ideas into pictures, short videos, voiceovers, songs and talking avatars without leaving the chat.
+  Describe what you want; Claude (or ChatGPT) tells you the price in credits, and creates it only after you agree. Change a
+  photo's background, bring a photo to life, upscale an image or remove its background, and keep your own characters looking
+  the same from picture to picture. Everything you make is saved in your Spark Studios account. Built for beginners who are
+  new to AI tools, and fast for people who already use them. Pay as you go: 1 credit = 1 US cent, failed creations are
+  refunded automatically, and each connected app can spend at most 2,000 credits a day.
+- **Category:** Design / creative tools (pick the closest one the form offers).
+- **Developer / company:** App Planet USA (Spark Studios), Austell, Georgia.
+- **Pricing:** Free to connect; creations use prepaid credits bought on sparkstudiosai.com. (ChatGPT asks whether users leave
+  the chat to buy: yes, the top_up tool gives a link to the studio's checkout.)
+
+## Tools
+| Tool | What it does | Type |
+|---|---|---|
+| get_balance | Credit balance and what the app may still spend today | read |
+| list_prices | Every tool, model, style and shape with its price | read |
+| my_characters | The person's saved characters, places and things | read |
+| check_creation | Status of a creation, with its link when done | read |
+| my_creations | The person's latest creations | read |
+| top_up | A link to buy more credits | read |
+| create_image | Make a picture from a description | spends credits |
+| edit_photo | Change a photo as described | spends credits |
+| create_video | Make a short video, or bring a photo to life | spends credits |
+| create_audio | Make a voiceover, song or sound effect | spends credits |
+| talking_avatar | A face photo says the given words | spends credits |
+| fix_photo | Upscale a photo or remove its background | spends credits |
+| approve_picture | Approve or remake a video's opening picture | spends credits |
+
+Every spending tool takes `max_credits`, the most the person agreed to; a creation that would cost more is refused.
+
+## Example prompts (for the use-cases step and reviewer testing)
+1. "What can Spark Studios make, and how much does a picture cost?"
+2. "Make a picture of a golden retriever puppy in a field of sunflowers, square."
+3. "Turn that picture into a 5-second video of the puppy running toward the camera."
+4. "Make a 10-second upbeat song for a bakery ad."
+5. "Show me my last three creations."
+
+## How to submit
+Steps come from published guides (Dec 2026); the forms may differ slightly.
+
+**Claude:** claude.ai → Settings → Directory, or go to claude.ai/directory/manage → Submit new → MCP connector. Enter the
+connector address, sign-in type (OAuth), the listing text and tools above, privacy/terms/support links, the reviewer login,
+and the example prompts. New connectors are scanned and may also get a human review; there is no fixed review time.
+
+**ChatGPT:** platform.openai.com → Settings → verify the organization (business verification; sets the developer name shown).
+Then Apps → submit an app: connector address, name, short and long description, 64 × 64 icon, privacy and terms links,
+screenshots, website (sparkstudiosai.com), reviewer login and test prompts. ChatGPT also asks whether purchases happen outside
+the chat (yes: credit top-ups on the studio site).

@@ -242,6 +242,8 @@ function mcp_tools(): array {
     ? implode(' / ', array_map(fn($s, $p) => "{$s}s {$p[0]}", array_keys($m['secs']), $m['secs'])) : $m['price']) . ' credits', array_keys(ST_TOOLS[$tool]['models']), ST_TOOLS[$tool]['models']));
   $styles = array_keys(ST_STYLES); $shapes = array_keys(ST_SHAPES);
   $agree = ['type' => 'integer', 'minimum' => 1, 'description' => 'The most credits the person agreed to spend on this one creation. Tell them the price first; if it costs more than this, nothing is made.'];
+  // Spends the person's credits on a new creation; never deletes or changes anything they already have.
+  $spend = ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => false];
   return [
     ['name' => 'get_balance', 'title' => 'Credit balance', 'description' => 'How many Spark Studios credits the person has (1 credit = 1 US cent) and how many this app may still spend today.',
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
@@ -253,11 +255,11 @@ function mcp_tools(): array {
         'model' => ['type' => 'string', 'enum' => $models('image'), 'description' => 'Default: ' . $models('image')[0]],
         'style' => ['type' => 'string', 'enum' => $styles], 'shape' => ['type' => 'string', 'enum' => $shapes, 'description' => 'square, tall (9:16) or wide (16:9)'],
         'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 6, 'description' => 'Optional: names of the person\'s saved characters, places and things (see my_characters) to keep them looking exactly the same. Up to 6 with Seedance (talking scenes), 3 with other models. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
-        'max_credits' => $agree]]],
+        'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'edit_photo', 'title' => 'Change a photo', 'description' => 'Change a photo the way the person describes (new background, outfit, style...). Prices: ' . $price('edit') . '. The photo must be a public https link to a JPG, PNG or WebP. Then call check_creation.',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'What to change.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
-        'model' => ['type' => 'string', 'enum' => $models('edit'), 'description' => 'Default: ' . $models('edit')[0]], 'max_credits' => $agree]]],
+        'model' => ['type' => 'string', 'enum' => $models('edit'), 'description' => 'Default: ' . $models('edit')[0]], 'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'create_video', 'title' => 'Make a video', 'description' => 'Make a short video from a description, or bring a photo to life. Prices: ' . $price('video') . '. Ask the person before spending credits. Then call check_creation every 20-30 seconds (videos take 1-6 minutes).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'What happens in the video: who, where, what moves, camera.'],
@@ -268,7 +270,7 @@ function mcp_tools(): array {
         'check_picture' => ['type' => 'boolean', 'description' => 'Optional, Seedance with characters: make the opening picture first (' . ST_CHECK_PRICE . ' credits more) and wait. check_creation then shows status review with the picture; show it to the person, then call approve_picture. Use it for talking scenes so people face the right way before the video is paid for.'],
         'continue_from' => ['type' => 'string', 'description' => 'Optional, Seedance only: the creation id of one of the person\'s finished videos. The new clip carries on from its end with the same voices and movement (priced on its last 5 seconds plus the new seconds; the error message gives the price).'],
         'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 6, 'description' => 'Optional: names of the person\'s saved characters, places and things (see my_characters) to keep them looking exactly the same. Up to 6 with Seedance (talking scenes), 3 with other models. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
-        'max_credits' => $agree]]],
+        'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'create_audio', 'title' => 'Make a voiceover, song or sound', 'description' => 'Make a voiceover (speech) from words, a song or music, or a sound effect. Prices: ' . $price('voice') . ' (voiceover up to 900 characters). Ask the person before spending credits. Then call check_creation (usually 10-60 seconds).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
         'kind' => ['type' => 'string', 'enum' => $models('voice'), 'description' => 'speech = voiceover of the exact words; music = song or music described in prompt; sfx = a sound effect. Default: speech.'],
@@ -276,7 +278,7 @@ function mcp_tools(): array {
         'voice' => ['type' => 'string', 'description' => 'speech only. The name of a saved character that has a voice (see my_characters) speaks in their own saved voice. Or a stock voice: ' . implode(', ', array_map(fn($k, $v) => "$k = {$v[0]}", array_keys(ST_VOICES), ST_VOICES))],
         'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS), 'description' => 'speech only. Default normal.'],
         'seconds' => ['type' => 'integer', 'enum' => [30, 60, 120], 'description' => 'music only: length. Default 30.'],
-        'max_credits' => $agree]]],
+        'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'talking_avatar', 'title' => 'Make a talking avatar', 'description' => 'A face photo says the given words in a chosen voice. Prices: ' . $price('avatar') . '. Words: up to 230 characters for 15 s, 450 for 30 s, 900 for 60 s; at least 40. Ask the person before spending credits. Then call check_creation every 30 seconds (2-6 minutes).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'The exact words the person in the photo says.'],
@@ -284,14 +286,14 @@ function mcp_tools(): array {
         'model' => ['type' => 'string', 'enum' => $models('avatar'), 'description' => 'omni = most lifelike (default); klingav = cheaper.'],
         'voice' => ['type' => 'string', 'description' => 'Default evie. A stock voice id (' . implode(', ', array_keys(ST_VOICES)) . ') or the name of a saved character with a voice.'], 'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS)],
         'seconds' => ['type' => 'integer', 'enum' => [15, 30, 60], 'description' => 'Longest the video can be. Default 15.'],
-        'max_credits' => $agree]]],
+        'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'fix_photo', 'title' => 'Upscale a photo or remove its background', 'description' => 'upscale = bigger and sharper; cutout = remove the background (see-through PNG). Prices: upscale ' . ST_TOOLS['upscale']['models']['crisp']['price'] . ', cutout ' . ST_TOOLS['cutout']['models']['bria']['price'] . ' credits. Ask the person before spending credits.',
       'inputSchema' => ['type' => 'object', 'required' => ['action', 'photo_url', 'max_credits'], 'properties' => [
         'action' => ['type' => 'string', 'enum' => ['upscale', 'cutout']], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
-        'max_credits' => $agree]]],
+        'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'approve_picture', 'title' => 'Approve the opening picture', 'description' => 'For a video made with check_picture, after the person has looked at its opening picture. make_video: make the video from this picture (already paid). new_picture: make a new picture (' . ST_CHECK_PRICE . ' credits; up to ' . ST_CHECK_REDOS . ' times), with `change` saying what to fix, e.g. "Emma faces James". cancel: stop; the video credits come back (the pictures are kept).',
       'inputSchema' => ['type' => 'object', 'required' => ['id', 'action'], 'properties' => ['id' => ['type' => 'string'], 'action' => ['type' => 'string', 'enum' => ['make_video', 'new_picture', 'cancel']],
-        'change' => ['type' => 'string', 'description' => 'Optional: words added to the description, for the new picture and the video.']]]],
+        'change' => ['type' => 'string', 'description' => 'Optional: words added to the description, for the new picture and the video.']]], 'annotations' => $spend],
     ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots), places and things. Pass their names in `characters` on create_image or create_video so they look the same every time.",
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
     ['name' => 'check_creation', 'title' => 'Check a creation', 'description' => 'Status of a creation: running, done (with the link to the picture or video) or failed (credits are given back automatically).',
