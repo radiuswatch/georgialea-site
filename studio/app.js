@@ -567,12 +567,12 @@ function crender() {
   $('ctools').innerHTML = T.filter(t => MAIN.includes(t[0])).map(tb).join('')
     + `<button type="button" id="moreTog" class="more" aria-expanded="${!!cs.more}">${cs.more ? 'Fewer tools ▴' : 'More tools ▾'}</button>`
     + (cs.more ? T.filter(t => !MAIN.includes(t[0])).map(tb).join('') + `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`
-      + '<button type="button" id="mcpTab" class="mcptab">Use in Claude, ChatGPT or Kimi</button>' : '');
+      + '<button type="button" id="mcpTab" class="mcptab">Available MCPs</button>' : '');
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
   $('cForm').hidden = soon || tpl || book || epi || goal || kit; $('kitBox').hidden = !kit; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
-  $('cMid').innerHTML = `<button type="button" class="lnk" id="aiApps">Use in Claude, ChatGPT or Kimi${S.apps && S.apps.length ? ` <small class="conn">(${S.apps.length} connected)</small>` : ''}</button>`;
+  $('cMid').innerHTML = `<button type="button" class="lnk" id="aiApps">Available MCPs${S.apps && S.apps.length ? ` <small class="conn">(${S.apps.length} connected)</small>` : ''}</button>`;
   $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button> · <button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (goal) renderGoals();
