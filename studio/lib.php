@@ -78,7 +78,7 @@ function st_log(string $what, array $ctx = []): void {
 const ST_DEFAULTS = [
   'stripe_key' => '', 'fal_key' => '', 'turnstile_site' => '', 'turnstile_secret' => '',
   'admin_emails' => [], 'signup_credits' => 10, 'free_try' => true, 'free_try_daily_cap' => 200,
-  'open' => true, 'daily_spend_cap_cents' => 2000, 'user_daily_cap' => 20000, 'r2_account' => '', 'r2_bucket' => '', 'r2_key' => '', 'r2_secret' => '', 'r2_public' => '', 'secret' => '',
+  'open' => true, 'daily_spend_cap_cents' => 2000, 'spend_alert_cents' => 5000, 'user_daily_cap' => 20000, 'r2_account' => '', 'r2_bucket' => '', 'r2_key' => '', 'r2_secret' => '', 'r2_public' => '', 'secret' => '',
   'fal_admin_key' => '', 'fal_low_usd' => 20,
 ];
 function st_config(): array {
@@ -418,8 +418,20 @@ function st_spent_today(): int { return (int)(st_read(ST_DATA . '/spend.json', [
 function st_add_spend(int $cents): void {
   st_locked('spend', function () use ($cents) {
     $s = st_read(ST_DATA . '/spend.json', []);
-    $d = date('Y-m-d'); $s[$d] = (int)($s[$d] ?? 0) + $cents;
+    $d = date('Y-m-d'); $before = (int)($s[$d] ?? 0); $s[$d] = $before + $cents;
     st_write(ST_DATA . '/spend.json', array_slice($s, -90, null, true));
+    // One email a day when today's AI cost passes the alert amount (Joseph, 2026-12-23: limit $200, alert at $50).
+    $c = st_config(); $at = (int)($c['spend_alert_cents'] ?? 0);
+    if ($at > 0 && $before < $at && $s[$d] >= $at) {
+      st_log('spend alert', ['spent' => $s[$d]]);
+      foreach ((array)$c['admin_emails'] as $to) st_mail($to, 'Spark Studios: AI cost today passed $' . number_format($at / 100),
+        'The studio has spent $' . number_format($s[$d] / 100, 2) . ' on AI today (the alert is set at $' . number_format($at / 100) . ").
+
+"
+        . 'Creations stop for everyone if it reaches today\'s limit of $' . number_format((int)$c['daily_spend_cap_cents'] / 100) . ".
+"
+        . "Customers pay for their credits first, so a busy day is good news. If it looks wrong, check the studio admin.");
+    }
   });
 }
 function st_fal(string $method, string $url, ?array $body = null): array {

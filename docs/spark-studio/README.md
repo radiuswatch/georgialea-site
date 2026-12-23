@@ -370,3 +370,6 @@ in the studio admin (Settings: R2 account ID, bucket, Access Key ID, Secret Acce
   Object Read & Write on that bucket only (Joseph saved it in the admin). Live test: upload 200, HEAD 200, public GET same
   bytes, delete 204. The oldest creation was 2.9 days old, so the first hourly move starts about 3 hours later.
   The ClipNow bucket `clipnow-clips` in the same account was not touched.
+- **AI spending limit (Joseph, 2026-12-23):** whole-studio limit raised to $200 a day (`daily_spend_cap_cents` 20000),
+  with one email a day when the AI cost passes $50 (`spend_alert_cents` 5000, sent from `st_add_spend`). Both are in
+  the admin Settings. Per-account limit stays at 20,000 credits ($200) a day.

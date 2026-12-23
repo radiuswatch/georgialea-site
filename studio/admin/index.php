@@ -45,6 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $c['free_try'] = !empty($_POST['free_try']);
         $c['free_try_daily_cap'] = max(0, min(5000, (int)($_POST['free_try_daily_cap'] ?? 200)));
         $c['daily_spend_cap_cents'] = max(0, (int)round(100 * (float)($_POST['daily_spend_cap'] ?? 20)));
+        $c['spend_alert_cents'] = max(0, (int)round(100 * (float)($_POST['spend_alert'] ?? 50)));
         $c['user_daily_cap'] = max(0, (int)($_POST['user_daily_cap'] ?? 20000));
         $c['open'] = !empty($_POST['open']);
         $c['fal_low_usd'] = max(0, (float)($_POST['fal_low_usd'] ?? 20));
@@ -165,6 +166,7 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <div><label>Free tries per day, whole site</label><input name="free_try_daily_cap" type="number" min="0" value="<?= (int)$cfg['free_try_daily_cap'] ?>"></div>
 <div><label>Most one account can spend per day (credits, 0 = no limit)</label><input name="user_daily_cap" type="number" min="0" step="100" value="<?= (int)($cfg['user_daily_cap'] ?? 20000) ?>"></div>
 <div><label>Most to spend on AI per day ($)</label><input name="daily_spend_cap" type="number" min="0" step="1" value="<?= $h($cfg['daily_spend_cap_cents'] / 100) ?>"></div>
+<div><label>Email me when AI cost today passes ($, 0 = off)</label><input name="spend_alert" type="number" min="0" step="1" value="<?= $h($cfg['spend_alert_cents'] / 100) ?>"></div>
 <div><label>Owner emails (can sign in here)</label><input name="admin_emails" value="<?= $h(implode(', ', $admins)) ?>"></div>
 </div>
 <label><input type="checkbox" name="free_try" <?= $cfg['free_try'] ? 'checked' : '' ?>> One free picture for visitors</label>
