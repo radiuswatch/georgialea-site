@@ -325,3 +325,24 @@ Every request is checked **before credits are charged**; a block costs nothing a
   6 pauses creating for 24 hours; anything sexual about children suspends the account at once and emails the admins. To lift a
   suspension, remove `suspended` from the user file. Tested on the reviewer account (pause, suspension, undo) without emails.
 - Backups of the files before this change: `site-backups/*-before-content-check`.
+
+## Safety list, finished (2026-12-23)
+Joseph: "you can finish your security task". All live and tested.
+- **Daily limit per account:** 20,000 credits a day by default (`user_daily_cap`, studio admin → Settings, 0 = none).
+  Counted in `st_credit()` for creations only (`job:`/`pic:` refs); refunds give room back; the owner's at-cost account is exempt.
+  The first stop each day emails the admins. Message: "This account reached its daily spending limit...".
+- **Report a creation:** form on `help.html#report` (built by `docs/spark-studio/pages/make_pages.py`), "Report a creation" in
+  every footer. Posts to `contact.php` with `kind: report`; accepts share links (`/m/<id>.jpg`) or `media.php?id=`; saved to
+  `studio-data/reports.jsonl` and emailed (subject says URGENT for child reports). No account or email needed.
+- **Take down:** studio admin → "Reported creations" lists reports; paste a link and press Take down: the job gets `takedown`,
+  its `m/` file moves to `studio-data/takedown/` (kept as evidence), `media.php` and `st_media_url()` refuse it. Put back reverses it.
+- **Delete account:** "Delete account" next to Sign out (type DELETE). Removes creation files, saved characters and voices, the
+  email from `emails.json`; the user file keeps only id, deleted date and credits left; a ledger line records it. The email's
+  hash goes into `deleted-emails.json` so signing up again gives no second welcome gift. Privacy page updated.
+- **Hourly watch** (`studio/watch.php`, cron at :29, log `studio-data/watch.log`, `--dry` to preview): Stripe refunds take the
+  matching credits back; chargebacks take them back, set `suspended` and email; 5+ failures making 30%+ of a day's creations
+  email once a day; under 5 GB disk emails once a day. Read-only on Stripe. Tested with a fake Stripe, then a live dry run.
+- **Dead checkouts:** expired or unknown (old test) checkouts are dropped instead of being re-asked on every page load.
+- Live end-to-end test on the reviewer account: picture made in 4 s (5 credits), link opened, deleted (link then 404),
+  Spider-Man request blocked with no charge.
+- Backups of every changed file: `site-backups/*-before-cap`, `*-before-report`.
