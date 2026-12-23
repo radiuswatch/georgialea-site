@@ -158,6 +158,12 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <?php foreach (array_slice($users, 0, 200) as $u): ?><tr><td><?= $h($u['email']) ?></td><td><?= (int)$u['credits'] ?></td><td><?= $h(substr($u['created'], 0, 10)) ?><?= !empty($u['gift_skipped']) ? ' <span class="mut">(no gift: same network)</span>' : '' ?></td></tr><?php endforeach; ?>
 </table></div></div>
 
+<?php $wait = array_reverse(st_read(ST_DATA . '/waitlist.json', [])); ?>
+<div class="card"><h2>Waitlist (<?= count($wait) ?>)</h2><p class="mut">People who left their email on the coming-soon page. Email them when the studio opens.</p>
+<?php if ($wait): ?><div class="tbl"><table><tr><th>Email</th><th>Joined</th><th>Came from</th></tr>
+<?php foreach ($wait as $w): ?><tr><td><?= $h($w['email'] ?? '') ?></td><td><?= $h(substr((string)($w['t'] ?? ''), 0, 10)) ?></td><td><?= $h(($w['s'] ?? '') ?: '-') ?></td></tr><?php endforeach; ?>
+</table></div><?php else: ?><p>No one yet.</p><?php endif; ?></div>
+
 <div class="card"><h2>Credit history (newest 100)</h2><div class="tbl"><table><tr><th>When</th><th>Who</th><th>Change</th><th>Balance</th><th>Why</th></tr>
 <?php foreach (array_slice(array_reverse($ledger), 0, 100) as $l): ?><tr><td><?= $h(substr($l['t'], 5, 11)) ?></td><td><?= $h($l['email']) ?></td><td><?= ($l['delta'] > 0 ? '+' : '') . (int)$l['delta'] ?></td><td><?= (int)$l['balance'] ?></td><td><?= $h($l['why']) ?></td></tr><?php endforeach; ?>
 </table></div></div>
