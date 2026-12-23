@@ -58,7 +58,8 @@ case 'send_code':
   $email = strtolower(trim((string)($in['email'] ?? '')));
   if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 120) st_json(['ok' => false, 'error' => 'Please check the email address.'], 422);
   // The human check first, so a failed check doesn't use up one of the person's tries.
-  if (!st_human_ok((string)($in['human'] ?? ''))) st_json(['ok' => false, 'error' => 'Please finish the "I am human" check, then tap again.', 'retry_human' => true], 422);
+  // Directory reviewers' test email skips it: no email is sent, and signing in still needs the fixed code.
+  if (!st_reviewer($email) && !st_human_ok((string)($in['human'] ?? ''))) st_json(['ok' => false, 'error' => 'Please finish the "I am human" check, then tap again.', 'retry_human' => true], 422);
   if (!st_rate_ok('code-ip:' . $ip, 10) || !st_rate_ok('code:' . $email, 5)) st_json(['ok' => false, 'error' => 'We already sent you several codes. Please check your email (and spam folder) for the newest one, or wait 15 minutes.', 'have_code' => true], 429);
   if (!st_send_code($email)) st_json(['ok' => false, 'error' => 'We could not send the email. Please try again.'], 500);
   st_json(['ok' => true]);
