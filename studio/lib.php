@@ -237,6 +237,9 @@ function st_user_for_email(string $email, string $ad = ''): array {
       if (($seen[$ipk] ?? 0) > time() - 30 * 86400 || isset($gone[hash('sha256', $email)])) $u['gift_skipped'] = true;
       else { $seen[$ipk] = time(); st_write(ST_DATA . '/gift-ips.json', $seen); $u['credits'] = $gift; st_ledger($u, $gift, 'sign-up gift', 'signup'); }
     }
+    // Credits the owner set aside for a family member, added once when their account is made (studio-data/family-credits.json).
+    $fam = (int)(array_change_key_case((array)st_read(ST_DATA . '/family-credits.json', []))[$email] ?? 0);
+    if ($fam > 0) { $u['credits'] += $fam; st_ledger($u, $fam, 'family credits from the owner', 'family'); }
     st_save_user($u);
     return $u;
   });
