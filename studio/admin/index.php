@@ -37,7 +37,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($v === '-') $c[$k] = '';             // a single dash removes a key
         elseif ($v !== '') $c[$k] = $v;          // empty = keep the saved one
       }
-      if ($c['r2_public'] !== '' && !preg_match('~^https://[a-z0-9.-]+(/[A-Za-z0-9._-]*)*$~', $c['r2_public'])) { $err = 'The cloud storage public address should look like https://pub-1234.r2.dev'; }
+      if ($c['r2_public'] !== '' && !preg_match('~^https?://~', $c['r2_public'])) $c['r2_public'] = 'https://' . $c['r2_public'];   // the host's firewall blocks forms holding https:// (2026-12-23)
+      if ($c['r2_public'] !== '' && !preg_match('~^https://[a-z0-9.-]+(/[A-Za-z0-9._-]*)*$~', $c['r2_public'])) { $err = 'The cloud storage public address should look like pub-1234.r2.dev'; }
       elseif ($c['stripe_key'] !== '' && !preg_match('/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/', $c['stripe_key'])) { $err = 'That Stripe key does not look right. It starts with sk_test_, sk_live_, rk_test_ or rk_live_.'; }
       else {
         $c['signup_credits'] = max(0, min(500, (int)($_POST['signup_credits'] ?? 10)));
@@ -159,7 +160,7 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <div><label>Cloud storage bucket name <?= $keyshow('r2_bucket') ?></label><input name="r2_bucket" type="password" placeholder="spark-media"></div>
 <div><label>Cloud storage Access Key ID <?= $keyshow('r2_key') ?></label><input name="r2_key" type="password"></div>
 <div><label>Cloud storage Secret Access Key <?= $keyshow('r2_secret') ?></label><input name="r2_secret" type="password"></div>
-<div><label>Cloud storage public address <?= $keyshow('r2_public') ?></label><input name="r2_public" type="password" placeholder="https://pub-….r2.dev"></div>
+<div><label>Cloud storage public address <?= $keyshow('r2_public') ?></label><input name="r2_public" type="password" placeholder="pub-….r2.dev (leave out https://)"></div>
 <div><label>Free credits for new accounts</label><input name="signup_credits" type="number" min="0" max="500" value="<?= (int)$cfg['signup_credits'] ?>"></div>
 <div><label>Free tries per day, whole site</label><input name="free_try_daily_cap" type="number" min="0" value="<?= (int)$cfg['free_try_daily_cap'] ?>"></div>
 <div><label>Most one account can spend per day (credits, 0 = no limit)</label><input name="user_daily_cap" type="number" min="0" step="100" value="<?= (int)($cfg['user_daily_cap'] ?? 20000) ?>"></div>
