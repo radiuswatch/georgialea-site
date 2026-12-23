@@ -50,7 +50,7 @@ CONTACT='''<div class="box" id="contact"><h2 style="margin-top:0">Contact us</h2
 REPORT='''<div class="box" id="report"><h2 style="margin-top:0">Report a creation</h2><p class="mut">Saw something made with Spark Studios that breaks our rules, or uses your photo without permission? Tell us and we'll look at it quickly. You don't need an account.</p>
 <form class="cf" id="rForm" novalidate>
 <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="hp" tabindex="-1" autocomplete="off"></label>
-<label>Link to the creation<input type="url" name="link" maxlength="300" required placeholder="https://sparkstudiosai.com/media.php?id=..."></label>
+<label>Link to the creation<input type="url" name="link" maxlength="300" required placeholder="https://sparkstudiosai.com/m/..."></label>
 <label>What's wrong?<select name="why" required><option value="">Choose one</option><option value="sexual">Sexual or nude</option><option value="child">Involves a child</option><option value="person">Uses my photo or likeness without permission</option><option value="hate">Hate or harassment</option><option value="violence">Violence or gore</option><option value="copyright">Copies my work or brand</option><option value="other">Something else</option></select></label>
 <label>Anything else? (optional)<textarea name="msg" maxlength="2000"></textarea></label>
 <label>Your email, if you'd like a reply (optional)<input type="email" name="email" autocomplete="email" maxlength="200"></label>
@@ -60,7 +60,7 @@ REPORT='''<div class="box" id="report"><h2 style="margin-top:0">Report a creatio
 RJS='''<script>(function(){var f=document.getElementById('rForm');if(!f)return;var m=document.getElementById('rMsg'),s=document.getElementById('rSend');
 function bad(t){m.className='msg err';m.textContent=t;}
 f.addEventListener('submit',function(e){e.preventDefault();
-if(!/[?&]id=[A-Za-z0-9_-]{8,}/.test(f.link.value))return bad('Please paste the link to the creation (it has ?id= in it).');
+if(!/([?&]id=|\\/m\\/)[A-Za-z0-9_-]{8,}/.test(f.link.value))return bad('Please paste the link to the creation.');
 if(!f.why.value)return bad('Please choose what is wrong.');
 s.disabled=true;s.textContent='Sending…';m.textContent='';
 fetch('contact.php',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:'report',link:f.link.value,why:f.why.value,msg:f.msg.value,email:f.email.value,hp:f.hp.value})})

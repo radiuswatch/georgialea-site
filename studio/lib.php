@@ -638,7 +638,7 @@ function st_pic_review(array $u, string $id, string $do, string $change): array 
 }
 function st_media_url(array $j): string {
   $f = basename((string)($j['file'] ?? ''));
-  if ($f === '') return 'media.php?id=' . $j['id'];
+  if ($f === '' || !empty($j['takedown'])) return 'media.php?id=' . $j['id'];   // taken down after a report: never republish it
   // Creations made before 2026-12-20 are in studio-data/media: copy each to the public folder the first time it is shown.
   $old = ST_DATA . '/media/' . $f;
   if (is_file($old) && (!is_file(ST_PUB . "/$f") || filesize(ST_PUB . "/$f") !== filesize($old))) @copy($old, st_pub_dir() . "/$f");

@@ -54,10 +54,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       }
     } elseif ($do === 'takedown' || $do === 'restore') {   // reported creations (Joseph's safety list, 2026-12-23)
       $l = trim((string)($_POST['link'] ?? ''));
-      $id = preg_match('/[?&]id=([A-Za-z0-9_-]{8,40})/', $l, $m) ? $m[1] : (preg_match('/^[A-Za-z0-9_-]{8,40}$/', $l) ? $l : '');
+      $id = preg_match('~[?&]id=([A-Za-z0-9_-]{8,40})~', $l, $m) || preg_match('~/m/([A-Za-z0-9_-]{8,40})[^/]*$~', $l, $m) ? $m[1] : (preg_match('/^[A-Za-z0-9_-]{8,40}$/', $l) ? $l : '');
       $j = $id !== '' ? st_job($id) : [];
       if (!$j) $err = 'No creation found for that link.';
       else {
+        // The shared link is the public file in m/: move it out of reach (kept in studio-data/takedown), or back.
+        $f = basename((string)($j['file'] ?? '')); $hold = st_dir('takedown');
+        if ($f !== '' && $do === 'takedown' && is_file(ST_PUB . "/$f")) rename(ST_PUB . "/$f", "$hold/$f");
+        if ($f !== '' && $do === 'restore' && is_file("$hold/$f")) rename("$hold/$f", ST_PUB . "/$f");
         if ($do === 'takedown') $j['takedown'] = date('c'); else unset($j['takedown']);
         st_save_job($j); st_log('creation ' . $do, ['id' => $id, 'who' => $_SESSION['admin']]);
         $msg = $do === 'takedown' ? 'Taken down: the link now shows "Not found" (the file is kept in case you need it).' : 'Put back: the link works again.';
@@ -163,7 +167,7 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <?php $reps = array_slice(array_reverse(array_filter(array_map(fn($l) => json_decode($l, true), @file(ST_DATA . '/reports.jsonl') ?: []))), 0, 30); ?>
 <div class="card"><h2>Reported creations (<?= count($reps) ?>)</h2><p class="mut">Reports from the "Report a creation" form. Paste a link below to take it down.</p>
 <?php if ($reps): ?><div class="tbl"><table><tr><th>When</th><th>Reason</th><th>Creation</th><th>Note</th><th>Status</th></tr>
-<?php foreach ($reps as $r): $rj = st_job((string)$r['id']); ?><tr><td><?= $h(substr($r['t'], 5, 11)) ?></td><td><?= $h($r['why']) ?></td><td><a href="<?= $h(ST_SITE . '/media.php?id=' . $r['id']) ?>" target="_blank" rel="noopener">open</a></td><td><?= $h(mb_substr($r['msg'] ?? '', 0, 120)) ?></td><td><?= !$rj ? 'not found' : (!empty($rj['takedown']) ? 'taken down' : 'online') ?></td></tr><?php endforeach; ?>
+<?php foreach ($reps as $r): $rj = st_job((string)$r['id']); ?><tr><td><?= $h(substr($r['t'], 5, 11)) ?></td><td><?= $h($r['why']) ?></td><td><?php if ($rj && !empty($rj['file'])): ?><a href="<?= $h(ST_SITE . (empty($rj['takedown']) ? '/m/' . basename((string)$rj['file']) : '/media.php?id=' . $r['id'])) ?>" target="_blank" rel="noopener">open</a> <?php endif; ?><span class="mut"><?= $h($r['id']) ?></span></td><td><?= $h(mb_substr($r['msg'] ?? '', 0, 120)) ?></td><td><?= !$rj ? 'not found' : (!empty($rj['takedown']) ? 'taken down' : 'online') ?></td></tr><?php endforeach; ?>
 </table></div><?php endif; ?>
 <form method="post" style="margin-top:12px"><input type="hidden" name="csrf" value="<?= $csrf ?>"><div class="row"><div><label>Take down a creation (paste its link)</label><input name="link" required></div></div>
 <button name="do" value="takedown">Take down</button> <button name="do" value="restore" class="ghost">Put back</button></form></div>

@@ -16,15 +16,15 @@ if (($in['kind'] ?? '') === 'report') {
   $more = mb_substr(trim(str_replace("\r", '', (string)($in['msg'] ?? ''))), 0, 2000);
   $from = strtolower(trim((string)($in['email'] ?? '')));
   if ($from !== '' && !filter_var($from, FILTER_VALIDATE_EMAIL)) st_json(['ok' => false, 'error' => 'Please check your email address, or leave it empty.'], 400);
-  if (!preg_match('/[?&]id=([A-Za-z0-9_-]{8,40})/', $link, $m) && !preg_match('/^([A-Za-z0-9_-]{8,40})$/', $link, $m))
-    st_json(['ok' => false, 'error' => 'Please paste the link to the creation (it has ?id= in it).'], 400);
+  if (!preg_match('~[?&]id=([A-Za-z0-9_-]{8,40})~', $link, $m) && !preg_match('~/m/([A-Za-z0-9_-]{8,40})[^/]*$~', $link, $m) && !preg_match('/^([A-Za-z0-9_-]{8,40})$/', $link, $m))
+    st_json(['ok' => false, 'error' => 'Please paste the link to the creation.'], 400);
   if (!st_rate_ok('report:' . st_ip(), 6, 3600)) st_json(['ok' => false, 'error' => 'Too many reports. Please wait a little and try again.'], 429);
   $id = $m[1]; $j = st_job($id);
   $reasons = ['sexual' => 'Sexual or nude', 'child' => 'Involves a child', 'person' => 'Uses my photo or likeness without permission',
     'hate' => 'Hate or harassment', 'violence' => 'Violence or gore', 'copyright' => 'Copies my work or brand', 'other' => 'Something else'];
   @file_put_contents(ST_DATA . '/reports.jsonl', json_encode(['t' => date('c'), 'id' => $id, 'found' => (bool)$j, 'why' => $why, 'msg' => $more,
     'email' => $from, 'ip' => hash('sha256', st_ip())], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
-  $text = "Someone reported a creation on Spark Studios.\n\nReason: " . ($reasons[$why] ?? 'Not given') . "\nCreation: " . ST_SITE . '/media.php?id=' . $id
+  $text = "Someone reported a creation on Spark Studios.\n\nReason: " . ($reasons[$why] ?? 'Not given') . "\nCreation: " . $link
     . ($j ? "\nMade with: " . ($j['tool'] ?? '') . "\nRequest: " . mb_substr((string)($j['prompt'] ?? ''), 0, 400) : "\n(No creation with that id was found.)")
     . ($more !== '' ? "\n\nWhat they said:\n$more" : '') . ($from !== '' ? "\n\nReply to $from to answer." : '')
     . "\n\nTo take it down, paste the link into \"Take down a creation\" on the studio admin page.";
