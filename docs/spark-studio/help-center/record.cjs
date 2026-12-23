@@ -6,6 +6,7 @@ const BASE = process.env.BASE || 'http://localhost:8099/studio/';
 const IMG = __dirname + '/../../../studio/img/';
 const OUT = process.env.OUT || '.';
 const EMAIL = 'demo@example.com';
+const LEN = process.env.LEN ? JSON.parse(fs.readFileSync(process.env.LEN, 'utf8')) : {};   // narration length per video, seconds
 
 // A tap shows a soft circle where the finger lands, so viewers can follow.
 const TAP_CSS = `.tapdot{position:fixed;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(37,99,235,.35);
@@ -31,23 +32,32 @@ async function helpers(p) {
   const toCreate = async () => { await p.evaluate(() => document.getElementById('create').scrollIntoView({behavior: 'smooth'})); await wait(1400); };
   const goal = async id => { await toCreate(); await tap(`[data-goal="${id}"]`, 1200); };
   const result = async () => { await wait(4500); await show('#mine'); await wait(1800); };
-  return {wait, show, tap, type, upload, glide, toCreate, goal, result};
+  const realAddress = () => p.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t; (t = w.nextNode());) t.nodeValue = t.nodeValue.replace(/https?:\/\/localhost:\d+\/studio\//g, 'https://sparkstudiosai.com/');
+    for (const i of document.querySelectorAll('input,textarea')) i.value = i.value.replace(/https?:\/\/localhost:\d+\/studio\//g, 'https://sparkstudiosai.com/'); });
+  return {realAddress, wait, show, tap, type, upload, glide, toCreate, goal, result};
 }
 
+const RESULT = {intro: 'cinematic.jpg', start: 'character3d.jpg', pic: 'illustration.jpg', edit: 'style-illus.jpg', life: 'video-real.mp4',
+  video: 'video-real.mp4', talk: 'avatar2.mp4', photo: 'product-blue.jpg'};
+const shown = {};   // creation id -> sample file, so a creation looks the same in later recordings
+
 const FLOWS = {
-  intro: async h => { await h.toCreate(); await h.wait(1200); await h.tap('[data-goal="pic"]', 1200);
-    await h.type('#cIdea', 'A golden retriever puppy in a red scarf playing in the snow, cozy and bright');
-    await h.show('#cGo'); await h.wait(1200); await h.tap('#cGo'); await h.result();
-    await h.wait(1500); await h.glide(0); await h.show('#bal'); await h.wait(2500); },
-  start: async h => { await h.toCreate(); await h.wait(1500); await h.tap('[data-goal="card"]', 1500); await h.toCreate();
-    await h.tap('[data-t="start"]', 1000); await h.tap('[data-goal="pic"]', 1000); await h.tap('#cHelp', 2500); },
-  pic: async h => { await h.goal('pic'); await h.type('#cIdea', 'A cozy cabin in the snowy mountains at sunset, warm lights in the windows');
+  intro: async h => { await h.toCreate(); await h.wait(3500); await h.tap('[data-t="start"]', 1500); await h.tap('[data-goal="pic"]', 2000);
+    await h.type('#cIdea', 'A girl and her puppy meet a friendly dragon in a sunny forest'); await h.wait(1500);
+    await h.show('#cGo'); await h.wait(4000); await h.tap('#cGo'); await h.result(); await h.wait(2000);
+    await h.show("#mine a:visible:has-text('Download')"); await h.wait(3500);
+    await h.show("a:visible:has-text('Top up')"); await h.wait(1200); await h.tap("a:visible:has-text('Top up')", 2000); await h.show('#packs'); await h.wait(5000); },
+  start: async h => { await h.toCreate(); await h.wait(1500); await h.tap('[data-t="start"]', 1500); await h.tap('[data-goal="card"]', 2500);
+    await h.show('#tplBox'); await h.wait(2500); await h.toCreate(); await h.tap('[data-t="start"]', 1000); await h.tap('[data-goal="pic"]', 1500);
+    await h.type('#cIdea', 'A cute green dinosaur toy, 3D cartoon'); await h.show('#cGo'); await h.wait(1500); await h.tap('#cGo'); await h.result(); },
+  pic: async h => { await h.goal('pic'); await h.type('#cIdea', 'A girl waving to her puppy in a flower meadow on a sunny day, storybook style');
     await h.tap('#cStyles button:nth-child(3)'); await h.tap('#cShapes button:nth-child(1)'); await h.tap('#cGo'); await h.result(); },
-  edit: async h => { await h.goal('fix'); await h.type('#cIdea', 'Make the background a beach at sunset'); await h.upload('#cFile', 'style-photo.jpg');
+  edit: async h => { await h.goal('fix'); await h.type('#cIdea', 'Turn this photo into a hand-painted Christmas card'); await h.upload('#cFile', 'style-photo.jpg');
     await h.tap('#cGo'); await h.result(); },
-  life: async h => { await h.goal('life'); await h.type('#cIdea', 'They smile and wave at the camera'); await h.upload('#cFile', 'style-photo.jpg');
+  life: async h => { await h.goal('life'); await h.type('#cIdea', 'She smiles at her puppy as the dragon peeks out of the cave'); await h.upload('#cFile', 'video-poster.jpg');
     await h.show('#lenBox'); await h.wait(1000); await h.tap('#cGo'); await h.result(); },
-  video: async h => { await h.toCreate(); await h.tap('[data-t="video"]', 1200); await h.type('#cIdea', 'Waves rolling onto a sunny beach, slow camera move');
+  video: async h => { await h.toCreate(); await h.tap('[data-t="video"]', 1200); await h.type('#cIdea', 'A girl and her puppy find a friendly dragon in a forest cave, slow camera move');
     await h.tap("#sbMode button:visible:has-text('Storyboard')", 1500); await h.tap("#sbMode button:visible:has-text('One shot')", 1000); await h.tap('#cGo'); await h.result(); },
   talk: async h => { await h.goal('talk'); await h.upload('#cFile', 'avatar2-poster.jpg');
     await h.type('#cIdea', 'Hi everyone! Thanks for stopping by. Have a wonderful day!'); await h.tap('#voicePlay', 1500); await h.tap('#cGo'); await h.result(); },
@@ -58,7 +68,7 @@ const FLOWS = {
   card: async h => { await h.goal('card'); await h.show('#tplBox'); await h.wait(4000); },
   kit: async h => { await h.goal('brand'); await h.show('#kitBox'); await h.wait(4000); },
   book: async h => { await h.goal('book'); await h.show('#bookBox'); await h.wait(4000); },
-  apps: async h => { await h.toCreate(); await h.tap('#moreTog', 1200); await h.tap('#mcpTab', 3500); },
+  apps: async h => { await h.toCreate(); await h.tap('#moreTog', 1200); await h.tap('#mcpTab', 300); await h.realAddress(); await h.wait(3200); },
   credits: async h => { await h.show("a:visible:has-text('Top up')"); await h.wait(2000); await h.tap("a:visible:has-text('Top up')", 1800); await h.show('#packs'); await h.wait(3500); },
   creations: async h => { await h.show('#mine'); await h.wait(3500); await h.show("#mine a:visible:has-text('Download')"); await h.wait(2500); },
 };
@@ -75,12 +85,26 @@ const FLOWS = {
   const v = await (await sp.request.post(BASE + 'api.php?a=verify', {data: {email: EMAIL, code}})).json();
   if (!v.ok) throw new Error('demo sign-in failed: ' + JSON.stringify(v));
   const state = await sc.storageState(); await sc.close();
+  for (const uf of fs.readdirSync(process.env.H + '/studio-data/users')) {   // local demo account only: start with no creations
+    const u = JSON.parse(fs.readFileSync(process.env.H + '/studio-data/users/' + uf, 'utf8'));
+    if (u.email === EMAIL) { u.jobs = []; fs.writeFileSync(process.env.H + '/studio-data/users/' + uf, JSON.stringify(u)); } }
   for (const n of names) {
     const c = await b.newContext({...phone, storageState: state, recordVideo: {dir: OUT + '/raw-' + n, size: {width: 390, height: 844}}});
     const p = await c.newPage();
-    await c.addInitScript(() => localStorage.setItem('ownNote1', '1'));   // skip the one-time photo notice in recordings
+    // The demo studio marks results "sample"; real creations don't say that, so leave it out of the recordings.
+    await p.route(/\/app\.js(\?|$)/, async r => { const res = await r.fetch(); const body = (await res.text()).replaceAll("' · sample'", "''");
+      await r.fulfill({response: res, body}); });
+    await p.route(/\/m\/([A-Za-z0-9_-]+)\.(jpg|png|webp|mp4|mp3)(\?|$)/, async r => {
+      const id = r.request().url().match(/\/m\/([A-Za-z0-9_-]+)\./)[1];
+      if (!shown[id] && RESULT[n]) shown[id] = RESULT[n];
+      if (!shown[id]) return r.continue();
+      const f = shown[id], type = f.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg';
+      await r.fulfill({status: 200, contentType: type, body: fs.readFileSync(IMG + f)}); });
+    await c.addInitScript(() => { localStorage.setItem('ownNote1', '1'); localStorage.setItem('installTip', 'no'); });   // skip the one-time notices in recordings
     await p.goto(BASE + 'index.html#create'); await p.addStyleTag({content: TAP_CSS}); await p.waitForTimeout(1500);
-    try { await FLOWS[n](await helpers(p)); console.log('ok', n); } catch (e) { console.log('FAIL', n, String(e.message).split('\n')[0]); }
+    const t0 = Date.now(), want = (LEN[n] || 0) * 1000 + 800;
+    try { await FLOWS[n](await helpers(p)); const left = want - (Date.now() - t0); if (left > 0) await p.waitForTimeout(left);
+      console.log('ok', n, Math.round((Date.now() - t0) / 100) / 10 + 's for ' + (LEN[n] || '?') + 's of words'); } catch (e) { console.log('FAIL', n, String(e.message).split('\n')[0]); }
     await c.close();
     const f = fs.readdirSync(OUT + '/raw-' + n).find(x => x.endsWith('.webm'));
     fs.renameSync(OUT + '/raw-' + n + '/' + f, OUT + '/' + n + '.webm'); fs.rmSync(OUT + '/raw-' + n, {recursive: true});

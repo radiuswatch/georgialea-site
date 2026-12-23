@@ -20,7 +20,7 @@ That's it. Let's make something.
 New here? Tap Start here.
 Pick a goal, like a picture, a video, or a holiday card.
 Change the example words, check the price on the Create button, and tap Create.
-Stuck for ideas? Tap Surprise me, or Help me write it.
+(Spoken version ends after "tap Create.")
 
 ## pic (A picture from your words)
 Tap A picture from my words.
@@ -30,7 +30,7 @@ Tap Create. Not quite right? Change a few words and try again.
 
 ## edit (Change something in a photo)
 Tap Change something in a photo, and add your photo.
-Say what to change, like: make the background a beach at sunset.
+Say what to change.
 Tap Create. Your original photo is never changed.
 
 ## life (Bring a photo to life)
