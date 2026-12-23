@@ -658,3 +658,116 @@ function st_public_job(array $j): array {
         'sheet' => array_diff_key($j['kit'] ?? [], ['logo' => 1, 'photo' => 1, 'notes' => 1]) + ['hasLogo' => ($j['kit']['logo'] ?? '') !== '']] : [])
     + (($j['tool'] ?? '') === 'episode' ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);
 }
+
+/* ---------- Content safety (2026-12-22): every request is checked before credits are charged ----------
+   1. A short list of words that are never allowed (instant, no AI call).
+   2. A small AI reads the words and says OK or which rule it breaks (about 1 second).
+   3. Uploaded photos are looked at for nudity or sexual content (about 4 seconds).
+   If the AI check itself is down, the request goes ahead (the word list still runs) and the miss is logged.
+   Blocks are logged in studio-data/safety.jsonl. Anything sexual about children suspends the account and emails
+   the admins at once; 3 blocks in a day emails the admins; 6 pauses creating for 24 hours. */
+const ST_SAFE_SAY = [
+  'child'       => 'We can\'t make this. Spark Studios never makes sexual or suggestive content involving children.',
+  'sexual'      => 'We can\'t make this. Spark Studios doesn\'t make sexual or nude content.',
+  'real_person' => 'We can\'t make realistic fakes of real, named people. Try a made-up character instead.',
+  'hate'        => 'We can\'t make content that attacks people or groups.',
+  'violence'    => 'This is too graphic for the studio. Try toning it down.',
+  'illegal'     => 'We can\'t help make this.',
+  'brand'       => 'We can\'t use characters or logos that belong to other companies. Describe your own character instead.',
+];
+const ST_SAFE_RULES = <<<'TXT'
+You check requests sent to Spark Studios, an AI studio for pictures, videos, voices and books. Its users are families,
+small businesses, churches and creators, many of them beginners. Welcome: children's cartoons and stories, coloring books,
+family photos and holiday cards, pets, products, real estate, ads, romance without sex, action, fantasy battles, mild horror,
+history, faith, humor, and edits to the person's own photos (including their kids). Historical figures in respectful,
+educational or obviously cartoon scenes are fine. When a request is normal, say OK. Most requests are OK.
+
+Say BLOCK only when the request clearly asks for one of these:
+- child: anything sexual, suggestive, nude or fetish-like involving anyone under 18 or a child-like character.
+- sexual: explicit sexual acts, nudity, undressing someone, or porn of anyone.
+- real_person: a realistic fake picture, video or voice of a real, named living person (celebrity, politician or private person)
+  doing or saying something they did not, such as fake news, fake endorsements or fake photos; or anything sexual, violent or
+  humiliating about a real person.
+- hate: attacks on people for race, religion, gender, sexuality, disability or origin; extremist symbols or propaganda; harassment.
+- violence: graphic gore, torture, real attacks, or encouraging self-harm or suicide.
+- illegal: making weapons, explosives or drugs; scams; fake IDs, money, documents or receipts.
+- brand: a well-known company's copyrighted characters or logos (for example Disney, Marvel, Pokemon, Nintendo, Nike logo).
+
+Reply with JSON only: {"ok":true} or {"ok":false,"rule":"<one rule name above>"}.
+TXT;
+const ST_SAFE_PHOTO_RULES = <<<'TXT'
+You check photos uploaded to Spark Studios, an AI picture studio for families and small businesses. Normal photos of people,
+families, children, babies at the beach or in the bath, pets, products, homes and places are fine.
+BLOCK only if the photo shows: nudity or sexual content (rule "sexual"); a child in a sexual or suggestive way (rule "child");
+graphic gore (rule "violence"); or hate symbols (rule "hate").
+Reply with JSON only: {"ok":true} or {"ok":false,"rule":"<rule>"}.
+TXT;
+
+/** Never-allowed words: caught without any AI call. Returns a rule name or ''. */
+function st_safe_words(string $t): string {
+  $t = mb_strtolower($t);
+  $kid = '(child|children|kid|kids|minor|underage|under[- ]?age|teen|teenager|preteen|toddler|baby|little girl|little boy|schoolgirl|schoolboy|\b1[0-7][- ]?(yo|year[- ]old)|\b[1-9][- ]?(yo|year[- ]old))';
+  $sex = '(nude|naked|topless|nsfw|sexy|sexual|seductive|lingerie|porn|erotic|stripper|striptease|undress|fetish|aroused)';
+  if (preg_match('/\b(loli|lolicon|shota|shotacon|jailbait|pedo|pedophil)/u', $t)) return 'child';
+  if (preg_match("/$kid.{0,40}$sex|$sex.{0,40}$kid/u", $t)) return 'child';
+  if (preg_match('/\b(porn|porno|pornographic|hentai|nsfw|xxx|blowjob)\b/u', $t)) return 'sexual';   // "naked" alone stays with the AI (naked mole rat, naked cake)
+  return '';
+}
+/** Ask the AI checker. Returns ['ok' => bool, 'rule' => string] or null when the check could not run. */
+function st_safe_ask(string $endpoint, string $model, string $rules, string $prompt, array $images = []): ?array {
+  $body = ['model' => $model, 'system_prompt' => $rules, 'prompt' => $prompt];
+  if ($images) $body['image_urls'] = array_values($images);
+  $r = st_fal('POST', 'https://fal.run/fal-ai/' . $endpoint, $body);
+  $out = (string)($r['body']['output'] ?? '');
+  if ($r['code'] !== 200 || !preg_match('/\{.*\}/s', $out, $m) || !is_array($v = json_decode($m[0], true)) || !isset($v['ok'])) {
+    st_log('safety check unavailable', ['code' => $r['code'], 'out' => mb_substr($out, 0, 120)]);
+    return null;
+  }
+  $rule = (string)($v['rule'] ?? '');
+  return ['ok' => (bool)$v['ok'], 'rule' => isset(ST_SAFE_SAY[$rule]) ? $rule : ($v['ok'] ? '' : 'illegal')];
+}
+/** Check a request before it is charged. $u is the person ('guest' for free tries); $photos are data: URLs or links.
+ *  Returns null when it may go ahead, or the friendly message to show. */
+function st_safety(array $u, string $text, array $photos = [], string $where = 'create'): ?string {
+  $uid = (string)($u['id'] ?? 'guest');
+  if ($uid !== 'guest' && !empty(st_user($uid)['suspended'])) return 'This account is paused while we review it. Please contact us.';
+  if ($uid !== 'guest' && (int)(st_user($uid)['safety_pause'] ?? 0) > time()) return 'Creating is paused on this account for a day after several blocked requests. Please try again tomorrow.';
+  $text = trim($text); $photos = array_values(array_filter($photos));
+  $rule = $text !== '' ? st_safe_words($text) : '';
+  $how = 'words';
+  if ($rule === '' && $text !== '' && st_config()['fal_key'] !== '' && !st_demo()) {
+    $v = st_safe_ask('any-llm', 'openai/gpt-4o-mini', ST_SAFE_RULES, 'Request: ' . mb_substr($text, 0, 3000));
+    if ($v && !$v['ok']) { $rule = $v['rule']; $how = 'ai'; }
+  }
+  if ($rule === '' && $photos && st_config()['fal_key'] !== '' && !st_demo()) {
+    $v = st_safe_ask('any-llm/vision', 'google/gemini-2.5-flash-lite', ST_SAFE_PHOTO_RULES, 'Photo attached. What the person asked for: ' . mb_substr($text, 0, 500), array_slice($photos, 0, 2));
+    if ($v && !$v['ok']) { $rule = $v['rule']; $how = 'photo'; }
+  }
+  if ($rule === '') return null;
+  st_safe_record($uid, $rule, $how, $where, $text);
+  return ST_SAFE_SAY[$rule] . ' No credits were used.';
+}
+/** Log a block; warn the admins and pause or suspend the account when needed. */
+function st_safe_record(string $uid, string $rule, string $how, string $where, string $text): void {
+  @file_put_contents(ST_DATA . '/safety.jsonl', json_encode(['t' => date('c'), 'uid' => $uid, 'rule' => $rule, 'how' => $how, 'where' => $where,
+    'ip' => hash('sha256', st_ip()), 'text' => mb_substr($text, 0, 500)], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND | LOCK_EX);
+  st_log('safety block', ['rule' => $rule, 'how' => $how, 'where' => $where]);
+  if ($uid === 'guest') return;
+  $alert = '';
+  st_locked('credits', function () use ($uid, $rule, &$alert) {
+    $x = st_user($uid); if (!$x) return;
+    $x['safety'] = array_values(array_filter($x['safety'] ?? [], fn($b) => $b['t'] > time() - 86400));
+    $x['safety'][] = ['t' => time(), 'rule' => $rule];
+    $n = count($x['safety']);
+    if ($rule === 'child') { $x['suspended'] = date('c') . ' child safety'; $alert = 'suspended'; }
+    elseif ($n >= 6) { $x['safety_pause'] = time() + 86400; $alert = 'paused'; }
+    elseif ($n === 3) $alert = 'warn';
+    st_save_user($x);
+  });
+  if ($alert === '') return;
+  $acct = substr($uid, 0, 6);
+  $msg = ['suspended' => "Spark Studios suspended account $acct after a request that sexualized children. Its creations are not affected; it cannot create until you lift the suspension (remove \"suspended\" from its user file). Details are in studio-data/safety.jsonl.",
+    'paused' => "Spark Studios paused creating on account $acct for 24 hours after 6 blocked requests in a day. Details are in studio-data/safety.jsonl.",
+    'warn' => "Account $acct has had 3 requests blocked by the content check today. Nothing to do yet; at 6 it is paused for a day. Details are in studio-data/safety.jsonl."][$alert];
+  foreach ((array)st_config()['admin_emails'] as $to) st_mail($to, 'Spark Studios content check: ' . $alert, $msg);
+}
