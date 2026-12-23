@@ -244,11 +244,12 @@ function mcp_tools(): array {
   $agree = ['type' => 'integer', 'minimum' => 1, 'description' => 'The most credits the person agreed to spend on this one creation. Tell them the price first; if it costs more than this, nothing is made.'];
   // Spends the person's credits on a new creation; never deletes or changes anything they already have.
   $spend = ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => false];
+  $read = ['readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true, 'openWorldHint' => false];
   return [
     ['name' => 'get_balance', 'title' => 'Credit balance', 'description' => 'How many Spark Studios credits the person has (1 credit = 1 US cent) and how many this app may still spend today.',
-      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
+      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => $read],
     ['name' => 'list_prices', 'title' => 'Tools and prices', 'description' => 'Every tool, model, style and shape with its price in credits. Check this before quoting a price.',
-      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
+      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => $read],
     ['name' => 'create_image', 'title' => 'Make a picture', 'description' => 'Make a picture from a description. Prices: ' . $price('image') . '. Ask the person before spending credits. Returns a creation id: then call check_creation until it is done (usually 5-30 seconds).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'What to draw, in plain words (up to 1,500 characters).'],
@@ -295,13 +296,13 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['id', 'action'], 'properties' => ['id' => ['type' => 'string'], 'action' => ['type' => 'string', 'enum' => ['make_video', 'new_picture', 'cancel']],
         'change' => ['type' => 'string', 'description' => 'Optional: words added to the description, for the new picture and the video.']]], 'annotations' => $spend],
     ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots), places and things. Pass their names in `characters` on create_image or create_video so they look the same every time.",
-      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
+      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => $read],
     ['name' => 'check_creation', 'title' => 'Check a creation', 'description' => 'Status of a creation: running, done (with the link to the picture or video) or failed (credits are given back automatically).',
-      'inputSchema' => ['type' => 'object', 'required' => ['id'], 'properties' => ['id' => ['type' => 'string']]], 'annotations' => ['readOnlyHint' => true]],
+      'inputSchema' => ['type' => 'object', 'required' => ['id'], 'properties' => ['id' => ['type' => 'string']]], 'annotations' => $read],
     ['name' => 'my_creations', 'title' => 'My creations', 'description' => "The person's latest creations with links.",
-      'inputSchema' => ['type' => 'object', 'properties' => ['limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 30]]], 'annotations' => ['readOnlyHint' => true]],
+      'inputSchema' => ['type' => 'object', 'properties' => ['limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 30]]], 'annotations' => $read],
     ['name' => 'top_up', 'title' => 'Add credits', 'description' => 'A link where the person can buy more credits ($10 = 1,000 credits; $100 gets 5% bonus credits).',
-      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true]],
+      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => $read],
   ];
 }
 function mcp_spent_today(array $u, string $client): int { $s = $u['apps'][$client]['spent'] ?? []; return (int)($s[date('Y-m-d')] ?? 0); }
