@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 -160 320 320" width="320" height="320"><defs>
+<radialGradient id="g1" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".45" stop-color="#f5a623"/><stop offset="1" stop-color="#b8650a"/></radialGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#d98a12"/><stop offset="1" stop-color="#7a4106"/></linearGradient>
+<radialGradient id="g2" cx="40%" cy="30%" r="85%"><stop offset="0" stop-color="#2a2f45"/><stop offset="1" stop-color="#0b0d18"/></radialGradient>
+<linearGradient id="fire" x1="0" y1="-1" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffb627"/><stop offset="1" stop-color="#ff5f1f"/></linearGradient>
+<linearGradient id="purp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8e5cf7"/><stop offset="1" stop-color="#ff3d6e"/></linearGradient>
+</defs><circle r="150" fill="url(#rim)"/><circle r="132" fill="url(#g1)"/><circle r="118" fill="none" stroke="#fff3c4" stroke-opacity=".55" stroke-width="3" stroke-dasharray="2 9"/>
+<path d="M0,-62 L14,-14 L62,0 L14,14 L0,62 L-14,14 L-62,0 L-14,-14 Z" transform="translate(0,-18) scale(1.15)" fill="#fffdf2"/><path d="M0,-62 L14,-14 L62,0 L14,14 L0,62 L-14,14 L-62,0 L-14,-14 Z" transform="translate(46,-62) scale(.28)" fill="#fffdf2"/>
+<text y="86" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="44" fill="#6b3a05" letter-spacing="4">SSC</text></svg>
