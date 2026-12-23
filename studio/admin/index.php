@@ -77,7 +77,7 @@ label{display:block;font-weight:600;margin:12px 0 4px}input,select{font:inherit;
 input[type=checkbox]{width:auto;min-height:0}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}
 button{font:inherit;font-weight:700;min-height:44px;padding:0 20px;border:0;border-radius:10px;background:var(--acc);color:#fff;margin-top:14px;cursor:pointer}
 button.sec{background:var(--line);color:var(--ink)}.msg{background:#DCFCE7;padding:10px 14px;border-radius:10px}.err{background:#FEE2E2;padding:10px 14px;border-radius:10px}
-.yes{color:#15803D;font-weight:600}.no{color:#B91C1C;font-weight:600}.mut{color:var(--mut);font-size:14px}
+.yes{color:#15803D;font-weight:600}.no{color:#B91C1C;font-weight:600}.mut{color:var(--mut);font-size:14px}span.mut+span.mut{display:block}
 .tbl{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;background:var(--line)}.b-done{background:#DCFCE7}.b-failed{background:#FEE2E2}.b-running{background:#DBEAFE}
 </style></head><body><main>
@@ -103,6 +103,12 @@ button.sec{background:var(--line);color:var(--ink)}.msg{background:#DCFCE7;paddi
   $rev = array_sum(array_map(fn($j) => $j['cost'], $paidJobs)); $whole = array_sum(array_map(fn($j) => $j['demo'] ? 0 : $j['wholesale'], array_filter($jobs, fn($j) => $j['status'] !== 'failed')));
 ?>
 <p class="mut">Signed in as <?= $h($_SESSION['admin']) ?>. <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="do" value="logout"><button class="sec" style="margin:0;min-height:32px;padding:0 12px">Sign out</button></form></p>
+<?php $wait = array_reverse(st_read(ST_DATA . '/waitlist.json', [])); ?>
+<div class="card"><h2>Waitlist (<?= count($wait) ?>)</h2><p class="mut">People who left their email on the coming-soon page. Email them when the studio opens.</p>
+<?php if ($wait): ?><div class="tbl"><table><tr><th>Email</th><th>Joined</th><th>Came from</th></tr>
+<?php foreach ($wait as $w): ?><tr><td><?= $h($w['email'] ?? '') ?></td><td><?= $h(substr((string)($w['t'] ?? ''), 0, 10)) ?></td><td><?= $h(($w['s'] ?? '') ?: '-') ?></td></tr><?php endforeach; ?>
+</table></div><?php else: ?><p>No one yet.</p><?php endif; ?></div>
+
 <div class="card"><h2>Status</h2>
 <p>AI service (fal.ai): <?= st_demo() ? '<span class="no">no key: sample results only (demo)</span>' : '<span class="yes">connected</span>' ?> ·
 Payments (Stripe): <?= ['' => '<span class="no">no key: top-ups closed</span>', 'test' => '<span class="yes">TEST mode, fake cards only</span>', 'live' => '<span class="yes">LIVE</span>'][st_stripe_mode()] ?> ·
@@ -157,12 +163,6 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <div class="card"><h2>Accounts</h2><div class="tbl"><table><tr><th>Email</th><th>Credits</th><th>Joined</th></tr>
 <?php foreach (array_slice($users, 0, 200) as $u): ?><tr><td><?= $h($u['email']) ?></td><td><?= (int)$u['credits'] ?></td><td><?= $h(substr($u['created'], 0, 10)) ?><?= !empty($u['gift_skipped']) ? ' <span class="mut">(no gift: same network)</span>' : '' ?></td></tr><?php endforeach; ?>
 </table></div></div>
-
-<?php $wait = array_reverse(st_read(ST_DATA . '/waitlist.json', [])); ?>
-<div class="card"><h2>Waitlist (<?= count($wait) ?>)</h2><p class="mut">People who left their email on the coming-soon page. Email them when the studio opens.</p>
-<?php if ($wait): ?><div class="tbl"><table><tr><th>Email</th><th>Joined</th><th>Came from</th></tr>
-<?php foreach ($wait as $w): ?><tr><td><?= $h($w['email'] ?? '') ?></td><td><?= $h(substr((string)($w['t'] ?? ''), 0, 10)) ?></td><td><?= $h(($w['s'] ?? '') ?: '-') ?></td></tr><?php endforeach; ?>
-</table></div><?php else: ?><p>No one yet.</p><?php endif; ?></div>
 
 <div class="card"><h2>Credit history (newest 100)</h2><div class="tbl"><table><tr><th>When</th><th>Who</th><th>Change</th><th>Balance</th><th>Why</th></tr>
 <?php foreach (array_slice(array_reverse($ledger), 0, 100) as $l): ?><tr><td><?= $h(substr($l['t'], 5, 11)) ?></td><td><?= $h($l['email']) ?></td><td><?= ($l['delta'] > 0 ? '+' : '') . (int)$l['delta'] ?></td><td><?= (int)$l['balance'] ?></td><td><?= $h($l['why']) ?></td></tr><?php endforeach; ?>
