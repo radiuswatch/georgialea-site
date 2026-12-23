@@ -269,7 +269,7 @@ function st_credit(string $uid, int $delta, string $why, string $ref): array {
     // Daily spending cap per account (Joseph's safety list, 2026-12-23): stops a stolen account or a runaway
     // AI app from emptying a balance in one day. Refunds do not count against it.
     $day = date('Y-m-d'); $cap = (int)(st_config()['user_daily_cap'] ?? 20000);
-    if ($delta < 0 && $cap > 0 && !st_at_cost($u)) {
+    if ($delta < 0 && $cap > 0 && !st_at_cost($u) && preg_match('/^(job|pic):/', $ref)) {   // creations only, not refunds taken back
       $spent = (int)(($u['spent_day'] ?? '') === $day ? ($u['spent'] ?? 0) : 0);
       if ($spent - $delta > $cap) {
         $GLOBALS['st_cap_hit'] = true;
@@ -310,7 +310,7 @@ function st_stripe(string $method, string $path, array $params = []): array {
   return is_array($j) ? $j : ['error' => ['message' => 'Stripe did not answer.']];
 }
 /** Add the credits for a paid checkout, once. True if this checkout is (now) credited. */
-function st_settle_checkout(string $sid): bool {
+function st_settle_checkout(string $sid, string $uid = ''): bool {
   if (!preg_match('/^cs_[A-Za-z0-9_]+$/', $sid)) return false;
   $s = st_stripe('GET', '/v1/checkout/sessions/' . $sid);
   $why = function (string $r) use ($sid, $s) {
@@ -318,7 +318,15 @@ function st_settle_checkout(string $sid): bool {
       'subtotal' => $s['amount_subtotal'] ?? null, 'total' => $s['amount_total'] ?? null]);
     return false;
   };
-  if (($s['payment_status'] ?? '') !== 'paid') return ($s['status'] ?? '') === 'open' ? false : $why('not paid');
+  if (($s['payment_status'] ?? '') !== 'paid') {
+    if (($s['status'] ?? '') === 'open') return false;
+    // Expired, or unknown to this Stripe key (an old test checkout): stop asking about it on every page load (2026-12-23).
+    if ($uid !== '' && (($s['status'] ?? '') === 'expired' || !empty($s['error']))) st_locked('credits', function () use ($uid, $sid) {
+      $u = st_user($uid); if (!$u) return;
+      $u['checkouts'] = array_values(array_filter($u['checkouts'] ?? [], fn($c) => $c['id'] !== $sid)); st_save_user($u);
+    });
+    return $why('not paid');
+  }
   $uid = (string)($s['metadata']['uid'] ?? ''); $pack = ST_PACKS[$s['metadata']['pack'] ?? ''] ?? null;
   if ($uid === '' || !$pack) return $why('no metadata');
   // Stripe Managed Payments adds sales tax on top, so check the pre-tax amount.

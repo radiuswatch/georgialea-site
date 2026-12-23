@@ -45,7 +45,7 @@ case 'me':
       if ($j['status'] === 'running') $j = st_advance($id);
       $jobs[] = st_public_job($j);
     }
-    foreach ($u['checkouts'] ?? [] as $c) if ($c['t'] > time() - 86400) st_settle_checkout($c['id']);   // a top-up whose return page was missed
+    foreach ($u['checkouts'] ?? [] as $c) if ($c['t'] > time() - 86400) st_settle_checkout($c['id'], $u['id']);   // a top-up whose return page was missed
     $u = st_user($u['id']);
   }
   st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs, 'chars' => $u ? st_char_list($u) : [],
