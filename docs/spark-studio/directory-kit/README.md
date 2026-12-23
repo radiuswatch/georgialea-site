@@ -73,3 +73,7 @@ and the example prompts. New connectors are scanned and may also get a human rev
 Then Apps → submit an app: connector address, name, short and long description, 64 × 64 icon, privacy and terms links,
 screenshots, website (sparkstudiosai.com), reviewer login and test prompts. ChatGPT also asks whether purchases happen outside
 the chat (yes: credit top-ups on the studio site).
+
+## Submitted
+- **2026-12-23:** Joseph submitted the listing (the form was already filled from the connector; it had no box for a
+  reviewer login, so none was sent). Reviewer sign-in stays on in case reviewers ask. ChatGPT not yet submitted.
