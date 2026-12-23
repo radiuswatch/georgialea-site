@@ -15,7 +15,7 @@ Preview for Joseph: https://appplanetusa.com/concepts/spark-directory-kit/
 - Icons: `spark-icon-512.png`, `spark-icon-64.png` (1.2 KB, for ChatGPT's 64 × 64, under 5 KB rule).
 
 ## Not ready yet
-1. **Studio open to the public** (today soon.html is shown to visitors).
+1. ~~Studio open to the public~~ **Done 2026-12-23:** the coming-soon rule was removed from the live .htaccess (backup `site-backups/studio-htaccess-before-open`).
 2. ~~Reviewer test login~~ **Done 2026-12-22:** reviewer@sparkstudiosai.com signs in with a fixed 6-digit code (hash only in
    `studio-data/review.json`; the code itself is given to Joseph in chat, never written here). 500 test credits (+10 sign-up).
    Delete review.json to switch it off after the listings are approved.
