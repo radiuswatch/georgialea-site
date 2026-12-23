@@ -43,7 +43,8 @@ function needHuman(where) {
   if (human[where] !== undefined) { if (!human[where + 'Tok'] || Date.now() - (human[where + 'At'] || 0) > 240000) { human[where + 'Tok'] = ''; window.turnstile.reset(human[where]); } return; }
   // A pass lasts 5 minutes; when it runs out, clear it and let Cloudflare make a new one by itself.
   human[where] = window.turnstile.render('#' + where, {sitekey: S.human, callback: t => { human[where + 'Tok'] = t; human[where + 'At'] = Date.now(); },
-    'expired-callback': () => { human[where + 'Tok'] = ''; }, 'refresh-expired': 'auto'});
+    'expired-callback': () => { human[where + 'Tok'] = ''; }, 'refresh-expired': 'auto',
+    appearance: 'interaction-only'});   // the box only shows when Cloudflare needs the person to tap it (Joseph, 2026-12-23)
 }
 function openSignIn(then) {
   afterSignIn = then || null;
