@@ -89,12 +89,13 @@ function openApps() {
       if (e.target.closest('[data-close]') || e.target === d) { d.querySelector('video')?.pause(); d.close(); }
     }); }
   const apps = S.apps || [];
-  d.innerHTML = `<h2>Use Spark Studios in Claude or ChatGPT</h2>
+  d.innerHTML = `<h2>Use Spark Studios in Claude, ChatGPT or Kimi</h2>
 <video class="howvid" src="img/connect-mcp-${/sparkstudiosai/.test(S.mcp || '') ? 'v5' : 'v4'}.mp4" poster="img/connect-mcp-poster.jpg" controls playsinline preload="none"></video>
 <p>Make pictures and videos just by asking your AI assistant. It uses your Spark Studios credits and always tells you the price first.</p>
 <p><b>Your connector address</b></p><div class="cpy"><code>${esc(S.mcp || '')}</code><button type="button" class="btn" data-copy>Copy</button></div>
 <ol><li><b>Claude:</b> Settings → Connectors → Add custom connector. Name it Spark Studios and paste the address.</li>
 <li><b>ChatGPT:</b> Settings → Apps &amp; Connectors → Advanced → turn on Developer mode, then Create, and paste the address.</li>
+<li><b>Kimi:</b> in Kimi Code, type <b>/mcp-config</b>, add the address with sign-in turned on (OAuth), then log in. On kimi.com, add it as a custom connector (MCP) in your plugin settings, where your plan offers it.</li>
 <li>Sign in with your email code and tap <b>Allow</b>. Then ask: "Make me a picture of a puppy in a teacup with Spark Studios."</li></ol>
 ${S.signedIn ? `<p><b>Connected apps</b></p>${apps.length ? apps.map(a => `<div class="approw"><span>${esc(a.name)}<small> since ${esc((a.since || '').slice(0, 10))}</small></span><button type="button" class="btn" data-off="${esc(a.id)}">Disconnect</button></div>`).join('') : '<p class="mut">None yet.</p>'}` : ''}
 <p style="text-align:right;margin-top:16px"><button type="button" class="btn" data-close>Close</button></p>`;
@@ -566,12 +567,12 @@ function crender() {
   $('ctools').innerHTML = T.filter(t => MAIN.includes(t[0])).map(tb).join('')
     + `<button type="button" id="moreTog" class="more" aria-expanded="${!!cs.more}">${cs.more ? 'Fewer tools ▴' : 'More tools ▾'}</button>`
     + (cs.more ? T.filter(t => !MAIN.includes(t[0])).map(tb).join('') + `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`
-      + '<button type="button" id="mcpTab" class="mcptab">Use in Claude or ChatGPT</button>' : '');
+      + '<button type="button" id="mcpTab" class="mcptab">Use in Claude, ChatGPT or Kimi</button>' : '');
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
   $('cForm').hidden = soon || tpl || book || epi || goal || kit; $('kitBox').hidden = !kit; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
-  $('cMid').innerHTML = `<button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` <small class="conn">(${S.apps.length} connected)</small>` : ''}</button>`;
+  $('cMid').innerHTML = `<button type="button" class="lnk" id="aiApps">Use in Claude, ChatGPT or Kimi${S.apps && S.apps.length ? ` <small class="conn">(${S.apps.length} connected)</small>` : ''}</button>`;
   $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button> · <button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (goal) renderGoals();

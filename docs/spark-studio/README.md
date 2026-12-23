@@ -383,3 +383,6 @@ AOL/Yahoo silently dropped sign-in codes sent by the host's own mail, so studio 
 - Domain appplanetusa.com authenticated in Brevo: TXT `brevo-code:…` on @, CNAME brevo1/brevo2._domainkey (added in the cPanel
   zone; SPF and DMARC untouched). Sender "Spark Studios <studio@appplanetusa.com>" verified.
 - studio@appplanetusa.com goes through the mail relay (tools/mail-relay) to Joseph's inbox.
+
+## Kimi (2026-12-23)
+Kimi can use the same connector (/mcp). Tested with Kimi Code 2.11.0 sign-in steps: discovery, app registration (fixed 127.0.0.1:3118 and random-port callbacks), sign-in page all pass. Steps for customers are in the "Use in Claude, ChatGPT or Kimi" window (app.js) and the Help Center. No Kimi directory listing exists yet; nothing to submit.
