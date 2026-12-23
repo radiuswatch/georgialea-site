@@ -1,5 +1,8 @@
 # Spark Studios Coin (SSC): plan (draft, 2026-12-23)
 
+**ON HOLD (Joseph, 2026-12-23: "Let's put this in the back burner for now").** Do nothing more until he brings it back.
+Open choice when it resumes: launch for studio use only first, or with a trading pool.
+
 Joseph, 2026-12-23: "Let's build a crypto coin call SSC SPARK STUDIOS COIN ... best chain to get listed on ... token count ...
 tokenomics" and "Design the coin logo". Nothing is deployed and no money is spent until Joseph approves, and a crypto lawyer
 has reviewed it.
