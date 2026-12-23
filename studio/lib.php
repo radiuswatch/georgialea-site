@@ -420,12 +420,14 @@ function st_add_spend(int $cents): void {
     $s = st_read(ST_DATA . '/spend.json', []);
     $d = date('Y-m-d'); $before = (int)($s[$d] ?? 0); $s[$d] = $before + $cents;
     st_write(ST_DATA . '/spend.json', array_slice($s, -90, null, true));
-    // One email a day when today's AI cost passes the alert amount (Joseph, 2026-12-23: limit $200, alert at $50).
+    // An email each time today's AI cost passes another step of the alert amount: $50, $100, $150, $200
+    // (Joseph, 2026-12-23: limit $200, alert at $50, "send multiple always so I don't miss it").
     $c = st_config(); $at = (int)($c['spend_alert_cents'] ?? 0);
-    if ($at > 0 && $before < $at && $s[$d] >= $at) {
+    if ($at > 0 && intdiv($s[$d], $at) > intdiv($before, $at)) {
+      $step = intdiv($s[$d], $at) * $at; $hit = (int)$c['daily_spend_cap_cents'] > 0 && $s[$d] >= (int)$c['daily_spend_cap_cents'];
       st_log('spend alert', ['spent' => $s[$d]]);
-      foreach ((array)$c['admin_emails'] as $to) st_mail($to, 'Spark Studios: AI cost today passed $' . number_format($at / 100),
-        'The studio has spent $' . number_format($s[$d] / 100, 2) . ' on AI today (the alert is set at $' . number_format($at / 100) . ").
+      foreach ((array)$c['admin_emails'] as $to) st_mail($to, 'Spark Studios: AI cost today passed $' . number_format($step / 100) . ($hit ? ' (limit reached)' : ''),
+        'The studio has spent $' . number_format($s[$d] / 100, 2) . ' on AI today. You get this email at every $' . number_format($at / 100) . ".
 
 "
         . 'Creations stop for everyone if it reaches today\'s limit of $' . number_format((int)$c['daily_spend_cap_cents'] / 100) . ".
