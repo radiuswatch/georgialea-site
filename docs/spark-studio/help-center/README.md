@@ -15,4 +15,5 @@ Run (H = an empty local studio home with `studio-data/config.json` = `{"open":tr
     python3 build.py <work> [name ...]        # <work> holds lines.json, aud/<name>.wav, vid/<name>.webm
 
 Afterwards delete the local demo results in studio/m/ (everything but .gitignore and .htaccess).
-Uploads over about 1 MB can time out on the host; keep each video small (crf 27-30).
+Uploads over about 1 MB can time out on the host: keep videos small (crf 27-30), or upload a big one in 300 KB pieces
+(`split -b 300k`) and join them on the server with a short PHP script through tools/marketing/ck.sh (done for intro.mp4).
