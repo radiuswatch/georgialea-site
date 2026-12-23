@@ -78,7 +78,7 @@ function st_log(string $what, array $ctx = []): void {
 const ST_DEFAULTS = [
   'stripe_key' => '', 'fal_key' => '', 'turnstile_site' => '', 'turnstile_secret' => '',
   'admin_emails' => [], 'signup_credits' => 10, 'free_try' => true, 'free_try_daily_cap' => 200,
-  'open' => true, 'daily_spend_cap_cents' => 2000, 'spend_alert_cents' => 5000, 'user_daily_cap' => 20000, 'r2_account' => '', 'r2_bucket' => '', 'r2_key' => '', 'r2_secret' => '', 'r2_public' => '', 'secret' => '',
+  'open' => true, 'daily_spend_cap_cents' => 2000, 'spend_alert_cents' => 5000, 'user_daily_cap' => 20000, 'brevo_key' => '', 'r2_account' => '', 'r2_bucket' => '', 'r2_key' => '', 'r2_secret' => '', 'r2_public' => '', 'secret' => '',
   'fal_admin_key' => '', 'fal_low_usd' => 20,
 ];
 function st_config(): array {
@@ -136,6 +136,17 @@ function st_mail(string $to, string $subject, string $text, string $html = ''): 
       "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--\r\n";
   }
   if ($f = getenv('STUDIO_MAIL_FILE')) return (bool)file_put_contents($f, "To: $to\nSubject: $subject\n\n$text\n-----\n", FILE_APPEND);
+  // With a Brevo key saved, mail goes through Brevo: AOL and Yahoo quietly drop mail sent straight from shared hosts (2026-12-23).
+  if (($k = st_config()['brevo_key']) !== '') {
+    $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
+      CURLOPT_HTTPHEADER => ['api-key: ' . $k, 'Content-Type: application/json', 'Accept: application/json'],
+      CURLOPT_POSTFIELDS => json_encode(['sender' => ['name' => ST_BRAND, 'email' => ST_FROM], 'to' => [['email' => $to]], 'subject' => $subject,
+        'textContent' => $text] + ($html !== '' ? ['htmlContent' => $html] : []))]);
+    $r = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); curl_close($ch);
+    if ($code >= 200 && $code < 300) return true;
+    st_log('brevo send failed', ['code' => $code, 'why' => substr((string)$r, 0, 200)]);   // then fall back to the host's own mail
+  }
   return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, implode("\r\n", $headers), '-f' . ST_FROM);
 }
 

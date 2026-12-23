@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   elseif (st_is_admin()) {
     if ($do === 'settings') {
       $c = st_config();
-      foreach (['stripe_key', 'fal_key', 'fal_admin_key', 'turnstile_site', 'turnstile_secret', 'r2_account', 'r2_bucket', 'r2_key', 'r2_secret', 'r2_public'] as $k) {
+      foreach (['stripe_key', 'fal_key', 'fal_admin_key', 'turnstile_site', 'turnstile_secret', 'r2_account', 'r2_bucket', 'r2_key', 'r2_secret', 'r2_public', 'brevo_key'] as $k) {
         $v = trim((string)($_POST[$k] ?? ''));
         if ($v === '-') $c[$k] = '';             // a single dash removes a key
         elseif ($v !== '') $c[$k] = $v;          // empty = keep the saved one
@@ -162,6 +162,7 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <div><label>Cloud storage Access Key ID <?= $keyshow('r2_key') ?></label><input name="r2_key" type="password"></div>
 <div><label>Cloud storage Secret Access Key <?= $keyshow('r2_secret') ?></label><input name="r2_secret" type="password"></div>
 <div><label>Cloud storage public address <?= $keyshow('r2_public') ?></label><input name="r2_public" type="password" placeholder="pub-….r2.dev (leave out https://)"></div>
+<div><label>Email sending (Brevo) API key <?= $keyshow('brevo_key') ?></label><input name="brevo_key" type="password" placeholder="xkeysib-…"></div>
 <div><label>Free credits for new accounts</label><input name="signup_credits" type="number" min="0" max="500" value="<?= (int)$cfg['signup_credits'] ?>"></div>
 <div><label>Free tries per day, whole site</label><input name="free_try_daily_cap" type="number" min="0" value="<?= (int)$cfg['free_try_daily_cap'] ?>"></div>
 <div><label>Most one account can spend per day (credits, 0 = no limit)</label><input name="user_daily_cap" type="number" min="0" step="100" value="<?= (int)($cfg['user_daily_cap'] ?? 20000) ?>"></div>
