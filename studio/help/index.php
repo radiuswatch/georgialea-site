@@ -1,0 +1,1 @@
+<?php header("Location: /help.html", true, 301); exit;
