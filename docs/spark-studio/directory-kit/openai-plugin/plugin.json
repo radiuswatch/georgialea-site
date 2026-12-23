@@ -25,7 +25,7 @@
         "shortDescription": "Make pictures and videos",
         "longDescription": "Spark Studios turns your ideas into pictures, short videos, voiceovers, songs and talking avatars without leaving the chat. Describe what you want; ChatGPT tells you the price in credits and creates it only after you agree. Change a photo's background, bring a photo to life, upscale an image or remove its background, and keep your own characters looking the same from picture to picture. Everything you make is saved in your Spark Studios account.\n\nWho it is for: beginners who are new to AI tools, and people who already use them and want one place for pictures, video and audio.\n\nHow paying works: pay as you go with prepaid credits bought on sparkstudiosai.com (1 credit = 1 US cent). Every creation shows its price first and takes a most-to-spend amount; anything that would cost more is refused. Failed creations are refunded automatically, and each connected app can spend at most 2,000 credits a day.\n\nLimits: creations take from a few seconds (pictures) to a few minutes (videos); you need a Spark Studios account and credits; requests for real public figures, copyrighted characters or adult content are refused.",
         "developerName": "App Planet USA",
-        "category": "Design",
+        "category": "Creativity",
         "capabilities": [
           "Make pictures from a description",
           "Make short videos or bring a photo to life",
