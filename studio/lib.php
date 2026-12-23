@@ -84,6 +84,8 @@ const ST_DEFAULTS = [
 function st_config(): array {
   if (isset($GLOBALS['st_cfg'])) return $GLOBALS['st_cfg'];
   $c = st_read(ST_DATA . '/config.json', []) + ST_DEFAULTS;
+  // The owner can also save the Brevo key in studio-data/brevo-key.txt with cPanel's File Manager (2026-12-23).
+  if ($c['brevo_key'] === '' && is_file(ST_DATA . '/brevo-key.txt')) $c['brevo_key'] = trim((string)file_get_contents(ST_DATA . '/brevo-key.txt'));
   if ($c['secret'] === '') { $c['secret'] = bin2hex(random_bytes(32)); st_write(ST_DATA . '/config.json', $c); }
   return $GLOBALS['st_cfg'] = $c;
 }
