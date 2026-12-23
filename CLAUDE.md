@@ -35,6 +35,9 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
 8. **Never show an email address on a site** (Joseph, 2026-12-22): footers and pages say "Contact us" and open a contact
    form that emails the owner (example: Spark Studios `studio/contact.php`). Applies to every site we build.
 
+9. **Give Joseph links and text to copy one per box** (Joseph, 2026-12-22): never in a table. Each link, caption or code he
+   will paste goes in its own fenced code block with a bold label above it, so he can copy it on his iPad.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
