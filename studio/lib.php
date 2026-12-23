@@ -224,6 +224,8 @@ function st_user_for_email(string $email, string $ad = ''): array {
     if (isset($idx[$email]) && ($u = st_user($idx[$email]))) return $u;
     $u = ['id' => st_id(9), 'email' => $email, 'credits' => 0, 'created' => date('c'), 'ip' => st_ip(), 'jobs' => [], 'checkouts' => []];
     if ($ad !== '') $u['ad'] = $ad;
+    // Family accounts the owner named pay only what the AI service charges (list kept on the server: studio-data/at-cost.json).
+    if (in_array($email, array_map('strtolower', (array)st_read(ST_DATA . '/at-cost.json', [])), true)) $u['at_cost'] = true;
     $idx[$email] = $u['id'];
     st_write(ST_DATA . '/emails.json', $idx);
     $gift = (int)st_config()['signup_credits'];
