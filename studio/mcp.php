@@ -295,7 +295,7 @@ function mcp_tools(): array {
         'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'approve_picture', 'title' => 'Approve the opening picture', 'description' => 'For a video made with check_picture, after the person has looked at its opening picture. make_video: make the video from this picture (already paid). new_picture: make a new picture (' . ST_CHECK_PRICE . ' credits; up to ' . ST_CHECK_REDOS . ' times), with `change` saying what to fix, e.g. "Emma faces James". cancel: stop; the video credits come back (the pictures are kept).',
       'inputSchema' => ['type' => 'object', 'required' => ['id', 'action'], 'properties' => ['id' => ['type' => 'string'], 'action' => ['type' => 'string', 'enum' => ['make_video', 'new_picture', 'cancel']],
-        'change' => ['type' => 'string', 'description' => 'Optional: words added to the description, for the new picture and the video.']]], 'annotations' => $spend],
+        'change' => ['type' => 'string', 'description' => 'Optional: words added to the description, for the new picture and the video.']]], 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => true, 'idempotentHint' => false, 'openWorldHint' => true]],
     ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots), places and things. Pass their names in `characters` on create_image or create_video so they look the same every time.",
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => $read],
     ['name' => 'check_creation', 'title' => 'Check a creation', 'description' => 'Status of a creation: running, done (with the link to the picture or video) or failed (credits are given back automatically).',
