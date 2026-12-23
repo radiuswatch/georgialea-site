@@ -8,4 +8,4 @@
 - no-subscription: "No subscription. No fine print."
 - for-pros: "Pros: every top model in one place, one balance."
 - kids-book: "Turn your child's drawing into a story book."
-- try-it: "Try it free" (only after launch; until then "Opening soon").
+- try-it: "Try it free". The studio is open (2026-12-23): never say "Opening soon", "Join the list" or "waitlist".
