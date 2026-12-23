@@ -373,3 +373,13 @@ in the studio admin (Settings: R2 account ID, bucket, Access Key ID, Secret Acce
 - **AI spending limit (Joseph, 2026-12-23):** whole-studio limit raised to $200 a day (`daily_spend_cap_cents` 20000),
   with an email each time the AI cost passes another $50 ($50, $100, $150, $200 marked "limit reached") (`spend_alert_cents` 5000, sent from `st_add_spend`). Both are in
   the admin Settings. Per-account limit stays at 20,000 credits ($200) a day.
+
+## Email through Brevo (2026-12-23)
+AOL/Yahoo silently dropped sign-in codes sent by the host's own mail, so studio email goes through Brevo (free plan, 300/day).
+- Key: `studio-data/brevo-key.txt` on the server only (saved by Joseph in cPanel File Manager; the admin form's key box is
+  blocked by the host firewall). Restricted key: Transactional email only. Never put it in the repo or chat.
+- Switch: `studio-data/brevo-on` must exist for `st_mail()` to use Brevo (Brevo answers 201 and then drops mail from an
+  unverified sender, so only switch on after a test shows "delivered" in Brevo's event log). Delete the file to fall back.
+- Domain appplanetusa.com authenticated in Brevo: TXT `brevo-code:…` on @, CNAME brevo1/brevo2._domainkey (added in the cPanel
+  zone; SPF and DMARC untouched). Sender "Spark Studios <studio@appplanetusa.com>" verified.
+- studio@appplanetusa.com goes through the mail relay (tools/mail-relay) to Joseph's inbox.
