@@ -77,3 +77,8 @@ the chat (yes: credit top-ups on the studio site).
 ## Submitted
 - **2026-12-23:** Joseph submitted the listing (the form was already filled from the connector; it had no box for a
   reviewer login, so none was sent). Reviewer sign-in stays on in case reviewers ask. ChatGPT not yet submitted.
+- **2026-12-23, ChatGPT:** OpenAI now takes a plugin package (zip) instead of a form. Built `openai-plugin/`
+  (plugin.json + mcp.json + assets, Agent Plugins format, OAuth with dynamic client registration) and
+  `spark-studios-plugin.zip`, also downloadable from the kit page. Still needed in the OpenAI dashboard: domain check
+  (token served at `/.well-known/openai-apps-challenge`), a demo video URL (`review.demo_recording_url` is required for
+  MCP review), reviewer login (entered in the dashboard only, never in the zip).
