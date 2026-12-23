@@ -264,7 +264,7 @@ Not creation tools (stay on Higgsfield / Meta for now): Facebook and Instagram a
 - Video: `ads/fineprint/spark-fineprint-ad.mp4` (web copy). Preview: appplanetusa.com/concepts/sparkad/ (noindex).
 - After launch: change the end card's "Opening soon" to "Try it free".
 
-## Business suite idea (decided 2026-12-22, not built yet)
+## Business suite (decided 2026-12-22; built, live and tested with the Smith Family Realty sample card)
 Joseph: a studio "business suite": the user makes a digital card with our digital card agent and gets the matching letterhead and
 envelope files with it. Decisions:
 - Paid with studio credits (self service), one fixed price shown before starting: **10,000 credits ($100)**. Joseph: "Set it to
