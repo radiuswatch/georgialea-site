@@ -565,7 +565,7 @@ function crender() {
   $('cForm').hidden = soon || tpl || book || epi || goal || kit; $('kitBox').hidden = !kit; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   $('cMid').innerHTML = `<button type="button" class="lnk" id="aiApps">Use in Claude or ChatGPT${S.apps && S.apps.length ? ` <small class="conn">(${S.apps.length} connected)</small>` : ''}</button>`;
-  $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
+  $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button> · <button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (goal) renderGoals();
   if (book) renderBook();
@@ -1036,6 +1036,13 @@ document.addEventListener('click', e => {
     case 'moreTog': cs.more = !cs.more; crender(); break;
     case 'signin3': openSignIn(); break;
     case 'signout': api('logout', {}).then(() => { location.hash = '#top'; load(); }); break;
+    case 'delacct': {
+      const left = S.credits ? `\n\nYour ${S.credits.toLocaleString()} credits will be lost. Credits can't be refunded.` : '';
+      const t = prompt('Delete your account? This removes your email, all your creations and saved characters for good. It can\'t be undone.' + left + '\n\nType DELETE to confirm.');
+      if (t === null) break;
+      if (t.trim().toUpperCase() !== 'DELETE') { toast('Not deleted. Type DELETE to confirm.', 1); break; }
+      api('delete_account', {confirm: 'DELETE'}).then(r => { if (r.ok) { toast('Your account was deleted.'); location.hash = '#top'; load(); } else toast(r.error || 'Please try again.', 1); });
+      break; }
   }
 });
 $('cModel').addEventListener('change', e => { cs.model = e.target.value; crender(); });

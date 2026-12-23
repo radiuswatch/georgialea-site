@@ -5,7 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/lib.php';
 $j = st_job((string)($_GET['id'] ?? ''));
 $path = '';
-if ($j && $j['status'] === 'done') {
+if ($j && $j['status'] === 'done' && empty($j['takedown'])) {   // taken down after a report: the link stops working
   $f = basename((string)$j['file']);
   $path = is_file(ST_PUB . "/$f") ? ST_PUB . "/$f" : st_dir('media') . "/$f";   // older creations are in studio-data/media
   if (($j['tool'] ?? '') === 'book' && !empty($_GET['dl'])) $path = ST_PUB . '/' . basename($j['id']) . '.zip';   // a book downloads as its zip

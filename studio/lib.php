@@ -231,7 +231,8 @@ function st_user_for_email(string $email, string $ad = ''): array {
     if ($gift > 0) {
       $seen = st_read(ST_DATA . '/gift-ips.json', []);
       $ipk = hash('sha256', st_ip());
-      if (($seen[$ipk] ?? 0) > time() - 30 * 86400) $u['gift_skipped'] = true;
+      $gone = st_read(ST_DATA . '/deleted-emails.json', []);   // no second gift after deleting an account
+      if (($seen[$ipk] ?? 0) > time() - 30 * 86400 || isset($gone[hash('sha256', $email)])) $u['gift_skipped'] = true;
       else { $seen[$ipk] = time(); st_write(ST_DATA . '/gift-ips.json', $seen); $u['credits'] = $gift; st_ledger($u, $gift, 'sign-up gift', 'signup'); }
     }
     st_save_user($u);

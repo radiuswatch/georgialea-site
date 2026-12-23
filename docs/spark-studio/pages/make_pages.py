@@ -23,7 +23,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:14px;p
 summary{font-weight:700;cursor:pointer}details p{margin:10px 0 2px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:24px 0}
 .cf{display:grid;gap:12px}.cf label{display:grid;gap:6px;font-weight:600;font-size:15px}
-.cf input,.cf textarea{width:100%%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:12px 14px}
+.cf input,.cf textarea,.cf select{width:100%%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:12px 14px}
 .cf textarea{min-height:130px;resize:vertical}
 .btn{min-height:48px;border:0;border-radius:12px;background:linear-gradient(100deg,var(--acc),var(--acc2));color:#fff;font:700 16px Inter,sans-serif;padding:0 22px;cursor:pointer;justify-self:start}
 .btn:disabled{opacity:.6}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -35,7 +35,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-betwee
 <main class="in">
 '''
 FOOT='''</main>
-<footer><div class="in"><span>© 2026 Spark Studios</span><span><a href="help.html">Help</a> · <a href="help.html#contact">Contact us</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div></footer>
+<footer><div class="in"><span>© 2026 Spark Studios</span><span><a href="help.html">Help</a> · <a href="help.html#contact">Contact us</a> · <a href="help.html#report">Report a creation</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div></footer>
 %s</body></html>
 '''
 CONTACT='''<div class="box" id="contact"><h2 style="margin-top:0">Contact us</h2><p class="mut">Send us a message and we'll reply by email, usually within one business day.</p>
@@ -47,6 +47,25 @@ CONTACT='''<div class="box" id="contact"><h2 style="margin-top:0">Contact us</h2
 <p class="msg" id="cMsg" role="status" aria-live="polite"></p>
 <button type="submit" class="btn" id="cSend">Send message</button>
 </form></div>'''
+REPORT='''<div class="box" id="report"><h2 style="margin-top:0">Report a creation</h2><p class="mut">Saw something made with Spark Studios that breaks our rules, or uses your photo without permission? Tell us and we'll look at it quickly. You don't need an account.</p>
+<form class="cf" id="rForm" novalidate>
+<label class="hp" aria-hidden="true">Leave this empty <input type="text" name="hp" tabindex="-1" autocomplete="off"></label>
+<label>Link to the creation<input type="url" name="link" maxlength="300" required placeholder="https://sparkstudiosai.com/media.php?id=..."></label>
+<label>What's wrong?<select name="why" required><option value="">Choose one</option><option value="sexual">Sexual or nude</option><option value="child">Involves a child</option><option value="person">Uses my photo or likeness without permission</option><option value="hate">Hate or harassment</option><option value="violence">Violence or gore</option><option value="copyright">Copies my work or brand</option><option value="other">Something else</option></select></label>
+<label>Anything else? (optional)<textarea name="msg" maxlength="2000"></textarea></label>
+<label>Your email, if you'd like a reply (optional)<input type="email" name="email" autocomplete="email" maxlength="200"></label>
+<p class="msg" id="rMsg" role="status" aria-live="polite"></p>
+<button type="submit" class="btn" id="rSend">Send report</button>
+</form></div>'''
+RJS='''<script>(function(){var f=document.getElementById('rForm');if(!f)return;var m=document.getElementById('rMsg'),s=document.getElementById('rSend');
+function bad(t){m.className='msg err';m.textContent=t;}
+f.addEventListener('submit',function(e){e.preventDefault();
+if(!/[?&]id=[A-Za-z0-9_-]{8,}/.test(f.link.value))return bad('Please paste the link to the creation (it has ?id= in it).');
+if(!f.why.value)return bad('Please choose what is wrong.');
+s.disabled=true;s.textContent='Sending…';m.textContent='';
+fetch('contact.php',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({kind:'report',link:f.link.value,why:f.why.value,msg:f.msg.value,email:f.email.value,hp:f.hp.value})})
+.then(function(r){return r.json()}).then(function(r){if(r.ok){f.innerHTML='<p class="thanks">Thank you. We got your report and will look at it quickly.</p>';return;}bad(r.error||'Please try again.');s.disabled=false;s.textContent='Send report';})
+.catch(function(){bad('Please check your connection and try again.');s.disabled=false;s.textContent='Send report';});});})();</script>'''
 CJS='''<script>(function(){var f=document.getElementById('cForm'),m=document.getElementById('cMsg'),s=document.getElementById('cSend');
 function bad(t){m.className='msg err';m.textContent=t;}
 f.addEventListener('submit',function(e){e.preventDefault();
@@ -80,7 +99,7 @@ help_body+='<h2>Your creations</h2>\n'+''.join(qa(q,a) for q,a in [
  ("Can I delete them?","Yes. Archive hides a creation; Delete removes its files for good."),
  ("Can I use Spark Studios in Claude or ChatGPT?","Yes. In the studio, open More tools and tap <b>Use in Claude or ChatGPT</b> for the steps."),
 ])
-help_body+=CONTACT+'\n'
+help_body+=CONTACT+'\n'+REPORT+'\n'
 
 terms_body=f'''<h1>Terms of Use</h1><p class="upd">Last updated {UPD}</p>
 <p>These terms cover your use of Spark Studios at sparkstudiosai.com (the "studio"). Spark Studios is operated by App Planet USA, a Georgia Lea company based in Austell, Georgia ("we", "us"). By using the studio you agree to these terms.</p>
@@ -106,12 +125,12 @@ priv_body=f'''<h1>Privacy Policy</h1><p class="upd">Last updated {UPD}</p>
 <h2>Who we share it with</h2><p>Only the services we need to run the studio: AI providers that process your request to make your creation, Stripe for payments, and our web host. They may use the data only to provide their service to us. We may share information if the law requires it.</p>
 <h2>Using Spark Studios from Claude, ChatGPT or other AI apps</h2><p>If you connect Spark Studios to an AI app, you sign in with your email code and tap Allow. The app then gets a key that works only for your Spark Studios account. With it, the app can see your credit balance, our prices, your saved characters and your creations, and it can make new creations with your credits, at most 2,000 credits a day. It can't see your payment details, change your account or delete anything.</p><p>We receive only what the app sends for each request: your description, any photo link, character names and settings. We don't see your conversation with the app. These requests are kept like any other creation. You can disconnect an app at any time under "Use in Claude or ChatGPT" in the studio; its key stops working at once.</p>
 <h2>How long we keep it</h2><p>Your creations stay until you delete them; deleting removes the files. We keep credit records as long as needed for accounting and the law. You can ask us to delete your account and data at any time.</p>
-<h2>Your choices</h2><p>You can download or delete your creations in the studio, and you can ask us for a copy of your data, to correct it or to delete your account by <a href="help.html#contact">contacting us</a>.</p>
+<h2>Your choices</h2><p>You can download or delete your creations in the studio. You can delete your whole account yourself: in the studio, tap <b>Delete account</b> next to Sign out. This removes your email, creations and saved characters; we keep only the payment records the law requires. You can also ask us for a copy of your data or to correct it by <a href="help.html#contact">contacting us</a>.</p>
 <h2>Children</h2><p>The studio isn't meant for children under 13 to use on their own, and we don't knowingly collect their information.</p>
 <h2>Changes</h2><p>We may update this policy; the date above shows the latest version.</p>
 '''
 for name,title,desc,body,js in [
- ('help.html','Help · Spark Studios','Answers to common questions about Spark Studios, and a way to contact us.',help_body,CJS),
+ ('help.html','Help · Spark Studios','Answers to common questions about Spark Studios, and a way to contact us.',help_body,CJS+RJS),
  ('terms.html','Terms of Use · Spark Studios','The terms for using Spark Studios.',terms_body,''),
  ('privacy.html','Privacy Policy · Spark Studios','How Spark Studios handles your information.',priv_body,'')]:
     open(os.path.join(OUT,name),'w').write(HEAD%(title,desc)+body+FOOT%js)

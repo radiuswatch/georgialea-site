@@ -83,6 +83,30 @@ case 'app_off':   // disconnect an AI app (Claude, ChatGPT...) from this account
   st_log('mcp app disconnected', ['uid' => $u['id']]);
   st_json(['ok' => true]);
 
+case 'delete_account':   // the person deletes their own account (Joseph's safety list, 2026-12-23)
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (strtoupper(trim((string)($in['confirm'] ?? ''))) !== 'DELETE') st_json(['ok' => false, 'error' => 'Type DELETE to confirm.'], 422);
+  foreach ($u['jobs'] ?? [] as $id) {
+    $j = st_job($id);
+    if (!$j || $j['uid'] !== $u['id']) continue;
+    foreach ([ST_PUB, ST_DATA . '/media'] as $d) if (!empty($j['file'])) @unlink($d . '/' . basename((string)$j['file']));
+    if (($j['tool'] ?? '') === 'book') foreach (['-interior.pdf', '-cover.pdf', '-ebook.jpg', '.zip'] as $x) @unlink(ST_PUB . '/' . basename($j['id']) . $x);
+    $j['deleted'] = date('c'); $j['prompt'] = ''; unset($j['src'], $j['photo'], $j['endpic']);
+    st_save_job($j);
+  }
+  foreach ($u['chars'] ?? [] as $c) { if (!empty($c['file'])) @unlink(ST_PUB . '/' . basename((string)$c['file'])); if (!empty($c['voice'])) @unlink(ST_PUB . '/' . basename((string)$c['voice'])); }
+  st_locked('credits', function () use ($u) {
+    $idx = st_email_index(); unset($idx[$u['email']]); st_write(ST_DATA . '/emails.json', $idx);
+    $gone = st_read(ST_DATA . '/deleted-emails.json', []); $gone[hash('sha256', $u['email'])] = date('Y-m-d'); st_write(ST_DATA . '/deleted-emails.json', $gone);
+    // Keep only what the payment records need (the credit history stays for tax and fraud checks); everything else goes.
+    st_write(st_user_file($u['id']), ['id' => $u['id'], 'deleted' => date('c'), 'credits' => 0, 'credits_left' => (int)$u['credits'], 'jobs' => []]);
+  });
+  st_ledger(['id' => $u['id'], 'email' => $u['email'], 'credits' => 0], -(int)$u['credits'], 'account deleted by its owner', 'delete:' . $u['id']);
+  st_log('account deleted', ['uid' => $u['id']]);
+  st_session_start(); st_remember_clear(); $_SESSION = []; session_destroy();
+  st_json(['ok' => true]);
+
 case 'logout':
   st_session_start();
   st_remember_clear();

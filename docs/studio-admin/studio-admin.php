@@ -82,7 +82,7 @@ function ssa_visitors_html(array $users, array $jobs, array $led): string {
 
 function ssa_admin_view(): void {
   $cfg = ssa_json('config.json');
-  $users = ssa_all('users'); $jobs = ssa_all('jobs'); $led = ssa_ledger();
+  $users = array_values(array_filter(ssa_all('users'), fn($x) => empty($x['deleted']))); $jobs = ssa_all('jobs'); $led = ssa_ledger();
   $emails = array_column($users, 'email', 'id');
   echo '<h1>Spark <span>Studio</span></h1><p class="hint">The AI studio at <a href="' . h(SSA_SITE . '/') . '" target="_blank" rel="noopener">appplanetusa.com/studio</a> (test version, hidden from Google). '
     . 'Keys, limits and giving credits are on the studio\'s own admin page.</p><p style="margin:14px 0 18px"><a class="pill" href="' . h(SSA_SITE . '/admin/') . '" target="_blank" rel="noopener">Studio settings →</a> <a class="pill" href="https://fal.ai/dashboard/usage-billing/credits" target="_blank" rel="noopener" style="margin-left:8px">Top up fal.ai →</a></p>';

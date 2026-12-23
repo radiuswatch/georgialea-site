@@ -52,6 +52,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         st_log('settings saved', ['who' => $_SESSION['admin']]);
         $msg = 'Saved.';
       }
+    } elseif ($do === 'takedown' || $do === 'restore') {   // reported creations (Joseph's safety list, 2026-12-23)
+      $l = trim((string)($_POST['link'] ?? ''));
+      $id = preg_match('/[?&]id=([A-Za-z0-9_-]{8,40})/', $l, $m) ? $m[1] : (preg_match('/^[A-Za-z0-9_-]{8,40}$/', $l) ? $l : '');
+      $j = $id !== '' ? st_job($id) : [];
+      if (!$j) $err = 'No creation found for that link.';
+      else {
+        if ($do === 'takedown') $j['takedown'] = date('c'); else unset($j['takedown']);
+        st_save_job($j); st_log('creation ' . $do, ['id' => $id, 'who' => $_SESSION['admin']]);
+        $msg = $do === 'takedown' ? 'Taken down: the link now shows "Not found" (the file is kept in case you need it).' : 'Put back: the link works again.';
+      }
     } elseif ($do === 'gift') {
       $em = strtolower(trim((string)($_POST['email'] ?? ''))); $n = (int)($_POST['credits'] ?? 0);
       $uid = st_email_index()[$em] ?? '';
@@ -93,7 +103,7 @@ button.sec{background:var(--line);color:var(--ink)}.msg{background:#DCFCE7;paddi
 <label for="cd">6-digit code</label><input id="cd" name="code" inputmode="numeric" autocomplete="one-time-code"><button>Sign in</button></form>
 </div>
 <?php else:
-  $users = []; foreach (glob(st_dir('users') . '/*.json') ?: [] as $f) $users[] = st_read($f, []);
+  $users = []; foreach (glob(st_dir('users') . '/*.json') ?: [] as $f) { $x = st_read($f, []); if (empty($x['deleted'])) $users[] = $x; }   // deleted accounts are left out
   usort($users, fn($a, $b) => strcmp($b['created'] ?? '', $a['created'] ?? ''));
   $jobs = []; foreach (glob(st_dir('jobs') . '/*.json') ?: [] as $f) $jobs[] = st_read($f, []);
   usort($jobs, fn($a, $b) => strcmp($b['created'] ?? '', $a['created'] ?? ''));
@@ -149,6 +159,14 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <label><input type="checkbox" name="free_try" <?= $cfg['free_try'] ? 'checked' : '' ?>> One free picture for visitors</label>
 <label><input type="checkbox" name="open" <?= $cfg['open'] ? 'checked' : '' ?>> Studio open (untick to pause all creations)</label>
 <button>Save settings</button></form></div>
+
+<?php $reps = array_slice(array_reverse(array_filter(array_map(fn($l) => json_decode($l, true), @file(ST_DATA . '/reports.jsonl') ?: []))), 0, 30); ?>
+<div class="card"><h2>Reported creations (<?= count($reps) ?>)</h2><p class="mut">Reports from the "Report a creation" form. Paste a link below to take it down.</p>
+<?php if ($reps): ?><div class="tbl"><table><tr><th>When</th><th>Reason</th><th>Creation</th><th>Note</th><th>Status</th></tr>
+<?php foreach ($reps as $r): $rj = st_job((string)$r['id']); ?><tr><td><?= $h(substr($r['t'], 5, 11)) ?></td><td><?= $h($r['why']) ?></td><td><a href="<?= $h(ST_SITE . '/media.php?id=' . $r['id']) ?>" target="_blank" rel="noopener">open</a></td><td><?= $h(mb_substr($r['msg'] ?? '', 0, 120)) ?></td><td><?= !$rj ? 'not found' : (!empty($rj['takedown']) ? 'taken down' : 'online') ?></td></tr><?php endforeach; ?>
+</table></div><?php endif; ?>
+<form method="post" style="margin-top:12px"><input type="hidden" name="csrf" value="<?= $csrf ?>"><div class="row"><div><label>Take down a creation (paste its link)</label><input name="link" required></div></div>
+<button name="do" value="takedown">Take down</button> <button name="do" value="restore" class="ghost">Put back</button></form></div>
 
 <div class="card"><h2>Give or take credits</h2>
 <form method="post"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="do" value="gift"><div class="row">
