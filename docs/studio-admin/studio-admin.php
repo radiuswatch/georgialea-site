@@ -86,6 +86,14 @@ function ssa_admin_view(): void {
   $emails = array_column($users, 'email', 'id');
   echo '<h1>Spark <span>Studio</span></h1><p class="hint">The AI studio at <a href="' . h(SSA_SITE . '/') . '" target="_blank" rel="noopener">appplanetusa.com/studio</a> (test version, hidden from Google). '
     . 'Keys, limits and giving credits are on the studio\'s own admin page.</p><p style="margin:14px 0 18px"><a class="pill" href="' . h(SSA_SITE . '/admin/') . '" target="_blank" rel="noopener">Studio settings →</a> <a class="pill" href="https://fal.ai/dashboard/usage-billing/credits" target="_blank" rel="noopener" style="margin-left:8px">Top up fal.ai →</a></p>';
+  // Waitlist from the coming-soon page, at the top (Joseph, 2026-12-23)
+  $wait = array_reverse(ssa_json('waitlist.json'));
+  echo '<section class="q lv-green" id="waitlist" style="border:2px solid #2563EB"><h3>Waitlist (' . count($wait) . ')</h3><p class="hint">People who left their email on the coming-soon page. Email them when the studio opens.</p>';
+  if (!$wait) echo '<p class="hint">No one yet.</p>';
+  else { echo '<table class="lv-t"><tr><th>Email</th><th>Joined</th><th>Came from</th></tr>';
+    foreach ($wait as $w) echo '<tr><td>' . h($w['email'] ?? '') . '</td><td>' . h(ssa_et($w['t'] ?? '', 'M j, Y')) . '</td><td>' . h(($w['s'] ?? '') ?: '-') . '</td></tr>';
+    echo '</table>'; }
+  echo '</section>';
   // Status
   $mode = empty($cfg['stripe_key']) ? '' : (strpos($cfg['stripe_key'], '_live_') !== false ? 'live' : 'test');
   $ok = fn($b, $y, $n) => $b ? '<b style="color:#15803d">' . $y . '</b>' : '<b style="color:#b91c1c">' . $n . '</b>';
