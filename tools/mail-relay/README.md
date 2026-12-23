@@ -1,6 +1,6 @@
 # Creator mail relay (2026-12-03)
 
-`catlovers@` and `doglovers@appplanetusa.com` are cPanel "pipe" forwarders to `/home1/thrypjmy/mail-relay/relay.php`.
+`catlovers@`, `doglovers@` and `studio@appplanetusa.com` (Spark Studios sender; 2026-12-23) are cPanel "pipe" forwarders to `/home1/thrypjmy/mail-relay/relay.php`.
 Plain forwarders lost mail: Gmail silently drops forwarded mail from senders with strict DMARC (Joseph's tests from a Titan
 address never arrived). The relay re-sends each email to the owner inbox **from the creator address** ("Name via Cat Lovers"),
 with the original sender as Reply-To and a new Message-ID (so even a test from the owner's own Gmail shows up). The server
