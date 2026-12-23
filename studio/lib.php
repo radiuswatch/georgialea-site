@@ -78,7 +78,7 @@ function st_log(string $what, array $ctx = []): void {
 const ST_DEFAULTS = [
   'stripe_key' => '', 'fal_key' => '', 'turnstile_site' => '', 'turnstile_secret' => '',
   'admin_emails' => [], 'signup_credits' => 10, 'free_try' => true, 'free_try_daily_cap' => 200,
-  'open' => true, 'daily_spend_cap_cents' => 2000, 'user_daily_cap' => 20000, 'secret' => '',
+  'open' => true, 'daily_spend_cap_cents' => 2000, 'user_daily_cap' => 20000, 'r2_account' => '', 'r2_bucket' => '', 'r2_key' => '', 'r2_secret' => '', 'r2_public' => '', 'secret' => '',
   'fal_admin_key' => '', 'fal_low_usd' => 20,
 ];
 function st_config(): array {
@@ -358,7 +358,7 @@ function st_human_ok(string $token): bool {
 /* ---------- creations ---------- */
 /** The last seconds of a finished clip, saved where the AI service can fetch them: [public link, seconds] or an error. */
 function st_ext_make(array $prev): array|string {
-  $src = ST_PUB . '/' . basename((string)($prev['file'] ?? ''));
+  st_has((string)($prev['file'] ?? '')); $src = ST_PUB . '/' . basename((string)($prev['file'] ?? ''));
   $dur = $prev && is_file($src) ? st_ep_probe($src)['dur'] : 0;
   if ($dur < 1.9) return 'That clip is too short to continue from. Turn off "Continue from the video itself".';
   $tail = min(ST_EXT_TAIL, $dur);
@@ -642,7 +642,9 @@ function st_media_url(array $j): string {
   // Creations made before 2026-12-20 are in studio-data/media: copy each to the public folder the first time it is shown.
   $old = ST_DATA . '/media/' . $f;
   if (is_file($old) && (!is_file(ST_PUB . "/$f") || filesize(ST_PUB . "/$f") !== filesize($old))) @copy($old, st_pub_dir() . "/$f");
-  return is_file(ST_PUB . "/$f") ? 'm/' . $f : 'media.php?id=' . $j['id'];
+  if (is_file(ST_PUB . "/$f")) return 'm/' . $f;
+  if (isset(st_r2_index()[$f]) && st_r2()) return rtrim(st_config()['r2_public'], '/') . '/' . rawurlencode($f);   // moved to cloud storage
+  return 'media.php?id=' . $j['id'];
 }
 /* ---------- characters (saved people for videos) ---------- */
 function st_char_list(array $u): array {
@@ -845,4 +847,101 @@ function st_safe_record(string $uid, string $rule, string $how, string $where, s
     'paused' => "Spark Studios paused creating on account $acct for 24 hours after 6 blocked requests in a day. Details are in studio-data/safety.jsonl.",
     'warn' => "Account $acct has had 3 requests blocked by the content check today. Nothing to do yet; at 6 it is paused for a day. Details are in studio-data/safety.jsonl."][$alert];
   foreach ((array)st_config()['admin_emails'] as $to) st_mail($to, 'Spark Studios content check: ' . $alert, $msg);
+}
+
+/* ---------- cloud storage for finished creations (Cloudflare R2), Joseph 2026-12-23 ----------
+ * The hosting plan has a small disk quota, so creations older than 3 days are copied to R2, checked, and then removed
+ * here. Old links keep working: /m/<file> that is no longer here goes to m.php, which sends the browser to the R2 copy.
+ * Anything that needs the real file again (episodes, Fix it, downloads) calls st_has(), which brings it back.
+ * Off until the five r2_* settings are saved in the studio admin. Character photos and voices always stay here. */
+function st_r2(): array {
+  $c = st_config();
+  foreach (['r2_account', 'r2_bucket', 'r2_key', 'r2_secret', 'r2_public'] as $k) if (trim((string)($c[$k] ?? '')) === '') return [];
+  return $c;
+}
+/** One signed request to R2 (S3 API, AWS signature v4). PUT sends $file; HEAD/GET/DELETE send nothing. Returns [code, headers, body]. */
+function st_r2_call(string $method, string $name, string $file = '', string $type = ''): array {
+  $c = st_r2(); if (!$c) return [0, [], ''];
+  $host = $c['r2_account'] . '.r2.cloudflarestorage.com';
+  $path = '/' . rawurlencode($c['r2_bucket']) . '/' . rawurlencode($name);
+  $t = (int)($GLOBALS["st_r2_now"] ?? time()); $amz = gmdate('Ymd\THis\Z', $t); $day = gmdate('Ymd', $t); $pay = 'UNSIGNED-PAYLOAD';
+  $canon = "$method\n$path\n\nhost:$host\nx-amz-content-sha256:$pay\nx-amz-date:$amz\n\nhost;x-amz-content-sha256;x-amz-date\n$pay";
+  $scope = "$day/auto/s3/aws4_request";
+  $k = hash_hmac('sha256', 'aws4_request', hash_hmac('sha256', 's3', hash_hmac('sha256', 'auto', hash_hmac('sha256', $day, 'AWS4' . $c['r2_secret'], true), true), true), true);
+  $sig = hash_hmac('sha256', "AWS4-HMAC-SHA256\n$amz\n$scope\n" . hash('sha256', $canon), $k);
+  $hdr = ['x-amz-date: ' . $amz, 'x-amz-content-sha256: ' . $pay,
+    'Authorization: AWS4-HMAC-SHA256 Credential=' . $c['r2_key'] . "/$scope, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=$sig"];
+  $base = getenv('STUDIO_R2_BASE') ?: "https://$host";
+  $ch = curl_init($base . $path);
+  $got = [];
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 600, CURLOPT_CUSTOMREQUEST => $method,
+    CURLOPT_HEADERFUNCTION => function ($ch, $h) use (&$got) { $p = explode(':', $h, 2); if (count($p) === 2) $got[strtolower(trim($p[0]))] = trim($p[1]); return strlen($h); }]);
+  if ($method === 'HEAD') curl_setopt($ch, CURLOPT_NOBODY, true);
+  $fh = null;
+  if ($method === 'PUT') {
+    $fh = fopen($file, 'rb'); $hdr[] = 'Content-Type: ' . ($type ?: 'application/octet-stream');
+    $hdr[] = 'Cache-Control: public, max-age=2592000';
+    curl_setopt_array($ch, [CURLOPT_UPLOAD => true, CURLOPT_INFILE => $fh, CURLOPT_INFILESIZE => filesize($file)]);
+  }
+  curl_setopt($ch, CURLOPT_HTTPHEADER, $hdr);
+  $body = (string)curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+  curl_close($ch); if ($fh) fclose($fh);
+  return [$code, $got, $body];
+}
+function st_r2_index(): array { return st_read(ST_DATA . '/r2.json', []); }
+function st_r2_type(string $f): string {
+  return ['png' => 'image/png', 'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'webp' => 'image/webp', 'mp4' => 'video/mp4', 'mp3' => 'audio/mpeg',
+    'wav' => 'audio/wav', 'zip' => 'application/zip', 'pdf' => 'application/pdf', 'epub' => 'application/epub+zip',
+    'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'][strtolower(pathinfo($f, PATHINFO_EXTENSION))] ?? 'application/octet-stream';
+}
+/** True if the file is here, bringing it back from R2 first if it was moved there. */
+function st_has(string $f): bool {
+  $f = basename($f);
+  if ($f === '' || !preg_match('/^[A-Za-z0-9._-]+$/', $f)) return false;
+  if (is_file(ST_PUB . "/$f")) return true;
+  $idx = st_r2_index();
+  if (!isset($idx[$f]) || !st_r2()) return false;
+  $tmp = ST_PUB . "/$f.pull" . st_id(4);
+  $ch = curl_init(rtrim(st_config()['r2_public'], '/') . '/' . rawurlencode($f));
+  $fh = fopen($tmp, 'wb');
+  curl_setopt_array($ch, [CURLOPT_FILE => $fh, CURLOPT_TIMEOUT => 300, CURLOPT_FOLLOWLOCATION => true]);
+  curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE); curl_close($ch); fclose($fh);
+  if ($code === 200 && filesize($tmp) === (int)$idx[$f]['size']) { rename($tmp, ST_PUB . "/$f"); return true; }
+  @unlink($tmp); st_log('r2 pull failed', ['f' => $f, 'code' => $code]);
+  return false;
+}
+/** Remove a creation file everywhere: here and in R2. */
+function st_pub_unlink(string $f): void {
+  $f = basename($f); if ($f === '') return;
+  @unlink(ST_PUB . "/$f");
+  $idx = st_r2_index();
+  if (isset($idx[$f])) {
+    if (st_r2()) st_r2_call('DELETE', $f);
+    st_locked('r2', function () use ($f) { $i = st_r2_index(); unset($i[$f]); st_write(ST_DATA . '/r2.json', $i); });
+  }
+}
+/** Move creations older than $days to R2 (hourly, from watch.php). Returns what it did. */
+function st_offload(float $days = 3, int $max = 300, int $budget = 600): array {
+  if (!st_r2()) return ['off' => true];
+  $keep = [];   // character photos and voices stay here: the AI service reads them by address
+  foreach (glob(st_dir('users') . '/*.json') ?: [] as $uf) foreach ((st_read($uf, [])['chars'] ?? []) as $c) {
+    if (!empty($c['file'])) $keep[basename((string)$c['file'])] = 1;
+    if (!empty($c['voice'])) $keep[basename((string)$c['voice'])] = 1;
+  }
+  $start = time(); $moved = 0; $freed = 0; $failed = 0; $idx = st_r2_index();
+  foreach (glob(ST_PUB . '/*') ?: [] as $p) {
+    if ($moved >= $max || time() - $start > $budget) break;
+    $f = basename($p);
+    if (!is_file($p) || $f[0] === '.' || isset($keep[$f]) || !preg_match('/^[A-Za-z0-9._-]+\.[a-z0-9]{2,5}$/', $f) || filemtime($p) > time() - $days * 86400) continue;
+    $size = filesize($p);
+    if (!isset($idx[$f]) || (int)$idx[$f]['size'] !== $size) {
+      [$code] = st_r2_call('PUT', $f, $p, st_r2_type($f));
+      [$hc, $h] = st_r2_call('HEAD', $f);
+      if ($code !== 200 || $hc !== 200 || (int)($h['content-length'] ?? -1) !== $size) { $failed++; st_log('r2 upload failed', ['f' => $f, 'code' => $code, 'head' => $hc]); continue; }
+      $idx[$f] = ['size' => $size, 't' => date('c')];
+      st_locked('r2', function () use ($f, $size) { $i = st_r2_index(); $i[$f] = ['size' => $size, 't' => date('c')]; st_write(ST_DATA . '/r2.json', $i); });
+    }
+    if (@unlink($p)) { $moved++; $freed += $size; }
+  }
+  return ['moved' => $moved, 'freed_mb' => round($freed / 1e6), 'failed' => $failed, 'in_cloud' => count($idx), 'cloud_gb' => round(array_sum(array_column($idx, 'size')) / 1e9, 2)];
 }

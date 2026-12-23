@@ -383,7 +383,7 @@ case 'tools/call':
       if (empty($m['ext'])) $text('continue_from works with Seedance (seed25 or seed25f) only.', true);
       $prev = st_job($cf);
       if (!$prev || $prev['uid'] !== $u['id'] || $prev['kind'] !== 'video' || $prev['status'] !== 'done' || !empty($prev['deleted'])) $text('No finished video with that creation id.', true);
-      $dur = st_ep_probe(ST_PUB . '/' . basename((string)$prev['file']))['dur'];
+      st_has((string)$prev['file']); $dur = st_ep_probe(ST_PUB . '/' . basename((string)$prev['file']))['dur'];
       [$price, $cost] = st_ext_price($m, min(ST_EXT_TAIL, $dur), (int)$secs, st_at_cost($u));
       if ($max >= $price) { $x = st_ext_make($prev); if (is_string($x)) $text($x, true); $extUrl = $x[0]; $after = $prev['id']; $photo = ''; }
     }

@@ -108,6 +108,9 @@ if ($lim > 0) {
     . "When it is full, new creations, orders and emails can't be saved. Old creations and old backups are the usual things to clear.");
 }
 
+// 5. Cloud storage: creations older than 3 days move to Cloudflare R2 (off until the keys are saved in the admin).
+if (empty($dry)) { $r = st_offload(); $out[] = !empty($r['off']) ? 'cloud: off' : "cloud: moved {$r['moved']} ({$r['freed_mb']} MB), {$r['failed']} failed, {$r['in_cloud']} files / {$r['cloud_gb']} GB there"; }
+
 // Forget handled Stripe items after 30 days.
 $state['seen'] = array_filter($state['seen'], fn($t) => $t > time() - 30 * 86400);
 if (!$dry) st_write($stateF, $state);

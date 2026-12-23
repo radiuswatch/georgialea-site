@@ -351,3 +351,18 @@ Joseph: "you can finish your security task". All live and tested.
   (about 6 MB each, mostly video): storage, not traffic, is the first limit as the studio grows.
 - **Load test (2026-12-23):** 30 at once, 300 home page loads in 1.7 s and 200 account checks in 0.9 s, no failures,
   median 0.1 s, about 200 a second. Server: 20 cores, PHP 8.3 with opcache, load 0.1.
+
+## Cloud storage for creations (Cloudflare R2), built 2026-12-23
+Joseph chose cloud storage (option 2) because the 10 GB hosting plan was 70% full. Live, **off until the 5 keys are saved**
+in the studio admin (Settings: R2 account ID, bucket, Access Key ID, Secret Access Key, public address `https://pub-….r2.dev`).
+- `watch.php` (hourly cron) calls `st_offload()`: files in `m/` older than 3 days are uploaded to R2, checked (HEAD size
+  matches), then deleted here. Up to 300 files / 10 minutes per run. Character photos and voices always stay here (the AI
+  service reads them by address). `studio-data/r2.json` lists what is in R2.
+- Links: `st_media_url()` gives the R2 address for moved files; old shared links `/m/<file>` fall through
+  `m/.htaccess` to `m.php`, which redirects (302) to the R2 copy.
+- Anything that needs the real file (Fix it, voice, episodes, extend, downloads, take-down) calls `st_has()`, which
+  brings it back from R2 first. `st_pub_unlink()` deletes here and in R2 (delete, delete account, take-down).
+- Signing (AWS SigV4, UNSIGNED-PAYLOAD) was checked against botocore: identical signatures. Tested against a fake R2:
+  move, link, redirect, bring back (same md5), delete, refused upload keeps the file.
+- r2.dev addresses are rate-limited by Cloudflare; for heavy traffic use a custom domain (needs the domain's DNS on Cloudflare).
+- Backups of the files before this change: `site-backups/studio-*-before-r2`.

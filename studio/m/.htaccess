@@ -7,3 +7,9 @@ Options -Indexes
   Header set X-Content-Type-Options "nosniff"
   Header set Cache-Control "public, max-age=2592000"
 </IfModule>
+# A file moved to cloud storage is no longer here: m.php sends the browser to the cloud copy (2026-12-23).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^([A-Za-z0-9._-]+)$ /m.php?f=$1 [L,QSA]
+</IfModule>

@@ -90,8 +90,8 @@ case 'delete_account':   // the person deletes their own account (Joseph's safet
   foreach ($u['jobs'] ?? [] as $id) {
     $j = st_job($id);
     if (!$j || $j['uid'] !== $u['id']) continue;
-    foreach ([ST_PUB, ST_DATA . '/media'] as $d) if (!empty($j['file'])) @unlink($d . '/' . basename((string)$j['file']));
-    if (($j['tool'] ?? '') === 'book') foreach (['-interior.pdf', '-cover.pdf', '-ebook.jpg', '.zip'] as $x) @unlink(ST_PUB . '/' . basename($j['id']) . $x);
+    if (!empty($j['file'])) { st_pub_unlink((string)$j['file']); @unlink(ST_DATA . '/media/' . basename((string)$j['file'])); }
+    if (($j['tool'] ?? '') === 'book') foreach (['-interior.pdf', '-cover.pdf', '-ebook.jpg', '.zip'] as $x) st_pub_unlink(basename($j['id']) . $x);
     $j['deleted'] = date('c'); $j['prompt'] = ''; unset($j['src'], $j['photo'], $j['endpic']);
     st_save_job($j);
   }
@@ -282,7 +282,7 @@ case 'char_add':
   if (($jid = (string)($in['job'] ?? '')) !== '') {
     $j = st_job($jid);
     if (!$j || $j['uid'] !== $u['id'] || $j['kind'] !== 'image' || $j['status'] !== 'done' || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
-    $f = basename((string)$j['file']); $src = is_file(ST_PUB . "/$f") ? ST_PUB . "/$f" : ST_DATA . "/media/$f";
+    $f = basename((string)$j['file']); st_has($f); $src = is_file(ST_PUB . "/$f") ? ST_PUB . "/$f" : ST_DATA . "/media/$f";
     $ext = pathinfo($f, PATHINFO_EXTENSION);
   } elseif (($f = $_FILES['photo'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
     if ($f['size'] > 8 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That photo is too big. Please use one under 8 MB.'], 422);
@@ -308,7 +308,7 @@ case 'char_voice':
     if (($jid = (string)($in['job'] ?? '')) !== '') {
       $j = st_job($jid);
       if (!$j || $j['uid'] !== $u['id'] || $j['kind'] !== 'audio' || $j['status'] !== 'done' || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
-      $src = ST_PUB . '/' . basename((string)$j['file']);
+      st_has((string)$j['file']); $src = ST_PUB . '/' . basename((string)$j['file']);
     } elseif (($f = $_FILES['voice'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
       if (empty($in['consent'])) st_json(['ok' => false, 'error' => 'Please confirm this is your voice, or that the speaker agreed to have their voice copied.'], 422);
       if ($f['size'] > 15 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That recording is too big. Please use one under 15 MB.'], 422);
@@ -361,8 +361,8 @@ case 'manage':
     if (!$j || $j['uid'] !== $u['id'] || !empty($j['deleted'])) continue;
     if ($j['status'] === 'running' || $j['status'] === 'review') { $busy++; continue; }
     if ($do === 'delete') {
-      foreach ([ST_PUB, ST_DATA . '/media'] as $d) if (!empty($j['file'])) @unlink($d . '/' . basename((string)$j['file']));
-      if (($j['tool'] ?? '') === 'book') foreach (['-interior.pdf', '-cover.pdf', '-ebook.jpg', '.zip'] as $x) @unlink(ST_PUB . '/' . basename($j['id']) . $x);
+      if (!empty($j['file'])) { st_pub_unlink((string)$j['file']); @unlink(ST_DATA . '/media/' . basename((string)$j['file'])); }
+      if (($j['tool'] ?? '') === 'book') foreach (['-interior.pdf', '-cover.pdf', '-ebook.jpg', '.zip'] as $x) st_pub_unlink(basename($j['id']) . $x);
       $j['deleted'] = date('c'); unset($j['src']);
     } else $j['archived'] = $do === 'archive';
     st_save_job($j); $done[] = $id;
@@ -516,7 +516,7 @@ case 'kit':
     'status' => 'done', 'demo' => false, 'created' => date('c'), 'ip' => $ip, 'free' => false];
   try { $j = st_kit_build($j); } catch (Throwable $e) { st_log('kit: build failed', ['err' => $e->getMessage()]); st_json(['ok' => false, 'error' => 'Something went wrong making your files. Nothing was charged. Please try again.'], 500); }
   if (!st_credit($u['id'], -$price, 'business suite', 'job:' . $id)) {
-    foreach (array_merge([$j['file']], array_column($j['files'], 1)) as $p) @unlink(ST_PUB . '/' . basename((string)$p));
+    foreach (array_merge([$j['file']], array_column($j['files'], 1)) as $p) st_pub_unlink((string)$p);
     st_json(['ok' => false, 'error' => !empty($GLOBALS['st_cap_hit']) ? st_need_msg($price) : "The business suite is $price credits (\$" . number_format($price / 100, 2) . "). Top up to keep going.", 'topup' => true], 402);
   }
   $j['dj'] = st_kit_card_job($j, $u);

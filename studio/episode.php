@@ -24,7 +24,7 @@ function st_ep_plan(array $u, array $in) {
     $id = (string)$id;
     if ($id === '' || !in_array($id, $u['jobs'] ?? [], true)) return null;
     $j = st_job($id);
-    if (!$j || $j['uid'] !== $u['id'] || $j['status'] !== 'done' || ($j['kind'] ?? '') !== $kind || empty($j['file']) || !is_file(ST_PUB . '/' . $j['file'])) return null;
+    if (!$j || $j['uid'] !== $u['id'] || $j['status'] !== 'done' || ($j['kind'] ?? '') !== $kind || empty($j['file']) || !st_has($j['file'])) return null;
     return $j['file'];
   };
   $line = fn($k, $max) => mb_substr(trim(preg_replace('/\s+/', ' ', (string)($in[$k] ?? ''))), 0, $max);

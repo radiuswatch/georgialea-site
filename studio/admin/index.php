@@ -32,12 +32,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   elseif (st_is_admin()) {
     if ($do === 'settings') {
       $c = st_config();
-      foreach (['stripe_key', 'fal_key', 'fal_admin_key', 'turnstile_site', 'turnstile_secret'] as $k) {
+      foreach (['stripe_key', 'fal_key', 'fal_admin_key', 'turnstile_site', 'turnstile_secret', 'r2_account', 'r2_bucket', 'r2_key', 'r2_secret', 'r2_public'] as $k) {
         $v = trim((string)($_POST[$k] ?? ''));
         if ($v === '-') $c[$k] = '';             // a single dash removes a key
         elseif ($v !== '') $c[$k] = $v;          // empty = keep the saved one
       }
-      if ($c['stripe_key'] !== '' && !preg_match('/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/', $c['stripe_key'])) { $err = 'That Stripe key does not look right. It starts with sk_test_, sk_live_, rk_test_ or rk_live_.'; }
+      if ($c['r2_public'] !== '' && !preg_match('~^https://[a-z0-9.-]+(/[A-Za-z0-9._-]*)*$~', $c['r2_public'])) { $err = 'The cloud storage public address should look like https://pub-1234.r2.dev'; }
+      elseif ($c['stripe_key'] !== '' && !preg_match('/^(sk|rk)_(test|live)_[A-Za-z0-9]+$/', $c['stripe_key'])) { $err = 'That Stripe key does not look right. It starts with sk_test_, sk_live_, rk_test_ or rk_live_.'; }
       else {
         $c['signup_credits'] = max(0, min(500, (int)($_POST['signup_credits'] ?? 10)));
         $c['free_try'] = !empty($_POST['free_try']);
@@ -60,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       else {
         // The shared link is the public file in m/: move it out of reach (kept in studio-data/takedown), or back.
         $f = basename((string)($j['file'] ?? '')); $hold = st_dir('takedown');
-        if ($f !== '' && $do === 'takedown' && is_file(ST_PUB . "/$f")) rename(ST_PUB . "/$f", "$hold/$f");
+        if ($f !== '' && $do === 'takedown') { st_has($f); if (is_file(ST_PUB . "/$f")) rename(ST_PUB . "/$f", "$hold/$f"); st_pub_unlink($f); }
         if ($f !== '' && $do === 'restore' && is_file("$hold/$f")) rename("$hold/$f", ST_PUB . "/$f");
         if ($do === 'takedown') $j['takedown'] = date('c'); else unset($j['takedown']);
         st_save_job($j); st_log('creation ' . $do, ['id' => $id, 'who' => $_SESSION['admin']]);
@@ -154,6 +155,11 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <div><label>Email me when fal.ai balance is under ($)</label><input name="fal_low_usd" type="number" min="0" step="1" value="<?= $h($cfg['fal_low_usd']) ?>"></div>
 <div><label>Turnstile site key <?= $keyshow('turnstile_site') ?></label><input name="turnstile_site" type="password"></div>
 <div><label>Turnstile secret key <?= $keyshow('turnstile_secret') ?></label><input name="turnstile_secret" type="password"></div>
+<div><label>Cloud storage (Cloudflare R2) account ID <?= $keyshow('r2_account') ?></label><input name="r2_account" type="password"></div>
+<div><label>Cloud storage bucket name <?= $keyshow('r2_bucket') ?></label><input name="r2_bucket" type="password" placeholder="spark-media"></div>
+<div><label>Cloud storage Access Key ID <?= $keyshow('r2_key') ?></label><input name="r2_key" type="password"></div>
+<div><label>Cloud storage Secret Access Key <?= $keyshow('r2_secret') ?></label><input name="r2_secret" type="password"></div>
+<div><label>Cloud storage public address <?= $keyshow('r2_public') ?></label><input name="r2_public" type="password" placeholder="https://pub-….r2.dev"></div>
 <div><label>Free credits for new accounts</label><input name="signup_credits" type="number" min="0" max="500" value="<?= (int)$cfg['signup_credits'] ?>"></div>
 <div><label>Free tries per day, whole site</label><input name="free_try_daily_cap" type="number" min="0" value="<?= (int)$cfg['free_try_daily_cap'] ?>"></div>
 <div><label>Most one account can spend per day (credits, 0 = no limit)</label><input name="user_daily_cap" type="number" min="0" step="100" value="<?= (int)($cfg['user_daily_cap'] ?? 20000) ?>"></div>

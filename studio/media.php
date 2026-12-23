@@ -7,8 +7,9 @@ $j = st_job((string)($_GET['id'] ?? ''));
 $path = '';
 if ($j && $j['status'] === 'done' && empty($j['takedown'])) {   // taken down after a report: the link stops working
   $f = basename((string)$j['file']);
+  if (!is_file(ST_PUB . "/$f") && !is_file(st_dir('media') . "/$f")) st_has($f);   // moved to cloud storage: bring it back
   $path = is_file(ST_PUB . "/$f") ? ST_PUB . "/$f" : st_dir('media') . "/$f";   // older creations are in studio-data/media
-  if (($j['tool'] ?? '') === 'book' && !empty($_GET['dl'])) $path = ST_PUB . '/' . basename($j['id']) . '.zip';   // a book downloads as its zip
+  if (($j['tool'] ?? '') === 'book' && !empty($_GET['dl']) && st_has($j['id'] . '.zip')) $path = ST_PUB . '/' . basename($j['id']) . '.zip';   // a book downloads as its zip
 }
 if ($path === '' || !is_file($path)) { http_response_code(404); exit('Not found'); }
 $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
