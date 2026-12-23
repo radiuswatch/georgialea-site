@@ -366,3 +366,7 @@ in the studio admin (Settings: R2 account ID, bucket, Access Key ID, Secret Acce
   move, link, redirect, bring back (same md5), delete, refused upload keeps the file.
 - r2.dev addresses are rate-limited by Cloudflare; for heavy traffic use a custom domain (needs the domain's DNS on Cloudflare).
 - Backups of the files before this change: `site-backups/studio-*-before-r2`.
+- **Turned on 2026-12-23:** bucket `spark-media` (made via the Cloudflare connector, public r2.dev address on), key with
+  Object Read & Write on that bucket only (Joseph saved it in the admin). Live test: upload 200, HEAD 200, public GET same
+  bytes, delete 204. The oldest creation was 2.9 days old, so the first hourly move starts about 3 hours later.
+  The ClipNow bucket `clipnow-clips` in the same account was not touched.
