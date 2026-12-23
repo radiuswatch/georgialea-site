@@ -151,18 +151,18 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <p class="mut">Paste a key to save it. Leave a box empty to keep the saved key. Type a single dash (-) to remove one. Saved keys are never shown again.</p>
 <form method="post" autocomplete="off"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="do" value="settings">
 <div class="row">
-<div><label>Stripe secret key <?= $keyshow('stripe_key') ?></label><input name="stripe_key" type="password" placeholder="sk_test_… for testing"></div>
-<div><label>fal.ai API key <?= $keyshow('fal_key') ?></label><input name="fal_key" type="password" placeholder="key id:secret"></div>
-<div><label>fal.ai Admin key, to show the balance <?= $keyshow('fal_admin_key') ?></label><input name="fal_admin_key" type="password" placeholder="key id:secret (ADMIN scope)"></div>
+<div><label>Stripe secret key <?= $keyshow('stripe_key') ?></label><input name="stripe_key" type="password" autocomplete="new-password" placeholder="sk_test_… for testing"></div>
+<div><label>fal.ai API key <?= $keyshow('fal_key') ?></label><input name="fal_key" type="password" autocomplete="new-password" placeholder="key id:secret"></div>
+<div><label>fal.ai Admin key, to show the balance <?= $keyshow('fal_admin_key') ?></label><input name="fal_admin_key" type="password" autocomplete="new-password" placeholder="key id:secret (ADMIN scope)"></div>
 <div><label>Email me when fal.ai balance is under ($)</label><input name="fal_low_usd" type="number" min="0" step="1" value="<?= $h($cfg['fal_low_usd']) ?>"></div>
-<div><label>Turnstile site key <?= $keyshow('turnstile_site') ?></label><input name="turnstile_site" type="password"></div>
-<div><label>Turnstile secret key <?= $keyshow('turnstile_secret') ?></label><input name="turnstile_secret" type="password"></div>
-<div><label>Cloud storage (Cloudflare R2) account ID <?= $keyshow('r2_account') ?></label><input name="r2_account" type="password"></div>
-<div><label>Cloud storage bucket name <?= $keyshow('r2_bucket') ?></label><input name="r2_bucket" type="password" placeholder="spark-media"></div>
-<div><label>Cloud storage Access Key ID <?= $keyshow('r2_key') ?></label><input name="r2_key" type="password"></div>
-<div><label>Cloud storage Secret Access Key <?= $keyshow('r2_secret') ?></label><input name="r2_secret" type="password"></div>
-<div><label>Cloud storage public address <?= $keyshow('r2_public') ?></label><input name="r2_public" type="password" placeholder="pub-….r2.dev (leave out https://)"></div>
-<div><label>Email sending (Brevo) API key <?= $keyshow('brevo_key') ?></label><input name="brevo_key" type="password" placeholder="xkeysib-…"></div>
+<div><label>Turnstile site key <?= $keyshow('turnstile_site') ?></label><input name="turnstile_site" type="password" autocomplete="new-password"></div>
+<div><label>Turnstile secret key <?= $keyshow('turnstile_secret') ?></label><input name="turnstile_secret" type="password" autocomplete="new-password"></div>
+<div><label>Cloud storage (Cloudflare R2) account ID <?= $keyshow('r2_account') ?></label><input name="r2_account" type="password" autocomplete="new-password"></div>
+<div><label>Cloud storage bucket name <?= $keyshow('r2_bucket') ?></label><input name="r2_bucket" type="password" autocomplete="new-password" placeholder="spark-media"></div>
+<div><label>Cloud storage Access Key ID <?= $keyshow('r2_key') ?></label><input name="r2_key" type="password" autocomplete="new-password"></div>
+<div><label>Cloud storage Secret Access Key <?= $keyshow('r2_secret') ?></label><input name="r2_secret" type="password" autocomplete="new-password"></div>
+<div><label>Cloud storage public address <?= $keyshow('r2_public') ?></label><input name="r2_public" type="password" autocomplete="new-password" placeholder="pub-….r2.dev (leave out https://)"></div>
+<div><label>Email sending (Brevo) API key <?= $keyshow('brevo_key') ?></label><input name="brevo_key" type="password" autocomplete="new-password" placeholder="xkeysib-…"></div>
 <div><label>Free credits for new accounts</label><input name="signup_credits" type="number" min="0" max="500" value="<?= (int)$cfg['signup_credits'] ?>"></div>
 <div><label>Free tries per day, whole site</label><input name="free_try_daily_cap" type="number" min="0" value="<?= (int)$cfg['free_try_daily_cap'] ?>"></div>
 <div><label>Most one account can spend per day (credits, 0 = no limit)</label><input name="user_daily_cap" type="number" min="0" step="100" value="<?= (int)($cfg['user_daily_cap'] ?? 20000) ?>"></div>
