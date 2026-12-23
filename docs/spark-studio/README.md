@@ -346,3 +346,8 @@ Joseph: "you can finish your security task". All live and tested.
 - Live end-to-end test on the reviewer account: picture made in 4 s (5 credits), link opened, deleted (link then 404),
   Spider-Man request blocked with no charge.
 - Backups of every changed file: `site-backups/*-before-cap`, `*-before-report`.
+- **Disk alert fix (2026-12-23):** the hosting plan has a 10 GB quota (7.5 GB used); `disk_free_space` showed the whole
+  server (340 GB), so watch.php now reads `quota -w` and emails at 85%. Studio creations already use about 1.1 GB
+  (about 6 MB each, mostly video): storage, not traffic, is the first limit as the studio grows.
+- **Load test (2026-12-23):** 30 at once, 300 home page loads in 1.7 s and 200 account checks in 0.9 s, no failures,
+  median 0.1 s, about 200 a second. Server: 20 cores, PHP 8.3 with opcache, load 0.1.

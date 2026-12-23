@@ -4,7 +4,7 @@
  * 1. Refunds made in Stripe: takes the matching credits back (as many as the account still has).
  * 2. Chargebacks (disputes): takes the credits back, pauses the account and emails the owner.
  * 3. Many creations failing in the last 24 hours: emails the owner (once a day).
- * 4. Low disk space on the server: emails the owner (once a day).
+ * 4. The hosting plan's disk quota 85% full or more: emails the owner (once a day).
  * It only reads Stripe; it never refunds or charges anyone. Not reachable from the web. */
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
@@ -96,13 +96,16 @@ if ($bad >= 5 && $bad / max(1, $n) >= 0.3) {
     . "\n\nOften this means the AI service balance is low or the service is having trouble.");
 }
 
-// 4. Disk space
-$free = @disk_free_space(ST_DATA);
-if ($free !== false) {
-  $out[] = 'disk free: ' . round($free / 1e9, 1) . ' GB';
-  if ($free < 5e9) $mail('disk', 'Spark Studios: the server is low on disk space',
-    'Only ' . round($free / 1e9, 1) . " GB of disk space is left on the server. When it runs out, new creations can't be saved.\n\n"
-    . 'Old backups in site-backups and old creations are the usual things to clear.');
+// 4. Disk space: the hosting plan's quota (10 GB), not the server's free space, is what runs out.
+$q = (string)@shell_exec('quota -w 2>/dev/null');
+$used = 0; $lim = 0;
+foreach (preg_split('/\n/', $q) as $line) if (preg_match('/^\s*\S+\s+(\d+)\*?\s+(\d+)\s+(\d+)/', $line, $m) && (int)$m[1] > $used) { $used = (int)$m[1] * 1024; $lim = (int)($m[3] ?: $m[2]) * 1024; }
+if ($lim > 0) {
+  $left = $lim - $used; $pct = round(100 * $used / $lim);
+  $out[] = 'disk: ' . round($used / 1e9, 1) . ' of ' . round($lim / 1e9, 1) . " GB used ($pct%)";
+  if ($pct >= 85) $mail('disk', "Spark Studios: the hosting plan is $pct% full",
+    'The hosting plan has used ' . round($used / 1e9, 1) . ' GB of its ' . round($lim / 1e9, 1) . ' GB (' . round($left / 1e9, 1) . " GB left).\n\n"
+    . "When it is full, new creations, orders and emails can't be saved. Old creations and old backups are the usual things to clear.");
 }
 
 // Forget handled Stripe items after 30 days.
