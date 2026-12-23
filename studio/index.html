@@ -316,7 +316,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <textarea id="cIdea" style="margin-top:8px;min-height:96px"></textarea>
 <div id="sbShots" hidden></div>
 <div id="voiceBox" hidden><p class="lbl">Voice</p><div class="row"><select id="cVoice" aria-label="Voice"></select><button type="button" class="chip" id="voicePlay">▶ Hear this voice</button></div><p class="lbl">Speed</p><div class="row" id="cSpeeds"></div></div>
-<div class="row"><button class="chip" type="button" id="cHelp">Help me write it</button><button class="chip" type="button" id="cPhoto">Add a photo (optional)</button><input type="file" id="cFile" accept="image/jpeg,image/png,image/webp" hidden><button class="chip" type="button" id="cEnd" hidden>Add an end picture (optional)</button><input type="file" id="cEndFile" accept="image/jpeg,image/png,image/webp" hidden><span style="color:var(--mut);font-size:14px;align-self:center" id="cTip">Tip: say what, where, and the mood.</span></div>
+<div class="row"><button class="chip" type="button" id="cHelp">Help me write it</button><button class="chip" type="button" id="cPhoto">Add a photo (optional)</button><input type="file" id="cFile" accept="image/jpeg,image/png,image/webp" hidden><button class="chip" type="button" id="cEnd" hidden>Add an end picture (optional)</button><input type="file" id="cEndFile" accept="image/jpeg,image/png,image/webp" hidden><span style="color:var(--mut);font-size:14px;align-self:center" id="cTip">Tip: say what, where, and the mood.</span></div><p id="cOwn" class="soft" style="font-size:13px;margin:4px 0 0">Only add photos you own, of people who agreed to it.</p>
 <div id="cStart" class="start" hidden><img id="cThumb" alt="Starting picture"><div><b id="cStartT"></b><p id="cStartP"></p><label id="cExtL" hidden style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="cExt" checked style="width:auto"> Continue from the video itself (keeps voices and movement)</label><button type="button" class="lnk" id="cUnstart">Remove</button></div></div>
 <p class="lbl" id="cStyleLbl">Style</p><div class="row" id="cStyles"></div><div class="styPrev" id="cStylesPrev"></div>
 <div id="shapeBox"><p class="lbl">Shape</p><div class="row" id="cShapes"></div></div>
@@ -345,7 +345,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 
 <script>(function(){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);var a=(q.get("a")||q.get("utm_campaign")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,40);try{var o=JSON.parse(localStorage.getItem("sp-a")||"null");if(a&&(!o||Date.now()-o.t>2592e6))localStorage.setItem("sp-a",JSON.stringify({a:a,t:Date.now()}));}catch(x){}var b=JSON.stringify({e:"view",r:document.referrer,s:q.get("s")||q.get("utm_source")||"",a:a});try{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"})))return;}catch(x){}fetch("track.php",{method:"POST",body:b,keepalive:true}).catch(function(){});})();</script>
-<script src="app.js?v=75" defer></script>
+<script src="app.js?v=76" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>

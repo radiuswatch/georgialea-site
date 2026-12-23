@@ -41,8 +41,8 @@ Pick the length and tap Create. Videos take a few minutes, and you can leave the
 ## video (Make a video from words)
 Tap the Video tab.
 Describe the scene and how it moves.
-Turn on Check the opening picture first, so you can approve the first frame before the video is made.
-Then tap Create.
+Pick One shot, or Storyboard for two or three shots in one clip.
+Then tap Create. Videos take a few minutes, and you can leave the page while it works.
 
 ## talk (A talking photo)
 Tap A talking photo, and add a clear face photo.

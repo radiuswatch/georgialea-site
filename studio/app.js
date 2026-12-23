@@ -540,16 +540,22 @@ async function episodeGo() {
 }
 const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|stands|stood|enter|enters|entering|leave|leaves|leaving|come|comes|coming|came|go|goes|going|went|greet|greets|greeting|take|takes|taking|took|order|orders|ordering|talk|talks|talking|chat|chats|chatting|turn|turns|turning|open|opens|opening|close|closes|pick|picks|picking|hand|hands|hug|hugs|hugging|wave|waves|waving|dance|dances|dancing|jump|jumps|jumping|eat|eats|eating|drink|drinks|drinking|pour|pours|pouring|laugh|laughs|laughing|kiss|kisses|throw|throws|catch|catches|drive|drives|driving|climb|climbs|fly|flies|flying|fall|falls|serve|serves|serving|bring|brings|brought|give|gives|gave|hold|holds|look|looks|cook|cooks|write|writes|read|reads|play|plays|playing|continue|continues|arrive|arrives)\b/gi;
 function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
-/* Before a photo or voice recording is used: the person confirms it is theirs to use (content check, 2026-12-22).
-   Runs first (capture), so saying No clears the file before anything else sees it. */
+/* Photos: no question on each photo (Joseph, 2026-12-23). Each person is told once that every photo they add must be theirs
+   to use (ownNotice below), and a short line under the photo button says it too. A copied voice still asks each time. */
 document.addEventListener('change', e => {
   const i = e.target;
-  if (!(i instanceof HTMLInputElement) || i.type !== 'file' || !i.files[0] || !['cFile', 'cEndFile', 'charFile', 'chVoiceFile'].includes(i.id)) return;
-  const ok = confirm(i.id === 'chVoiceFile'
-    ? 'Is this your own voice, or did the speaker agree to have their voice copied?'
-    : 'Do you own this photo, and did everyone in it agree to its use?\n\nPhotos are checked. Nude, sexual or harmful pictures are never allowed.');
-  if (!ok) { i.value = ''; e.stopImmediatePropagation(); if (typeof crender === 'function') crender(); }
+  if (!(i instanceof HTMLInputElement) || i.type !== 'file' || !i.files[0] || i.id !== 'chVoiceFile') return;
+  if (!confirm('Is this your own voice, or did the speaker agree to have their voice copied?')) { i.value = ''; e.stopImmediatePropagation(); if (typeof crender === 'function') crender(); }
 }, true);
+function ownNotice() {
+  try { if (localStorage.getItem('ownNote1')) return; } catch (e) { return; }
+  const d = document.createElement('dialog'); d.className = 'appsdlg';
+  d.innerHTML = `<h2 style="margin-top:0">Before you add photos</h2><p>Only add photos you own or have the right to use, and only of people who agreed to it.</p>
+<p>Photos are checked. Nude, sexual or harmful pictures are never allowed, and accounts that break this rule are closed.</p>
+<button type="button" class="btn pri" style="width:100%">I understand</button>`;
+  d.querySelector('button').onclick = () => { try { localStorage.setItem('ownNote1', '1'); } catch (e) {} d.close(); d.remove(); };
+  document.body.appendChild(d); d.showModal();
+}
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
   try { sessionStorage.setItem('sparkTool', cs.tool); } catch (e) {}   // a refresh reopens the same tab (2026-12-22)
@@ -626,6 +632,7 @@ function crender() {
   $('cPhoto').hidden = tool.photo === 'no' || (vid && !!cs.start);
   $('cEnd').hidden = !(vid && m.endpic);
   $('cEnd').textContent = $('cEndFile').files[0] ? 'End picture added ✓ (tap to remove)' : 'Add an end picture (optional)';
+  $('cOwn').hidden = $('cPhoto').hidden;
   $('cPhoto').textContent = $('cFile').files[0] ? 'Photo added ✓ (tap to change)' : tool.photo === 'required' ? (av ? 'Add a face photo' : np ? 'Add your photo' : 'Add the photo to change') : 'Add a photo (optional)';
   $('mSimple').setAttribute('aria-pressed', cs.mode === 'simple'); $('mPro').setAttribute('aria-pressed', cs.mode === 'pro');
   $('proBox').hidden = cs.mode !== 'pro' || au; $('simpleBox').hidden = cs.mode === 'pro' || au;
@@ -1144,6 +1151,7 @@ async function load() {
   renderTry(); crender();
   for (const j of S.jobs) if (j.status === 'running') watch(j.id);
   goNext();
+  if (S.signedIn) ownNotice();
   // Arriving from a search page (sparkstudiosai.com/<page>.html): ?goal=<id> opens the studio with that goal set up.
   const g = new URLSearchParams(location.search).get('goal');
   if (g && GOALS.some(x => x.id === g)) { history.replaceState(null, '', location.pathname + '#create'); route(); setTimeout(() => useGoal(g), 60); }
