@@ -238,12 +238,13 @@ $text = fn(string $s, bool $err = false, $data = null) => $reply(['content' => [
 
 function mcp_tools(): array {
   $models = fn(string $tool) => array_keys(ST_TOOLS[$tool]['models']);
-  $price = fn(string $tool) => implode(', ', array_map(fn($k, $m) => "$k ({$m['name']}): " . (isset($m['secs'])
+  $plain = fn(string $n) => trim(preg_replace('/\s*\((most|best|better|top)[^)]*\)/i', '', $n));
+  $price = fn(string $tool) => implode(', ', array_map(fn($k, $m) => "$k (" . $plain($m['name']) . "): " . (isset($m['secs'])
     ? implode(' / ', array_map(fn($s, $p) => "{$s}s {$p[0]}", array_keys($m['secs']), $m['secs'])) : $m['price']) . ' credits', array_keys(ST_TOOLS[$tool]['models']), ST_TOOLS[$tool]['models']));
   $styles = array_keys(ST_STYLES); $shapes = array_keys(ST_SHAPES);
   $agree = ['type' => 'integer', 'minimum' => 1, 'description' => 'The most credits the person agreed to spend on this one creation. Tell them the price first; if it costs more than this, nothing is made.'];
   // Spends the person's credits on a new creation; never deletes or changes anything they already have.
-  $spend = ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => false];
+  $spend = ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => true];
   $read = ['readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true, 'openWorldHint' => false];
   return [
     ['name' => 'get_balance', 'title' => 'Credit balance', 'description' => 'How many Spark Studios credits the person has (1 credit = 1 US cent) and how many this app may still spend today.',
@@ -284,7 +285,7 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'The exact words the person in the photo says.'],
         'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to a clear, front-facing face photo.'],
-        'model' => ['type' => 'string', 'enum' => $models('avatar'), 'description' => 'omni = most lifelike (default); klingav = cheaper.'],
+        'model' => ['type' => 'string', 'enum' => $models('avatar'), 'description' => 'omni (default) or klingav; see the prices above.'],
         'voice' => ['type' => 'string', 'description' => 'Default evie. A stock voice id (' . implode(', ', array_keys(ST_VOICES)) . ') or the name of a saved character with a voice.'], 'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS)],
         'seconds' => ['type' => 'integer', 'enum' => [15, 30, 60], 'description' => 'Longest the video can be. Default 15.'],
         'max_credits' => $agree]], 'annotations' => $spend],
@@ -301,8 +302,8 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['id'], 'properties' => ['id' => ['type' => 'string']]], 'annotations' => $read],
     ['name' => 'my_creations', 'title' => 'My creations', 'description' => "The person's latest creations with links.",
       'inputSchema' => ['type' => 'object', 'properties' => ['limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 30]]], 'annotations' => $read],
-    ['name' => 'top_up', 'title' => 'Add credits', 'description' => 'A link where the person can buy more credits ($10 = 1,000 credits; $100 gets 5% bonus credits).',
-      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => $read],
+    ['name' => 'top_up', 'title' => 'Add credits', 'description' => 'A link to the Spark Studios checkout page where the person can buy more credits.',
+      'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => ['readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true, 'openWorldHint' => true]],
   ];
 }
 function mcp_spent_today(array $u, string $client): int { $s = $u['apps'][$client]['spent'] ?? []; return (int)($s[date('Y-m-d')] ?? 0); }
@@ -393,7 +394,7 @@ case 'tools/call':
     if (!empty($args['check_picture']) && !$check) $text('check_picture works with Seedance (seed25 or seed25f), saved characters and no photo_url or continue_from.', true);
     if ($check) { $price += ST_CHECK_PRICE; $cost += ST_CHECK_COST; }
     if (st_at_cost($u)) $price = max(1, $cost);
-    if ($max < $price) $text("This costs $price credits ({$m['name']}" . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
+    if ($max < $price) $text("This costs $price credits (" . trim(preg_replace('/\s*\((most|best|better|top)[^)]*\)/i', '', $m['name'])) . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
     if (!st_at_cost($u) && mcp_spent_today($u, $client) + $price > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
     if ((int)$u['credits'] < $price && !(st_at_cost($u) && !empty($u['auto_refill']))) $text("This needs $price credits and the person has " . number_format((int)$u['credits']) . '. Top up at ' . ST_SITE . '/#pricing', true, ['price' => $price, 'credits' => (int)$u['credits']]);
     if (!st_rate_ok('create:' . $u['id'] . ':mcp', 30, 600)) $text('That is a lot at once. Please wait a few minutes.', true);
