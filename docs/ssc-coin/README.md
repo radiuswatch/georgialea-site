@@ -5,9 +5,10 @@ tokenomics" and "Design the coin logo". Nothing is deployed and no money is spen
 has reviewed it.
 
 ## Logo
-Three concepts (A Gold Spark, B Night Spark, C Studio S) in this folder; preview at appplanetusa.com/concepts/ssc-coin/ (noindex).
+Joseph chose B, Night Spark (2026-12-23). Three concepts (A Gold Spark, B Night Spark, C Studio S) in this folder; sps-B.svg is B with SPS; preview at appplanetusa.com/concepts/ssc-coin/ (noindex).
 
 ## Name check
+Joseph asked for SPS (2026-12-23). SPS is also used by Splintershards (Splinterlands, on Coinbase), Sparklife and two Solana meme coins; told Joseph, waiting on his choice.
 The SSC ticker is already used by at least three listed tokens (Shining Star Coin, Sensorschain, SatoshiCeo). Tickers aren't
 unique, but sharing one confuses listing sites and buyers. Options: keep SSC with the full name, or a clearer one (check first).
 
