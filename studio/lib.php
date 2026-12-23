@@ -78,7 +78,7 @@ function st_log(string $what, array $ctx = []): void {
 const ST_DEFAULTS = [
   'stripe_key' => '', 'fal_key' => '', 'turnstile_site' => '', 'turnstile_secret' => '',
   'admin_emails' => [], 'signup_credits' => 10, 'free_try' => true, 'free_try_daily_cap' => 200,
-  'open' => true, 'daily_spend_cap_cents' => 2000, 'secret' => '',
+  'open' => true, 'daily_spend_cap_cents' => 2000, 'user_daily_cap' => 20000, 'secret' => '',
   'fal_admin_key' => '', 'fal_low_usd' => 20,
 ];
 function st_config(): array {
@@ -238,6 +238,11 @@ function st_user_for_email(string $email, string $ad = ''): array {
     return $u;
   });
 }
+/** What to say when a charge was refused: the daily limit, or not enough credits. */
+function st_need_msg(int $n): string {
+  if (!empty($GLOBALS['st_cap_hit'])) return 'This account reached its daily spending limit. Please try again tomorrow, or contact us to raise it.';
+  return "You need $n credits for this. Top up to keep going.";
+}
 const ST_REFILL_AT = 2500, ST_REFILL_ADD = 10000;
 function st_ledger(array $u, int $delta, string $why, string $ref): void {
   @file_put_contents(ST_DATA . '/ledger.jsonl', json_encode(['t' => date('c'), 'uid' => $u['id'], 'email' => $u['email'], 'delta' => $delta,
@@ -260,6 +265,26 @@ function st_credit(string $uid, int $delta, string $why, string $ref): array {
       }
     }
     if ($u['credits'] + $delta < 0) return [];
+    // Daily spending cap per account (Joseph's safety list, 2026-12-23): stops a stolen account or a runaway
+    // AI app from emptying a balance in one day. Refunds do not count against it.
+    $day = date('Y-m-d'); $cap = (int)(st_config()['user_daily_cap'] ?? 20000);
+    if ($delta < 0 && $cap > 0 && !st_at_cost($u)) {
+      $spent = (int)(($u['spent_day'] ?? '') === $day ? ($u['spent'] ?? 0) : 0);
+      if ($spent - $delta > $cap) {
+        $GLOBALS['st_cap_hit'] = true;
+        if (empty($u['cap_mail']) || $u['cap_mail'] !== $day) {
+          $u['cap_mail'] = $day; st_save_user($u);
+          st_log('account daily cap', ['uid' => $u['id']]);
+          foreach ((array)st_config()['admin_emails'] as $to) st_mail($to, 'Spark Studios: an account hit its daily limit',
+            "An account reached its daily spending limit of " . number_format($cap) . " credits and was stopped for the rest of today.\n\n"
+            . "Account: " . $u['email'] . "\nIf this is a real customer, you can raise the limit in the studio admin (Settings).");
+        }
+        return [];
+      }
+      $u['spent_day'] = $day; $u['spent'] = $spent - $delta;
+    } elseif ($delta > 0 && str_starts_with($ref, 'refund:') && ($u['spent_day'] ?? '') === $day) {
+      $u['spent'] = max(0, (int)($u['spent'] ?? 0) - $delta);
+    }
     $u['credits'] += $delta;
     $done[] = $ref;
     $u['refs'] = array_slice($done, -500);
@@ -586,7 +611,7 @@ function st_pic_review(array $u, string $id, string $do, string $change): array 
       if ((int)($j['pics'] ?? 0) >= ST_CHECK_REDOS) return ['ok' => false, 'error' => 'That is ' . ST_CHECK_REDOS . ' new pictures. Make the video from this one, or cancel for a refund of the video.'];
       $p = st_at_cost($u) ? ST_CHECK_COST : ST_CHECK_PRICE;
       $n = (int)($j['pics'] ?? 0) + 1;
-      if (!st_credit($u['id'], -$p, 'new opening picture', 'pic:' . $j['id'] . ':' . $n)) return ['ok' => false, 'error' => "A new picture needs $p credits. Top up to keep going.", 'topup' => true];
+      if (!st_credit($u['id'], -$p, 'new opening picture', 'pic:' . $j['id'] . ':' . $n)) return ['ok' => false, 'error' => !empty($GLOBALS['st_cap_hit']) ? st_need_msg($p) : "A new picture needs $p credits. Top up to keep going.", 'topup' => true];
       $j['pics'] = $n; $j['cost'] += $p; $j['wholesale'] += ST_CHECK_COST;
       unset($j['frame']); $j['status'] = 'new'; $j['stage'] = ''; $j['restarted'] = time(); $j['checked'] = 0;
       $j = st_submit($j);

@@ -235,7 +235,7 @@ case 'free':
     'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => $free];
   if (!$free) {
     $paid = st_credit($u['id'], -$j['cost'], $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : ''), 'job:' . $j['id']);
-    if (!$paid) st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
+    if (!$paid) st_json(['ok' => false, 'error' => st_need_msg((int)$j['cost']), 'topup' => true], 402);
   }
   $j = st_submit($j);
   if (($m['in'] ?? '') !== 'avatar' || $j['status'] !== 'running') unset($j['photo']);
@@ -372,7 +372,7 @@ case 'join':
     'parts' => array_keys($chain), 'cost' => (int)$m['price'], 'wholesale' => (int)$m['cost'], 'secs' => $secs, 'after' => '',
     'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
   if (!st_credit($u['id'], -$j['cost'], 'join a scene (' . count($chain) . ' clips)', 'job:' . $j['id']))
-    st_json(['ok' => false, 'error' => 'You need ' . $j['cost'] . ' credits for this. Top up to keep going.', 'topup' => true], 402);
+    st_json(['ok' => false, 'error' => st_need_msg((int)$j['cost']), 'topup' => true], 402);
   $j = st_submit($j);
   if ($j['status'] === 'failed') { st_credit($u['id'], $j['cost'], 'refund: join not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
   st_save_job($j);
@@ -419,7 +419,7 @@ case 'vfix':
     'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
   $what = $do === 'sharpen' ? 'sharpen a video' : (in_array($do, ['tall', 'tallcrop'], true) ? 'make a video tall' : 'new voice for a video');
   if (!st_credit($u['id'], -$price, $what, 'job:' . $j['id']))
-    st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
+    st_json(['ok' => false, 'error' => st_need_msg((int)$price), 'topup' => true], 402);
   $j = st_submit($j);
   if ($j['status'] === 'failed') { st_credit($u['id'], $price, 'refund: ' . $what . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
   st_save_job($j);
@@ -469,7 +469,7 @@ case 'book':
     'book' => $book, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => $cost, 'secs' => 0, 'after' => '',
     'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
   if (!st_credit($u['id'], -$price, strtolower($bk['name']), 'job:' . $j['id']))
-    st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
+    st_json(['ok' => false, 'error' => st_need_msg((int)$price), 'topup' => true], 402);
   $j = st_book_start($j);
   st_save_job($j);
   st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
@@ -493,7 +493,7 @@ case 'kit':
   try { $j = st_kit_build($j); } catch (Throwable $e) { st_log('kit: build failed', ['err' => $e->getMessage()]); st_json(['ok' => false, 'error' => 'Something went wrong making your files. Nothing was charged. Please try again.'], 500); }
   if (!st_credit($u['id'], -$price, 'business suite', 'job:' . $id)) {
     foreach (array_merge([$j['file']], array_column($j['files'], 1)) as $p) @unlink(ST_PUB . '/' . basename((string)$p));
-    st_json(['ok' => false, 'error' => "The business suite is $price credits (\$" . number_format($price / 100, 2) . "). Top up to keep going.", 'topup' => true], 402);
+    st_json(['ok' => false, 'error' => !empty($GLOBALS['st_cap_hit']) ? st_need_msg($price) : "The business suite is $price credits (\$" . number_format($price / 100, 2) . "). Top up to keep going.", 'topup' => true], 402);
   }
   $j['dj'] = st_kit_card_job($j, $u);
   st_save_job($j);
@@ -532,7 +532,7 @@ case 'episode':
     'ep' => $ep, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => 0, 'secs' => 0, 'after' => '',
     'status' => 'new', 'demo' => false, 'created' => date('c'), 'ip' => $ip, 'free' => false];
   if ($price > 0 && !st_credit($u['id'], -$price, 'episode', 'job:' . $j['id']))
-    st_json(['ok' => false, 'error' => "You need $price credits for this. Top up to keep going.", 'topup' => true], 402);
+    st_json(['ok' => false, 'error' => st_need_msg((int)$price), 'topup' => true], 402);
   $j = st_ep_launch($j);
   st_save_job($j);
   st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });

@@ -404,7 +404,7 @@ case 'tools/call':
       'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'ext_url' => $extUrl, 'shots' => [], 'chars' => $chars, 'check' => $check,
       'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
     if (!st_credit($u['id'], -$price, $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : '') . ' via ' . $appName, 'job:' . $j['id']))
-      $text("This needs $price credits. Top up at " . ST_SITE . '/#pricing', true);
+      $text(!empty($GLOBALS['st_cap_hit']) ? st_need_msg($price) : "This needs $price credits. Top up at " . ST_SITE . '/#pricing', true);
     $j = st_submit($j);
     if (($m['in'] ?? '') !== 'avatar' || $j['status'] !== 'running') $j['photo'] = '';   // a talking avatar keeps it until its video step starts
     if ($j['status'] === 'failed') { st_credit($u['id'], $price, 'refund: ' . $tool . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
