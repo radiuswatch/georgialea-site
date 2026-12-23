@@ -82,3 +82,9 @@ the chat (yes: credit top-ups on the studio site).
   `spark-studios-plugin.zip`, also downloadable from the kit page. Still needed in the OpenAI dashboard: domain check
   (token served at `/.well-known/openai-apps-challenge`), a demo video URL (`review.demo_recording_url` is required for
   MCP review), reviewer login (entered in the dashboard only, never in the zip).
+
+### 2026-12-23: ChatGPT plugin submitted (version 1.0.1, In review)
+- Domain verified: token file at studio/.well-known/openai-apps-challenge on the server (not in git). Keep it there.
+- Scan fixes: every MCP tool states all four hints. Creation tools: openWorldHint true. approve_picture: destructiveHint true (it can cancel a video). top_up: read-only, open-world. No prices, promos or comparison words in the listing or tool text (OpenAI flags them).
+- Reviewer login: reviewer@sparkstudiosai.com, fixed code (hash in studio-data/review.json); it skips the human check. Delete review.json after approval.
+- Demo video: YouTube Short NKKYoCRXuy0 (App Planet USA, unlisted). Reviewers may ask for a take that shows a picture being made.
