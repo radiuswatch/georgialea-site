@@ -23,6 +23,7 @@ require __DIR__ . '/models.php';
 require __DIR__ . '/book.php';
 require __DIR__ . '/episode.php';
 require __DIR__ . '/kit.php';   // business suite: card + letterhead + envelope (2026-12-22)
+require __DIR__ . '/adpack.php';   // Ad Pack: 10-30 ad pictures from one product (2026-12-23)
 
 /* A photo (data: URL) made smaller for services that refuse big inline pictures: OmniHuman could not "download" a
    700 KB face photo while a 640px one worked (service test 2026-12-22). Longest side $max px, JPEG. */
@@ -680,7 +681,15 @@ function st_media_url(array $j): string {
 }
 /* ---------- characters (saved people for videos) ---------- */
 function st_char_list(array $u): array {
-  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c), 'speaker' => (string)($c['speaker'] ?? ''), 'kind' => ($c['kind'] ?? '') === 'prop' ? 'prop' : 'char'] : null, $u['chars'] ?? [])));
+  return array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['id' => $c['id'], 'name' => $c['name'], 'url' => 'm/' . $c['file'], 'voice' => st_char_voice($c), 'speaker' => (string)($c['speaker'] ?? ''), 'kind' => st_vault_kind((string)($c['kind'] ?? ''))] : null, $u['chars'] ?? [])));
+}
+/* Brand Vault kinds (2026-12-23): people/pets, products, logos, places and things. All are reference pictures kept the same every time. */
+const ST_VAULT_KINDS = ['char', 'product', 'logo', 'prop'];
+function st_vault_kind(string $k): string { return in_array($k, ST_VAULT_KINDS, true) ? $k : 'char'; }
+/** The person's saved brand: name and up to 4 colors (#rrggbb). Used by the Ad Pack and offered to the business suite. */
+function st_brand(array $u): array {
+  $b = (array)($u['brand'] ?? []);
+  return ['name' => (string)($b['name'] ?? ''), 'colors' => array_values(array_filter((array)($b['colors'] ?? []), fn($c) => is_string($c) && preg_match('/^#[0-9a-f]{6}$/', $c)))];
 }
 /** A character's saved voice recording (public link), or '' if it has none. Seedance always speaks for them in this voice. */
 function st_char_voice(array $c): string {
@@ -698,16 +707,17 @@ function st_pick_voice(array $u, string $v): array {
 /** What a creation needs to know about a saved character: name, picture and (if saved) voice. */
 function st_char_ref(array $c): array {
   $v = st_char_voice($c);
-  return ['name' => $c['name'], 'url' => ST_SITE . '/m/' . $c['file']] + (($c['kind'] ?? '') === 'prop' ? ['kind' => 'prop'] : []) + ($v !== '' ? ['voice' => $v] + (!empty($c['speaker']) ? ['speaker' => (string)$c['speaker']] : []) : []);
+  $k = st_vault_kind((string)($c['kind'] ?? ''));
+  return ['name' => $c['name'], 'url' => ST_SITE . '/m/' . $c['file']] + ($k !== 'char' ? ['kind' => $k] : []) + ($v !== '' ? ['voice' => $v] + (!empty($c['speaker']) ? ['speaker' => (string)$c['speaker']] : []) : []);
 }
 /** Saves a picture file as a character. $src is a local file. */
 function st_char_add(string $uid, string $name, string $src, string $ext, string $kind = 'char'): array {
   return st_locked('credits', function () use ($uid, $name, $src, $ext, $kind) {
     $u = st_user($uid);
-    if (count($u['chars'] ?? []) >= 30) return ['ok' => false, 'error' => 'You can keep up to 30 characters, places and things. Delete one first.'];
+    if (count($u['chars'] ?? []) >= 40) return ['ok' => false, 'error' => 'Your Brand Vault holds up to 40 characters, products, logos, places and things. Delete one first.'];
     $id = st_id(10); $file = "c_{$id}.$ext";
     if (!@copy($src, st_pub_dir() . "/$file")) return ['ok' => false, 'error' => 'Could not save the picture.'];
-    $u['chars'][] = ['id' => $id, 'name' => $name, 'file' => $file, 'created' => date('c')] + ($kind === 'prop' ? ['kind' => 'prop'] : []);
+    $u['chars'][] = ['id' => $id, 'name' => $name, 'file' => $file, 'created' => date('c')] + (st_vault_kind($kind) !== 'char' ? ['kind' => st_vault_kind($kind)] : []);
     st_save_user($u);
     return ['ok' => true, 'chars' => st_char_list($u)];
   });
@@ -715,7 +725,7 @@ function st_char_add(string $uid, string $name, string $src, string $ext, string
 /** What a person may see of their job. */
 function st_public_job(array $j): array {
   return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
-    'prompt' => $j['prompt'], 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
+    'prompt' => (string)($j['label'] ?? $j['prompt']), 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
     'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'stage' => (string)($j['stage'] ?? ''), 'chars' => array_column($j['chars'] ?? [], 'name'), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : '']
     + (($j['tool'] ?? '') === 'book' ? ['files' => $j['status'] === 'done' ? ($j['files'] ?? []) : [], 'progress' => st_book_progress($j), 'kindName' => ST_BOOK_KINDS[$j['model']]['name'] ?? 'Book',
         'story' => $j['status'] === 'review' ? array_column($j['plan']['story'] ?? [], 'text') : [],

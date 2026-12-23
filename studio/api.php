@@ -48,8 +48,8 @@ case 'me':
     foreach ($u['checkouts'] ?? [] as $c) if ($c['t'] > time() - 86400) st_settle_checkout($c['id'], $u['id']);   // a top-up whose return page was missed
     $u = st_user($u['id']);
   }
-  st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs, 'chars' => $u ? st_char_list($u) : [],
-    'catalog' => st_catalog(st_at_cost($u)) + ['kit' => ST_KIT_PRICE], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
+  st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs, 'chars' => $u ? st_char_list($u) : [], 'brand' => $u ? st_brand($u) : ['name' => '', 'colors' => []],
+    'catalog' => st_catalog(st_at_cost($u)) + ['kit' => ST_KIT_PRICE, 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price']], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
     'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
     'apps' => $u ? array_values(array_map(fn($k, $a) => ['id' => $k, 'name' => $a['name'], 'since' => $a['since'], 'last' => $a['last'] ?? ''], array_keys($u['apps'] ?? []), $u['apps'] ?? [])) : []]);
 
@@ -278,8 +278,8 @@ case 'char_add':
   if (!$post) st_json(['ok' => false], 405);
   $u = need_user();
   $name = trim(preg_replace('/[^\p{L}\p{N} \'-]/u', '', (string)($in['name'] ?? '')));
-  $kind = ($in['kind'] ?? '') === 'prop' ? 'prop' : 'char';
-  if ($name === '' || mb_strlen($name) > 30) st_json(['ok' => false, 'error' => $kind === 'prop' ? 'Give it a short name, like Grandma\'s house or the school bus.' : 'Give the character a short name, like Mia or Grandpa.'], 422);
+  $kind = st_vault_kind((string)($in['kind'] ?? ''));
+  if ($name === '' || mb_strlen($name) > 30) st_json(['ok' => false, 'error' => ['prop' => 'Give it a short name, like Grandma\'s house or the school bus.', 'product' => 'Give the product a short name, like Lavender candle or Blue sneaker.', 'logo' => 'Give the logo a short name, like Shop logo.'][$kind] ?? 'Give the character a short name, like Mia or Grandpa.'], 422);
   if (($jid = (string)($in['job'] ?? '')) !== '') {
     $j = st_job($jid);
     if (!$j || $j['uid'] !== $u['id'] || $j['kind'] !== 'image' || $j['status'] !== 'done' || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
@@ -302,7 +302,7 @@ case 'char_voice':
   if (!$post) st_json(['ok' => false], 405);
   $u = need_user(); $cid = (string)($in['id'] ?? '');
   $c = null; foreach ($u['chars'] ?? [] as $x) if ($x['id'] === $cid) $c = $x;
-  if (!$c || ($c['kind'] ?? '') === 'prop') st_json(['ok' => false, 'error' => 'Not found.'], 404);
+  if (!$c || st_vault_kind((string)($c['kind'] ?? '')) !== 'char') st_json(['ok' => false, 'error' => 'Not found.'], 404);
   $speaker = mb_substr(trim(preg_replace('/[^\p{L}\p{N} \'-]/u', '', (string)($in['speaker'] ?? ''))), 0, 30);
   $file = '';
   if (empty($in['remove'])) {
@@ -335,6 +335,15 @@ case 'char_voice':
   });
   st_log('character voice', ['uid' => $u['id'], 'char' => $cid, 'file' => $file]);
   st_json(['ok' => true, 'chars' => $list]);
+
+case 'brand_set':
+  // Brand Vault: the business name and up to 4 brand colors.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  $name = mb_substr(trim(preg_replace('/[\x00-\x1f<>]/u', '', (string)($in['name'] ?? ''))), 0, 60);
+  $cols = array_slice(array_values(array_unique(array_filter(array_map(fn($c) => strtolower(trim((string)$c)), explode(',', (string)($in['colors'] ?? ''))), fn($c) => preg_match('/^#[0-9a-f]{6}$/', $c)))), 0, 4);
+  $b = st_locked('credits', function () use ($u, $name, $cols) { $x = st_user($u['id']); $x['brand'] = ['name' => $name, 'colors' => $cols]; st_save_user($x); return st_brand($x); });
+  st_json(['ok' => true, 'brand' => $b]);
 
 case 'char_del':
   if (!$post) st_json(['ok' => false], 405);
@@ -528,6 +537,62 @@ case 'kit':
   st_kit_email($j, $u, $acct);
   if ($j['dj'] === '') st_mail(ST_FROM, 'Business suite needs a card job', "Kit $id was paid but the card job could not be created. Make it by hand from studio-data/jobs/$id.json.");
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits'], 'account' => $acct, 'email' => $u['email']]);
+
+case 'adpack':
+  // Ad Pack (adpack.php): one product + a line about it → 10, 20 or 30 ad pictures, each a normal picture job.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  if (!st_rate_ok('adpack:' . $u['id'] . ':' . $ip, 6, 3600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a little while.'], 429);
+  $clean = fn($k, $max) => mb_substr(trim(preg_replace('/\s+/', ' ', preg_replace('/[\x00-\x1f<>"\x{201C}\x{201D}]/u', '', (string)($in[$k] ?? '')))), 0, $max);
+  $name = $clean('name', 60); $about = $clean('about', 240); $offer = $clean('offer', 40);
+  $n = (int)($in['count'] ?? 10); if (!in_array($n, ST_AD_COUNTS, true)) $n = 10;
+  $sizes = ST_AD_SIZES[(string)($in['sizes'] ?? 'mix')] ?? ST_AD_SIZES['mix'];
+  if ($name === '') st_json(['ok' => false, 'error' => 'Type the product name.'], 422);
+  if ($about === '') st_json(['ok' => false, 'error' => 'Add one line about the product: what it is and who it is for.'], 422);
+  $mine = array_column($u['chars'] ?? [], null, 'id');
+  $prod = (string)($in['product'] ?? '');
+  if ($prod === '' && ($f = $_FILES['photo'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+    // A new product photo: checked, then saved in the Brand Vault so every ad (and later creations) use the same picture.
+    if (empty($in['consent'])) st_json(['ok' => false, 'error' => 'Please confirm you own this photo (the box that appears when you add it).'], 422);
+    if ($f['size'] > 8 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That photo is too big. Please use one under 8 MB.'], 422);
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
+    if ($info[0] < 300 || $info[1] < 300) st_json(['ok' => false, 'error' => 'Please use a bigger photo (at least 300 by 300).'], 422);
+    if (($bad = st_safety($u, "$name. $about. $offer", ['data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']))], 'adpack')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
+    $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2]];
+    $sv = st_char_add($u['id'], $name, $f['tmp_name'], $ext, 'product');
+    if (empty($sv['ok'])) st_json($sv, 422);
+    $u = st_user($u['id']); $mine = array_column($u['chars'] ?? [], null, 'id');
+    foreach (array_reverse($u['chars']) as $c) if (($c['kind'] ?? '') === 'product' && $c['name'] === $name) { $prod = $c['id']; break; }
+    $checked = true;
+  }
+  if ($prod === '' || !isset($mine[$prod]) || !is_file(ST_PUB . '/' . $mine[$prod]['file'])) st_json(['ok' => false, 'error' => 'Add a photo of the product, or pick one from your Brand Vault.'], 422);
+  $refs = [st_char_ref($mine[$prod]) + ['kind' => 'product']];
+  $lid = (string)($in['logo'] ?? '');
+  if ($lid !== '' && isset($mine[$lid]) && is_file(ST_PUB . '/' . $mine[$lid]['file'])) $refs[] = st_char_ref($mine[$lid]) + ['kind' => 'logo'];
+  if (empty($checked) && ($bad = st_safety($u, "$name. $about. $offer", [], 'adpack')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
+  [$price, $cost] = st_ad_price($u, $n);
+  if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
+  $pid = st_id(9);
+  if (!st_credit($u['id'], -$price, "Ad Pack ($n ads)", 'pack:' . $pid)) st_json(['ok' => false, 'error' => st_need_msg($price), 'topup' => true], 402);
+  @set_time_limit(240);
+  $brand = st_brand($u); $hooks = st_ad_hooks($name, $about, $offer, $n);
+  $each = intdiv($price, $n); $extra = $price - $each * $n; $out = []; $back = 0;
+  foreach ($hooks as $i => $h) {
+    $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => ST_AD_TOOL, 'model' => ST_AD_MODEL, 'kind' => 'image',
+      'prompt' => st_ad_prompt($name, $h, $offer, $brand, ST_AD_SCENES[$i % count(ST_AD_SCENES)], count($refs) > 1),
+      'label' => "Ad " . ($i + 1) . "/$n: $h", 'pack' => $pid, 'style' => 'none', 'shape' => $sizes[$i % count($sizes)], 'photo' => '',
+      'cost' => $each + ($i === 0 ? $extra : 0), 'wholesale' => intdiv($cost, $n), 'secs' => 0, 'after' => '', 'shots' => [], 'chars' => $refs, 'endpic' => '', 'ext_url' => '', 'check' => false,
+      'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+    $j = st_submit($j);
+    if ($j['status'] === 'failed') { $back += $j['cost']; $j['refunded'] = true; }
+    st_save_job($j); $out[] = $j;
+  }
+  if ($back) st_credit($u['id'], $back, 'refund: Ad Pack ads not accepted', 'refund:pack:' . $pid);
+  st_locked('credits', function () use ($u, $out) { $x = st_user($u['id']); foreach ($out as $j) $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('ad pack started', ['pack' => $pid, 'n' => $n, 'failed' => $back ? 1 : 0]);
+  st_json(['ok' => true, 'jobs' => array_map('st_public_job', $out), 'credits' => st_user($u['id'])['credits'], 'chars' => st_char_list(st_user($u['id'])), 'back' => $back]);
 
 case 'kit_change':
   if (!$post) st_json(['ok' => false], 405);

@@ -179,7 +179,7 @@ async function tryCreate() {
 }
 
 /* ---------- Create screen ---------- */
-const T = [['start','Start here','What do you want to create?','Tap one. We pick the right AI and set it up for you, and you always see the price before anything is made.'],['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Make sharper','Make a photo sharper','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, or a 20-page coloring book, ready to upload to Amazon KDP.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['kit','Business suite','Your Business starts here!','Your digital business card, plus a matching letterhead and envelope, made from one form.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
+const T = [['start','Start here','What do you want to create?','Tap one. We pick the right AI and set it up for you, and you always see the price before anything is made.'],['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Make sharper','Make a photo sharper','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, or a 20-page coloring book, ready to upload to Amazon KDP.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['kit','Business suite','Your Business starts here!','Your digital business card, plus a matching letterhead and envelope, made from one form.'],['ads','Ad Pack','Make a pack of ads','One product photo becomes 10, 20 or 30 ready-to-post ads: different headlines, scenes and sizes.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
 /* Beginners see four tools first; the rest sit under More tools. */
 const MAIN = ['start', 'image', 'video', 'edit', 'avatar'];
 const shapes = [['tall','Tall · TikTok, Reels, Shorts'],['square','Square · Instagram, Facebook post'],['wide','Wide · YouTube, websites']];
@@ -233,7 +233,7 @@ function renderBook() {
       <label>Author name (as it shows on the cover)<input id="bkAuthor" maxlength="80" placeholder="For example: Joseph Smith"></label></div>
       <label>What is it about?<textarea id="bkAbout" maxlength="800" placeholder="For example: friendly sea animals for little kids: dolphins, turtles, octopus, a whale, under-the-sea scenes."></textarea></label>
       <label id="bkStyleL">Art style<select id="bkStyle"><option value="story">Storybook painting</option><option value="d3">3D animated movie</option><option value="cartoon">Bright cartoon</option></select></label>
-      <div id="bkCharsL"><b>Your characters</b> <span class="bkn">(optional: tap up to 3 so they look the same on every page. Save characters from any picture with ★ Save as character.)</span><div class="cchips" id="bkChars" style="margin-top:8px"></div></div>
+      <div id="bkCharsL"><b>Your Brand Vault</b> <span class="bkn">(optional: tap up to 3 so they look the same on every page. Save from any picture with ★ Save to Brand Vault.)</span><div class="cchips" id="bkChars" style="margin-top:8px"></div></div>
       <div class="two" id="bkNov"><label>Genre<select id="bkGenre">${GENRES.map(g => `<option>${g}</option>`).join('')}</select></label>
       <label>Readers<select id="bkReaders"><option value="adults">Adults</option><option value="teens">Teens (13 to 17)</option><option value="kids">Kids (8 to 12)</option></select></label>
       <label>Book size<select id="bkNTrim"><option value="5x8">5 x 8 in</option><option value="5.5x8.5">5.5 x 8.5 in</option><option value="6x9" selected>6 x 9 in (most novels)</option></select></label></div>
@@ -319,6 +319,54 @@ function useTpl(id, card) {
   $('cIdea').value = t.make(v); crender();
   $('cForm').scrollIntoView({behavior: 'smooth', block: 'start'});
   toast(t.photo ? `Now add ${t.photo}, check the price, and tap Create.` : t.chars ? 'Tap your characters, check the words and price, then tap Create.' : 'All set. Check the words and price, then tap Create.');
+}
+/* ---------- Ad Pack (adpack.php, 2026-12-23): one product → 10, 20 or 30 ad pictures, each a normal picture ---------- */
+let adBusy = false, adFile = null;
+function adPrice() { return (+($('adN') ? $('adN').value : 10)) * (S.catalog.ad || 12); }
+function renderAds() {
+  const box = $('adBox'), vault = (S.chars || []), prods = vault.filter(c => c.kind === 'product'), logos = vault.filter(c => c.kind === 'logo');
+  const keep = box.dataset.built ? {prod: $('adProd').value, logo: $('adLogo').value} : {};
+  box.innerHTML = `<div class="bk">
+    <p class="bkn" style="margin:0"><b style="color:var(--ink)">You get:</b> ready-to-post ad pictures of your product, each with its own headline and scene, in the sizes you pick. Your product stays exactly as in its photo. Each ad lands in Your creations, where you can download it, fix it or bring it to life as a video.</p>
+    <label>Your product<select id="adProd" style="width:100%;display:block">${prods.map(c => `<option value="${c.id}">${esc(c.name)} (Brand Vault)</option>`).join('')}<option value="">+ A new product photo</option></select></label>
+    <div id="adNew"><label>Product photo <span class="bkn">(a clear photo of just the product; it is saved in your Brand Vault)</span><input type="file" id="adPhoto" accept="image/jpeg,image/png,image/webp"></label>
+      <label id="adOkL" hidden style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="adOk" style="width:auto;margin-top:4px"> I own this photo, or I have the right to use it.</label></div>
+    <div class="two"><label>Product name<input id="adName" maxlength="60" placeholder="For example: Lavender soy candle"></label>
+      <label>Offer <span class="bkn">(optional, written exactly)</span><input id="adOffer" maxlength="40" placeholder="For example: Free shipping"></label></div>
+    <label>One line about it <span class="bkn">(what it is and who it is for; we only use what you write)</span><textarea id="adAbout" maxlength="240" placeholder="For example: Hand-poured candle that smells like a summer garden. Made in small batches for cozy nights at home."></textarea></label>
+    <div class="two"><label>Logo <span class="bkn">(from your Brand Vault)</span><select id="adLogo" style="width:100%;display:block"><option value="">No logo</option>${logos.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+      <label>Sizes<select id="adSizes" style="width:100%;display:block"><option value="mix">A mix of all three</option><option value="tall">Tall · TikTok, Reels, Stories</option><option value="square">Square · feeds</option><option value="wide">Wide · Facebook, YouTube</option></select></label></div>
+    <label>How many ads<select id="adN" style="width:100%;display:block">${[10, 20, 30].map(n => `<option value="${n}">${n} ads · ${money(n * (S.catalog.ad || 12))}</option>`).join('')}</select></label>
+    <p class="bkn" style="margin:0">${S.brand && S.brand.colors && S.brand.colors.length ? 'Your brand colors are used for the headlines.' : 'Tip: save your brand colors in the Brand Vault (Image tool) and the headlines use them.'} Prices are fixed and shown before anything is made. If an ad fails, its credits come back.</p>
+    <button type="button" class="btn pri" id="adGo" style="justify-self:start"></button></div>`;
+  box.dataset.built = 1;
+  if (keep.prod !== undefined && [...$('adProd').options].some(o => o.value === keep.prod)) $('adProd').value = keep.prod;
+  if (keep.logo && [...$('adLogo').options].some(o => o.value === keep.logo)) $('adLogo').value = keep.logo;
+  const sync = () => { const nw = $('adProd').value === ''; $('adNew').hidden = !nw; $('adOkL').hidden = !(nw && $('adPhoto').files[0]);
+    const p = prods.find(c => c.id === $('adProd').value); if (p && !$('adName').value) $('adName').value = p.name;
+    $('adGo').disabled = adBusy; $('adGo').textContent = adBusy ? 'Making your ads…' : S.signedIn ? `Make ${$('adN').value} ads · ${money(adPrice())}` : 'Sign in to make ads'; };
+  $('adProd').onchange = sync; $('adPhoto').onchange = sync; $('adN').onchange = sync; sync();
+}
+async function adsGo() {
+  if (!S.signedIn) return openSignIn();
+  const nw = $('adProd').value === '', f = new FormData(), price = adPrice();
+  if (nw && !$('adPhoto').files[0]) return toast('Add a photo of your product.', 1);
+  if (nw && !$('adOk').checked) return toast('Please confirm you own the photo.', 1);
+  if ($('adName').value.trim().length < 2) return toast('Type the product name.', 1);
+  if ($('adAbout').value.trim().length < 5) return toast('Add one line about the product.', 1);
+  if ((S.credits || 0) < price) { toast(`This pack is ${money(price)}. Top up to keep going.`, 1); setTimeout(() => location.hash = '#pricing', 1200); return; }
+  if (!confirm(`Make ${$('adN').value} ads for ${money(price)} (${price.toLocaleString()} credits)?`)) return;
+  for (const [k, id] of [['name', 'adName'], ['about', 'adAbout'], ['offer', 'adOffer'], ['logo', 'adLogo'], ['sizes', 'adSizes'], ['count', 'adN']]) f.append(k, $(id).value.trim());
+  if (nw) { f.append('photo', $('adPhoto').files[0]); f.append('consent', '1'); } else f.append('product', $('adProd').value);
+  adBusy = true; renderAds(); toast('Writing headlines and starting your ads…');
+  const r = await api('adpack', f, true);
+  adBusy = false;
+  if (!r.ok) { renderAds(); toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
+  S.credits = r.credits; if (r.chars) S.chars = r.chars; S.jobs = [...r.jobs, ...S.jobs];
+  renderAds(); renderMine(); crender();
+  r.jobs.forEach((j, i) => j.status === 'running' && setTimeout(() => watch(j.id), 1500 + i * 700));
+  toast(r.back ? `Your ads are being made. ${r.back} credits came back for ads the AI did not take.` : 'Your ads are being made. They appear in Your creations in about a minute.');
+  $('mine') && $('mine').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 /* ---------- Business suite (kit.php): digital card + matching letterhead + envelope, from one brand sheet (2026-12-22) ---------- */
 const KITF = [['business', 'Business name', 'For example: Smith Family Realty', 80], ['name', 'Your name', 'For example: Dana Smith', 80], ['title', 'Your title', 'For example: Owner and Broker', 80],
@@ -407,6 +455,7 @@ const GOALS = [
   {id: 'talk', icon: '🎤', name: 'A talking photo', sub: 'A face photo says your message out loud.', tool: 'avatar', price: 135, needPhoto: 'a face photo',
    idea: 'Hi! I just wanted to say I love you and I am so proud of you.', tip: 'Add a face photo, change the words, then tap Create.'},
   {id: 'biz', icon: '🛍️', name: 'A product photo for my business', sub: 'Your product on a clean, pro background.', tpl: 'product', price: 10},
+  {id: 'adpack', icon: '🧲', name: 'A pack of ads for my product', sub: '10 to 30 ads: headlines, scenes and sizes for every app.', tool: 'ads', price: 120},
   {id: 'ad', icon: '📣', name: 'A video ad for my product', sub: 'A slow, premium camera move.', tpl: 'ad', price: 70},
   {id: 'card', icon: '💌', name: 'A holiday or greeting card', sub: 'With your names on it.', tpl: 'card', price: 12},
   {id: 'pet', icon: '🐶', name: 'My pet as a cartoon', sub: 'A cute 3D movie character.', tpl: 'pet', price: 10},
@@ -438,7 +487,7 @@ function useGoal(id) {
   if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; } cs.after = '';
   if (g.idea) $('cIdea').value = g.idea;
   crender();
-  const f = g.tool === 'book' ? $('bookBox') : g.tool === 'kit' ? $('kitBox') : $('cForm'); f.scrollIntoView({behavior: 'smooth', block: 'start'});
+  const f = g.tool === 'book' ? $('bookBox') : g.tool === 'kit' ? $('kitBox') : g.tool === 'ads' ? $('adBox') : $('cForm'); f.scrollIntoView({behavior: 'smooth', block: 'start'});
   if (g.tip) toast(g.tip);
 }
 /* Home gallery: "Make one like this" opens the studio with the same kind of creation set up. */
@@ -561,8 +610,8 @@ function ownNotice() {
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
   try { sessionStorage.setItem('sparkTool', cs.tool); } catch (e) {}   // a refresh reopens the same tab (2026-12-22)
-  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', goal = cs.tool === 'start', kit = cs.tool === 'kit', soon = !tool && !tpl && !book && !epi && !goal && !kit;
-  const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
+  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', goal = cs.tool === 'start', kit = cs.tool === 'kit', ads = cs.tool === 'ads', soon = !tool && !tpl && !book && !epi && !goal && !kit && !ads;
+  const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' || t[0] === 'ads' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
   if (!MAIN.includes(cs.tool)) cs.more = true;
   $('ctools').innerHTML = T.filter(t => MAIN.includes(t[0])).map(tb).join('')
     + `<button type="button" id="moreTog" class="more" aria-expanded="${!!cs.more}">${cs.more ? 'Fewer tools ▴' : 'More tools ▾'}</button>`
@@ -570,7 +619,7 @@ function crender() {
       + '<button type="button" id="mcpTab" class="mcptab">Available MCPs</button>' : '');
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
-  $('cForm').hidden = soon || tpl || book || epi || goal || kit; $('kitBox').hidden = !kit; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
+  $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   $('cMid').innerHTML = `<button type="button" class="lnk" id="aiApps">Available MCPs${S.apps && S.apps.length ? ` <small class="conn">(${S.apps.length} connected)</small>` : ''}</button>`;
   $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button> · <button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
@@ -579,7 +628,8 @@ function crender() {
   if (book) renderBook();
   if (epi) renderEpisode();
   if (kit) renderKit();
-  if (soon || tpl || book || epi || goal || kit) return renderMine();
+  if (ads) renderAds();
+  if (soon || tpl || book || epi || goal || kit || ads) return renderMine();
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
   const m = cModelNow(tool), vid = cs.tool === 'video';
   if (!vid) { cs.start = null; cs.after = ''; $('cWarn').hidden = true; }
@@ -612,8 +662,8 @@ function crender() {
   $('charBox').hidden = !ch || !S.signedIn;
   if (ch && S.signedIn) {
     for (const id of [...cs.chars]) if (!(S.chars || []).some(c => c.id === id)) cs.chars.delete(id);
-    $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}${c.kind === 'prop' ? ' <small class="soft">place/thing</small>' : `<button type="button" class="x" data-chvoice="${c.id}" aria-label="${c.voice ? 'Change' : 'Add'} ${esc(c.name)}'s voice" title="${c.voice ? 'Has a voice: tap to hear or change it' : 'Give them a voice'}">${c.voice ? '🔊' : '🎤'}</button>`}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
-      + `<button type="button" class="chip" id="charAdd">+ Character from a photo</button><button type="button" class="chip" id="propAdd">+ Place or thing from a photo</button>`
+    $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}${c.kind !== 'char' ? ` <small class="soft">${VKIND[c.kind] || ''}</small>` : `<button type="button" class="x" data-chvoice="${c.id}" aria-label="${c.voice ? 'Change' : 'Add'} ${esc(c.name)}'s voice" title="${c.voice ? 'Has a voice: tap to hear or change it' : 'Give them a voice'}">${c.voice ? '🔊' : '🎤'}</button>`}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
+      + `<button type="button" class="chip" id="charAdd">+ Character</button><button type="button" class="chip" id="prodAdd">+ Product</button><button type="button" class="chip" id="logoAdd">+ Logo</button><button type="button" class="chip" id="propAdd">+ Place or thing</button><button type="button" class="chip" id="brandEd">🎨 Brand colors${(S.brand && S.brand.colors || []).map(c => ` <span class="sw" style="background:${c}"></span>`).join('')}</button>`
       + (vid && cs.chars.size && !cs.start ? `<p class="soft" style="flex-basis:100%;margin:4px 0 0">${m.noframe ? 'Your characters go straight into the scene. Write what each one says in quotes to hear them talk.' : `We'll first make the opening picture with your characters in it (+${S.catalog.frame ?? 10} credits), then bring it to life.`}</p>` : '');
   }
   $('lenBox').hidden = !m.secs || cs.sb;
@@ -744,7 +794,7 @@ function useFix(id, fx) {
 }
 function acts(j) {
   if (!S.signedIn) return `<div class="acts"><button type="button" id="signin3">Keep it and make more: sign in free</button></div>`;
-  if (j.kind === 'image') return `<div class="acts">${fixBtn(j)}<button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save as character</button></div>`;
+  if (j.kind === 'image') return `<div class="acts">${fixBtn(j)}<button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save to Brand Vault</button></div>`;
   if (j.kind !== 'video') return '';
   const scene = j.tool === 'avatar' || j.tool === 'vfix' ? '' : `<button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}`;
   const max = Math.max(1, j.secs || 5) * 16, vo = voiceOptions(nvOpen[j.id]?.voice);
@@ -853,8 +903,29 @@ function autoChars() {
 }
 function maxChars() { const tool = S.catalog.tools[cs.tool]; const m = tool ? cModelNow(tool) : null; return (m && m.maxchars) || 3; }
 let addKind = 'char';
+const VKIND = {product: 'product', logo: 'logo', prop: 'place/thing'};
+const VASK = {char: 'Name this character (for example: Mia, Grandpa, Woman in red):', product: 'Name this product (for example: Lavender candle, Blue sneaker):',
+  logo: 'Name this logo (for example: Shop logo):', prop: 'Name this place or thing (for example: Grandma\'s house, the school bus, the magic book):'};
+/* Brand Vault: the brand name and up to 4 colors, used by the Ad Pack. Shown in the same panel as a character's voice. */
+function openBrand() {
+  const box = $('chVoice');
+  if (voiceFor === 'brand' && !box.hidden) { box.hidden = true; voiceFor = ''; return; }
+  voiceFor = 'brand';
+  const b = S.brand || {name: '', colors: []}, cols = [...b.colors, '', '', '', ''].slice(0, 4);
+  box.innerHTML = `<b>Your brand</b><p class="bkn" style="margin:0">Your Ad Pack uses these for the headline and accents. Leave a color empty to skip it.</p>
+    <label>Business or brand name<input id="brName" maxlength="60" style="width:100%;display:block" value="${esc(b.name)}"></label>
+    <div class="row">${cols.map((c, i) => `<label style="display:flex;align-items:center;gap:6px"><input type="checkbox" data-bron="${i}" ${c ? 'checked' : ''} style="width:auto"><input type="color" data-brc="${i}" value="${c || '#7c5cff'}" style="width:44px;height:32px;padding:0;border:0"></label>`).join('')}</div>
+    <div class="acts"><button type="button" id="brSave">Save my brand</button></div>`;
+  box.hidden = false;
+  $('brSave').onclick = async () => {
+    const colors = [...box.querySelectorAll('[data-brc]')].filter(x => box.querySelector(`[data-bron="${x.dataset.brc}"]`).checked).map(x => x.value).join(',');
+    const r = await api('brand_set', {name: $('brName').value, colors});
+    if (!r.ok) return toast(r.error || 'Could not save.', 1);
+    S.brand = r.brand; voiceFor = ''; box.hidden = true; crender(); toast('Your brand is saved.');
+  };
+}
 async function saveChar(jobId, file, kind = 'char') {
-  const name = (prompt(kind === 'prop' ? 'Name this place or thing (for example: Grandma\'s house, the school bus, the magic book):' : 'Name this character (for example: Mia, Grandpa, Woman in red):') || '').trim();
+  const name = (prompt(VASK[kind] || VASK.char) || '').trim();
   if (!name) return;
   const f = form({name, kind}); if (jobId) f.append('job', jobId); else { f.append('photo', file); f.append('consent', '1'); }
   const r = await api('char_add', f, true);
@@ -862,7 +933,7 @@ async function saveChar(jobId, file, kind = 'char') {
   S.chars = r.chars;
   const added = r.chars.find(c => c.name === name); if (added && cs.chars.size < maxChars()) cs.chars.add(added.id);
   crender();
-  toast(`${name} is saved. Write "${name}" in your idea and ${kind === 'prop' ? 'it' : 'they'}'ll be in it.`);
+  toast(`${name} is in your Brand Vault. Write "${name}" in your idea and ${kind === 'char' ? 'they' : 'it'}'ll be in it.`);
 }
 /* A character's voice: an uploaded recording or one of the person's voiceovers (the server keeps the first 6 s of talking). */
 let voiceFor = '';
@@ -894,7 +965,7 @@ async function saveVoice(file, job, remove) {
 }
 async function delChar(id) {
   const c = (S.chars || []).find(x => x.id === id);
-  if (!c || !confirm(`Delete the character ${c.name}? Videos already made are not changed.`)) return;
+  if (!c || !confirm(`Delete ${c.name} from your Brand Vault? Creations already made are not changed.`)) return;
   const r = await api('char_del', {id});
   if (!r.ok) return toast(r.error, 1);
   S.chars = r.chars; cs.chars.delete(id); crender();
@@ -1004,7 +1075,7 @@ document.addEventListener('click', e => {
   else if (d.arch) manage(d.arch, S.jobs.find(x => x.id === d.arch)?.archived ? 'unarchive' : 'archive');
   else if (d.del) manage(d.del, 'delete');
   else if (d.pick) pickOne(t);
-  else if (d.savech) saveChar(d.savech);
+  else if (d.savech) { const k = (prompt('Save this picture to your Brand Vault as:\n1 = character\n2 = product\n3 = logo\n4 = place or thing', '1') || '').trim(); if (k) saveChar(d.savech, null, ['char', 'product', 'logo', 'prop'][(+k || 1) - 1] || 'char'); }
   else if (d.chdel) { e.stopPropagation(); delChar(d.chdel); }
   else if (d.sb !== undefined) { cs.sb = d.sb === '1'; $('cWarn').hidden = true; crender(); }
   else switch (t.id) {
@@ -1030,6 +1101,9 @@ document.addEventListener('click', e => {
     case 'pickDel': manageMany('delete'); break;
     case 'charAdd': addKind = 'char'; $('charFile').click(); break;
     case 'propAdd': addKind = 'prop'; $('charFile').click(); break;
+    case 'prodAdd': addKind = 'product'; $('charFile').click(); break;
+    case 'logoAdd': addKind = 'logo'; $('charFile').click(); break;
+    case 'brandEd': openBrand(); break;
     case 'pickDone': picking = false; picked.clear(); renderMine(); break;
     case 'pickArch': manageMany(showArch ? 'unarchive' : 'archive'); break;
     case 'cWarnGo': cs.okWarn = true; cCreate(); break;
@@ -1122,6 +1196,7 @@ $('epBox').addEventListener('click', e => {
   if (e.target.closest('#epGo')) episodeGo();
 });
 $('kitBox').addEventListener('click', e => { if (e.target.closest('#kfGo')) kitGo(); });
+$('adBox').addEventListener('click', e => { if (e.target.closest('#adGo')) adsGo(); });
 $('bookBox').addEventListener('click', e => {
   const k = e.target.closest('[data-bk]'); if (k) { bk.kind = k.dataset.bk; renderBook(); return; }
   const ch = e.target.closest('[data-bkch]');

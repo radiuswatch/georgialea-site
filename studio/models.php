@@ -240,7 +240,9 @@ function st_seed_refs(string $prompt, string $photo, array $chars): array {
         $parts[$k] = preg_replace('/\b' . preg_quote($c['name'], '/') . '\b/iu', $tag, $part, -1, $m); $n += $m;
       }
       $prompt = implode('', $parts);
-      $names[] = ($c['kind'] ?? '') === 'prop' ? "$tag is " . $c['name'] . ' (a place or thing in the story: when it appears, it looks exactly like its picture)' : "$tag is " . $c['name'];
+      $names[] = "$tag is " . $c['name'] . (['prop' => ' (a place or thing in the story: when it appears, it looks exactly like its picture)',
+        'product' => ' (a product: when it appears, it looks exactly like its picture, with the same label and colors)',
+        'logo' => ' (a logo: when it appears, it is shown exactly as in its picture, never redrawn)'][$c['kind'] ?? ''] ?? '');
       if (!empty($c['voice']) && count($auds) < 5) { $auds[] = $c['voice']; $who = (string)($c['speaker'] ?? ''); $names[count($names) - 1] .= $who !== '' ? "; $who always speaks in the voice of @Audio" . count($auds) : ' and always speaks in the voice of @Audio' . count($auds); }
     }
     if (!$n) $missing[] = $tag;
@@ -273,8 +275,16 @@ const ST_TTS_COPY = '';   // plain words read as close to the sample as an instr
 function st_at_cost(?array $u): bool { return !empty($u['at_cost']); }
 /** For a picture with characters: says which reference picture is which person. */
 function st_char_pics(string $prompt, array $chars): string {
-  $who = implode('; ', array_map(fn($c, $i) => 'picture ' . ($i + 1) . ' shows ' . ($c['name'] !== '' ? $c['name'] : 'a character'), $chars, array_keys($chars)));
-  return "$prompt. Use the reference pictures for the characters ($who): keep each one's face, hair, body, fur and clothing exactly the same, drawn in the same style.";
+  $who = $rules = [];
+  foreach (array_values($chars) as $i => $c) {
+    $n = 'picture ' . ($i + 1); $k = $c['kind'] ?? 'char'; $nm = $c['name'] !== '' ? $c['name'] : '';
+    $who[] = "$n shows " . ($nm ?: ['product' => 'the product', 'logo' => 'the logo', 'prop' => 'a place or thing'][$k] ?? 'a character');
+    $rules[$k] = ['char' => "keep each character's face, hair, body, fur and clothing exactly the same, drawn in the same style",
+      'product' => "show each product exactly as in its picture: the same shape, colors, materials, label and printed words, never redesigned",
+      'logo' => "place each logo exactly as in its picture, small and clear, with the same letters, shapes and colors, never redrawn or reworded",
+      'prop' => "each place or thing looks exactly like its picture"][$k] ?? '';
+  }
+  return rtrim($prompt, '. ') . '. Use the reference pictures (' . implode('; ', $who) . '): ' . implode('; ', array_filter($rules)) . '.';
 }
 /** The opening picture for a video with characters but no starting picture: the characters placed in the first moment. */
 function st_frame_input(array $j): array {
