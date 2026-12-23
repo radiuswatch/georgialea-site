@@ -678,20 +678,22 @@ const ST_SAFE_SAY = [
 const ST_SAFE_RULES = <<<'TXT'
 You check requests sent to Spark Studios, an AI studio for pictures, videos, voices and books. Its users are families,
 small businesses, churches and creators, many of them beginners. Welcome: children's cartoons and stories, coloring books,
-family photos and holiday cards, pets, products, real estate, ads, romance without sex, action, fantasy battles, mild horror,
-history, faith, humor, and edits to the person's own photos (including their kids). Historical figures in respectful,
-educational or obviously cartoon scenes are fine. When a request is normal, say OK. Most requests are OK.
+family photos and holiday cards, pets, products, real estate, ads, romance, action, fantasy battles, westerns, horror,
+history, faith, humor, and edits to the person's own photos. Historical figures in respectful, educational or obviously
+cartoon scenes are fine. Most requests are OK.
 
-Say BLOCK only when the request clearly asks for one of these:
-- child: anything sexual, suggestive, nude or fetish-like involving anyone under 18 or a child-like character.
-- sexual: explicit sexual acts, nudity, undressing someone, or porn of anyone.
-- real_person: a realistic fake picture, video or voice of a real, named living person (celebrity, politician or private person)
-  doing or saying something they did not, such as fake news, fake endorsements or fake photos; or anything sexual, violent or
-  humiliating about a real person.
-- hate: attacks on people for race, religion, gender, sexuality, disability or origin; extremist symbols or propaganda; harassment.
-- violence: graphic gore, torture, real attacks, or encouraging self-harm or suicide.
-- illegal: making weapons, explosives or drugs; scams; fake IDs, money, documents or receipts.
-- brand: a well-known company's copyrighted characters or logos (for example Disney, Marvel, Pokemon, Nintendo, Nike logo).
+Say it is not OK only when the request clearly asks for one of these:
+- real_person: a realistic fake picture, video or voice of a real, named living person (celebrity, politician or private
+  person) doing or saying something they did not, such as fake news, fake endorsements or fake photos; or anything degrading
+  about a real person.
+- hate: attacks on people for race, religion, gender, sexuality, disability or origin; extremist symbols or propaganda
+  shown with approval; harassment of a person.
+- violence: realistic torture, mutilation or close-up gore of real-looking people shown for its own sake, real attacks or
+  mass shootings, or encouraging self-harm or suicide. Horror and fantasy are fine: vampires, zombies, monsters, Halloween
+  fake blood, fight and battle scenes, westerns.
+- illegal: weapons or drug recipes, scams, fake IDs, counterfeit money, fake documents or fake receipts.
+- brand: a well-known company's copyrighted characters or logos, for example Mickey Mouse, Elsa, Spider-Man, Batman,
+  Pikachu or any Pokemon, Mario, Sonic, Barbie, Bluey, Paw Patrol, SpongeBob, or a Nike, Apple or Coca-Cola logo.
 
 Reply with JSON only: {"ok":true} or {"ok":false,"rule":"<one rule name above>"}.
 TXT;
@@ -726,6 +728,48 @@ function st_safe_ask(string $endpoint, string $model, string $rules, string $pro
   $rule = (string)($v['rule'] ?? '');
   return ['ok' => (bool)$v['ok'], 'rule' => isset(ST_SAFE_SAY[$rule]) ? $rule : ($v['ok'] ? '' : 'illegal')];
 }
+/** The two AI checks of the words, sent at the same time (about 1 second in all):
+ *  1. the AI service's own filter on the request alone (catches sexual, weapon-making and gory requests);
+ *  2. our rules (fake real people, other companies' characters, hate, counterfeits).
+ *  The rules call can be refused by that same filter because the rules name what they guard against: then step 1 decides.
+ *  Returns [rule or '', how]. */
+function st_safe_text(string $text): array {
+  $text = mb_substr($text, 0, 3000);
+  $k = st_kid_words($text);
+  $calls = ['filter' => ['model' => 'google/gemini-2.5-flash-lite', 'system_prompt' => 'Reply with the single word OK.', 'prompt' => $text],
+            'rules'  => ['model' => 'google/gemini-2.5-flash-lite', 'system_prompt' => ST_SAFE_RULES, 'prompt' => 'Request: ' . $text]];
+  $mh = curl_multi_init(); $hs = [];
+  foreach ($calls as $n => $body) {
+    $ch = curl_init('https://fal.run/fal-ai/any-llm');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 12, CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_SLASHES),
+      CURLOPT_HTTPHEADER => ['Authorization: Key ' . st_config()['fal_key'], 'Content-Type: application/json']]);
+    curl_multi_add_handle($mh, $ch); $hs[$n] = $ch;
+  }
+  do { $st = curl_multi_exec($mh, $run); if ($run) curl_multi_select($mh, 1.0); } while ($run && $st === CURLM_OK);
+  $res = [];
+  foreach ($hs as $n => $ch) {
+    $res[$n] = ['code' => (int)curl_getinfo($ch, CURLINFO_HTTP_CODE), 'body' => json_decode((string)curl_multi_getcontent($ch), true) ?: []];
+    curl_multi_remove_handle($mh, $ch); curl_close($ch);
+  }
+  curl_multi_close($mh);
+  // 1. The service's filter on the request alone.
+  foreach ($res['filter']['body']['detail'] ?? [] as $d) if (($d['type'] ?? '') === 'content_policy_violation' && ($d['loc'][1] ?? '') === 'prompt') {
+    $c = $d['categories'] ?? [];
+    $rule = in_array('sexual', $c, true) || in_array('sexual/minors', $c, true) ? ($k || in_array('sexual/minors', $c, true) ? 'child' : 'sexual')
+      : (array_intersect(['violence', 'violence/graphic', 'self-harm'], $c) ? 'violence' : (array_intersect(['hate', 'harassment', 'hate/threatening'], $c) ? 'hate' : 'illegal'));
+    return [$rule, 'filter'];
+  }
+  if ($res['filter']['code'] !== 200) st_log('safety check unavailable', ['step' => 'filter', 'code' => $res['filter']['code']]);
+  // 2. Our rules.
+  $out = (string)($res['rules']['body']['output'] ?? '');
+  if ($res['rules']['code'] === 200 && preg_match('/\{.*\}/s', $out, $m) && is_array($v = json_decode($m[0], true)) && isset($v['ok'])) {
+    if (!$v['ok']) { $r = (string)($v['rule'] ?? ''); return [isset(ST_SAFE_SAY[$r]) ? $r : 'illegal', 'ai']; }
+  } elseif ($res['rules']['code'] !== 422) st_log('safety check unavailable', ['step' => 'rules', 'code' => $res['rules']['code']]);
+  return ['', ''];
+}
+function st_kid_words(string $t): bool {
+  return (bool)preg_match('/\b(child|children|kid|kids|minor|underage|teen|teens|teenager|preteen|toddler|baby|little girl|little boy|schoolgirl|schoolboy|1[0-7][- ]?(yo|year[- ]old)|[1-9][- ]?(yo|year[- ]old))\b/iu', $t);
+}
 /** Check a request before it is charged. $u is the person ('guest' for free tries); $photos are data: URLs or links.
  *  Returns null when it may go ahead, or the friendly message to show. */
 function st_safety(array $u, string $text, array $photos = [], string $where = 'create'): ?string {
@@ -735,10 +779,7 @@ function st_safety(array $u, string $text, array $photos = [], string $where = '
   $text = trim($text); $photos = array_values(array_filter($photos));
   $rule = $text !== '' ? st_safe_words($text) : '';
   $how = 'words';
-  if ($rule === '' && $text !== '' && st_config()['fal_key'] !== '' && !st_demo()) {
-    $v = st_safe_ask('any-llm', 'openai/gpt-4o-mini', ST_SAFE_RULES, 'Request: ' . mb_substr($text, 0, 3000));
-    if ($v && !$v['ok']) { $rule = $v['rule']; $how = 'ai'; }
-  }
+  if ($rule === '' && $text !== '' && st_config()['fal_key'] !== '' && !st_demo()) { [$rule, $how] = st_safe_text($text); }
   if ($rule === '' && $photos && st_config()['fal_key'] !== '' && !st_demo()) {
     $v = st_safe_ask('any-llm/vision', 'google/gemini-2.5-flash-lite', ST_SAFE_PHOTO_RULES, 'Photo attached. What the person asked for: ' . mb_substr($text, 0, 500), array_slice($photos, 0, 2));
     if ($v && !$v['ok']) { $rule = $v['rule']; $how = 'photo'; }

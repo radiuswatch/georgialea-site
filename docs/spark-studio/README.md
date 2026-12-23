@@ -303,3 +303,25 @@ Fixed on the way:
   api.php now says so before charging. With a photo both work.
 - OmniHuman refused a 700 KB inline face photo ("failed to download"); talking-avatar photos are now shrunk to 768 px
   (`st_small_photo` in lib.php). A cartoon (non-human) face was refused by OmniHuman's content checker: real faces only.
+
+## Content safety check (2026-12-22, live)
+Joseph: "Start on the content safety check" / "Finish the content safety check". Code: `st_safety()` in `studio/lib.php`.
+Every request is checked **before credits are charged**; a block costs nothing and says why in plain words.
+- **Where:** create and free try (`api.php`), Fix it "make them say", books (title, description, back cover), saved characters
+  from an uploaded photo, and the Claude/ChatGPT connector (`mcp.php`). Episodes only join the person's own checked clips.
+- **How (about 1 second for words, about 4 more with a photo):**
+  1. a short never-allowed word list (no AI call);
+  2. two checks sent together on fal's text model (`google/gemini-2.5-flash-lite`): fal's own filter on the request alone
+     (catches sexual, weapon-making and gore) and our rules (`ST_SAFE_RULES`: fake real people, other companies' characters,
+     hate, counterfeits and fake receipts). The rules avoid sexual wording because it set off fal's filter;
+  3. uploaded photos are looked at by the vision model (`ST_SAFE_PHOTO_RULES`: nudity, children shown sexually, gore, hate symbols).
+  If a check can't run, the request goes ahead (the word list still applies) and "safety check unavailable" is logged.
+- **Test:** 46 sample requests (beginner requests, horror, kids, family photos, plus clearly bad ones): 45 right; the miss was
+  Pikachu (copyright), so common characters are now named in the rules.
+- **Permission:** adding a photo or voice recording asks "Do you own this photo, and did everyone in it agree to its use?"
+  (voice: "Is this your own voice, or did the speaker agree...?"). No clears the file. The server refuses uploads without it;
+  AI apps must pass `photo_permission: true` after asking the person.
+- **Accounts:** blocks go to `studio-data/safety.jsonl` (request text, rule, hashed address). 3 in a day emails the admins;
+  6 pauses creating for 24 hours; anything sexual about children suspends the account at once and emails the admins. To lift a
+  suspension, remove `suspended` from the user file. Tested on the reviewer account (pause, suspension, undo) without emails.
+- Backups of the files before this change: `site-backups/*-before-content-check`.

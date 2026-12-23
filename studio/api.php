@@ -206,6 +206,9 @@ case 'free':
   if (!$free && st_at_cost($u)) $price = max(1, $cost);   // the owner's own account pays only what the AI service charges
   if ($photo !== '' && ($m['in'] ?? '') === 'avatar') $photo = st_small_photo($photo);   // talking avatars refuse big inline photos
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
+  // Content check (2026-12-22): uploaded photos need the person's OK, then words and photos are checked before charging.
+  if ((!empty($_FILES['photo']['size']) || !empty($_FILES['endphoto']['size'])) && empty($in['consent'])) st_json(['ok' => false, 'error' => 'Please confirm you own this photo and anyone in it agreed to its use (the box that appears when you add it).'], 422);
+  if (($bad = st_safety($u, $prompt, $extUrl === '' ? [$photo, $endpic] : [], $free ? 'free' : $tool)) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
   // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
   if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) {
@@ -263,6 +266,8 @@ case 'char_add':
     if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
     if ($info[0] < 300 || $info[1] < 300) st_json(['ok' => false, 'error' => 'Please use a bigger photo (at least 300 by 300).'], 422);
     $src = $f['tmp_name']; $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2]];
+    if (empty($in['consent'])) st_json(['ok' => false, 'error' => 'Please confirm you own this photo and anyone in it agreed to its use (the box that appears when you add it).'], 422);
+    if (($bad = st_safety($u, $name, ['data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($src))], 'character')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
   } else st_json(['ok' => false, 'error' => 'Pick a picture.'], 422);
   st_json(st_char_add($u['id'], $name, $src, $ext, $kind));
 
@@ -281,6 +286,7 @@ case 'char_voice':
       if (!$j || $j['uid'] !== $u['id'] || $j['kind'] !== 'audio' || $j['status'] !== 'done' || !empty($j['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
       $src = ST_PUB . '/' . basename((string)$j['file']);
     } elseif (($f = $_FILES['voice'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+      if (empty($in['consent'])) st_json(['ok' => false, 'error' => 'Please confirm this is your voice, or that the speaker agreed to have their voice copied.'], 422);
       if ($f['size'] > 15 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That recording is too big. Please use one under 15 MB.'], 422);
       $src = $f['tmp_name'];
     } else st_json(['ok' => false, 'error' => 'Pick a recording.'], 422);
@@ -398,6 +404,7 @@ case 'vfix':
     $prompt = trim(preg_replace('/\s+/', ' ', (string)($in['prompt'] ?? '')));
     $max = $secs * 16;
     if (mb_strlen($prompt) < 10) st_json(['ok' => false, 'error' => 'Please type what they should say (a full sentence).'], 422);
+    if (($bad = st_safety($u, $prompt, [], 'vfix')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
     if (mb_strlen($prompt) > $max) st_json(['ok' => false, 'error' => "This video is $secs seconds, so please keep the words under $max characters."], 422);
     [$voice, $voiceUrl] = st_pick_voice($u, (string)($in['voice'] ?? ''));
     $speed = isset(ST_SPEEDS[$in['speed'] ?? '']) ? (string)$in['speed'] : 'normal';
@@ -451,6 +458,7 @@ case 'book':
   foreach (array_slice(array_unique(array_filter(explode(',', (string)($in['chars'] ?? '')))), 0, ST_MAX_CHARS) as $cid)
     if (isset($mine[$cid]) && is_file(ST_PUB . '/' . $mine[$cid]['file'])) $book['chars'][] = ['name' => $mine[$cid]['name'], 'url' => ST_SITE . '/m/' . $mine[$cid]['file']];
   if (mb_strlen($book['title']) < 2) st_json(['ok' => false, 'error' => 'Please type the book\'s title.'], 422);
+  if (($bad = st_safety($u, trim($book['title'] . '. ' . $book['about'] . ' ' . $book['blurb']), [], 'book')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
   if (mb_strlen($book['author']) < 2) st_json(['ok' => false, 'error' => 'Please type the author\'s name, as it should show on the cover.'], 422);
   if (mb_strlen($book['about']) < 10) st_json(['ok' => false, 'error' => 'Please say in a sentence or two what the book is about.'], 422);
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);

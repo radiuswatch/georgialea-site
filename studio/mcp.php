@@ -258,7 +258,7 @@ function mcp_tools(): array {
         'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'edit_photo', 'title' => 'Change a photo', 'description' => 'Change a photo the way the person describes (new background, outfit, style...). Prices: ' . $price('edit') . '. The photo must be a public https link to a JPG, PNG or WebP. Then call check_creation.',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
-        'prompt' => ['type' => 'string', 'description' => 'What to change.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
+        'prompt' => ['type' => 'string', 'description' => 'What to change.'], 'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
         'model' => ['type' => 'string', 'enum' => $models('edit'), 'description' => 'Default: ' . $models('edit')[0]], 'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'create_video', 'title' => 'Make a video', 'description' => 'Make a short video from a description, or bring a photo to life. Prices: ' . $price('video') . '. Ask the person before spending credits. Then call check_creation every 20-30 seconds (videos take 1-6 minutes).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
@@ -266,7 +266,7 @@ function mcp_tools(): array {
         'model' => ['type' => 'string', 'enum' => $models('video'), 'description' => 'Default: ' . $models('video')[0]],
         'seconds' => ['type' => 'integer', 'enum' => [5, 10, 15, 20, 30], 'description' => 'Length. Default 5. Kling: 5, 10 or 15. Budget model: 5 or 10. Seedance (talking scenes, with sound and speech): 5, 10, 15, 20 or 30.'],
         'shape' => ['type' => 'string', 'enum' => $shapes], 'style' => ['type' => 'string', 'enum' => $styles],
-        'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'],
+        'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'],
         'check_picture' => ['type' => 'boolean', 'description' => 'Optional, Seedance with characters: make the opening picture first (' . ST_CHECK_PRICE . ' credits more) and wait. check_creation then shows status review with the picture; show it to the person, then call approve_picture. Use it for talking scenes so people face the right way before the video is paid for.'],
         'continue_from' => ['type' => 'string', 'description' => 'Optional, Seedance only: the creation id of one of the person\'s finished videos. The new clip carries on from its end with the same voices and movement (priced on its last 5 seconds plus the new seconds; the error message gives the price).'],
         'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 6, 'description' => 'Optional: names of the person\'s saved characters, places and things (see my_characters) to keep them looking exactly the same. Up to 6 with Seedance (talking scenes), 3 with other models. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
@@ -282,14 +282,14 @@ function mcp_tools(): array {
     ['name' => 'talking_avatar', 'title' => 'Make a talking avatar', 'description' => 'A face photo says the given words in a chosen voice. Prices: ' . $price('avatar') . '. Words: up to 230 characters for 15 s, 450 for 30 s, 900 for 60 s; at least 40. Ask the person before spending credits. Then call check_creation every 30 seconds (2-6 minutes).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'The exact words the person in the photo says.'],
-        'photo_url' => ['type' => 'string', 'description' => 'Public https link to a clear, front-facing face photo.'],
+        'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to a clear, front-facing face photo.'],
         'model' => ['type' => 'string', 'enum' => $models('avatar'), 'description' => 'omni = most lifelike (default); klingav = cheaper.'],
         'voice' => ['type' => 'string', 'description' => 'Default evie. A stock voice id (' . implode(', ', array_keys(ST_VOICES)) . ') or the name of a saved character with a voice.'], 'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS)],
         'seconds' => ['type' => 'integer', 'enum' => [15, 30, 60], 'description' => 'Longest the video can be. Default 15.'],
         'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'fix_photo', 'title' => 'Upscale a photo or remove its background', 'description' => 'upscale = bigger and sharper; cutout = remove the background (see-through PNG). Prices: upscale ' . ST_TOOLS['upscale']['models']['crisp']['price'] . ', cutout ' . ST_TOOLS['cutout']['models']['bria']['price'] . ' credits. Ask the person before spending credits.',
       'inputSchema' => ['type' => 'object', 'required' => ['action', 'photo_url', 'max_credits'], 'properties' => [
-        'action' => ['type' => 'string', 'enum' => ['upscale', 'cutout']], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
+        'action' => ['type' => 'string', 'enum' => ['upscale', 'cutout']], 'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
         'max_credits' => $agree]], 'annotations' => $spend],
     ['name' => 'approve_picture', 'title' => 'Approve the opening picture', 'description' => 'For a video made with check_picture, after the person has looked at its opening picture. make_video: make the video from this picture (already paid). new_picture: make a new picture (' . ST_CHECK_PRICE . ' credits; up to ' . ST_CHECK_REDOS . ' times), with `change` saying what to fix, e.g. "Emma faces James". cancel: stop; the video credits come back (the pictures are kept).',
       'inputSchema' => ['type' => 'object', 'required' => ['id', 'action'], 'properties' => ['id' => ['type' => 'string'], 'action' => ['type' => 'string', 'enum' => ['make_video', 'new_picture', 'cancel']],
@@ -374,6 +374,8 @@ case 'tools/call':
     $photo = trim((string)($args['photo_url'] ?? ''));
     if ($photo !== '' && (!preg_match('#^https://#i', $photo) || strlen($photo) > 2000 || ST_TOOLS[$tool]['photo'] === 'no')) $text('photo_url must be a public https link to a picture.', true);
     if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') $text('Please give photo_url, the photo to change.', true);
+    if ($photo !== '' && empty($args['photo_permission'])) $text('Before using a photo, ask the person to confirm they own it and that anyone in it agreed to its use; then call again with photo_permission: true.', true);
+    if (($bad = st_safety($u, $prompt, [$photo], 'app:' . $tool)) !== null) $text($bad, true);
     $max = (int)($args['max_credits'] ?? 0);
     // Continue one of the person's talking clips from the video itself (Seedance extension).
     $after = ''; $extUrl = ''; $cf = trim((string)($args['continue_from'] ?? ''));

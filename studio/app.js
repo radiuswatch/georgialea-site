@@ -540,6 +540,16 @@ async function episodeGo() {
 }
 const ACTS = /\b(walk|walks|walking|run|runs|running|sit|sits|sitting|sat|stand|stands|stood|enter|enters|entering|leave|leaves|leaving|come|comes|coming|came|go|goes|going|went|greet|greets|greeting|take|takes|taking|took|order|orders|ordering|talk|talks|talking|chat|chats|chatting|turn|turns|turning|open|opens|opening|close|closes|pick|picks|picking|hand|hands|hug|hugs|hugging|wave|waves|waving|dance|dances|dancing|jump|jumps|jumping|eat|eats|eating|drink|drinks|drinking|pour|pours|pouring|laugh|laughs|laughing|kiss|kisses|throw|throws|catch|catches|drive|drives|driving|climb|climbs|fly|flies|flying|fall|falls|serve|serves|serving|bring|brings|brought|give|gives|gave|hold|holds|look|looks|cook|cooks|write|writes|read|reads|play|plays|playing|continue|continues|arrive|arrives)\b/gi;
 function countActs(t) { const seen = new Set(); for (const w of (t.match(ACTS) || [])) seen.add(w.toLowerCase().replace(/(ing|s|ed)$/, '')); return seen.size; }
+/* Before a photo or voice recording is used: the person confirms it is theirs to use (content check, 2026-12-22).
+   Runs first (capture), so saying No clears the file before anything else sees it. */
+document.addEventListener('change', e => {
+  const i = e.target;
+  if (!(i instanceof HTMLInputElement) || i.type !== 'file' || !i.files[0] || !['cFile', 'cEndFile', 'charFile', 'chVoiceFile'].includes(i.id)) return;
+  const ok = confirm(i.id === 'chVoiceFile'
+    ? 'Is this your own voice, or did the speaker agree to have their voice copied?'
+    : 'Do you own this photo, and did everyone in it agree to its use?\n\nPhotos are checked. Nude, sexual or harmful pictures are never allowed.');
+  if (!ok) { i.value = ''; e.stopImmediatePropagation(); if (typeof crender === 'function') crender(); }
+}, true);
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
   try { sessionStorage.setItem('sparkTool', cs.tool); } catch (e) {}   // a refresh reopens the same tab (2026-12-22)
@@ -837,7 +847,7 @@ let addKind = 'char';
 async function saveChar(jobId, file, kind = 'char') {
   const name = (prompt(kind === 'prop' ? 'Name this place or thing (for example: Grandma\'s house, the school bus, the magic book):' : 'Name this character (for example: Mia, Grandpa, Woman in red):') || '').trim();
   if (!name) return;
-  const f = form({name, kind}); if (jobId) f.append('job', jobId); else f.append('photo', file);
+  const f = form({name, kind}); if (jobId) f.append('job', jobId); else { f.append('photo', file); f.append('consent', '1'); }
   const r = await api('char_add', f, true);
   if (!r.ok) return toast(r.error, 1);
   S.chars = r.chars;
@@ -866,7 +876,7 @@ function openVoice(id) {
 async function saveVoice(file, job, remove) {
   const c = (S.chars || []).find(x => x.id === voiceFor); if (!c) return;
   if (remove ? !confirm(`Remove ${c.name}'s voice? The recording stays on file.`) : c.voice && !confirm(`Replace ${c.name}'s voice? Their videos from now on will use the new one.`)) { if ($('vJob')) $('vJob').value = ''; return; }
-  const f = form({id: c.id, speaker: $('vSpk').value, remove: remove ? 1 : '', job: job || ''}); if (file) f.append('voice', file);
+  const f = form({id: c.id, speaker: $('vSpk').value, remove: remove ? 1 : '', job: job || ''}); if (file) { f.append('voice', file); f.append('consent', '1'); }
   toast('Saving the voice…');
   const r = await api('char_voice', f, true);
   if (!r.ok) return toast(r.error, 1);
@@ -924,7 +934,7 @@ async function cCreate() {
   cs.busy = true; crender();
   const f = form({tool: cs.tool, model: m.id, prompt: (sb ? shots.map(x => x.p).join(' → ') : $('cIdea').value) + lookText(cs.tool), style: cs.style, shape: cs.shape, secs,
     after: cs.tool === 'video' ? cs.after : '', shots: sb ? JSON.stringify(shots) : '', chars: m.chars ? [...cs.chars].join(',') : '', voice: cs.voice, speed: cs.speed, extend: useExt(m) ? 1 : '', check: useChk(m) ? 1 : ''});
-  if (file && tool.photo !== 'no') f.append('photo', file, 'start.jpg');
+  if (file && tool.photo !== 'no') { f.append('photo', file, 'start.jpg'); f.append('consent', '1'); }   // asked when the photo was added
   if (cs.tool === 'video' && m.endpic && $('cEndFile').files[0]) f.append('endphoto', $('cEndFile').files[0], 'end.jpg');
   const r = await api('create', f, true);
   cs.busy = false;
