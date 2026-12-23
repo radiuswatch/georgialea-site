@@ -139,7 +139,7 @@ function st_mail(string $to, string $subject, string $text, string $html = ''): 
   }
   if ($f = getenv('STUDIO_MAIL_FILE')) return (bool)file_put_contents($f, "To: $to\nSubject: $subject\n\n$text\n-----\n", FILE_APPEND);
   // With a Brevo key saved, mail goes through Brevo: AOL and Yahoo quietly drop mail sent straight from shared hosts (2026-12-23).
-  if (($k = st_config()['brevo_key']) !== '') {
+  if (is_file(ST_DATA . '/brevo-on') && ($k = st_config()['brevo_key']) !== '') {   // brevo-on is made once Brevo really delivers (2026-12-23)
     $ch = curl_init('https://api.brevo.com/v3/smtp/email');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15,
       CURLOPT_HTTPHEADER => ['api-key: ' . $k, 'Content-Type: application/json', 'Accept: application/json'],
