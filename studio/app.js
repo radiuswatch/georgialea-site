@@ -328,7 +328,7 @@ function renderAds() {
   const keep = box.dataset.built ? {prod: $('adProd').value, logo: $('adLogo').value} : {};
   box.innerHTML = `<div class="bk">
     <p class="bkn" style="margin:0"><b style="color:var(--ink)">You get:</b> ready-to-post ad pictures of your product, each with its own headline and scene, in the sizes you pick. Your product stays exactly as in its photo. Each ad lands in Your creations, where you can download it, fix it or bring it to life as a video.</p>
-    <label>Your product<select id="adProd" style="width:100%;display:block">${prods.map(c => `<option value="${c.id}">${esc(c.name)} (Brand Vault)</option>`).join('')}<option value="">+ A new product photo</option></select></label>
+    <label${prods.length ? '' : ' hidden'}>Use a saved product, or add a new one <span class="bkn">(your products from the Brand Vault)</span><select id="adProd" style="width:100%;display:block">${prods.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}<option value="">+ Add a new product photo</option></select></label>
     <div id="adNew"><label>Product photo <span class="bkn">(a clear photo of just the product; it is saved in your Brand Vault)</span><input type="file" id="adPhoto" accept="image/jpeg,image/png,image/webp"></label>
       <label id="adOkL" hidden style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="adOk" style="width:auto;margin-top:4px"> I own this photo, or I have the right to use it.</label></div>
     <div class="two"><label>Product name<input id="adName" maxlength="60" placeholder="For example: Lavender soy candle"></label>
