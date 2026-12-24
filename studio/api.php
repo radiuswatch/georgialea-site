@@ -128,7 +128,7 @@ case 'checkout':
   if ($mode === '') st_json(['ok' => false, 'error' => 'Top-ups open soon.'], 503);
   if (!st_rate_ok('topup:' . $u['id'], 20)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait a few minutes.'], 429);
   $key = array_search($pack, ST_PACKS, true);
-  $p = ['mode' => 'payment', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',
+  $p = ['mode' => 'payment', 'allow_promotion_codes' => 'true', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',   // promo code box (2026-12-24)
     'customer_email' => $u['email'], 'client_reference_id' => $u['id'], 'metadata' => ['uid' => $u['id'], 'pack' => $key, 'site' => 'spark-studio'],
     'line_items' => [[ 'quantity' => 1] + ($mode === 'live' ? ['price' => $pack['price']]
       : ['price_data' => ['currency' => 'usd', 'unit_amount' => $pack['cents'], 'product_data' => ['name' => 'Spark Studios ' . $pack['label'] . ' top-up (' . number_format($pack['credits']) . ' credits)', 'tax_code' => ST_TAX_CODE]]])]];

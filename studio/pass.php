@@ -56,7 +56,7 @@ function st_pass_checkout(array $u, string $plan): array {
     'product_data' => ['name' => 'Spark Studios ' . $pl['label'] . ' Pass (' . number_format($pl['credits']) . ' credits a month)', 'tax_code' => ST_TAX_CODE]];
   else return ['error' => 'The Studio Pass opens soon.', 'code' => 503];
   $meta = ['uid' => $u['id'], 'pass' => $plan, 'site' => 'spark-studio'];
-  $p = ['mode' => 'subscription', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',
+  $p = ['mode' => 'subscription', 'allow_promotion_codes' => 'true', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',   // promo code box (2026-12-24)
     'client_reference_id' => $u['id'], 'metadata' => $meta, 'subscription_data' => ['metadata' => $meta], 'line_items' => [$item]];
   if (!empty($u['stripe_customer'])) $p['customer'] = $u['stripe_customer']; else $p['customer_email'] = $u['email'];
   $s = st_stripe('POST', '/v1/checkout/sessions', $p);

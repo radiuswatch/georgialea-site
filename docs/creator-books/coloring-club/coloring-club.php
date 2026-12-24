@@ -91,7 +91,7 @@ function club_checkout(array $x): string {
         'tax_code' => 'txcd_10302000']]]],
     'success_url' => CLUB_URL . '?done={CHECKOUT_SESSION_ID}', 'cancel_url' => CLUB_URL . '?canceled=1#join'];
   $off = club_offer($plan);
-  if ($off <= 0) return (string)(cs_stripe('POST', '/v1/checkout/sessions', $q)['url'] ?? '');
+  if ($off <= 0) return (string)(cs_stripe('POST', '/v1/checkout/sessions', $q + ['allow_promotion_codes' => 'true'])['url'] ?? '');   // promo code box (2026-12-24)
   $cp = 'CLUB1-' . strtoupper($plan);
   $q['discounts'] = [['coupon' => $cp]];
   try { return (string)(cs_stripe('POST', '/v1/checkout/sessions', $q)['url'] ?? ''); }
