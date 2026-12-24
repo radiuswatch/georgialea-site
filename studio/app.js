@@ -692,6 +692,7 @@ function crender() {
   const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' || t[0] === 'ads' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
   if (!MAIN.includes(cs.tool)) cs.more = true;
   $('ctools').innerHTML = T.filter(t => MAIN.includes(t[0])).map(tb).join('')
+    + (S.signedIn ? `<button type="button" id="refOpen" class="sharetab">🎁 Share &amp; earn</button>` : '')
     + `<button type="button" id="moreTog" class="more" aria-expanded="${!!cs.more}">${cs.more ? 'Fewer tools ▴' : 'More tools ▾'}</button>`
     + (cs.more ? T.filter(t => !MAIN.includes(t[0])).map(tb).join('') + `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`
       + `<button type="button" id="mcpTab" class="mcptab">Available MCPs${S.apps && S.apps.length ? ` <small>(${S.apps.length} connected)</small>` : ''}</button>` + '<button type="button" id="helpTab">Help Center</button>' : '');
@@ -700,8 +701,8 @@ function crender() {
   $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   // #cMid holds the Top up button, centered on the second header row (Joseph, 2026-12-24); Available MCPs lives in the side tabs.
-  const ps = S.pass && S.pass.plan ? `<button type="button" class="lnk" id="passMg">${S.pass.label} Pass${S.pass.ends && S.pass.until ? ` (ends ${new Date(S.pass.until * 1000).toLocaleDateString()})` : S.pass.late ? ' (update your card)' : ''}</button> · ` : '';
-  $('cAcct').innerHTML = (S.signedIn ? `${ps}<button type="button" class="lnk" id="refOpen">Share &amp; earn</button> · <button type="button" class="lnk" id="signout">Sign out</button> · <button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
+  const ps = S.pass && S.pass.plan ? `<button type="button" class="lnk" id="passMg">${S.pass.label} Pass${S.pass.ends && S.pass.until ? ` (ends ${new Date(S.pass.until * 1000).toLocaleDateString()})` : S.pass.late ? ' (update your card)' : ''}</button>` : '';
+  $('cAcct').innerHTML = (S.signedIn ? `${ps}<button type="button" class="lnk" id="signout">Sign out</button><button type="button" class="lnk quiet" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (goal) renderGoals();
   if (book) renderBook();

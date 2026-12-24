@@ -95,7 +95,7 @@ if ($o === 'authorize') {
   $page = function (string $title, string $body) { ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title><?= mcp_h($title) ?> · Spark Studios</title><link rel="icon" href="<?= mcp_h(ST_SITE) ?>/img/favicon.svg">
-<style>:root{--bg:#F6F8FC;--card:#fff;--ink:#0F172A;--mut:#475569;--line:#D5DCE8;--acc:#2563EB}
+<style>:root{color-scheme:dark;--bg:#05070F;--card:#0F1629;--ink:#F1F5F9;--mut:#A8B3C7;--line:#26314A;--acc:#3B82F6}
 @media (prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#111A2E;--ink:#F1F5F9;--mut:#A8B3C7;--line:#2A3754}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box}
 .c{background:var(--card);border:2px solid var(--acc);border-radius:18px;max-width:420px;width:100%;padding:26px;box-sizing:border-box}
@@ -196,7 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && str_contains((string)($_SERVER['HTTP
   header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); $a = mcp_h(mcp_resource()); ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Spark Studios connector</title><link rel="icon" href="<?= mcp_h(ST_SITE) ?>/img/favicon.svg">
-<style>:root{--bg:#F6F8FC;--card:#fff;--ink:#0F172A;--mut:#475569;--line:#D5DCE8;--acc:#2563EB}
+<style>:root{color-scheme:dark;--bg:#05070F;--card:#0F1629;--ink:#F1F5F9;--mut:#A8B3C7;--line:#26314A;--acc:#3B82F6}
 @media (prefers-color-scheme:dark){:root{--bg:#0B1220;--card:#111A2E;--ink:#F1F5F9;--mut:#A8B3C7;--line:#2A3754}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,Segoe UI,sans-serif;padding:16px}
 .c{background:var(--card);border:2px solid var(--acc);border-radius:18px;max-width:520px;margin:24px auto;padding:24px}

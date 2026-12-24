@@ -1,7 +1,7 @@
 import os
 OUT=__import__('sys').argv[1] if len(__import__('sys').argv)>1 else '.'
 UPD='December 22, 2026'
-HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8">
+HEAD='''<!doctype html><html lang="en"><head><meta charset="utf-8"><script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("spark-theme")||"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <script>try{document.cookie="humans_21909=1; path=/; max-age=31536000; SameSite=Lax"}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%s</title><meta name="description" content="%s">
