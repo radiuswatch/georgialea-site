@@ -10,6 +10,7 @@ All voices are Higgsfield **Seed Audio 1.0** (`seed_audio`) preset voices: `voic
 | Dean Townsel | Vesper | `c3204739-4084-41a3-9dc5-c805b307ec18` | Same as the first series. |
 | Dre (gas station, Ad 2) | **Xavier** | `43173c95-3ec8-446a-a162-6504332c578b` | Picked by the owner on Nov 17, 2026 (audition #3). Lines are recorded with `dre-voice-audition/Dre-voice-3-Xavier.mp3` as the voice reference (Higgsfield media c6cefe79-0220-4223-8456-26f1b20d315c), not the bare preset, because preset takes drift from the audition sound. |
 | Narrator (explainers) | Evie | `7a6845a2-5865-5669-a0ca-8fc8d8e96528` | ClipNow how-to explainer videos. |
+| **Maya** (Spark Studios / App Planet spokesperson) | Evie | `7a6845a2-5865-5669-a0ca-8fc8d8e96528` (studio voice id `evie`) | Owner's pick, Dec 24, 2026: Maya's face + Evie's voice in ads going forward. See `docs/spark-studio/maya/README.md`. |
 
 Mix: voices at -16 LUFS overall with the music bed underneath (see `ad01-source/build.py`).
 

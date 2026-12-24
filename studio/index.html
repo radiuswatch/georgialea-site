@@ -96,6 +96,7 @@ textarea::placeholder{color:var(--mut);opacity:1;font-weight:500}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%;align-self:stretch;padding:10px}
 .pair figure{margin:0}.pair video{width:100%;max-height:none;border-radius:10px;display:block}
 .pair figcaption{font-size:13px;font-weight:600;padding-top:6px;text-align:center}
+.pair.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dk{background:#1E293B;color:#E2E8F0}
 .models{background:#0F172A;color:#CBD5E1}
 .models .in{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center;font-weight:700}
@@ -358,7 +359,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 
 <script>(function(){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);var a=(q.get("a")||q.get("utm_campaign")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,40);try{var o=JSON.parse(localStorage.getItem("sp-a")||"null");if(a&&(!o||Date.now()-o.t>2592e6))localStorage.setItem("sp-a",JSON.stringify({a:a,t:Date.now()}));}catch(x){}var b=JSON.stringify({e:"view",r:document.referrer,s:q.get("s")||q.get("utm_source")||"",a:a});try{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"})))return;}catch(x){}fetch("track.php",{method:"POST",body:b,keepalive:true}).catch(function(){});})();</script>
-<script src="app.js?v=93" defer></script>
+<script src="app.js?v=94" defer></script>
 <script src="assist.js?v=2" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
