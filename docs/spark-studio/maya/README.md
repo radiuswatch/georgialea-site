@@ -28,3 +28,13 @@ Joseph: "Save this ai image I would like to use her and our narrators voice in a
      medium close-up at home, warm and calm like a video call, small head movements, gentle mouth never exaggerated.
      About 84 credits for a 9 s line. Takes about 15 minutes.
 - Test: `maya-line2-test.mp4` (line 2), preview appplanetusa.com/concepts/maya-test/.
+
+## Rule: vary her locations (Joseph, 2026-12-24)
+"When we make these ads in the future let's move them to different locations not all in the same place."
+Every batch of Maya ads mixes settings: no single location for the whole batch. Make the setting photo first
+with the studio's photo edit on maya-portrait-natural.png (same face, hair, sweater, natural phone-photo look; change
+only the place), then lip-sync each line on the photo for its location. Locations so far:
+- Home living room with bookshelf (maya-portrait-natural.png, studio m/WPM6KzqHH4BNxXCo.png)
+- Her own bakery / coffee shop counter (studio m/M8PVwAwBBuHxt4RI.png)
+Ideas for next time: a desk in a small office, a market stall, a car (parked), a park bench, a home office, a salon.
+Ad builder: make_suite_ads.py (tall 1080x1920 + wide 1920x1080 with phrase captions and the Business suite end card).
