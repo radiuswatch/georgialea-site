@@ -50,6 +50,16 @@
   The other projects have no password sign-in (code or token sign-in), so nothing to turn on there. Was: must be turned on by Joseph in each project's dashboard
   (Authentication → Attack Protection / Password security). There is no tool for it here.
 
+### Supabase fixes, second org (2026-12-24, Joseph: "Yes lock them down")
+- prayday, gaejs, TabZero: trigger-only functions (handle_new_user, wall_* , fill_firm_id, guard_profile_privileges,
+  stamp_invoice_billed_as, stamp_accessibility) can no longer be called through the API (EXECUTE revoked from public, anon,
+  authenticated). TabZero escalate_arrivals too (only the every-minute cron job runs it, as the owner). Checked: triggers still
+  attached, cron still succeeds every minute.
+- Fixed search_path (public, extensions): gaejs distance_m / billable_minutes / c_fmt_reminder, TabZero distance_m /
+  est_road_miles / tonight_start, bondtracker format_ein. distance_m test call still returns the right value.
+- The token "Claude security fix" was deleted by Joseph (2026-12-24). Left as is: token-based sign-in functions (callable on
+  purpose; they check the token inside), anonymous-sign-in policies on TabZero (riders request rides without an account).
+
 ## Leftover copies (2026-12-07)
 - `portal/creator-store.php.bak-20261207` was readable on appplanetusa.com (the old rule only blocked names *ending* in `.bak`).
   Moved to `site-backups/creator-store-2026-12-07-bak-found-in-portal.php`.
