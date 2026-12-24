@@ -856,7 +856,8 @@ const FIXES = [['face','Faces or hands look wrong','Natural, realistic faces and
   ['ask',"It's not what I asked for",'Follow the description closely: '],['color','Colors or light are off','Bright, natural colors and soft, even light.'],
   ['bg','Change the background','Background: '],['text','Words or letters are wrong','Keep any text short and spelled exactly: '],
   ['move','Movement looks strange','Smooth, slow, natural movement with a steady camera.']];
-const fixBtn = j => j.status === 'done' && j.prompt && (j.kind === 'image' || j.kind === 'video') && !['upscale','cutout','join'].includes(j.tool)
+const fixBtn = j => j.ad && j.status === 'done' ? `<button type="button" data-adfix="${j.id}">🔧 Fix this ad</button>`
+  : j.status === 'done' && j.prompt && (j.kind === 'image' || j.kind === 'video') && !['upscale','cutout','join'].includes(j.tool)
   ? `<button type="button" data-fix="${j.id}">🔧 Fix it</button>` : '';
 function fixPanel(btn) {
   const old = document.querySelector('.fixp'); if (old) { const same = old.dataset.id === btn.dataset.fix; old.remove(); if (same) return; }
@@ -877,6 +878,21 @@ function useFix(id, fx) {
   crender(); $('cForm').scrollIntoView({behavior: 'smooth', block: 'start'});
   const t = $('cIdea'); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
   toast(open ? 'Finish the last line with what you want, check the price, then tap Create.' : 'Fix added to your words. Check the price, then tap Create.');
+}
+/* "Fix this ad" (Ad Pack): same product, logo, size and scene; a new headline and/or a short note. */
+async function adFix(id) {
+  const j = S.jobs.find(x => x.id === id); if (!j) return;
+  const old = (j.prompt.match(/: (.*)$/) || [, ''])[1];
+  const headline = prompt('New headline (leave it as it is to keep it):', old); if (headline === null) return;
+  const note = prompt('Anything else to change? (optional, for example: brighter background, or bigger letters)', ''); if (note === null) return;
+  const h = headline.trim() === old.trim() ? '' : headline.trim();
+  if (!h && !note.trim()) return toast('Nothing to change. Type a new headline or what to change.', 1);
+  const price = S.catalog.ad || 12;
+  if (!confirm(`Make this ad again with your product${h ? ` and the headline "${h}"` : ''}? It costs ${money(price)}.`)) return;
+  const r = await api('ad_redo', {id, headline: h, note: note.trim()});
+  if (!r.ok) { if (r.topup) location.hash = '#pricing'; return toast(r.error, 1); }
+  S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
+  toast('Making your fixed ad. It shows up first in Your creations.');
 }
 function acts(j) {
   if (!S.signedIn) return `<div class="acts"><button type="button" id="signin3">Keep it and make more: sign in free</button></div>`;
@@ -1141,6 +1157,7 @@ document.addEventListener('click', e => {
   else if (d.k) { st.kind = d.k; renderTry(); }
   else if (d.s) { st.style = d.s; renderTry(); }
   else if (d.vadd) { if (!S.signedIn) return openSignIn(); addKind = d.vadd; $('charFile').click(); }
+  else if (d.adfix) adFix(d.adfix);
   else if (d.cheap) { cs.mode = 'pro'; cs.model = d.cheap; crender(); }
   else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); if (t.closest('#mine')) $('create').scrollIntoView({behavior: 'smooth', block: 'start'}); }
   else if (d.tpl) useTpl(d.tpl, t.closest('.tpl'));

@@ -661,6 +661,36 @@ case 'adpack':
   st_log('ad pack started', ['pack' => $pid, 'n' => $n, 'failed' => $back ? 1 : 0]);
   st_json(['ok' => true, 'jobs' => array_map('st_public_job', $out), 'credits' => st_user($u['id'])['credits'], 'chars' => st_char_list(st_user($u['id'])), 'back' => $back]);
 
+case 'ad_redo':
+  // "Fix this ad": the same ad made again with the same product and logo pictures, the same size and scene, with a new headline
+  // and/or a short note. (The general Fix it would send it to the plain picture tool, which has no product picture.) Normal ad price.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $o = st_job((string)($in['id'] ?? ''));
+  if (!$o || $o['uid'] !== $u['id'] || empty($o['pack']) || !empty($o['deleted'])) st_json(['ok' => false, 'error' => 'Not found.'], 404);
+  $head = trim(preg_replace('/\s+/u', ' ', str_replace('"', '', (string)($in['headline'] ?? ''))));
+  $note = trim(preg_replace('/\s+/u', ' ', (string)($in['note'] ?? '')));
+  if (mb_strlen($head) > 80 || mb_strlen($note) > 300) st_json(['ok' => false, 'error' => 'Please keep the headline under 80 letters and the note short.'], 422);
+  if ($head === '' && $note === '') st_json(['ok' => false, 'error' => 'Type the new headline, or what to change.'], 422);
+  if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
+  if (($bad = st_safety($u, "$head. $note", [], 'adpack')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
+  $prompt = (string)$o['prompt'];
+  if ($head !== '') $prompt = preg_replace('/spelled exactly: "[^"]*"/u', 'spelled exactly: "' . addcslashes($head, '\\$') . '"', $prompt, 1);
+  if ($note !== '') $prompt .= " Also: $note";
+  [$price, $cost] = st_ad_price($u, 1);
+  $label = preg_replace('/^(Ad \d+\/\d+): .*/u', '$1', (string)($o['label'] ?? 'Ad')) . ' (fixed): ' . ($head !== '' ? $head : preg_replace('/^Ad \d+\/\d+: /u', '', (string)($o['label'] ?? '')));
+  if (!st_credit($u['id'], -$price, 'Ad fix', 'adfix:' . $o['id'] . ':' . st_id(6))) st_json(['ok' => false, 'error' => st_need_msg($price), 'topup' => true], 402);
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => ST_AD_TOOL, 'model' => ST_AD_MODEL, 'kind' => 'image', 'prompt' => $prompt, 'label' => mb_substr($label, 0, 160),
+    'pack' => $o['pack'], 'style' => 'none', 'shape' => $o['shape'], 'photo' => '', 'cost' => $price, 'wholesale' => $cost, 'secs' => 0, 'after' => '', 'shots' => [],
+    'chars' => $o['chars'] ?? [], 'endpic' => '', 'ext_url' => '', 'check' => false, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+  $j = st_submit($j);
+  if ($j['status'] === 'failed') { st_credit($u['id'], $price, 'refund: ad fix not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  if ($j['status'] === 'failed') st_json(['ok' => false, 'error' => 'That did not start. Your credits are back. Please try again.'], 502);
+  st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
 case 'kit_change':
   if (!$post) st_json(['ok' => false], 405);
   $u = need_user();
