@@ -41,6 +41,7 @@ Everything between the stops runs without asking.
 
 ## Proof everything before Joseph sees it (Joseph 2026-12-10)
 Never send a video that has not passed `check` and `qa` AND been looked at frame by frame (qa.jpg) by you.
+Also run `python3 -I tools/video-qa/qa.py FILE` (add `--talking --script "words"` when someone speaks on screen) and get QA PASS.
 You cannot hear audio: words are checked by transcription, so when `check` reports a `close_call`, say so and send
 both versions. Every mistake found (by you or Joseph) becomes a new automatic check in factory.py plus a line in
 LESSONS below, so it cannot happen twice.

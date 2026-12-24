@@ -26,7 +26,8 @@ order needs more than the OK (redos included), stop on that order and ask Joseph
       blocked on studio links). As soon as every clip has finished, run `bash tools/studio/share.sh rm KEY` (the photos must
       not stay online). Failed clips are refunded by the studio automatically.
       (Before 2026-12-24 this step used Higgsfield; tested on the studio 2026-12-24 with the sample house: 35 credits, clean.)
-   4. Check every clip (stills at 1 s, 2.5 s and 4.5 s): walls bending, objects appearing/vanishing/melting, a changed room,
+   4. Run `python3 -I tools/video-qa/qa.py DIR/clips/c<N>.mp4 --expect-motion` on every clip (it must end QA PASS: no jumps,
+      flashes or frozen stretches), then look at its stills.jpg and also check stills at 1 s, 2.5 s and 4.5 s: walls bending, objects appearing/vanishing/melting, a changed room,
       people or text = redo that clip once with a gentler move ("very slow push in"). Still bad: make a free still-photo
       move instead: `ffmpeg -loop 1 -i photo-N.jpg -vf "scale=2560:-2,zoompan=z='1+0.0008*on':d=150:s=1280x720:fps=30"
       -t 5 -pix_fmt yuv420p clips/cN.mp4`.

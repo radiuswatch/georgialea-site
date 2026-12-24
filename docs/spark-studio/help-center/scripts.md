@@ -95,3 +95,18 @@ If a creation fails, its credits come back automatically.
 ## creations (Your creations)
 Everything you make is saved under Your creations.
 Tap Download to save it. Archive hides a creation, and Delete removes it for good.
+
+## vault (Your Brand Vault, added 2026-12-24)
+Want your character or product to look the same every time? Open the Image tool and find the Brand Vault.
+Tap plus Product, plus Character, or plus Logo, and add a clear photo. Tap Brand colors to save your colors.
+Then tap an item to use it in any creation, and it keeps the same look.
+
+## adpack (Make a pack of ads, added 2026-12-24)
+Need ads for your product? On Start here, tap A pack of ads for my product.
+Add a clear photo of your product, then type its name and one line about it. Pick your sizes and how many ads you want.
+You see the price first. Your ads land in Your creations, each with its own headline and scene.
+
+## episode (Episode builder, added 2026-12-24)
+Made a few video clips? Join them into one episode. Open More tools, then Episode builder. Type the episode title.
+Tap your clips in the order they play. Add music, credits and an end card if you like.
+Tap Build the episode, and it shows up in Your creations.

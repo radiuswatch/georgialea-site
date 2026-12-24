@@ -49,3 +49,6 @@ Places: home (1, 2, 4, 5, 9), bakery shop (7, 10), office (3, studio avatar), ca
 Ad 6 not made yet (lip-sync garbled it); redo it in the studio at the office when wanted.
 Lesson: the lip-sync tool sometimes changes the words (drops or repeats a phrase). make_suite_ads.py now compares
 the spoken words with the script and refuses any clip that does not match; always run it before posting.
+Then run `python3 -I tools/video-qa/qa.py <ad>.mp4 --talking --script "<line>"` on every finished ad (2026-12-24): it checks the
+lip sync and catches the mouth moving with no voice. It fails the garbled ad 6 clip (words changed) and passes the 7 posted ads (ad 10 has one short silent-mouth warning at
+0.9-1.4 s, checked by eye: her mouth getting ready for "look").

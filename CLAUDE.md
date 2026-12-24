@@ -43,6 +43,11 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    `tools/studio/share.sh` (short-lived links, deleted right after); results download with `tools/studio/dl.cjs`. Switched so far:
    listing tours and personalized coloring books (their runbooks). Older project notes that say Higgsfield are history.
 
+11. **Check every finished video with `tools/video-qa/qa.py` before anyone sees it** (Joseph, 2026-12-24: "every safeguard … for
+   any errors like movement and the big one lip sync"). Talking clips: `--talking --script "exact words"` (lip sync, mouth
+   resting in pauses, words match, face steady). Moving clips: `--expect-motion`. It must end `QA PASS`; then also look at its
+   stills.jpg (and lipsync.jpg). A FAIL is remade or left out, never posted or delivered. Details: `tools/video-qa/README.md`.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
