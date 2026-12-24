@@ -15,3 +15,16 @@ Joseph: "Save this ai image I would like to use her and our narrators voice in a
 - **Rules for Maya ads:** same face every time (start from the portrait above, never regenerate her); Evie's voice only;
   ad rules still apply (#ad first, no prices, no supplier names); she appears in Spark Studios and App Planet ads, never on
   the Emma & Bailey channels.
+
+## Natural version (Joseph 2026-12-24: "a bit more natural", "Her speaking is the big concern", "give her time to resonate")
+- **Use this portrait from now on:** `maya-portrait-natural.png` (studio edit of the first one: real skin, window light, bookshelf
+  and plant behind her). Higgsfield media `7983c371-a5cd-47b1-b6aa-5b2ae1d60eb0`.
+- **Recipe (replaces the studio's quick talking tool, which made her mouth too wide and the voice flat):**
+  1. seed_audio, voice Evie `7a6845a2-…`, prompt starting "Speak slowly and warmly, like a friendly woman chatting… unhurried,
+     with a natural pause after each phrase:" then the line. About 0.7 credits.
+  2. Check words (faster-whisper on a 16 kHz float array; the file path API is broken here). Keep pauses between sentences
+     (about 0.6-0.75 s) but close pauses that split a phrase (about 0.25 s). Upload as mp3.
+  3. Higgsfield Intone 720p 9:16, character_images = the natural portrait, audio_references = the line; prompt: one continuous
+     medium close-up at home, warm and calm like a video call, small head movements, gentle mouth never exaggerated.
+     About 84 credits for a 9 s line. Takes about 15 minutes.
+- Test: `maya-line2-test.mp4` (line 2), preview appplanetusa.com/concepts/maya-test/.
