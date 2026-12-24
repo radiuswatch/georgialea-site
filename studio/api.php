@@ -8,6 +8,7 @@
  *   create           form: tool, model, prompt, style, shape, photo (file)   start a creation (credits come off now)
  *   job (GET id)     check a creation; finished results are saved, failed ones refunded
  *   free             {prompt, style, shape, human, device}   the one free picture for visitors
+ *   write            {kind, text, name, extra}   AI writing help for a tool's box (free, signed in)
  *   ask              {q, history}   the Ask Spark helper chat (assist.php)
  *   app_off          {id}   disconnect an AI app that uses the connector (mcp.php) */
 declare(strict_types=1);
@@ -149,20 +150,38 @@ case 'ask':   // the "Ask Spark" helper chat: how-to and price questions only; n
   [$ok, $ans] = st_assist_answer((string)($in['q'] ?? ''), is_array($in['history'] ?? null) ? $in['history'] : [], st_user(st_uid()));
   st_json(['ok' => $ok, 'answer' => $ans, 'error' => $ok ? '' : $ans]);
 
-case 'write_about':   // "Let AI help me write it" for a product's one line (Ad Pack): free, short, signed-in only
+case 'write':         // "✨ Let AI help me write it" on every tool's writing box: free, short, signed-in only
+case 'write_about':   // (older name, Ad Pack)
   if (!$post) st_json(['ok' => false], 405);
   $u = need_user();
-  if (!st_rate_ok('write-u:' . $u['id'], 20) || !st_rate_ok('write-site', 2000, 86400)) st_json(['ok' => false, 'error' => 'Please wait a few minutes and try again.'], 429);
-  $name = trim(mb_substr((string)($in['name'] ?? ''), 0, 60)); $draft = trim(mb_substr((string)($in['about'] ?? ''), 0, 240));
-  if ($name === '') st_json(['ok' => false, 'error' => 'Type the product name first.'], 422);
-  if (st_demo()) st_json(['ok' => true, 'text' => "$name, made with care for people who love the little things."]);
-  $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => 'google/gemini-2.5-flash',
-    'system_prompt' => 'You write one or two short, warm sentences describing a product for its ads: what it is and who it is for. Plain words, at most 200 characters, no emoji, no hashtags, no quotation marks. '
-      . 'Use only what the person gave. Never invent prices, discounts, ratings, reviews, awards, health or safety claims, ingredients, numbers or places. If their notes are given, keep their facts and improve the wording. Reply with the sentences only.',
-    'prompt' => "Product name: $name\nTheir notes: " . ($draft !== '' ? $draft : '(none)')]);
-  $t = trim(preg_replace('/["\x{201C}\x{201D}#*]/u', '', (string)($r['body']['output'] ?? '')));
+  if (!st_rate_ok('write-u:' . $u['id'], 30) || !st_rate_ok('write-site', 3000, 86400)) st_json(['ok' => false, 'error' => 'Please wait a few minutes and try again.'], 429);
+  $kind = $a === 'write_about' ? 'about' : (string)($in['kind'] ?? '');
+  $text = trim(mb_substr((string)($in['text'] ?? $in['about'] ?? ''), 0, 1500));
+  $name = trim(mb_substr((string)($in['name'] ?? ''), 0, 120));
+  $extra = trim(mb_substr((string)($in['extra'] ?? ''), 0, 800));
+  $facts = ' Never invent prices, discounts, ratings, reviews, awards, health or safety claims, phone numbers, addresses or other facts about a real business or person.';
+  $plain = ' Plain words, no emoji, no hashtags, no quotation marks, no markdown. Reply with the text only.';
+  $kinds = [
+    'about' => ['You write one or two short, warm sentences describing a product for its ads: what it is and who it is for. At most 200 characters. Use only what the person gave; if their notes are given, keep their facts and improve the wording.' . $facts, 240, true],
+    'image' => ['You turn a person\'s idea into a clear picture description for an AI image maker: subject, setting, light, mood and style, in one or two sentences, at most 300 characters. Keep their idea; add helpful visual detail. If they gave nothing, suggest one appealing everyday idea.', 400, false],
+    'video' => ['You turn a person\'s idea into a short video description for an AI video maker: who or what is in it, what happens, slow and natural movement, the camera and the mood, in one or two sentences, at most 300 characters. Keep their idea. If they gave nothing, suggest one appealing everyday scene.', 400, false],
+    'edit'  => ['You turn a person\'s wish into one short, clear instruction for changing a photo, starting with a verb, at most 150 characters. Keep their idea; if they gave nothing, suggest a simple popular change such as a new background.', 200, false],
+    'speech'=> ['You write words for a person to say out loud in a short video or voiceover: friendly, natural and easy to say, 2 to 4 short sentences, at most 450 characters. Keep their topic and facts and improve the wording.' . $facts, 600, true],
+    'music' => ['You describe a song or music for an AI music maker: mood, style, tempo and instruments in one sentence, at most 200 characters. Keep their idea; say instrumental unless they asked for singing.', 240, false],
+    'sfx'   => ['You describe one sound effect for an AI sound maker in one short sentence, at most 120 characters.', 160, false],
+    'book'  => ['You write what a book is about for an AI book maker, in 2 or 3 sentences, at most 600 characters: the main idea, who or what is in it, the setting and the feeling. Keep everything the person gave and fill in gentle helpful detail.', 800, false],
+    'blurb' => ['You write back cover words for a book: 2 short paragraphs, at most 900 characters, warm and inviting, that make a reader want to open it. Use only the title, the idea and the notes given; no reviews, awards or claims about the author.', 1200, true],
+  ];
+  if (!isset($kinds[$kind])) st_json(['ok' => false, 'error' => 'Bad request.'], 400);
+  [$rules, $max, $needsSomething] = $kinds[$kind];
+  if ($needsSomething && $text === '' && $name === '') st_json(['ok' => false, 'error' => $kind === 'about' ? 'Type the product name first.' : 'Type a few words first, and we will make them better.'], 422);
+  if ($kind === 'about' && $name === '') st_json(['ok' => false, 'error' => 'Type the product name first.'], 422);
+  if (st_demo()) st_json(['ok' => true, 'text' => trim(($name !== '' ? "$name: " : '') . ($text !== '' ? $text : 'a cozy, bright scene') . ', written more clearly.')]);
+  $prompt = ($name !== '' ? ($kind === 'about' ? 'Product name: ' : 'Title: ') . $name . "\n" : '') . ($extra !== '' ? "Details: $extra\n" : '') . 'What they wrote: ' . ($text !== '' ? $text : '(nothing yet)');
+  $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => 'google/gemini-2.5-flash', 'system_prompt' => $rules . $plain, 'prompt' => $prompt]);
+  $t = trim(preg_replace(['/["\x{201C}\x{201D}#*]/u', '/^(here is|here\'s)[^:\n]*:\s*/i'], '', (string)($r['body']['output'] ?? '')));
   if ($r['code'] !== 200 || $t === '') st_json(['ok' => false, 'error' => 'Sorry, that did not work. Please try again.'], 502);
-  st_json(['ok' => true, 'text' => mb_substr($t, 0, 240)]);
+  st_json(['ok' => true, 'text' => mb_substr($t, 0, $max)]);
 
 case 'free':
   if (!$post) st_json(['ok' => false], 405);

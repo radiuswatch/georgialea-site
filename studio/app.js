@@ -231,7 +231,7 @@ function renderBook() {
       <p class="bkn" id="bkWhat" style="margin:0"></p>
       <div class="two"><label>Book title<input id="bkTitle" maxlength="120" placeholder="For example: Ocean Friends to Color"></label>
       <label>Author name (as it shows on the cover)<input id="bkAuthor" maxlength="80" placeholder="For example: Joseph Smith"></label></div>
-      <label>What is it about?<textarea id="bkAbout" maxlength="800" placeholder="For example: friendly sea animals for little kids: dolphins, turtles, octopus, a whale, under-the-sea scenes."></textarea></label>
+      <label>${aiHead('What is it about?', 'bkWrite')}<textarea id="bkAbout" maxlength="800" placeholder="For example: friendly sea animals for little kids: dolphins, turtles, octopus, a whale, under-the-sea scenes."></textarea></label>
       <label id="bkStyleL">Art style<select id="bkStyle"><option value="story">Storybook painting</option><option value="d3">3D animated movie</option><option value="cartoon">Bright cartoon</option></select></label>
       <div id="bkCharsL"><b>Your Brand Vault</b> <span class="bkn">(optional: tap up to 3 so they look the same on every page. Save from any picture with ★ Save to Brand Vault.)</span><div class="cchips" id="bkChars" style="margin-top:8px"></div></div>
       <div class="two" id="bkNov"><label>Genre<select id="bkGenre">${GENRES.map(g => `<option>${g}</option>`).join('')}</select></label>
@@ -240,7 +240,7 @@ function renderBook() {
       <label id="bkAud">Who is it for?<select id="bkAudience"><option value="kids">Kids (big, simple pictures)</option><option value="adults">Adults (detailed patterns)</option></select></label>
       <div class="two" id="bkSize"><label>Book size<select id="bkTrim">${TRIMS.map(([v, l]) => `<option value="${v}"${v === '6x9' ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
       <label>Number of pages<input id="bkPages" type="number" min="24" max="828" value="200" inputmode="numeric"><span class="bkn">Sets the spine width. Use your book's real page count.</span></label></div>
-      <label>Back cover words <span class="bkn">(optional: leave empty and we'll write them)</span><textarea id="bkBlurb" maxlength="1200"></textarea></label>
+      <label>${aiHead('Back cover words', 'bkBlurbW')}<span class="bkn">(optional: leave empty and we'll write them)</span><textarea id="bkBlurb" maxlength="1200"></textarea></label>
       <button type="button" class="btn pri" id="bkGo" style="justify-self:start"></button>
       <p class="bkn" style="margin:0">Takes about 2 to 5 minutes. It shows up under Your creations. Check the spelling on the cover before you publish; you can make it again.</p></div>`;
   }
@@ -333,7 +333,7 @@ function renderAds() {
       <label id="adOkL" hidden style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="adOk" style="width:auto;margin-top:4px"> I own this photo, or I have the right to use it.</label></div>
     <div class="two"><label>Product name<input id="adName" maxlength="60" placeholder="For example: Lavender soy candle"></label>
       <label>Offer <span class="bkn">(optional, written exactly)</span><input id="adOffer" maxlength="40" placeholder="For example: Free shipping"></label></div>
-    <label><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">One line about it <button type="button" class="chip" id="adWrite" style="min-height:36px;padding:0 14px;font-size:14px">✨ Let AI help me write it</button></span><span class="bkn">(what it is and who it is for)</span><textarea id="adAbout" maxlength="240" placeholder="For example: Hand-poured candle that smells like a summer garden. Made in small batches for cozy nights at home."></textarea></label>
+    <label>${aiHead('One line about it', 'adWrite')}<span class="bkn">(what it is and who it is for)</span><textarea id="adAbout" maxlength="240" placeholder="For example: Hand-poured candle that smells like a summer garden. Made in small batches for cozy nights at home."></textarea></label>
     <div class="two"><label>Logo <span class="bkn">(from your Brand Vault)</span><select id="adLogo" style="width:100%;display:block"><option value="">No logo</option>${logos.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
       <label>Sizes<select id="adSizes" style="width:100%;display:block"><option value="mix">A mix of all three</option><option value="tall">Tall · TikTok, Reels, Stories</option><option value="square">Square · feeds</option><option value="wide">Wide · Facebook, YouTube</option></select></label></div>
     <label>How many ads<select id="adN" style="width:100%;display:block">${[10, 20, 30].map(n => `<option value="${n}">${n} ads · ${money(n * (S.catalog.ad || 12))}</option>`).join('')}</select></label>
@@ -373,7 +373,7 @@ const KITF = [['business', 'Business name', 'For example: Smith Family Realty', 
   ['phone', 'Phone', 'For example: (404) 555-0123', 40], ['email', 'Email for the card', 'For example: dana@smithrealty.com', 120], ['website', 'Website', 'For example: smithrealty.com', 120],
   ['address', 'Business address', 'For example: 120 Main St, Suite 4, Atlanta, GA 30303', 160], ['slogan', 'Slogan (optional)', 'For example: Helping families find home', 120]];
 let kitBusy = false;
-const kitFields = (p, v = {}) => `<div class="two">${KITF.map(([k, l, ph, m]) => `<label>${l}<input data-${p}="${k}" maxlength="${m}" placeholder="${esc(ph)}" value="${esc(v[k] || '')}"${k === 'email' ? ' type="email"' : k === 'phone' ? ' type="tel"' : ''}></label>`).join('')}</div>
+const kitFields = (p, v = {}) => `<div class="two">${KITF.map(([k, l, ph, m]) => `<label>${k === 'slogan' && p === 'kf' ? aiHead(l, 'kfSloganW') : l}<input data-${p}="${k}"${k === 'slogan' && p === 'kf' ? ' id="kfSlogan"' : ''} maxlength="${m}" placeholder="${esc(ph)}" value="${esc(v[k] || '')}"${k === 'email' ? ' type="email"' : k === 'phone' ? ' type="tel"' : ''}></label>`).join('')}</div>
   <div class="two"><label>Main color<input type="color" data-${p}="c1" value="${esc(v.c1 || '#1f3a68')}"></label><label>Accent color<input type="color" data-${p}="c2" value="${esc(v.c2 || '#c9a227')}"></label></div>`;
 function renderKit() {
   const box = $('kitBox');
@@ -607,16 +607,34 @@ function ownNotice() {
   d.querySelector('button').onclick = () => { try { localStorage.setItem('ownNote1', '1'); } catch (e) {} d.close(); d.remove(); };
   document.body.appendChild(d); d.showModal();
 }
-async function writeAbout() {   // "Let AI help me write it" next to the Ad Pack's one line (Joseph, 2026-12-24)
-  const btn = $('adWrite'), name = $('adName').value.trim(), box = $('adAbout');
-  if (!name) { toast('Type the product name first.', 1); $('adName').focus(); return; }
-  btn.disabled = true; const was = btn.textContent; btn.textContent = 'Writing…';
+// "✨ Let AI help me write it": one helper for every tool's writing box (Joseph, 2026-12-24). Free; needs sign-in.
+const AIW = '✨ Let AI help me write it';
+const aiBtn = id => `<button type="button" class="chip aiw" id="${id}">${AIW}</button>`;
+const aiHead = (label, id) => `<span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${label} ${aiBtn(id)}</span>`;
+async function aiWrite(btnId, boxId, kind, more, signedOut) {
+  const btn = $(btnId), box = $(boxId), o = Object.assign({ kind, text: box.value }, more || {});
+  if (kind === 'about' && !o.name) { toast('Type the product name first.', 1); $('adName').focus(); return; }
+  btn.disabled = true; btn.textContent = 'Writing…';
   try {
-    const r = await fetch('api.php?a=write_about', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, about: box.value }) });
+    const r = await fetch('api.php?a=write', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) });
     const j = await r.json().catch(() => ({}));
-    if (j.signin) openSignIn(); else if (j.ok) { box.value = j.text; box.focus(); } else toast(j.error || 'Sorry, that did not work. Please try again.', 1);
+    if (j.signin) { if (signedOut) signedOut(); else openSignIn(); }
+    else if (j.ok) { box.value = j.text; box.dispatchEvent(new Event('input', { bubbles: true })); box.focus(); }
+    else toast(j.error || 'Sorry, that did not work. Please try again.', 1);
   } catch (e) { toast('You seem to be offline. Please try again.', 1); }
-  btn.disabled = false; btn.textContent = was;
+  btn.disabled = false; btn.textContent = AIW;
+}
+function cWriteKind() {
+  const tool = S.catalog.tools[cs.tool], m = tool ? cModelNow(tool) : {};
+  if (cs.tool === 'avatar') return 'speech';
+  if (cs.tool === 'voice') return m.voices ? 'speech' : m.id === 'music' ? 'music' : 'sfx';
+  return cs.tool === 'edit' ? 'edit' : cs.tool === 'video' ? 'video' : 'image';
+}
+function cLocalHelp() {   // the old quick add-on, for visitors who are not signed in
+  const p = $('cIdea');
+  if (cs.tool === 'video') { if (!p.value.includes('slowly')) p.value = p.value.trim().replace(/[.,]$/, '') + ', moving slowly and naturally, relaxed real-life pace, gentle steady camera'; }
+  else if (cs.tool === 'image' || cs.tool === 'edit') { if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus'; }
+  else openSignIn();
 }
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
@@ -667,7 +685,7 @@ function crender() {
   for (const b of document.querySelectorAll('[data-sb]')) b.setAttribute('aria-pressed', (b.dataset.sb === '1') === cs.sb);
   const np = !!tool.noprompt;
   $('cIdea').hidden = cs.sb || np; $('cLabel').hidden = cs.sb || np; $('sbShots').hidden = !cs.sb;
-  $('cHelp').hidden = np || au || av; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au || av; $('cStyles').hidden = np || au || av; $('cStylesPrev').hidden = np || au || av;
+  $('cHelp').hidden = np; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au || av; $('cStyles').hidden = np || au || av; $('cStylesPrev').hidden = np || au || av;
   if (cs.sb) renderShots();
   const ch = (cs.mode === 'simple' ? tool.models.some(x => x.chars) : !!m.chars) && (vid || cs.tool === 'image');
   $('charBox').hidden = !ch || !S.signedIn;
@@ -1095,11 +1113,11 @@ document.addEventListener('click', e => {
     case 'surprise': $('prompt').value = ideas[st.idea++ % ideas.length]; break;
     case 'help': { const p = $('prompt'); if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus'; break; }
     case 'photo': cs.tool = st.kind; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
-    case 'adWrite': writeAbout(); break;
-    case 'cHelp': { const p = $('cIdea');
-      if (cs.tool === 'video') { if (!p.value.includes('slowly')) p.value = p.value.trim().replace(/[.,]$/, '') + ', moving slowly and naturally, relaxed real-life pace, gentle steady camera'; }
-      else if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus';
-      break; }
+    case 'adWrite': aiWrite('adWrite', 'adAbout', 'about', { name: $('adName').value.trim() }); break;
+    case 'kfSloganW': { const v = k => (document.querySelector(`[data-kf="${k}"]`) || {}).value || ''; aiWrite('kfSloganW', 'kfSlogan', 'slogan', { name: v('business').trim(), extra: (v('title') ? 'Title: ' + v('title') : '') }); break; }
+    case 'bkWrite': aiWrite('bkWrite', 'bkAbout', 'book', { name: $('bkTitle').value.trim(), extra: 'Kind of book: ' + bk.kind + ($('bkGenre') && !$('bkNov').hidden ? ', genre: ' + $('bkGenre').value : '') }); break;
+    case 'bkBlurbW': aiWrite('bkBlurbW', 'bkBlurb', 'blurb', { name: $('bkTitle').value.trim(), extra: 'Kind of book: ' + bk.kind + '. About: ' + $('bkAbout').value.trim() }); break;
+    case 'cHelp': aiWrite('cHelp', 'cIdea', cWriteKind(), {}, cLocalHelp); break;
     case 'cPhoto': $('cFile').click(); break;
     case 'cEnd': if ($('cEndFile').files[0]) { $('cEndFile').value = ''; crender(); } else $('cEndFile').click(); break;
     case 'cGo': cCreate(); break;
