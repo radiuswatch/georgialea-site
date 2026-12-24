@@ -1,4 +1,4 @@
-/* "Ask Spark": the studio's helper chat. A round button at the bottom right opens a small chat that answers
+/* "Ask Sparky": the studio's helper chat. A round button at the bottom right opens a small chat that answers
  * how-to and price questions from the studio's own guides (api.php?a=ask, assist.php). It never makes anything
  * or spends credits. The conversation is kept only in this tab (sessionStorage). */
 (() => {
@@ -35,14 +35,14 @@ html[data-theme="dark"] #askF input{background:#1e293b;color:#e2e8f0;border-colo
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const b = document.createElement('button');
-  b.id = 'askB'; b.type = 'button'; b.setAttribute('aria-label', 'Ask Spark, the studio helper');
-  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask Spark</span>';
+  b.id = 'askB'; b.type = 'button'; b.setAttribute('aria-label', 'Ask Sparky, the studio helper');
+  b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask Sparky</span>';
   const p = document.createElement('div');
-  p.id = 'askP'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Ask Spark');
-  p.innerHTML = '<header><div><b>Ask Spark</b><small>Questions about the studio, tools and prices</small></div><button type="button" aria-label="Close">×</button></header>'
+  p.id = 'askP'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Ask Sparky');
+  p.innerHTML = '<header><div><b>Ask Sparky</b><small>Questions about the studio, tools and prices</small></div><button type="button" aria-label="Close">×</button></header>'
     + '<div id="askL" aria-live="polite"></div><div id="askC"></div>'
     + '<form id="askF"><input maxlength="600" placeholder="Ask anything about Spark Studios" aria-label="Your question"><button>Send</button></form>'
-    + '<div class="askN">Spark answers from our guides. For account or payment help, <a href="help.html#contact">contact us</a>.</div>';
+    + '<div class="askN">Sparky answers from our guides. For account or payment help, <a href="help.html#contact">contact us</a>.</div>';
   document.body.append(b, p);
   const L = p.querySelector('#askL'), C = p.querySelector('#askC'), F = p.querySelector('#askF'), I = F.querySelector('input'), S = F.querySelector('button');
   let hist = []; try { hist = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch (e) {}
@@ -64,7 +64,7 @@ html[data-theme="dark"] #askF input{background:#1e293b;color:#e2e8f0;border-colo
   const chips = ['How do I make a video from a photo?', 'How much does a talking photo cost?', 'How do credits work?', 'How do I use it in ChatGPT?'];
   const start = () => {
     L.textContent = ''; C.textContent = '';
-    add('spark', "Hi! I'm Spark. Ask me how to make something, what it costs, or where to find a button.");
+    add('spark', "Hi! I'm Sparky. Ask me how to make something, what it costs, or where to find a button.");
     hist.forEach(h => add(h.role, h.text));
     if (!hist.length) chips.forEach(c => { const x = document.createElement('button'); x.type = 'button'; x.textContent = c; x.onclick = () => ask(c); C.append(x); });
   };

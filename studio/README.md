@@ -44,8 +44,8 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
   product's default (the "Add" option on the $250 card checkout, which had been $100); old $50 links turned off; partner
   commission per team card $24.50; past team orders keep the price they were sold at. Backups: `site-backups/*before-49`.
 
-## Ask Spark helper chat (2026-12-24)
-- Round "Ask Spark" button at the bottom right of the studio and the Help Center (`assist.js`). Answers how-to and price
+## Ask Sparky helper chat (2026-12-24)
+- Round "Ask Sparky" button (renamed from Spark, Joseph 2026-12-24) at the bottom right of the studio and the Help Center (`assist.js`). Answers how-to and price
   questions; never makes anything or spends credits; account, payment and refund problems go to the Contact us form.
 - What it knows (`assist.php`): help.html (every guide), index.html, the live price list from models.php, top-up packs,
   the sign-up gift and the fixed facts at the top of assist.php. It rebuilds itself when those files change, so to
@@ -55,3 +55,4 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
 - Help Center tab: last tab under More tools, after Available MCPs, styled exactly like the other tool tabs (Joseph, 2026-12-24).
 - Available MCPs: only in the side tabs (top-of-page button removed, Joseph 2026-12-24); the tab shows how many apps are connected.
 - Top up button: centered on the second header row on iPad and computer (Joseph, 2026-12-24); on phones it stays beside the page title.
+- Ad Pack: "✨ Let AI help me write it" beside "One line about it" (api.php?a=write_about, signed-in, free, 20 per 15 min). Writes from the product name and the notes typed; never invents prices, ratings, claims or numbers.

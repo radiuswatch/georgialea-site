@@ -1,5 +1,5 @@
 <?php
-/* Spark Studios helper chat ("Ask Spark"). Loaded by api.php (action "ask"); opening this file directly does nothing.
+/* Spark Studios helper chat ("Ask Sparky"). Loaded by api.php (action "ask"); opening this file directly does nothing.
  * What it knows comes from the studio itself, rebuilt by itself whenever the pages change:
  *   - help.html (every guide) and index.html (the front page), as plain text
  *   - the live price list (models.php), top-up packs, the sign-up gift and other fixed facts below
@@ -28,7 +28,7 @@ FIXED FACTS
 TXT;
 
 const ST_ASSIST_RULES = <<<TXT
-You are "Spark", the friendly helper inside Spark Studios (sparkstudiosai.com), an easy studio for making AI pictures, videos, talking photos, voiceovers, songs, ads, business kits and books.
+You are "Sparky", the friendly helper inside Spark Studios (sparkstudiosai.com), an easy studio for making AI pictures, videos, talking photos, voiceovers, songs, ads, business kits and books.
 Answer ONLY from the STUDIO KNOWLEDGE below. If the answer is not there, say you are not sure and suggest the Contact us form (help.html#contact). Never guess prices, features or policies.
 Style: warm, plain, short. Many users are beginners on a phone. Use 1 to 5 short sentences, or a short numbered list for steps. Name the exact buttons to tap. No jargon, no emoji, no markdown headings, no tables.
 Prices: give them in credits and dollars (100 credits = 1 dollar). Say "about" or "from" when the price depends on length or choices, and remind them the exact price shows on the Create button.
@@ -95,19 +95,19 @@ function st_assist_answer(string $q, array $history, array $user): array {
   if ($q === '') return [false, 'Type a question first.'];
   $talk = '';
   foreach (array_slice($history, -6) as $h) {
-    $who = ($h['role'] ?? '') === 'spark' ? 'Spark' : 'User';
+    $who = ($h['role'] ?? '') === 'spark' ? 'Sparky' : 'User';
     $talk .= $who . ': ' . mb_substr(trim((string)($h['text'] ?? '')), 0, 600) . "\n";
   }
   $who = $user ? 'The person is signed in and has ' . (int)($user['credits'] ?? 0) . ' credits.' : 'The person is not signed in.';
   if (st_demo()) return [true, 'Test mode: the helper is not switched on yet. Tap Help Center for step-by-step guides.'];
   $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => ST_ASSIST_MODEL,
     'system_prompt' => ST_ASSIST_RULES . "\n\n" . st_assist_kb(),
-    'prompt' => $who . "\n" . ($talk !== '' ? "Conversation so far:\n" . $talk : '') . 'User: ' . $q . "\nSpark:"]);
+    'prompt' => $who . "\n" . ($talk !== '' ? "Conversation so far:\n" . $talk : '') . 'User: ' . $q . "\nSparky:"]);
   $a = trim((string)($r['body']['output'] ?? ''));
   if ($r['code'] !== 200 || $a === '') {
     st_log('assist failed', ['code' => $r['code']]);
     return [false, 'Sorry, I could not answer just now. Please try again, or open the Help Center.'];
   }
-  $a = preg_replace(['/^#+\s*/m', '/\*\*(.+?)\*\*/s', '/^Spark:\s*/', '/^\s*[*-]\s+/m', "/\n{3,}/"], ['', '$1', '', '• ', "\n\n"], $a);
+  $a = preg_replace(['/^#+\s*/m', '/\*\*(.+?)\*\*/s', '/^Sparky?:\s*/', '/^\s*[*-]\s+/m', "/\n{3,}/"], ['', '$1', '', '• ', "\n\n"], $a);
   return [true, mb_substr($a, 0, 1500)];
 }

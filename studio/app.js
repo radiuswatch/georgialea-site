@@ -333,7 +333,7 @@ function renderAds() {
       <label id="adOkL" hidden style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="adOk" style="width:auto;margin-top:4px"> I own this photo, or I have the right to use it.</label></div>
     <div class="two"><label>Product name<input id="adName" maxlength="60" placeholder="For example: Lavender soy candle"></label>
       <label>Offer <span class="bkn">(optional, written exactly)</span><input id="adOffer" maxlength="40" placeholder="For example: Free shipping"></label></div>
-    <label>One line about it <span class="bkn">(what it is and who it is for; we only use what you write)</span><textarea id="adAbout" maxlength="240" placeholder="For example: Hand-poured candle that smells like a summer garden. Made in small batches for cozy nights at home."></textarea></label>
+    <label><span style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">One line about it <button type="button" class="chip" id="adWrite" style="min-height:36px;padding:0 14px;font-size:14px">✨ Let AI help me write it</button></span><span class="bkn">(what it is and who it is for)</span><textarea id="adAbout" maxlength="240" placeholder="For example: Hand-poured candle that smells like a summer garden. Made in small batches for cozy nights at home."></textarea></label>
     <div class="two"><label>Logo <span class="bkn">(from your Brand Vault)</span><select id="adLogo" style="width:100%;display:block"><option value="">No logo</option>${logos.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
       <label>Sizes<select id="adSizes" style="width:100%;display:block"><option value="mix">A mix of all three</option><option value="tall">Tall · TikTok, Reels, Stories</option><option value="square">Square · feeds</option><option value="wide">Wide · Facebook, YouTube</option></select></label></div>
     <label>How many ads<select id="adN" style="width:100%;display:block">${[10, 20, 30].map(n => `<option value="${n}">${n} ads · ${money(n * (S.catalog.ad || 12))}</option>`).join('')}</select></label>
@@ -606,6 +606,17 @@ function ownNotice() {
 <button type="button" class="btn pri" style="width:100%">I understand</button>`;
   d.querySelector('button').onclick = () => { try { localStorage.setItem('ownNote1', '1'); } catch (e) {} d.close(); d.remove(); };
   document.body.appendChild(d); d.showModal();
+}
+async function writeAbout() {   // "Let AI help me write it" next to the Ad Pack's one line (Joseph, 2026-12-24)
+  const btn = $('adWrite'), name = $('adName').value.trim(), box = $('adAbout');
+  if (!name) { toast('Type the product name first.', 1); $('adName').focus(); return; }
+  btn.disabled = true; const was = btn.textContent; btn.textContent = 'Writing…';
+  try {
+    const r = await fetch('api.php?a=write_about', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, about: box.value }) });
+    const j = await r.json().catch(() => ({}));
+    if (j.signin) openSignIn(); else if (j.ok) { box.value = j.text; box.focus(); } else toast(j.error || 'Sorry, that did not work. Please try again.', 1);
+  } catch (e) { toast('You seem to be offline. Please try again.', 1); }
+  btn.disabled = false; btn.textContent = was;
 }
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
@@ -1084,6 +1095,7 @@ document.addEventListener('click', e => {
     case 'surprise': $('prompt').value = ideas[st.idea++ % ideas.length]; break;
     case 'help': { const p = $('prompt'); if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus'; break; }
     case 'photo': cs.tool = st.kind; $('cIdea').value = $('prompt').value; location.hash = '#create'; break;
+    case 'adWrite': writeAbout(); break;
     case 'cHelp': { const p = $('cIdea');
       if (cs.tool === 'video') { if (!p.value.includes('slowly')) p.value = p.value.trim().replace(/[.,]$/, '') + ', moving slowly and naturally, relaxed real-life pace, gentle steady camera'; }
       else if (!p.value.includes('golden hour')) p.value = p.value.trim() + ', golden hour light, rich detail, sharp focus';

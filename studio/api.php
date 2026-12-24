@@ -149,6 +149,21 @@ case 'ask':   // the "Ask Spark" helper chat: how-to and price questions only; n
   [$ok, $ans] = st_assist_answer((string)($in['q'] ?? ''), is_array($in['history'] ?? null) ? $in['history'] : [], st_user(st_uid()));
   st_json(['ok' => $ok, 'answer' => $ans, 'error' => $ok ? '' : $ans]);
 
+case 'write_about':   // "Let AI help me write it" for a product's one line (Ad Pack): free, short, signed-in only
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!st_rate_ok('write-u:' . $u['id'], 20) || !st_rate_ok('write-site', 2000, 86400)) st_json(['ok' => false, 'error' => 'Please wait a few minutes and try again.'], 429);
+  $name = trim(mb_substr((string)($in['name'] ?? ''), 0, 60)); $draft = trim(mb_substr((string)($in['about'] ?? ''), 0, 240));
+  if ($name === '') st_json(['ok' => false, 'error' => 'Type the product name first.'], 422);
+  if (st_demo()) st_json(['ok' => true, 'text' => "$name, made with care for people who love the little things."]);
+  $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => 'google/gemini-2.5-flash',
+    'system_prompt' => 'You write one or two short, warm sentences describing a product for its ads: what it is and who it is for. Plain words, at most 200 characters, no emoji, no hashtags, no quotation marks. '
+      . 'Use only what the person gave. Never invent prices, discounts, ratings, reviews, awards, health or safety claims, ingredients, numbers or places. If their notes are given, keep their facts and improve the wording. Reply with the sentences only.',
+    'prompt' => "Product name: $name\nTheir notes: " . ($draft !== '' ? $draft : '(none)')]);
+  $t = trim(preg_replace('/["\x{201C}\x{201D}#*]/u', '', (string)($r['body']['output'] ?? '')));
+  if ($r['code'] !== 200 || $t === '') st_json(['ok' => false, 'error' => 'Sorry, that did not work. Please try again.'], 502);
+  st_json(['ok' => true, 'text' => mb_substr($t, 0, 240)]);
+
 case 'free':
   if (!$post) st_json(['ok' => false], 405);
   $free = $a === 'free';
