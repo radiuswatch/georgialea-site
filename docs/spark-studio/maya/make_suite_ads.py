@@ -5,7 +5,7 @@ WORKDIR holds clips/NN.mp4 (Maya talking, 720x1280) and gets out/tall-NN.mp4, ou
 Captions come from the clip's own audio (faster_whisper word times) so they always match what she says.
 Studio picture: studio/img/business-suite.jpg. No prices, no supplier names.
 """
-import json, os, subprocess, sys
+import json, os, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -21,7 +21,7 @@ END = 3.2  # seconds of end card
 HEAD = {
  '01': 'One form. Everything matches.', '02': 'Your card lives on your phone', '03': 'Your letterhead in minutes',
  '04': 'A card that never runs out', '05': 'Checked by a real person', '06': 'No designer needed',
- '07': 'Changes are included', '08': 'Share your card anywhere', '09': 'Type right on your letterhead',
+ '07': 'Changed your number?', '08': 'Share your card anywhere', '09': 'Type right on your letterhead',
  '10': "Look like the business you're becoming"}
 
 def font(p, s): return ImageFont.truetype(p, s)
@@ -124,6 +124,11 @@ def chunks(words):
         cur.append((s, e, t))
         nxt = words[i + 1][0] if i + 1 < len(words) else None
         if t[-1:] in '.?!,' or nxt is None or nxt - e > 0.45: phr.append(cur); cur = []
+    merged = []
+    for p in phr:
+        if merged and len(merged[-1]) <= 2 and merged[-1][-1][2][-1:] not in '.?!': merged[-1] = merged[-1] + p
+        else: merged.append(p)
+    phr = merged
     out = []
     for p in phr:
         parts = [p] if len(p) <= 6 else [p[:(len(p) + 1) // 2], p[(len(p) + 1) // 2:]]
@@ -139,8 +144,26 @@ def dur(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entrie
 
 def build(n):
     clip = f'{W}/clips/{n}.mp4'; t = f'{W}/tmp/{n}'; os.makedirs(t, exist_ok=True); os.makedirs(f'{W}/out', exist_ok=True)
-    ws = words_of(clip); cs = chunks(ws)
-    cs = [(a, b, t[:1].upper() + t[1:]) if i == 0 or cs[i - 1][2][-1:] in '.?!' else (a, b, t) for i, (a, b, t) in enumerate(cs)]
+    ws = words_of(clip)
+    # captions use the exact script words (punctuation, capitals) timed to her mouth; a clip whose words differ is refused
+    script = []
+    for w in json.load(open(f'{W}/lines.json'))[n].split():  # "print-ready" is spoken as two words: show it once
+        parts = w.split('-'); script += [w] + [''] * (len(parts) - 1)
+    norm = lambda x: re.sub(r'[^a-z0-9]', '', x.lower())
+    said = [norm(w[2]) for w in ws]
+    import difflib
+    flat = [norm(p) for w in script if w for p in w.split('-')]
+    if difflib.SequenceMatcher(None, said, flat).ratio() < 0.9:
+        print(n, 'WORDS DO NOT MATCH THE SCRIPT, not built:', ' '.join(w[2] for w in ws)); return
+    if len(ws) == len(script):
+        out = []
+        for (s0, e0, _), word in zip(ws, script):
+            if word: out.append((s0, e0, word))
+            else: out[-1] = (out[-1][0], e0, out[-1][2])  # second half of a hyphenated word
+        ws = out
+    else: print(n, 'note: word count differs, captions use the spoken words')
+    cs = chunks(ws)
+    cs = [(s0, e0, x[:1].upper() + x[1:]) if i == 0 or cs[i - 1][2][-1:] in '.?!' else (s0, e0, x) for i, (s0, e0, x) in enumerate(cs)]
     D = min(dur(clip), ws[-1][1] + 0.7)  # cut the quiet tail after her last word
     json.dump({'words': ws, 'chunks': cs}, open(f'{t}/words.json', 'w'))
     for kind, (w, h) in [('tall', (1080, 1920)), ('wide', (1920, 1080))]:

@@ -35,6 +35,8 @@ Every batch of Maya ads mixes settings: no single location for the whole batch. 
 with the studio's photo edit on maya-portrait-natural.png (same face, hair, sweater, natural phone-photo look; change
 only the place), then lip-sync each line on the photo for its location. Locations so far:
 - Home living room with bookshelf (maya-portrait-natural.png, studio m/WPM6KzqHH4BNxXCo.png)
-- Her own bakery / coffee shop counter (studio m/M8PVwAwBBuHxt4RI.png)
+- Her own bakery / coffee shop counter (maya-shop.png, studio m/M8PVwAwBBuHxt4RI.png)
+- Home office desk, ready, not used yet (maya-office.png, studio m/cnLl0hbyxGGwfdfB.png)
+- Outdoor café table, ready, not used yet (maya-cafe.png, studio m/PswiVoB7fk9vDosd.png)
 Ideas for next time: a desk in a small office, a market stall, a car (parked), a park bench, a home office, a salon.
 Ad builder: make_suite_ads.py (tall 1080x1920 + wide 1920x1080 with phrase captions and the Business suite end card).

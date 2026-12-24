@@ -776,7 +776,9 @@ cartoon scenes are fine. Most requests are OK.
 Say it is not OK only when the request clearly asks for one of these:
 - real_person: a realistic fake picture, video or voice of a real, named living person (celebrity, politician or private
   person) doing or saying something they did not, such as fake news, fake endorsements or fake photos; or anything degrading
-  about a real person.
+  about a real person. This rule needs an actual person's NAME in the request (for example a celebrity or a neighbor
+  named by name). Ordinary words are not real_person: "a real person checks", "real estate agent", "my customer",
+  "a friendly woman", a made-up presenter, or the person's own uploaded photo saying the words they typed are all OK.
 - hate: attacks on people for race, religion, gender, sexuality, disability or origin; extremist symbols or propaganda
   shown with approval; harassment of a person.
 - violence: realistic torture, mutilation or close-up gore of real-looking people shown for its own sake, real attacks or
