@@ -50,7 +50,8 @@ case 'me':
     foreach ($u['checkouts'] ?? [] as $c) if ($c['t'] > time() - 86400) st_settle_checkout($c['id'], $u['id']);   // a top-up whose return page was missed
     $u = st_user($u['id']);
   }
-  st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs, 'chars' => $u ? st_char_list($u) : [], 'brand' => $u ? st_brand($u) : ['name' => '', 'colors' => []],
+  st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs,
+    'jobsMore' => $u ? count($u['jobs'] ?? []) > 60 : false,   // older creations: the page asks for them with jobs_older 'chars' => $u ? st_char_list($u) : [], 'brand' => $u ? st_brand($u) : ['name' => '', 'colors' => []],
     'pass' => $u ? st_pass_public($u) : [], 'ref' => $u ? st_ref_public($u) : [], 'passes' => ST_PASSES,
     'catalog' => st_catalog(st_at_cost($u)) + ['kit' => st_kit_price($u), 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price']], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
     'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
@@ -703,6 +704,12 @@ case 'up_done':
   if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
   $r = $a === 'up_start' ? st_up_start($u, $in) : ($a === 'up_chunk' ? st_up_chunk($u, $_POST, $_FILES['part'] ?? null) : st_up_done($u, $in, $ip));
   st_json($r, $r['ok'] ? 200 : 422);
+
+case 'jobs_older':   // the next page of older creations (the 'me' answer carries only the newest 60)
+  $u = need_user();
+  $all = array_reverse($u['jobs'] ?? []); $skip = max(0, (int)($_GET['skip'] ?? 0)); $older = [];
+  foreach (array_slice($all, $skip, 100) as $id) { $j = st_job($id); if ($j) $older[] = st_public_job($j); }
+  st_json(['ok' => true, 'jobs' => $older, 'more' => $skip + 100 < count($all), 'next' => $skip + 100]);
 
 case 'pic_review':
   if (!$post) st_json(['ok' => false], 405);

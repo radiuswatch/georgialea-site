@@ -210,7 +210,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <h1>Create any image or video you can imagine.</h1>
 <p class="lead">Type a few words or add a photo. Spark Studios picks the best AI model for the job and makes it for you, whether it's your first time or your thousandth.</p>
 <div class="ctas"><a class="btn pri" href="#try">Try it free, right here</a><a class="btn sec" href="#gallery">See examples</a></div>
-<ul class="checks"><li>1 credit = 1 cent</li><li>No subscription</li><li>Credits never expire</li></ul>
+<ul class="checks"><li>1 credit = 1 cent</li><li>No subscription needed</li><li>Credits never expire</li></ul>
 </div>
 <div class="mas">
 <figure><div class="ph" style="--pic:url(img/cinematic.jpg)"><img src="img/cinematic.jpg" alt="Cinematic forest scene"></div><figcaption>Cinematic still · from 5¢</figcaption></figure>
@@ -297,7 +297,7 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <div style="margin-top:16px">
 <details><summary>I've never used AI before. Can I do this?</summary><p>Yes. Simple mode asks only what you want to make. We pick the model and settings, and "Help me write it" fills in the details for you.</p></details>
 <details><summary>What happens if a creation fails?</summary><p>Your credits come back automatically. You only pay for results.</p></details>
-<details><summary>Do my credits expire?</summary><p>No. There's no subscription, and your balance stays until you use it.</p></details>
+<details><summary>Do my credits expire?</summary><p>No. No subscription is needed, and your balance stays until you use it.</p></details>
 <details><summary>Can I use what I make for my business?</summary><p>Yes, you can use your creations for ads, products and social posts.</p></details>
 </div>
 </div></section>
@@ -329,12 +329,12 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 <label for="cIdea" class="lbl" id="cLabel" style="display:block;margin:0"></label>
 <textarea id="cIdea" style="margin-top:8px;min-height:96px"></textarea>
 <div id="sbShots" hidden></div>
-<div id="voiceBox" hidden><p class="lbl">Voice</p><div class="row"><select id="cVoice" aria-label="Voice"></select><button type="button" class="chip" id="voicePlay">▶ Hear this voice</button></div><p class="lbl">Speed</p><div class="row" id="cSpeeds"></div></div>
+<div id="voiceBox" hidden><p class="lbl">Voice</p><div class="row"><select id="cVoice" aria-label="Voice"></select><button type="button" class="chip" id="voicePlay">▶ Hear this voice</button><button type="button" class="chip" id="ownVoice">🎤 Use my own voice</button></div><input type="file" id="ownVoiceFile" accept="audio/*,video/*,.mp3,.m4a,.wav" hidden><p class="soft" style="margin:4px 0 0">Your own voice: upload a recording of 3 to 6 seconds of talking (MP3, M4A or WAV, under 15 MB). It is saved for next time.</p><p class="lbl">Speed</p><div class="row" id="cSpeeds"></div></div>
 <div class="row"><button class="chip aiw" type="button" id="cHelp">✨ Let AI help me write it</button><button class="chip" type="button" id="cPhoto">Add a photo (optional)</button><input type="file" id="cFile" accept="image/jpeg,image/png,image/webp" hidden><button class="chip" type="button" id="cEnd" hidden>Add an end picture (optional)</button><input type="file" id="cEndFile" accept="image/jpeg,image/png,image/webp" hidden><span style="color:var(--mut);font-size:14px;align-self:center" id="cTip">Tip: say what, where, and the mood.</span></div><p id="cOwn" class="soft" style="font-size:13px;margin:4px 0 0">Only add photos you own, of people who agreed to it.</p>
 <div id="cStart" class="start" hidden><img id="cThumb" alt="Starting picture"><div><b id="cStartT"></b><p id="cStartP"></p><label id="cExtL" hidden style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="cExt" checked style="width:auto"> Continue from the video itself (keeps voices and movement)</label><button type="button" class="lnk" id="cUnstart">Remove</button></div></div>
 <p class="lbl" id="cStyleLbl">Style</p><div class="row" id="cStyles"></div><div class="styPrev" id="cStylesPrev"></div>
 <div id="shapeBox"><p class="lbl">Shape</p><div class="row" id="cShapes"></div></div>
-<div id="charBox" hidden><p class="lbl">Brand Vault <span class="soft">· your characters, products, logos and places look exactly the same every time (tap up to 3, or 6 in talking scenes)</span></p><div class="row" id="cChars"></div><div id="chVoice" class="nvp" hidden></div><input type="file" id="chVoiceFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" hidden><input type="file" id="charFile" accept="image/jpeg,image/png,image/webp" hidden></div>
+<input type="file" id="charFile" accept="image/jpeg,image/png,image/webp" hidden><div id="charBox" hidden><p class="lbl">Brand Vault <span class="soft">· your characters, products, logos and places look exactly the same every time (tap up to 3, or 6 in talking scenes)</span></p><div class="row" id="cChars"></div><div id="chVoice" class="nvp" hidden></div><input type="file" id="chVoiceFile" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" hidden></div>
 <label id="cChkL" hidden style="display:flex;gap:8px;align-items:flex-start;margin:8px 0"><input type="checkbox" id="cChk" checked style="width:auto;margin-top:4px"><span><b>Check the opening picture first</b> (+<span id="cChkP"></span>). See who is facing whom before you pay for the video, and fix it if needed.</span></label>
 <div id="lenBox" hidden><p class="lbl">Length</p><div class="row" id="cLens"></div></div>
 <div id="proBox" class="pro" hidden>

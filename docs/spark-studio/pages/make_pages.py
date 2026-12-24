@@ -87,7 +87,7 @@ help_body+='<h2>Getting started</h2>\n'+''.join(qa(q,a) for q,a in [
  ("How do I sign in?","Type your email and we send you a 6-digit code. No password to remember. You stay signed in on that device for a year unless you sign out."),
 ])
 help_body+='<h2>Prices and credits</h2>\n'+''.join(qa(q,a) for q,a in [
- ("How does pricing work?","1 credit = 1 cent. You buy credits when you need them, from $10. There's no subscription, and your credits never expire."),
+ ("How does pricing work?","1 credit = 1 cent. You buy credits when you need them, from $10. No subscription needed, and your credits never expire."),
  ("How do I know what something costs?","The price shows on the Create button before you make anything. Nothing is charged until you tap Create."),
  ("What if a creation fails?","Your credits come back automatically. You don't need to ask."),
  ("What if I don't like the result?","Try changing a few words, picking another style, or using Pro mode to choose a different model. Each new try is a new creation at its listed price. If something looks broken, <a href=\"#contact\">contact us</a> and we'll take a look."),
@@ -121,9 +121,9 @@ priv_body=f'''<h1>Privacy Policy</h1><p class="upd">Last updated {UPD}</p>
 <li><b>What you create and upload</b>: your ideas (prompts), photos, voice recordings and the results, so we can make them and show them in Your creations.</li>
 <li><b>Credit history</b>: purchases, creations and refunds. Card details are handled by Stripe; we never see or store your card number.</li>
 <li><b>Basic visit information</b>: pages viewed, where a visit came from, and an anonymous visitor check to stop abuse. We don't use advertising trackers.</li>
-<li><b>Messages you send us</b> through the Contact us form, and your email if you join our waiting list.</li>
+<li><b>Messages you send us</b> through the Contact us form.</li>
 </ul>
-<h2>How we use it</h2><p>To make what you ask for, run your account, prevent abuse, answer your messages and improve the studio. If you joined the waiting list, we email you when we open. You can ask us to stop emails at any time.</p>
+<h2>How we use it</h2><p>To make what you ask for, run your account, prevent abuse, answer your messages and improve the studio. We only send emails about your account and what you make, and you can ask us to stop any other emails at any time.</p>
 <h2>Who we share it with</h2><p>Only the services we need to run the studio: AI providers that process your request to make your creation, Stripe for payments, and our web host. They may use the data only to provide their service to us. <b>Your photos, voices, prompts and creations are never used by us to train AI models and are never sold.</b> We may share information if the law requires it.</p>
 <h2>Using Spark Studios from Claude, ChatGPT or other AI apps</h2><p>If you connect Spark Studios to an AI app, you sign in with your email code and tap Allow. The app then gets a key that works only for your Spark Studios account. With it, the app can see your credit balance, our prices, your saved characters and your creations, and it can make new creations with your credits, at most 2,000 credits a day. It can't see your payment details, change your account or delete anything.</p><p>We receive only what the app sends for each request: your description, any photo link, character names and settings. We don't see your conversation with the app. These requests are kept like any other creation. You can disconnect an app at any time under "Use in Claude or ChatGPT" in the studio; its key stops working at once.</p>
 <h2>How long we keep it</h2><p>Your creations stay until you delete them; deleting removes the files. We keep credit records as long as needed for accounting and the law. You can ask us to delete your account and data at any time.</p>
@@ -132,7 +132,7 @@ priv_body=f'''<h1>Privacy Policy</h1><p class="upd">Last updated {UPD}</p>
 <h2>Changes</h2><p>We may update this policy; the date above shows the latest version.</p>
 '''
 for name,title,desc,body,js in [
- ('help.html','Help · Spark Studios','Answers to common questions about Spark Studios, and a way to contact us.',help_body,CJS+RJS),
+ # help.html is NOT made here any more: studio/help.html (the Help Center with guides and videos) is edited by hand.
  ('terms.html','Terms of Use · Spark Studios','The terms for using Spark Studios.',terms_body,''),
  ('privacy.html','Privacy Policy · Spark Studios','How Spark Studios handles your information.',priv_body,'')]:
     open(os.path.join(OUT,name),'w').write(HEAD%(title,desc)+body+FOOT%js)

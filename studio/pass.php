@@ -47,14 +47,14 @@ function st_pass_public(array $u): array {
 function st_pass_checkout(array $u, string $plan): array {
   $pl = ST_PASSES[$plan] ?? null; $mode = st_stripe_mode();
   if (!$pl) return ['error' => 'Pick a pass.', 'code' => 422];
-  if ($mode === '') return ['error' => 'The Studio Pass opens soon.', 'code' => 503];
+  if ($mode === '') return ['error' => 'Payments are paused for a moment. Please try again shortly.', 'code' => 503];
   if (st_pass($u)) return ['error' => 'You already have a Studio Pass. Tap "Manage or cancel" to change it.', 'code' => 409];
   $ids = st_pass_stripe();
   $item = ['quantity' => 1];
   if (!empty($ids[$mode]['prices'][$plan])) $item['price'] = $ids[$mode]['prices'][$plan];
   elseif ($mode === 'test') $item['price_data'] = ['currency' => 'usd', 'unit_amount' => $pl['cents'], 'recurring' => ['interval' => 'month'],
     'product_data' => ['name' => 'Spark Studios ' . $pl['label'] . ' Pass (' . number_format($pl['credits']) . ' credits a month)', 'tax_code' => ST_TAX_CODE]];
-  else return ['error' => 'The Studio Pass opens soon.', 'code' => 503];
+  else return ['error' => 'Payments are paused for a moment. Please try again shortly.', 'code' => 503];
   $meta = ['uid' => $u['id'], 'pass' => $plan, 'site' => 'spark-studio'];
   $p = ['mode' => 'subscription', 'allow_promotion_codes' => 'true', 'success_url' => ST_SITE . '/paid.php?sid={CHECKOUT_SESSION_ID}', 'cancel_url' => ST_SITE . '/#pricing',   // promo code box (2026-12-24)
     'client_reference_id' => $u['id'], 'metadata' => $meta, 'subscription_data' => ['metadata' => $meta], 'line_items' => [$item]];

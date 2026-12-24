@@ -49,7 +49,7 @@ PAGES = [
  dict(slug='ai-book-author', goal='book', price='from $3', title='AI Book Author for Amazon KDP',
       h1='Write and publish your own book', kw='Amazon KDP book',
       lead='Kids\' picture books, coloring books, full novels and book covers, made as print-ready files you can upload to Amazon KDP. No writing or design experience needed.',
-      meta='Make a kids\' picture book, coloring book or full novel with print-ready files for Amazon KDP: interior PDF, paperback cover with spine and a Kindle eBook cover. From $3, no subscription.',
+      meta='Make a kids\' picture book, coloring book or full novel with print-ready files for Amazon KDP: interior PDF, paperback cover with spine and a Kindle eBook cover. From $3, no subscription needed.',
       media=('img', 'img/book-author-3.jpg', '', 'Three real books made in Spark Studios: a novel, a picture book and a coloring book'),
       caption='Three real books made in Spark Studios: a novel, a picture book and a coloring book, each with print-ready files.',
       steps=['Tap <b>A kids\' book or coloring book</b> (or Book author in the tools) and pick a picture book, coloring book, novel or cover.', 'Type the title, your author name and what it is about. Check the plan before anything is made.', 'Download the interior PDF and the paperback cover with spine and bleed, sized for your trim and page count, plus an eBook cover.'],
@@ -75,7 +75,7 @@ PAGES = [
  dict(slug='ai-ad-maker', goal='adpack', price='10 ads for $1.20', title='AI Ad Maker for Small Business',
       h1='One product photo, 10 to 30 ready-to-post ads', kw='ad maker',
       lead='Add a photo of your product and get a pack of ads with different headlines, scenes and sizes for Facebook, Instagram, TikTok and your website. Your product stays exactly as it looks in the photo.',
-      meta='Add one product photo and get 10, 20 or 30 ready-to-post ads, each with its own scene and headline, for Facebook, Instagram, TikTok and your website. No designer, no subscription.',
+      meta='Add one product photo and get 10, 20 or 30 ready-to-post ads, each with its own scene and headline, for Facebook, Instagram, TikTok and your website. No designer, no subscription needed.',
       media=('img', 'img/ad-pack-grid.jpg', '', 'Nine ads from one real Ad Pack: the same blue teddy bear in nine different scenes, each with its own headline'),
       caption='A real 10-ad pack made from one photo of a teddy bear, for a made-up brand. Nothing was edited afterwards.',
       extra=[('Every ad is different on purpose', '<p>People stop scrolling for something new. So instead of one ad, your pack gives you:</p><ul class="pts">'
@@ -215,7 +215,7 @@ footer{{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;col
 <header><div class="in"><a class="logo" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studios</a><a href="{go}" style="font-weight:600">Get started</a></div></header>
 <main class="in">
 <div class="hero"><div><h1>{p['h1']}</h1><p class="lead">{p['lead']}</p><div class="price">{p['price']}</div><br>
-<a class="go" href="{go}">Make one now</a><p class="note">No subscription. You see the price before you create anything.</p></div>
+<a class="go" href="{go}">Make one now</a><p class="note">No subscription needed. You see the price before you create anything.</p></div>
 <div><div class="media">{media}</div>{f'<p class="note cap">{p["caption"]}</p>' if p.get('caption') else ''}</div></div>
 <section><h2>How it works</h2><ol class="steps">{''.join(f'<li>{s}</li>' for s in p['steps'])}</ol></section>
 {''.join(f'<section><h2>{h}</h2>{b}</section>' for h, b in p.get('extra', []))}

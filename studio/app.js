@@ -13,14 +13,14 @@ const api = async (a, body, isForm) => {
 };
 
 /* ---------- static parts of the page ---------- */
-const tools = [['Book author','Book covers and 20-page coloring books, ready to upload to Amazon KDP: the inside pages, the paperback cover with spine, and the eBook cover. Kids\' picture books and novels are next.','From $3'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 70¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
+const tools = [['Book author','Book covers and 20-page coloring books, ready to upload to Amazon KDP: the inside pages, the paperback cover with spine, and the eBook cover. Kids\' picture books and full novels too.','From $3'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 70¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices, songs and sound effects for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $1.35'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 8¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
 const fig = (src, alt, cap, vid) => `<figure><div class="ph" style="--pic:url(${src})">${vid ? `<video src="${vid}" poster="${src}" controls playsinline preload="none"></video>` : `<img src="${src}" alt="${alt}">`}</div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 $('toolgrid').innerHTML = tools.map(([h, p, c]) => h === 'Book author'
   ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">New</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>$9.50</b></li><li>Novel <b>$29.50</b></li></ul></div></div>`
   : h === 'One-click templates' ? `<div class="card tool wide slim"><div><h3>${h}</h3><p>${p}</p></div><span class="price">${c}</span></div>`
-  : h === 'Talking avatars' ? `<div class="card tool wide"><div class="pair trio">${fig('img/avatar2-poster.jpg','','Voice: Pixie','img/avatar2.mp4')}${fig('img/avatar3-poster.jpg','','Voice: Zoe','img/avatar3.mp4')}${fig('img/avatar4-poster.jpg','','Voice: Evie','img/avatar4.mp4')}</div><div><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div></div>`
+  : h === 'Talking avatars' ? `<div class="card tool wide"><div class="pair trio">${fig('img/avatar2-poster.jpg','','A ready-made voice','img/avatar2.mp4')}${fig('img/avatar3-poster.jpg','','Or your own recorded voice','img/avatar3.mp4')}${fig('img/avatar4-poster.jpg','','Voice: Evie','img/avatar4.mp4')}</div><div><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div></div>`
   : `<div class="card tool"><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
-const why = [['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing what a credit is worth.'],['$0 a month','No subscription. Top up only when you want to create.'],['Failed? Free.','If a creation fails, your credits come back automatically.'],['Simple mode','Just say what you want. We choose the model and settings for you.'],['Pro mode','Pick the model yourself when you want full control.'],['A real person to ask','Stuck? Ask a person and get help from someone who knows the tools.']];
+const why = [['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing what a credit is worth.'],['$0 a month','No subscription needed. Top up only when you want to create.'],['Failed? Free.','If a creation fails, your credits come back automatically.'],['Simple mode','Just say what you want. We choose the model and settings for you.'],['Pro mode','Pick the model yourself when you want full control.'],['A real person to ask','Stuck? Ask Sparky, our help chat, any time, or send us a message and a real person answers.']];
 $('whygrid').innerHTML = why.map(([h, p]) => `<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
 const cmp = [['Price','Monthly plan, often $10–$100+','Pay as you go from $10'],['Credits','Worth different amounts per plan, can expire','1 credit = 1¢, never expire'],['Failed jobs','Credits often lost','Refunded automatically'],['Getting started','Many settings to learn first','Simple mode picks for you'],['Help','Email or chatbot','A real person to ask']];
 $('cmp').innerHTML = cmp.map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
@@ -129,7 +129,7 @@ let opening = false;
 async function topUp(pack) {
   if (!S.signedIn) return openSignIn(() => topUp(pack));
   const m = $('pm-' + pack), say = (t, bad) => { for (const x of document.querySelectorAll('.packmsg')) x.textContent = ''; m.textContent = t; m.className = 'packmsg' + (bad ? ' bad' : ''); };
-  if (!S.payments) return say('Top-ups open very soon.', 1);
+  if (!S.payments) return say('Payments are paused for a moment. Please try again shortly.', 1);
   if (opening) return;
   opening = true; say('Opening the secure payment page…');
   const r = await api('checkout', {pack});
@@ -141,7 +141,7 @@ async function passBuy(plan) {
   if (!S.signedIn) return openSignIn(() => passBuy(plan));
   if (S.pass && S.pass.plan) return passManage();
   const m = $('pm-' + plan), say = (t, bad) => { for (const x of document.querySelectorAll('.packmsg')) x.textContent = ''; m.textContent = t; m.className = 'packmsg' + (bad ? ' bad' : ''); };
-  if (!S.payments) return say('The Studio Pass opens very soon.', 1);
+  if (!S.payments) return say('Payments are paused for a moment. Please try again shortly.', 1);
   if (opening) return;
   opening = true; say('Opening the secure payment page…');
   const r = await api('pass_checkout', {plan});
@@ -220,7 +220,7 @@ async function tryCreate() {
 }
 
 /* ---------- Create screen ---------- */
-const T = [['start','Start here','What do you want to create?','Tap one. We pick the right AI and set it up for you, and you always see the price before anything is made.'],['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Make sharper','Make a photo sharper','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, or a 20-page coloring book, ready to upload to Amazon KDP.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['kit','Business suite','Your Business starts here!','Your digital business card, plus a matching letterhead and envelope, made from one form.'],['ads','Ad Pack','Make a pack of ads','One product photo becomes 10, 20 or 30 ready-to-post ads: different headlines, scenes and sizes.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
+const T = [['start','Start here','What do you want to create?','Tap one. We pick the right AI and set it up for you, and you always see the price before anything is made.'],['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5, 10 or 15 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Make sharper','Make a photo sharper','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, a 20-page coloring book, a kids\' picture book or a novel, ready to upload to Amazon KDP.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['kit','Business suite','Your Business starts here!','Your digital business card, plus a matching letterhead and envelope, made from one form.'],['ads','Ad Pack','Make a pack of ads','One product photo becomes 10, 20 or 30 ready-to-post ads: different headlines, scenes and sizes.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
 /* Beginners see four tools first; the rest sit under More tools. */
 const MAIN = ['start', 'image', 'video', 'edit', 'avatar'];
 const shapes = [['tall','Tall · TikTok, Reels, Shorts'],['square','Square · Instagram, Facebook post'],['wide','Wide · YouTube, websites']];
@@ -262,7 +262,7 @@ const TPL = [
 /* ---------- Book author (book.php): a cover or a coloring book, as KDP files ---------- */
 let bk = {kind: 'picture', busy: false, chars: new Set()};
 const GENRES = ['Mystery', 'Thriller', 'Romance', 'Fantasy', 'Science fiction', 'Adventure', 'Historical', 'Literary', 'Horror', 'Comedy', 'Family drama', 'Inspirational'];
-const TRIMS = [['5x8', '5 x 8 in'], ['6x9', '6 x 9 in (most novels)'], ['8x10', '8 x 10 in'], ['8.5x8.5', '8.5 x 8.5 in (picture books)'], ['8.5x11', '8.5 x 11 in (workbooks)']];
+const TRIMS = [['5x8', '5 x 8 in'], ['6x9', '6 x 9 in (most novels)'], ['5.5x8.5', '5.5 x 8.5 in (our novels)'], ['8x10', '8 x 10 in'], ['8.5x8.5', '8.5 x 8.5 in (picture books)'], ['8.5x11', '8.5 x 11 in (workbooks)']];
 function renderBook() {
   const box = $('bookBox');
   if (!box.dataset.built) {
@@ -274,7 +274,7 @@ function renderBook() {
       <label>Author name (as it shows on the cover)<input id="bkAuthor" maxlength="80" placeholder="For example: Joseph Smith"></label></div>
       <label>${aiHead('What is it about?', 'bkWrite')}<textarea id="bkAbout" maxlength="800" placeholder="For example: friendly sea animals for little kids: dolphins, turtles, octopus, a whale, under-the-sea scenes."></textarea></label>
       <label id="bkStyleL">Art style<select id="bkStyle"><option value="story">Storybook painting</option><option value="d3">3D animated movie</option><option value="cartoon">Bright cartoon</option></select></label>
-      <div id="bkCharsL"><b>Your Brand Vault</b> <span class="bkn">(optional: tap up to 3 so they look the same on every page. Save from any picture with ★ Save to Brand Vault.)</span><div class="cchips" id="bkChars" style="margin-top:8px"></div></div>
+      <div id="bkCharsL"><b>Your Brand Vault</b> <span class="bkn">(optional: tap up to 3 so they look the same on every page. Save from any picture with ★ Save to Brand Vault.)</span> <button type="button" class="lnk" data-vadd="char">+ Add a character photo</button><div class="cchips" id="bkChars" style="margin-top:8px"></div></div>
       <div class="two" id="bkNov"><label>Genre<select id="bkGenre">${GENRES.map(g => `<option>${g}</option>`).join('')}</select></label>
       <label>Readers<select id="bkReaders"><option value="adults">Adults</option><option value="teens">Teens (13 to 17)</option><option value="kids">Kids (8 to 12)</option></select></label>
       <label>Book size<select id="bkNTrim"><option value="5x8">5 x 8 in</option><option value="5.5x8.5">5.5 x 8.5 in</option><option value="6x9" selected>6 x 9 in (most novels)</option></select></label></div>
@@ -375,7 +375,7 @@ function renderAds() {
     <div class="two"><label>Product name<input id="adName" maxlength="60" placeholder="For example: Lavender soy candle"></label>
       <label>Offer <span class="bkn">(optional, written exactly)</span><input id="adOffer" maxlength="40" placeholder="For example: Free shipping"></label></div>
     <label>${aiHead('One line about it', 'adWrite')}<span class="bkn">(what it is and who it is for)</span><textarea id="adAbout" maxlength="240" placeholder="For example: Hand-poured candle that smells like a summer garden. Made in small batches for cozy nights at home."></textarea></label>
-    <div class="two"><label>Logo <span class="bkn">(from your Brand Vault)</span><select id="adLogo" style="width:100%;display:block"><option value="">No logo</option>${logos.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+    <div class="two"><label>Logo <span class="bkn">(from your Brand Vault)</span><select id="adLogo" style="width:100%;display:block"><option value="">No logo</option>${logos.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button type="button" class="lnk" data-vadd="logo" style="margin-top:4px">+ Add my logo (JPG or PNG)</button></label>
       <label>Sizes<select id="adSizes" style="width:100%;display:block"><option value="mix">A mix of all three</option><option value="tall">Tall · TikTok, Reels, Stories</option><option value="square">Square · feeds</option><option value="wide">Wide · Facebook, YouTube</option></select></label></div>
     <label>How many ads<select id="adN" style="width:100%;display:block">${[10, 20, 30].map(n => `<option value="${n}">${n} ads · ${money(n * (S.catalog.ad || 12))}</option>`).join('')}</select></label>
     <p class="bkn" style="margin:0">${S.brand && S.brand.colors && S.brand.colors.length ? 'Your brand colors are used for the headlines.' : 'Tip: save your brand colors in the Brand Vault (Image tool) and the headlines use them.'} Prices are fixed and shown before anything is made. If an ad fails, its credits come back.</p>
@@ -411,7 +411,7 @@ async function adsGo() {
 }
 /* ---------- Business suite (kit.php): digital card + matching letterhead + envelope, from one brand sheet (2026-12-22) ---------- */
 const KITF = [['business', 'Business name', 'For example: Smith Family Realty', 80], ['name', 'Your name', 'For example: Dana Smith', 80], ['title', 'Your title', 'For example: Owner and Broker', 80],
-  ['phone', 'Phone', 'For example: (404) 555-0123', 40], ['email', 'Email for the card', 'For example: dana@smithrealty.com', 120], ['website', 'Website', 'For example: smithrealty.com', 120],
+  ['phone', 'Phone', 'For example: (404) 555-0123', 40], ['email', 'Email for the card', 'The email you want on your card', 120], ['website', 'Website', 'For example: smithrealty.com', 120],
   ['address', 'Business address', 'For example: 120 Main St, Suite 4, Atlanta, GA 30303', 160], ['slogan', 'Slogan (optional)', 'For example: Helping families find home', 120]];
 let kitBusy = false;
 const kitFields = (p, v = {}) => `<div class="two">${KITF.map(([k, l, ph, m]) => `<label>${k === 'slogan' && p === 'kf' ? aiHead(l, 'kfSloganW') : l}<input data-${p}="${k}"${k === 'slogan' && p === 'kf' ? ' id="kfSlogan"' : ''} maxlength="${m}" placeholder="${esc(ph)}" value="${esc(v[k] || '')}"${k === 'email' ? ' type="email"' : k === 'phone' ? ' type="tel"' : ''}></label>`).join('')}</div>
@@ -426,7 +426,7 @@ function renderKit() {
       <div class="two"><label>Logo (optional, JPG or PNG)<input type="file" id="kfLogo" accept="image/png,image/jpeg"></label><label>Your headshot for the card (optional)<input type="file" id="kfPhoto" accept="image/png,image/jpeg"></label></div>
       <label>Anything else for the card? <span class="bkn">(optional: buttons you want, like Book now or Call me; social media links; a deadline)</span><textarea id="kfNotes" maxlength="1500"></textarea></label>
       <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="kfNoShow" style="width:auto"> Please don't show my card in your examples</label>
-      <p class="bkn" style="margin:0">Fixed price: 10,000 credits ($100.00), shown before anything is made. Your letterhead and envelope are ready right away; your card usually takes 1 to 2 days, and every card is checked by a person before it goes out. Includes 2 free change rounds.</p>
+      <p class="bkn" style="margin:0">Fixed price: ${(S.catalog?.kit || 10000).toLocaleString()} credits (${money(S.catalog?.kit || 10000)}), shown before anything is made. Your letterhead and envelope are ready right away; your card usually takes 1 to 2 days, and every card is checked by a person before it goes out. Includes 2 free change rounds.</p>
       <button type="button" class="btn pri" id="kfGo" style="justify-self:start"></button></div>`;
   }
   $('kfGo').disabled = kitBusy;
@@ -581,6 +581,7 @@ function renderEpisode() {
       <div class="two"><label>Episode title<input id="epTitle" maxlength="80" placeholder="For example: Emma &amp; Bailey: The Snow Day"></label>
       <label>Line under the title <span class="bkn">(optional)</span><input id="epSub" maxlength="80" placeholder="For example: Episode 7"></label></div>
       <div><b>Clips, in order</b> <span class="bkn">(tap them in the order they play; tap again to take one out)</span><div class="epgrid" id="epClips" style="margin-top:8px"></div>
+        <p class="bkn" id="epOlderBox" hidden style="margin:6px 0 0"><button type="button" class="lnk" id="epOlder">Show my older videos and songs</button></p>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button type="button" class="chip" id="epUp">＋ Upload your own clip, song or voiceover</button>
         <span class="bkn">Free. Videos up to 10 minutes, songs and voiceovers up to 15 minutes, up to 500 MB (MP4, MOV, WebM, MP3, M4A, WAV). Only upload what you own or have the right to use.</span></div>
         <div id="epUpBar" class="bkn" hidden style="margin-top:6px"></div>
@@ -598,6 +599,7 @@ function renderEpisode() {
   for (const [id, list, none] of [['epIntro', vids, 'No opening video'], ['epMusic', auds, 'No music'], ['epEnd', pics, 'Plain dark end card']]) {
     const sel = $(id), was = sel.value; sel.innerHTML = opt(list, none); if (list.some(j => j.id === was)) sel.value = was;
   }
+  $('epOlderBox').hidden = !S.jobsMore;
   $('epClips').innerHTML = vids.length ? vids.map(j => { const n = ep.clips.indexOf(j.id) + 1;
     return `<button type="button" class="epc" data-epc="${j.id}" aria-pressed="${n > 0}" title="${esc(j.prompt || '')}"><video src="${j.url}#t=0.1" muted playsinline preload="metadata"></video>${n ? `<b>${n}</b>` : ''}<span>${esc((j.prompt || '').slice(0, 40))}</span></button>`; }).join('')
     : '<span class="bkn">No videos yet. Make some with Video or Talking avatar, or upload your own clips below.</span>';
@@ -624,6 +626,8 @@ async function episodeGo() {
   if (!S.signedIn) return openSignIn();
   if ($('epTitle').value.trim().length < 2) return toast('Please type the episode\'s title.', 1);
   if (!ep.clips.length) return toast('Tap the clips you want, in order.', 1);
+  const total = ep.clips.reduce((t, id) => t + (S.jobs.find(j => j.id === id)?.secs || 0), 0);
+  if (total > 870) return toast(`Your clips add up to ${Math.round(total / 60)} minutes. An episode can be up to 15 minutes with its title, credits and end card, so please use fewer clips.`, 1);
   ep.busy = true; renderEpisode();
   const r = await api('episode', {title: $('epTitle').value, sub: $('epSub').value, clips: ep.clips, intro: $('epIntro').value, music: $('epMusic').value,
     credits: $('epCredits').value, end: $('epEnd').value, endtext: $('epEndText').value,
@@ -724,7 +728,7 @@ function crender() {
     : vid && cs.after ? 'What happens next? For example: they sit down slowly at a table by the window'
     : vid && cs.start ? 'What should move? For example: she smiles and slowly turns toward the window'
     : vid ? 'For example: two women walk slowly into a cozy coffee shop on a rainy evening' : 'For example: a cozy coffee shop on a rainy evening, warm lights';
-  $('cTip').textContent = av ? `Up to ${m.maxlens ? m.maxlens[cSecs(m)] : m.maxlen} characters for ${cSecs(m)} seconds. A clear, front-facing face photo works best.` : au && m.voices ? `Up to ${m.maxlen} characters (about a minute). Commas and periods add pauses.` : au ? 'Tip: say the mood, the instruments or the sound, and how long.' : vid ? 'Tip: one moment per clip, and say the pace (slowly, gently).' : 'Tip: say what, where, and the mood.';
+  $('cTip').textContent = av ? `At least 40 and up to ${m.maxlens ? m.maxlens[cSecs(m)] : m.maxlen} characters for ${cSecs(m)} seconds. A clear, front-facing face photo works best (JPG, PNG or WebP, under 8 MB).` : au && m.voices ? `Up to ${m.maxlen} characters (about a minute). Commas and periods add pauses.` : au ? 'Tip: say the mood, the instruments or the sound, and how long.' : vid ? 'Tip: one moment per clip, and say the pace (slowly, gently).' : 'Tip: say what, where, and the mood.';
   const kl = vid && isKling(m);
   if (!kl) cs.sb = false;
   $('sbMode').hidden = !kl;
@@ -734,7 +738,8 @@ function crender() {
   $('cHelp').hidden = np; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au || av; $('cStyles').hidden = np || au || av; $('cStylesPrev').hidden = np || au || av;
   if (cs.sb) renderShots();
   const ch = (cs.mode === 'simple' ? tool.models.some(x => x.chars) : !!m.chars) && (vid || cs.tool === 'image');
-  $('charBox').hidden = !ch || !S.signedIn;
+  $('charBox').hidden = !ch;
+  if (ch && !S.signedIn) $('cChars').innerHTML = `<button type="button" class="chip" id="signin3">Sign in to save your characters, products and logo</button>`;   // otherwise visitors from the Brand Vault page find nothing
   if (ch && S.signedIn) {
     for (const id of [...cs.chars]) if (!(S.chars || []).some(c => c.id === id)) cs.chars.delete(id);
     $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}${c.kind !== 'char' ? ` <small class="soft">${VKIND[c.kind] || ''}</small>` : `<button type="button" class="x" data-chvoice="${c.id}" aria-label="${c.voice ? 'Change' : 'Add'} ${esc(c.name)}'s voice" title="${c.voice ? 'Has a voice: tap to hear or change it' : 'Give them a voice'}">${c.voice ? '🔊' : '🎤'}</button>`}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
@@ -765,6 +770,12 @@ function crender() {
   $('proBox').hidden = cs.mode !== 'pro' || au; $('simpleBox').hidden = cs.mode === 'pro' || au;
   $('cModel').innerHTML = tool.models.map(x => `<option value="${x.id}" ${x.id === cs.model ? 'selected' : ''}>${esc(x.name)} · ${x.secs ? 'from ' : ''}${money(x.secs ? Math.min(...Object.values(x.secs)) : x.price)}</option>`).join('');
   $('simpleBox').innerHTML = np ? `We'll use <b>${esc(m.name)}</b>. Add your photo, then tap Create.` : `We'll use <b>${esc(m.name)}</b>, a great pick for this. Want to choose yourself? Switch to Pro at the top.`;
+  // The advertised "from" price is the budget model; Simple mode picks the best one. Say so, with a one-tap switch.
+  if (cs.mode !== 'pro' && !au && S.signedIn) {
+    const cheap = tool.models.filter(x => x !== m && (!cs.chars.size || x.chars || !m.chars)).map(x => [x, cPrice(x)])
+      .sort((a, b) => a[1] - b[1])[0];
+    if (cheap && cheap[1] < cPrice(m)) $('simpleBox').innerHTML += ` <button type="button" class="lnk" data-cheap="${cheap[0].id}">Want it for less? Use ${esc(cheap[0].name)} · ${money(cheap[1])}</button>`;
+  }
   const cfree = cFree();
   $('cGo').textContent = cs.busy ? 'Starting…' : S.signedIn ? `Create · ${money(cPrice(m))}` : cfree ? 'Create · free (your free try)' : 'Sign in to create';
   $('cGo').disabled = cs.busy;
@@ -813,7 +824,7 @@ function renderMine() {
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && j.status !== 'review' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
     : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
   const left = jobsAll.length - jobs.length;
-  $('mineMoreBox').hidden = left <= 0; $('mineMore').textContent = `Show more (${left} more)`;
+  $('mineMoreBox').hidden = left <= 0 && !S.jobsMore; $('mineMore').textContent = left > 0 ? `Show more (${left} more)` : 'Show older creations';
   if (mineNew === mineHtml) return;   // nothing changed: leave the tiles (and any playing video) alone
   // Keep the person's place: note the first tile on screen (and the next ones, in case it was just deleted), redraw, scroll back to it.
   const figs = [...$('mine').querySelectorAll('figure[data-id]')], i0 = figs.findIndex(f => f.getBoundingClientRect().bottom > 0);
@@ -1129,6 +1140,8 @@ document.addEventListener('click', e => {
   else if (d.pass) passBuy(d.pass);
   else if (d.k) { st.kind = d.k; renderTry(); }
   else if (d.s) { st.style = d.s; renderTry(); }
+  else if (d.vadd) { if (!S.signedIn) return openSignIn(); addKind = d.vadd; $('charFile').click(); }
+  else if (d.cheap) { cs.mode = 'pro'; cs.model = d.cheap; crender(); }
   else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); if (t.closest('#mine')) $('create').scrollIntoView({behavior: 'smooth', block: 'start'}); }
   else if (d.tpl) useTpl(d.tpl, t.closest('.tpl'));
   else if (d.goal) useGoal(d.goal);
@@ -1169,7 +1182,7 @@ document.addEventListener('click', e => {
     case 'cPhoto': $('cFile').click(); break;
     case 'cEnd': if ($('cEndFile').files[0]) { $('cEndFile').value = ''; crender(); } else $('cEndFile').click(); break;
     case 'cGo': cCreate(); break;
-    case 'mineMore': mineShow += 24; renderMine(); break;
+    case 'mineMore': mineShow += 24; if (S.jobsMore && mineShow > S.jobs.length - 24) loadOlder(); else renderMine(); break;
     case 'archTog': showArch = !showArch; picked.clear(); picking = false; renderMine(); break;
     case 'pickTog': picking = !picking; picked.clear(); hdh(); renderMine(); break;
     case 'pickAll': { const can = S.jobs.filter(j => !!j.archived === showArch && j.status !== 'running'), all = picked.size !== can.length;
@@ -1224,6 +1237,29 @@ function voiceOptions(sel) {
   return mine ? `<optgroup label="Your characters">${mine}</optgroup><optgroup label="Voices">${stock}</optgroup>` : stock;
 }
 const voiceSample = id => id.startsWith('c:') ? ((S.chars || []).find(c => 'c:' + c.id === id)?.voice || '') : 'img/voices/' + encodeURIComponent(id) + '.mp3';
+/* "Use my own voice" (Talking avatar, Voiceover): saves a voice-only entry in the Brand Vault (photo: the face photo if one
+   is added, else a simple microphone picture), puts the recording on it, and picks it in the Voice list. */
+$('ownVoice').addEventListener('click', () => { if (!S.signedIn) return openSignIn(); $('ownVoiceFile').click(); });
+$('ownVoiceFile').addEventListener('change', async e => {
+  const rec = e.target.files[0]; e.target.value = ''; if (!rec) return;
+  if (rec.size > 15 * 1048576) return toast('That recording is too big. Please use one under 15 MB.', 1);
+  if (!confirm('Is this your own voice, or did the speaker agree to have their voice copied?')) return;
+  const name = (prompt('Whose voice is this? (for example: My voice, or Grandpa Joe)', 'My voice') || '').trim(); if (!name) return;
+  let photo = $('cFile').files[0];
+  if (!photo) {   // no face photo yet: a plain microphone picture stands in for the vault tile
+    const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+    g.fillStyle = '#ede9fe'; g.fillRect(0, 0, 512, 512); g.font = '260px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎤', 256, 270);
+    photo = await new Promise(r => c.toBlob(b => r(new File([b], 'voice.png', {type: 'image/png'})), 'image/png'));
+  }
+  toast('Saving your voice…');
+  const f = form({name, kind: 'char'}); f.append('photo', photo); f.append('consent', '1');
+  const r = await api('char_add', f, true); if (!r.ok) return toast(r.error, 1);
+  const c = r.chars.filter(x => x.name === name).pop(); if (!c) return toast('Could not save it. Please try again.', 1);
+  const v = form({id: c.id, speaker: '', remove: '', job: ''}); v.append('voice', rec); v.append('consent', '1');
+  const r2 = await api('char_voice', v, true); if (!r2.ok) return toast(r2.error, 1);
+  S.chars = r2.chars; cs.voice = 'c:' + c.id; crender();
+  toast(`${name} is saved. It's picked in the Voice list now, and it's there next time too.`);
+});
 $('cVoice').addEventListener('change', e => { cs.voice = e.target.value; if (voiceAud) { voiceAud.pause(); voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; } });
 $('voicePlay').addEventListener('click', () => {
   if (voiceAud) { voiceAud.pause(); voiceAud = null; $('voicePlay').textContent = '▶ Hear this voice'; return; }
@@ -1235,7 +1271,9 @@ $('cExt').addEventListener('change', () => crender());
 $('cChk').addEventListener('change', () => crender());
 $('chVoiceFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) saveVoice(f, ''); });
 $('cEndFile').addEventListener('change', () => { if ($('cEndFile').files[0] && !$('cFile').files[0] && !cs.start && !cs.chars.size) toast('Add a starting photo too: the video goes from it to the end picture.'); crender(); });
-$('cFile').addEventListener('change', () => { if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
+$('cFile').addEventListener('change', () => { const f = $('cFile').files[0];
+  if (f && (f.size > 8 * 1048576 || (f.type && !/^image\/(jpeg|png|webp)$/.test(f.type)))) { toast(f.size > 8 * 1048576 ? 'That photo is too big. Please use one under 8 MB.' : 'Please use a JPG, PNG or WebP photo.', 1); $('cFile').value = ''; }
+  if (cs.start) { URL.revokeObjectURL(cs.start.url); cs.start = null; cs.after = ''; } crender(); });
 const charsLive = () => { const t = S.catalog.tools[cs.tool]; if (t && t.models.some(x => x.chars) && autoChars()) crender(); };
 $('mine').addEventListener('input', e => { const t = e.target.closest('[data-bkrev]'); if (t) (bkEdits[t.dataset.bkrev] ||= {})[t.dataset.i] = t.value; const p = e.target.closest('[data-picfix]'); if (p) picEdits[p.dataset.picfix] = p.value; });
 $('mine').addEventListener('click', e => {
@@ -1278,6 +1316,7 @@ $('epBox').addEventListener('click', e => {
   const c = e.target.closest('[data-epc]');
   if (c) { const id = c.dataset.epc, i = ep.clips.indexOf(id); if (i >= 0) ep.clips.splice(i, 1); else if (ep.clips.length < 40) ep.clips.push(id); else toast('Up to 40 clips.', 1); renderEpisode(); return; }
   if (e.target.closest('#epGo')) episodeGo();
+  if (e.target.closest('#epOlder')) loadOlder();
   if (e.target.closest('#epUp')) { if (!S.signedIn) return openSignIn(); if (!upBusy) $('epUpFile').click(); }
 });
 $('epBox').addEventListener('change', e => { if (e.target.id === 'epUpFile') { const f = e.target.files[0]; e.target.value = ''; if (f) uploadOwn(f); } });
@@ -1332,6 +1371,16 @@ function route() {
 }
 addEventListener('hashchange', route);
 
+/* Older creations: 'me' sends the newest 60; the rest come 100 at a time (Show more, the Episode builder's "older videos"). */
+let olderNext = 60, olderBusy = false;
+async function loadOlder() {
+  if (olderBusy || !S.jobsMore) return; olderBusy = true;
+  const r = await api('jobs_older&skip=' + olderNext); olderBusy = false;
+  if (!r.ok) return toast(r.error || 'Could not load older creations. Please try again.', 1);
+  const have = new Set(S.jobs.map(j => j.id));
+  S.jobs.push(...r.jobs.filter(j => !have.has(j.id))); S.jobsMore = r.more; olderNext = r.next;
+  crender();
+}
 async function load() {
   const r = await api('me');
   if (r.ok) S = r;
