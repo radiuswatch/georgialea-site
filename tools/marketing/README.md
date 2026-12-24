@@ -30,3 +30,12 @@ Joseph approves it in Admin -> Creators (the posts arrive as **drafts** dated th
 - No customer data in the repo, the email or the ledger (counts only).
 - Stop and say so in the report if something fails; don't retry paid generations more than once.
 - One-off server scripts go through `ck.sh` (random name + token, replaced by a 404 stub right after).
+
+## Holiday Ad Pack run (2026-12-24)
+First real Ad Pack: 10 headlines, tall + square pictures, sharpened, 8 s videos with an original studio-made Christmas
+jingle (no licensed songs: business ads can't use popular music). Joseph asked to schedule them on all accounts except
+Emma & Bailey, so they went in as **approved**: one ad a day, Dec 24 to Jan 2. Videos at 11:00 ET (note `spark-daily:holiday-NN`,
+so aptube.sh also puts them on App Planet YouTube); squares on the Instagram feeds + Zuri Facebook at 20:00 ET
+(note `spark-sq:holiday-NN`). Files and captions: `docs/spark-studio/ads/pack-2026-12-24/`; preview appplanetusa.com/concepts/spark-ads/.
+Zuri's TikTok rejected all 5 posts on 2026-12-23 ("flagged as risky by TikTok", content_rejected), so TikTok was taken off
+Zuri's holiday videos. Watch Zuri's TikTok before adding it back.
