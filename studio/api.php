@@ -489,6 +489,7 @@ case 'vfix':
   if (!isset(ST_VFIX[$do])) st_json(['ok' => false, 'error' => 'Unknown fix.'], 422);
   $c = st_job((string)($in['id'] ?? ''));
   if (!$c || !empty($c['deleted']) || $c['uid'] !== $u['id'] || $c['kind'] !== 'video' || $c['status'] !== 'done') st_json(['ok' => false, 'error' => 'Not found.'], 404);
+  if (($c['tool'] ?? '') === 'upload') st_json(['ok' => false, 'error' => 'Fixes work on videos made here. Your own uploads can go straight into the Episode builder.'], 422);
   $secs = max(1, min(60, (int)($c['secs'] ?? 5)));
   $prompt = 'Sharpened: ' . mb_substr((string)$c['prompt'], 0, 300);
   $voice = 'evie'; $voiceUrl = ''; $speed = 'normal';
@@ -693,6 +694,15 @@ case 'episode':
   st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('job started', ['job' => $j['id'], 'tool' => 'episode', 'clips' => count($ep['clips'])]);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'up_start':   // the person's own video or song, sent in 8 MB pieces (episode.php, "Your own uploads"); free
+case 'up_chunk':
+case 'up_done':
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $r = $a === 'up_start' ? st_up_start($u, $in) : ($a === 'up_chunk' ? st_up_chunk($u, $_POST, $_FILES['part'] ?? null) : st_up_done($u, $in, $ip));
+  st_json($r, $r['ok'] ? 200 : 422);
 
 case 'pic_review':
   if (!$post) st_json(['ok' => false], 405);

@@ -6,7 +6,8 @@ require __DIR__ . '/lib.php';
 set_time_limit(0);
 $id = $argv[1];
 try {
-  st_ep_build($id);
+  if (($argv[2] ?? '') === 'upload') st_up_process($id);   // a person's own video or song (episode.php, "Your own uploads")
+  else st_ep_build($id);
 } catch (Throwable $e) {
   st_ep_status($id, ['state' => 'failed', 'step' => 'Failed', 'error' => mb_substr($e->getMessage(), 0, 700)]);
 }

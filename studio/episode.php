@@ -255,3 +255,141 @@ function st_ep_build(string $id): void {
   rename($final, ST_PUB . "/$id.mp4");
   st_ep_status($id, ['state' => 'done', 'step' => 'Done', 'secs' => (int)round($total)]);
 }
+
+/* ---------- Your own uploads (Joseph, 2026-12-24: customers must be able to bring their own clips into the Episode builder) ----------
+ * A video, song or voiceover the person made elsewhere becomes a creation like any other (tool 'upload', free), so it shows up as
+ * a clip, opening video, music or added sound in the Episode builder. The host takes at most 64 MB per request, so the browser
+ * sends the file in 8 MB pieces (up_start, up_chunk, up_done). The background runner (episode-run.php <job> upload) reads it,
+ * converts it to a plain MP4 (H.264/AAC, long side at most 1920) or MP3, drops all hidden metadata, and runs the same safety check
+ * as uploaded photos on two frames. Pieces live in ST_DATA/up/ and are deleted when done (or after a day). */
+const ST_UP_MAX_BYTES = 500 * 1024 * 1024;
+const ST_UP_CHUNK = 8 * 1024 * 1024;
+const ST_UP_MAX_VIDEO = 600;    // 10 minutes per clip (an episode is at most 15 minutes in all)
+const ST_UP_MAX_AUDIO = 900;    // 15 minutes per song or voiceover
+const ST_UP_VIDEO_EXT = ['mp4', 'mov', 'm4v', 'webm', 'mkv', '3gp'];
+const ST_UP_AUDIO_EXT = ['mp3', 'm4a', 'wav', 'aac', 'ogg', 'oga', 'flac'];
+const ST_UP_PER_DAY = 30;
+
+function st_up_meta_file(string $id): string { return st_dir('up') . '/' . preg_replace('/[^A-Za-z0-9]/', '', $id) . '.json'; }
+function st_up_part_file(string $id): string { return st_dir('up') . '/' . preg_replace('/[^A-Za-z0-9]/', '', $id) . '.part'; }
+
+/** Starts an upload. Returns ['ok', 'id', 'chunk'] or an error. */
+function st_up_start(array $u, array $in): array {
+  foreach (glob(st_dir('up') . '/*') ?: [] as $f) if (filemtime($f) < time() - 86400) @unlink($f);   // pieces left behind
+  $name = trim(preg_replace('/[^\p{L}\p{N} ._()\'-]/u', '', (string)($in['name'] ?? '')));
+  $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION)); $size = (int)($in['size'] ?? 0);
+  if (!in_array($ext, array_merge(ST_UP_VIDEO_EXT, ST_UP_AUDIO_EXT), true))
+    return ['ok' => false, 'error' => 'Please pick a video (MP4, MOV, WebM) or a song or voiceover (MP3, M4A, WAV).'];
+  if ($size < 1000) return ['ok' => false, 'error' => 'That file looks empty.'];
+  if ($size > ST_UP_MAX_BYTES) return ['ok' => false, 'error' => 'That file is bigger than 500 MB. Please trim it or save it smaller first.'];
+  if (empty($in['consent'])) return ['ok' => false, 'error' => 'Please confirm you own this file or have the right to use it.'];
+  if (!st_rate_ok('upload:' . $u['id'], ST_UP_PER_DAY, 86400)) return ['ok' => false, 'error' => 'You have uploaded a lot today. Please try again tomorrow.'];
+  $id = st_id(12);
+  st_write(st_up_meta_file($id), ['uid' => $u['id'], 'name' => mb_substr($name, 0, 80), 'ext' => $ext, 'size' => $size, 'got' => 0, 'n' => 0, 't' => time()]);
+  @file_put_contents(st_up_part_file($id), '');
+  return ['ok' => true, 'id' => $id, 'chunk' => ST_UP_CHUNK];
+}
+
+/** Adds the next piece. */
+function st_up_chunk(array $u, array $in, ?array $file): array {
+  $id = (string)($in['id'] ?? ''); $n = (int)($in['n'] ?? -1);
+  if (!preg_match('/^[A-Za-z0-9]{8,24}$/', $id)) return ['ok' => false, 'error' => 'Upload not found.'];
+  return st_locked('up-' . $id, function () use ($u, $id, $n, $file) {
+    $m = st_read(st_up_meta_file($id), []);
+    if (!$m || $m['uid'] !== $u['id']) return ['ok' => false, 'error' => 'Upload not found. Please start again.'];
+    if ($n !== (int)$m['n']) return ['ok' => true, 'got' => $m['got'], 'next' => $m['n']];   // a repeated piece (retry): tell the browser where we are
+    if (!$file || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > ST_UP_CHUNK + 1024) return ['ok' => false, 'error' => 'A piece of the file did not arrive. Please try again.'];
+    if ($m['got'] + $file['size'] > $m['size']) return ['ok' => false, 'error' => 'The file changed while uploading. Please start again.'];
+    if (@file_put_contents(st_up_part_file($id), (string)file_get_contents($file['tmp_name']), FILE_APPEND) === false) return ['ok' => false, 'error' => 'Could not save the file. Please try again.'];
+    $m['got'] += $file['size']; $m['n']++; $m['t'] = time();
+    st_write(st_up_meta_file($id), $m);
+    return ['ok' => true, 'got' => $m['got'], 'next' => $m['n']];
+  });
+}
+
+/** Every piece arrived: makes the creation and starts the background conversion. */
+function st_up_done(array $u, array $in, string $ip): array {
+  $id = (string)($in['id'] ?? '');
+  if (!preg_match('/^[A-Za-z0-9]{8,24}$/', $id)) return ['ok' => false, 'error' => 'Upload not found.'];
+  $m = st_read(st_up_meta_file($id), []);
+  if (!$m || $m['uid'] !== $u['id']) return ['ok' => false, 'error' => 'Upload not found. Please start again.'];
+  if ((int)$m['got'] !== (int)$m['size'] || filesize(st_up_part_file($id)) !== (int)$m['size']) return ['ok' => false, 'error' => 'Part of the file is missing. Please upload it again.'];
+  $kind = in_array($m['ext'], ST_UP_AUDIO_EXT, true) ? 'audio' : 'video';
+  $label = preg_replace('/\.[A-Za-z0-9]+$/', '', $m['name']) ?: 'My upload';
+  $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'upload', 'model' => 'Your upload', 'kind' => $kind, 'prompt' => $label, 'up' => $id, 'ext' => $m['ext'],
+    'style' => 'none', 'shape' => 'tall', 'cost' => 0, 'wholesale' => 0, 'secs' => 0, 'after' => '', 'status' => 'new', 'demo' => false,
+    'created' => date('c'), 'ip' => $ip, 'free' => false];
+  $dir = st_ep_dir($j['id']);
+  st_write("$dir/status.json", ['state' => 'running', 'step' => 'Getting it ready', 't' => time()]);
+  $php = getenv('STUDIO_PHP') ?: (is_file('/usr/local/bin/php') ? '/usr/local/bin/php' : 'php');
+  $env = getenv('STUDIO_HOME') ? 'STUDIO_HOME=' . escapeshellarg((string)getenv('STUDIO_HOME')) . ' ' : '';
+  foreach (['STUDIO_FFMPEG', 'STUDIO_FFPROBE'] as $k) if (getenv($k)) $env .= $k . '=' . escapeshellarg((string)getenv($k)) . ' ';
+  st_save_job($j + ['status' => 'running', 'stage' => 'upload']);
+  exec($env . 'nohup ' . escapeshellarg($php) . ' ' . escapeshellarg(__DIR__ . '/episode-run.php') . ' ' . escapeshellarg($j['id']) . ' upload'
+    . ' > ' . escapeshellarg("$dir/run.log") . ' 2>&1 &');
+  $j['status'] = 'running'; $j['stage'] = 'upload';
+  st_save_job($j);
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('upload started', ['job' => $j['id'], 'kind' => $kind, 'mb' => round($m['size'] / 1048576, 1)]);
+  return ['ok' => true, 'job' => st_public_job($j)];
+}
+
+/** Runs in episode-run.php: check, convert, safety, publish. */
+function st_up_process(string $jid): void {
+  $j = st_job($jid);
+  if (!$j || ($j['tool'] ?? '') !== 'upload') throw new RuntimeException('Upload not found.');
+  $src = st_up_part_file((string)$j['up']); $dir = st_ep_dir($jid);
+  if (!is_file($src)) throw new RuntimeException('The uploaded file is gone. Please upload it again.');
+  try {
+    $p = json_decode((string)shell_exec(escapeshellarg(st_ffprobe()) . ' -v error -show_streams -show_format -of json ' . escapeshellarg($src)), true) ?: [];
+    $vs = array_values(array_filter($p['streams'] ?? [], fn($s) => ($s['codec_type'] ?? '') === 'video' && empty($s['disposition']['attached_pic'])));
+    $as = array_values(array_filter($p['streams'] ?? [], fn($s) => ($s['codec_type'] ?? '') === 'audio'));
+    $secs = (float)($p['format']['duration'] ?? 0);
+    if (!$vs && !$as) throw new RuntimeException('We could not read that file. Please try an MP4 video or an MP3.');
+    $kind = $vs ? 'video' : 'audio';
+    if ($secs < 0.5) throw new RuntimeException('That file is too short.');
+    if ($kind === 'video' && $secs > ST_UP_MAX_VIDEO) throw new RuntimeException('Videos can be up to 10 minutes. Please trim it and upload it again.');
+    if ($kind === 'audio' && $secs > ST_UP_MAX_AUDIO) throw new RuntimeException('Songs and voiceovers can be up to 15 minutes.');
+    st_ep_status($jid, ['state' => 'running', 'step' => 'Converting']);
+    $ff = escapeshellarg(st_ffmpeg()); $in = escapeshellarg($src);
+    if ($kind === 'video') {
+      $out = ST_PUB . "/$jid.mp4";
+      $scale = "scale='if(gte(iw,ih),min(1920,iw),-2)':'if(gte(iw,ih),-2,min(1920,ih))'";
+      $silent = $as ? '' : ' -f lavfi -t ' . ceil($secs) . ' -i anullsrc=r=48000:cl=stereo';   // the episode mix expects a sound track
+      st_ep_sh("$ff -v error -y -i $in$silent -map 0:v:0 -map " . ($as ? '0:a:0' : '1:a:0') . " -vf \"$scale,format=yuv420p\" -c:v libx264 -preset veryfast -crf 22"
+        . " -c:a aac -b:a 160k -ar 48000 -ac 2 -shortest -map_metadata -1 -map_chapters -1 -movflags +faststart " . escapeshellarg("$dir/out.mp4"));
+      // safety: the same check as uploaded photos, on two frames
+      $photos = [];
+      foreach ([min(1.0, $secs / 3), $secs / 2] as $k => $t) {
+        st_ep_sh("$ff -v error -y -ss " . round($t, 2) . " -i " . escapeshellarg("$dir/out.mp4") . " -frames:v 1 -vf scale=640:-2 " . escapeshellarg("$dir/f$k.jpg"));
+        if (is_file("$dir/f$k.jpg")) $photos[] = 'data:image/jpeg;base64,' . base64_encode((string)file_get_contents("$dir/f$k.jpg"));
+      }
+      if (($bad = st_safety(st_user($j['uid']) ?: ['id' => $j['uid']], (string)$j['prompt'], $photos, 'upload')) !== null) throw new RuntimeException($bad);
+      if (!@rename("$dir/out.mp4", $out)) throw new RuntimeException('Could not save the video.');
+      $file = "$jid.mp4";
+    } else {
+      st_ep_sh("$ff -v error -y -i $in -vn -c:a libmp3lame -b:a 192k -ar 44100 -map_metadata -1 " . escapeshellarg("$dir/out.mp3"));
+      if (!@rename("$dir/out.mp3", ST_PUB . "/$jid.mp3")) throw new RuntimeException('Could not save the sound.');
+      $file = "$jid.mp3";
+    }
+    st_ep_status($jid, ['state' => 'done', 'step' => 'Done', 'secs' => (int)round($secs), 'file' => $file, 'kind' => $kind]);
+  } finally {
+    @unlink($src); @unlink(st_up_meta_file((string)$j['up']));
+    foreach (glob("$dir/f*.jpg") ?: [] as $f) @unlink($f);
+    @unlink("$dir/out.mp4"); @unlink("$dir/out.mp3");
+  }
+}
+
+/** Called by st_advance while an upload is being converted. */
+function st_up_poll(array $j): array {
+  $s = st_read(ST_DATA . '/ep/' . $j['id'] . '/status.json', []);
+  $j['progress'] = (string)($s['step'] ?? 'Getting it ready');
+  if (($s['state'] ?? '') === 'done' && is_file(ST_PUB . '/' . ($s['file'] ?? '-'))) {
+    $j['status'] = 'done'; $j['file'] = $s['file']; $j['kind'] = $s['kind']; $j['secs'] = (int)($s['secs'] ?? 0); unset($j['progress']);
+  } elseif (($s['state'] ?? '') === 'failed') {
+    $j['status'] = 'failed'; $j['error'] = (string)($s['error'] ?? 'Could not use that file.');
+  } elseif (time() - (int)($s['t'] ?? strtotime($j['created'])) > 30 * 60) {
+    $j['status'] = 'failed'; $j['error'] = 'Getting your file ready took too long. Please try a shorter or smaller file.';
+  }
+  return $j;
+}

@@ -570,6 +570,10 @@ function st_advance(string $id): array {
       $j = st_ep_poll($j);   // episode.php: the build runs on our server in the background
       if ($j['status'] === 'running') { st_save_job($j); return $j; }
     }
+    elseif (($j['tool'] ?? '') === 'upload') {
+      $j = st_up_poll($j);   // episode.php: the person's own video or song being converted
+      if ($j['status'] === 'running') { st_save_job($j); return $j; }
+    }
     elseif (($j['stage'] ?? '') === 'check' && time() - (int)($j['check_started'] ?? 0) > 5 * 60) { $j['status'] = 'done'; }   // the words check is extra: never hold the video back
     elseif (time() - max(strtotime($j['created']), (int)($j['restarted'] ?? 0)) > 30 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 30 minutes.'; }
     elseif ($j['demo']) {
@@ -739,7 +743,8 @@ function st_char_add(string $uid, string $name, string $src, string $ext, string
 function st_public_job(array $j): array {
   return ['id' => $j['id'], 'tool' => $j['tool'], 'kind' => $j['kind'], 'model' => st_model($j['tool'], $j['model'])['name'] ?? $j['model'],
     'prompt' => (string)($j['label'] ?? $j['prompt']), 'cost' => $j['cost'], 'status' => $j['status'], 'created' => $j['created'], 'demo' => $j['demo'],
-    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'stage' => (string)($j['stage'] ?? ''), 'chars' => array_column($j['chars'] ?? [], 'name'), 'error' => $j['status'] === 'failed' ? 'It didn\'t work this time. Your credits are back.' : '']
+    'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'secs' => (int)($j['secs'] ?? 0), 'after' => (string)($j['after'] ?? ''), 'archived' => !empty($j['archived']), 'stage' => (string)($j['stage'] ?? ''), 'chars' => array_column($j['chars'] ?? [], 'name'), 'error' => $j['status'] !== 'failed' ? '' : (($j['tool'] ?? '') === 'upload' ? (string)($j['error'] ?? 'We could not use that file.')   // our own plain message: says what to change
+      : 'It didn\'t work this time. Your credits are back.')]
     + (($j['tool'] ?? '') === 'book' ? ['files' => $j['status'] === 'done' ? ($j['files'] ?? []) : [], 'progress' => st_book_progress($j), 'kindName' => ST_BOOK_KINDS[$j['model']]['name'] ?? 'Book',
         'story' => $j['status'] === 'review' ? array_column($j['plan']['story'] ?? [], 'text') : [],
         'labels' => $j['status'] === 'review' && $j['model'] === 'novel' ? array_map(fn($c, $i) => 'Chapter ' . ($i + 1) . ': ' . $c['title'], $j['plan']['story'], array_keys($j['plan']['story'])) : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : [])
@@ -747,7 +752,7 @@ function st_public_job(array $j): array {
     + (!empty($j['speech']) && $j['status'] === 'done' ? ['speech' => $j['speech']] : [])
     + (($j['tool'] ?? '') === 'kit' ? ['files' => $j['files'] ?? [], 'kindName' => 'Business suite', 'card' => st_kit_card_status($j), 'changesLeft' => max(0, ST_KIT_CHANGES - (int)($j['changes'] ?? 0)),
         'sheet' => array_diff_key($j['kit'] ?? [], ['logo' => 1, 'photo' => 1, 'notes' => 1]) + ['hasLogo' => ($j['kit']['logo'] ?? '') !== '']] : [])
-    + (($j['tool'] ?? '') === 'episode' ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);
+    + (in_array($j['tool'] ?? '', ['episode', 'upload'], true) ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);
 }
 
 /* ---------- Content safety (2026-12-22): every request is checked before credits are charged ----------

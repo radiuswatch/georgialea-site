@@ -580,7 +580,11 @@ function renderEpisode() {
       <p class="bkn" style="margin:0">Joins videos you made here into one episode: a title card, your opening video, the clips in your order, rolling credits, then your end card. Music plays quietly under the clips and full on the title and credits. Make the clips first with Video or Talking avatar.</p>
       <div class="two"><label>Episode title<input id="epTitle" maxlength="80" placeholder="For example: Emma &amp; Bailey: The Snow Day"></label>
       <label>Line under the title <span class="bkn">(optional)</span><input id="epSub" maxlength="80" placeholder="For example: Episode 7"></label></div>
-      <div><b>Clips, in order</b> <span class="bkn">(tap them in the order they play; tap again to take one out)</span><div class="epgrid" id="epClips" style="margin-top:8px"></div></div>
+      <div><b>Clips, in order</b> <span class="bkn">(tap them in the order they play; tap again to take one out)</span><div class="epgrid" id="epClips" style="margin-top:8px"></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><button type="button" class="chip" id="epUp">＋ Upload your own clip, song or voiceover</button>
+        <span class="bkn">Free. Videos up to 10 minutes, songs and voiceovers up to 15 minutes, up to 500 MB (MP4, MOV, WebM, MP3, M4A, WAV). Only upload what you own or have the right to use.</span></div>
+        <div id="epUpBar" class="bkn" hidden style="margin-top:6px"></div>
+        <input type="file" id="epUpFile" accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mp3,.m4a,.wav" hidden></div>
       <div id="epSoundBox" hidden><b>Sound for each clip</b> <span class="bkn">(optional: music level, seconds to make silent, and one of your own sounds, like a voiceover or song, starting at a set second)</span><div id="epSound" style="display:grid;gap:8px;margin-top:8px"></div></div>
       <div class="two"><label>Opening video <span class="bkn">(optional, like your theme song)</span><select id="epIntro"></select></label>
       <label>Music <span class="bkn">(optional)</span><select id="epMusic"></select></label></div>
@@ -596,7 +600,7 @@ function renderEpisode() {
   }
   $('epClips').innerHTML = vids.length ? vids.map(j => { const n = ep.clips.indexOf(j.id) + 1;
     return `<button type="button" class="epc" data-epc="${j.id}" aria-pressed="${n > 0}" title="${esc(j.prompt || '')}"><video src="${j.url}#t=0.1" muted playsinline preload="metadata"></video>${n ? `<b>${n}</b>` : ''}<span>${esc((j.prompt || '').slice(0, 40))}</span></button>`; }).join('')
-    : '<span class="bkn">No finished videos yet. Make some with Video or Talking avatar first.</span>';
+    : '<span class="bkn">No videos yet. Make some with Video or Talking avatar, or upload your own clips below.</span>';
   // One row of sound settings per chosen clip, in play order.
   $('epSoundBox').hidden = !ep.clips.length;
   const aopt = `<option value="">No added sound</option>` + auds.map(j => `<option value="${j.id}">${esc((j.prompt || '').slice(0, 50))}${j.secs ? ` (${j.secs} s)` : ''}</option>`).join('');
@@ -865,6 +869,7 @@ function useFix(id, fx) {
 }
 function acts(j) {
   if (!S.signedIn) return `<div class="acts"><button type="button" id="signin3">Keep it and make more: sign in free</button></div>`;
+  if (j.tool === 'upload') return `<div class="acts"><button type="button" data-t="episode">🎬 Use it in the Episode builder</button></div>`;   // the person's own file: no paid AI fixes
   if (j.kind === 'image') return `<div class="acts">${fixBtn(j)}<button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save to Brand Vault</button></div>`;
   if (j.kind !== 'video') return '';
   const scene = j.tool === 'avatar' || j.tool === 'vfix' ? '' : `<button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}`;
@@ -1109,7 +1114,7 @@ function watch(id, cb) {
       if (r.job.status === 'done' && window.installTip) setTimeout(window.installTip, 3000);
       if (r.job.status === 'running') return setTimeout(tick, r.job.kind === 'video' || r.job.kind === 'book' ? 5000 : 2500);
       if (r.job.status === 'review') toast(r.job.pic ? 'Your opening picture is ready. Check it under Your creations before the video is made.' : 'Your story is ready to read. Check it under Your creations, then tap Make the pictures.');
-      if (r.job.status === 'failed') toast('That one didn\'t work. ' + (r.job.cost ? 'Your credits are back.' : ''), 1);
+      if (r.job.status === 'failed' && r.job.tool !== 'upload') toast('That one didn\'t work. ' + (r.job.cost ? 'Your credits are back.' : ''), 1);
     } else return setTimeout(tick, 8000);
     watching.delete(id);
   };
@@ -1124,7 +1129,7 @@ document.addEventListener('click', e => {
   else if (d.pass) passBuy(d.pass);
   else if (d.k) { st.kind = d.k; renderTry(); }
   else if (d.s) { st.style = d.s; renderTry(); }
-  else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); }
+  else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); if (t.closest('#mine')) $('create').scrollIntoView({behavior: 'smooth', block: 'start'}); }
   else if (d.tpl) useTpl(d.tpl, t.closest('.tpl'));
   else if (d.goal) useGoal(d.goal);
   else if (d.kitopen) { if (kitOpen.has(d.kitopen)) kitOpen.delete(d.kitopen); else kitOpen.add(d.kitopen); renderMine(); }
@@ -1273,7 +1278,35 @@ $('epBox').addEventListener('click', e => {
   const c = e.target.closest('[data-epc]');
   if (c) { const id = c.dataset.epc, i = ep.clips.indexOf(id); if (i >= 0) ep.clips.splice(i, 1); else if (ep.clips.length < 40) ep.clips.push(id); else toast('Up to 40 clips.', 1); renderEpisode(); return; }
   if (e.target.closest('#epGo')) episodeGo();
+  if (e.target.closest('#epUp')) { if (!S.signedIn) return openSignIn(); if (!upBusy) $('epUpFile').click(); }
 });
+$('epBox').addEventListener('change', e => { if (e.target.id === 'epUpFile') { const f = e.target.files[0]; e.target.value = ''; if (f) uploadOwn(f); } });
+/* The person's own video or song (episode.php "Your own uploads"): sent in pieces, then converted on our server. Free. */
+let upBusy = false;
+async function uploadOwn(f) {
+  const bar = $('epUpBar'), mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB';
+  if (f.size > 500 * 1048576) return toast('That file is bigger than 500 MB. Please trim it or save it smaller first.', 1);
+  if (!/\.(mp4|mov|m4v|webm|mkv|3gp|mp3|m4a|wav|aac|ogg|oga|flac)$/i.test(f.name)) return toast('Please pick a video (MP4, MOV, WebM) or a song or voiceover (MP3, M4A, WAV).', 1);
+  if (!confirm(`Upload "${f.name}" (${mb(f.size)})?\n\nI own this file, or I have the right to use it, and anyone in it agreed.`)) return;
+  upBusy = true; bar.hidden = false; bar.textContent = 'Starting the upload…';
+  const done = msg => { upBusy = false; bar.textContent = msg || ''; bar.hidden = !msg; };
+  const st = await api('up_start', {name: f.name, size: f.size, consent: 1});
+  if (!st.ok) { done(); return toast(st.error, 1); }
+  let n = 0, pos = 0;
+  while (pos < f.size) {
+    const fd = new FormData(); fd.append('id', st.id); fd.append('n', n); fd.append('part', f.slice(pos, pos + st.chunk), 'part');
+    let r;
+    for (let tries = 0; tries < 4; tries++) { r = await api('up_chunk', fd, true); if (r.ok) break; await new Promise(x => setTimeout(x, 1500 * (tries + 1))); }
+    if (!r.ok) { done(); return toast(r.error || 'The upload stopped. Please try again.', 1); }
+    n = r.next; pos = r.got;
+    bar.textContent = `Uploading ${f.name}: ${Math.floor(pos * 100 / f.size)}% (${mb(pos)} of ${mb(f.size)}). Keep this page open.`;
+  }
+  const r = await api('up_done', {id: st.id});
+  if (!r.ok) { done(); return toast(r.error, 1); }
+  done('Uploaded. Getting it ready: it appears with your clips in a minute or two.');
+  S.jobs.unshift(r.job); crender();
+  watch(r.job.id, j => { if (j.status === 'done') { done(); toast(`${j.prompt} is ready. Tap it to add it to your episode.`); } else if (j.status === 'failed') { done(); toast(j.error || 'We could not use that file.', 1); } });
+}
 $('kitBox').addEventListener('click', e => { if (e.target.closest('#kfGo')) kitGo(); });
 $('adBox').addEventListener('click', e => { if (e.target.closest('#adGo')) adsGo(); });
 $('bookBox').addEventListener('click', e => {
