@@ -28,6 +28,16 @@ const costs = [['Image','from 5¢'],['Photo edit','from 8¢'],['5-second video',
 $('costs').innerHTML = costs.map(([a, b]) => `<li><span>${a}</span><b>${b}</b></li>`).join('');
 const packs = [['p10','$10','1,000 credits','','',100,''],['p25','$25','2,500 credits','Most popular','pop',100,''],['p50','$50','5,000 credits','','',100,''],['p100','$100','10,000 + 500 bonus credits','Best value','',105,'5% bonus']];
 $('packs').innerHTML = packs.map(([id, p, c, t, k, r, b]) => `<div class="card pack ${k}"><span class="tag"${t ? '' : ' style="visibility:hidden" aria-hidden="true"'}>${t || 'Top-up'}</span><div class="big">${p}</div><p class="rate"><b>${r}</b> credits per $1</p><p class="bonus${b ? '' : ' none'}">${b || 'Standard rate'}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn pri" data-pack="${id}" style="width:100%">Top up ${p}</button><p class="packmsg" id="pm-${id}" role="status"></p></div>`).join('');
+// Studio Pass (pass.php, 2026-12-24): monthly credits, cancel any time.
+const passes = [['starter','Starter','$9.99','1,100 credits a month','10% more than top-ups',''],['creator','Creator','$24.99','2,900 credits a month','16% more than top-ups','Most popular'],['business','Business','$49.99','6,000 credits a month','20% more, plus 10% off the Business suite','Best for business']];
+$('passes').innerHTML = passes.map(([id, n, p, c, b, t]) => `<div class="card pack pass"><span class="tag"${t ? '' : ' style="visibility:hidden" aria-hidden="true"'}>${t || 'Pass'}</span><div class="big">${p}<small>/mo</small></div><p class="rate"><b>${n}</b> Pass</p><p class="bonus">${b}</p><p style="color:var(--mut);margin:4px 0 16px">${c}</p><button type="button" class="btn pri" data-pass="${id}" style="width:100%">Get the ${n} Pass</button><p class="packmsg" id="pm-${id}" role="status"></p></div>`).join('');
+function passButtons() {
+  for (const b of document.querySelectorAll('[data-pass]')) {
+    const mine = S.pass && S.pass.plan === b.dataset.pass, n = passes.find(x => x[0] === b.dataset.pass)[1];
+    b.textContent = mine ? 'Your pass · Manage or cancel' : S.pass && S.pass.plan ? `You have the ${S.pass.label} Pass` : `Get the ${n} Pass`;
+    b.disabled = !!(S.pass && S.pass.plan && !mine);
+  }
+}
 
 /* ---------- messages ---------- */
 function toast(text, bad) {
@@ -47,8 +57,9 @@ function needHuman(where) {
     appearance: 'interaction-only'});   // the box only shows when Cloudflare needs the person to tap it (Joseph, 2026-12-23)
 }
 $('keep').onsubmit = e => { e.preventDefault(); const em = $('keepEmail').value.trim(); openSignIn(); $('siEmail').value = em; };
+function refTag() { try { const o = JSON.parse(localStorage.getItem('sp-r') || 'null'); if (o && Date.now() - o.t < 2592e6) return o.r; } catch (x) {} return ''; }
 function openSignIn(then) {
-  afterSignIn = then || null;
+  afterSignIn = then || null; $('siFriend').hidden = !refTag();
   $('siStep1').hidden = false; $('siStep2').hidden = true; $('siErr').textContent = '';
   $('signin').showModal(); $('siEmail').focus();
   needHuman('siHuman');
@@ -71,11 +82,12 @@ async function sendCode() {
 }
 async function verify() {
   let adTag = ''; try { const o = JSON.parse(localStorage.getItem('sp-a') || 'null'); if (o && Date.now() - o.t < 2592e6) adTag = o.a; } catch (x) {}
-  const r = await api('verify', {email: $('siEmail').value.trim(), code: $('siCode').value, ad: adTag});
+  const r = await api('verify', {email: $('siEmail').value.trim(), code: $('siCode').value, ad: adTag, ref: refTag()});
   if (!r.ok) { $('siErr').textContent = r.error; return; }
   $('signin').close();
   await load();
-  toast(r.gift ? `You're in! ${r.gift} free credits are in your account.` : 'You\'re signed in.');
+  const free = (r.gift || 0) + (r.friend || 0);
+  toast(free ? `You're in! ${free} free credits are in your account.` : 'You\'re signed in.');
   if (afterSignIn) { const f = afterSignIn; afterSignIn = null; f(); }
 }
 
@@ -123,6 +135,33 @@ async function topUp(pack) {
   const r = await api('checkout', {pack});
   opening = false;
   if (r.ok) location.href = r.url; else say(r.error || 'Something went wrong. Please try again.', 1);
+}
+
+async function passBuy(plan) {
+  if (!S.signedIn) return openSignIn(() => passBuy(plan));
+  if (S.pass && S.pass.plan) return passManage();
+  const m = $('pm-' + plan), say = (t, bad) => { for (const x of document.querySelectorAll('.packmsg')) x.textContent = ''; m.textContent = t; m.className = 'packmsg' + (bad ? ' bad' : ''); };
+  if (!S.payments) return say('The Studio Pass opens very soon.', 1);
+  if (opening) return;
+  opening = true; say('Opening the secure payment page…');
+  const r = await api('pass_checkout', {plan});
+  opening = false;
+  if (r.ok) location.href = r.url; else say(r.error || 'Something went wrong. Please try again.', 1);
+}
+async function passManage() {
+  if (opening) return;
+  opening = true; toast('Opening your pass settings…');
+  const r = await api('pass_manage', {});
+  opening = false;
+  if (r.ok) location.href = r.url; else toast(r.error || 'Please try again.', 1);
+}
+/* Share & earn (referrals, pass.php) */
+function openShare() {
+  if (!S.signedIn) return openSignIn(openShare);
+  const f = S.ref || {}; $('shLink').value = f.link || '';
+  $('shStats').textContent = `${f.joined || 0} friend${f.joined === 1 ? '' : 's'} joined · ${f.earned || 0} reward${f.earned === 1 ? '' : 's'} earned ($${(f.earned || 0) * 5})`;
+  $('shSend').hidden = !navigator.share; $('shCopy').textContent = 'Copy my link';
+  $('shareDlg').showModal();
 }
 
 /* ---------- the free try (home page) ---------- */
@@ -653,7 +692,8 @@ function crender() {
   $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   // #cMid holds the Top up button, centered on the second header row (Joseph, 2026-12-24); Available MCPs lives in the side tabs.
-  $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button> · <button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
+  const ps = S.pass && S.pass.plan ? `<button type="button" class="lnk" id="passMg">${S.pass.label} Pass${S.pass.ends && S.pass.until ? ` (ends ${new Date(S.pass.until * 1000).toLocaleDateString()})` : S.pass.late ? ' (update your card)' : ''}</button> · ` : '';
+  $('cAcct').innerHTML = (S.signedIn ? `${ps}<button type="button" class="lnk" id="refOpen">Share &amp; earn</button> · <button type="button" class="lnk" id="signout">Sign out</button> · <button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (goal) renderGoals();
   if (book) renderBook();
@@ -1081,6 +1121,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,a'); if (!t) return;
   const d = t.dataset;
   if (d.pack) topUp(d.pack);
+  else if (d.pass) passBuy(d.pass);
   else if (d.k) { st.kind = d.k; renderTry(); }
   else if (d.s) { st.style = d.s; renderTry(); }
   else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); }
@@ -1151,6 +1192,11 @@ document.addEventListener('click', e => {
     case 'helpTab': location.href = 'help.html'; break;
     case 'moreTog': cs.more = !cs.more; crender(); break;
     case 'signin3': openSignIn(); break;
+    case 'passMg': passManage(); break;
+    case 'refOpen': case 'refOpen2': openShare(); break;
+    case 'shClose': $('shareDlg').close(); break;
+    case 'shCopy': { const l = $('shLink').value; (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { $('shCopy').textContent = 'Copied ✓'; }, () => { $('shLink').select(); document.execCommand('copy'); $('shCopy').textContent = 'Copied ✓'; }); break; }
+    case 'shSend': navigator.share({title: 'Spark Studios', text: 'Make AI pictures, videos and books with Spark Studios. Join with my link and get $1 in extra credits:', url: $('shLink').value}).catch(() => {}); break;
     case 'signout': api('logout', {}).then(() => { location.hash = '#top'; load(); }); break;
     case 'delacct': {
       const left = S.credits ? `\n\nYour ${S.credits.toLocaleString()} credits will be lost. Credits can't be refunded.` : '';
@@ -1256,6 +1302,7 @@ addEventListener('hashchange', route);
 async function load() {
   const r = await api('me');
   if (r.ok) S = r;
+  passButtons();
   $('hdAcct').innerHTML = S.signedIn ? `<a href="#create" style="font-weight:600">${S.credits} credits</a>` : `<button type="button" class="lnk" id="signin1">Sign in</button>`;
   $('demoNote').hidden = !S.demo;
   renderTry(); crender();
@@ -1273,6 +1320,7 @@ async function load() {
   }
 }
 const q = new URLSearchParams(location.search);
+if (/^[a-z0-9]{5,12}$/i.test(q.get('r') || '')) { try { localStorage.setItem('sp-r', JSON.stringify({r: q.get('r'), t: Date.now()})); } catch (x) {} }   // a friend's share link
 if (q.get('paid') === '1') toast('Thank you! Your credits are in your account.');
 if (q.get('paid') === 'wait') { toast('Thank you! Your credits will show in a minute.'); setTimeout(load, 15000); }
 if (q.has('paid')) history.replaceState(null, '', location.pathname + location.hash);

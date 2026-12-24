@@ -24,6 +24,7 @@ require __DIR__ . '/book.php';
 require __DIR__ . '/episode.php';
 require __DIR__ . '/kit.php';   // business suite: card + letterhead + envelope (2026-12-22)
 require __DIR__ . '/adpack.php';   // Ad Pack: 10-30 ad pictures from one product (2026-12-23)
+require __DIR__ . '/pass.php';     // Studio Pass (monthly) and referrals (2026-12-24)
 
 /* A photo (data: URL) made smaller for services that refuse big inline pictures: OmniHuman could not "download" a
    700 KB face photo while a 640px one worked (service test 2026-12-22). Longest side $max px, JPEG. */
@@ -231,9 +232,9 @@ function st_user(string $uid): array { return $uid === '' ? [] : st_read(st_user
 function st_save_user(array $u): bool { return st_write(st_user_file($u['id']), $u); }
 function st_email_index(): array { return st_read(ST_DATA . '/emails.json', []); }
 /** The account for $email, made on first sign-in (with the sign-up gift, once per network address a month). */
-function st_user_for_email(string $email, string $ad = ''): array {
+function st_user_for_email(string $email, string $ad = '', string $ref = ''): array {
   $email = strtolower($email); $ad = substr(preg_replace('/[^a-z0-9-]/', '', strtolower($ad)), 0, 40);   // the ad that brought them (2026-12-22)
-  return st_locked('credits', function () use ($email, $ad) {
+  return st_locked('credits', function () use ($email, $ad, $ref) {
     $idx = st_email_index();
     if (isset($idx[$email]) && ($u = st_user($idx[$email]))) return $u;
     $u = ['id' => st_id(9), 'email' => $email, 'credits' => 0, 'created' => date('c'), 'ip' => st_ip(), 'jobs' => [], 'checkouts' => []];
@@ -254,6 +255,7 @@ function st_user_for_email(string $email, string $ad = ''): array {
     // Credits the owner set aside for a family member, added once when their account is made (studio-data/family-credits.json).
     $fam = (int)(array_change_key_case((array)st_read(ST_DATA . '/family-credits.json', []))[$email] ?? 0);
     if ($fam > 0) { $u['credits'] += $fam; st_ledger($u, $fam, 'family credits from the owner', 'family'); }
+    if ($ref !== '') st_ref_join($u, $ref);   // came through a friend's share link
     st_save_user($u);
     return $u;
   });
@@ -346,6 +348,7 @@ function st_settle_checkout(string $sid, string $uid = ''): bool {
     });
     return $why('not paid');
   }
+  if (($s['mode'] ?? '') === 'subscription') return st_pass_settle_session($s, $sid);   // a Studio Pass
   $uid = (string)($s['metadata']['uid'] ?? ''); $pack = ST_PACKS[$s['metadata']['pack'] ?? ''] ?? null;
   if ($uid === '' || !$pack) return $why('no metadata');
   // Stripe Managed Payments adds sales tax on top, so check the pre-tax amount.
@@ -357,6 +360,8 @@ function st_settle_checkout(string $sid, string $uid = ''): bool {
     $u['checkouts'] = array_values(array_filter($u['checkouts'] ?? [], fn($c) => $c['id'] !== $sid));
     st_save_user($u);
   });
+  $pi = is_array($s['payment_intent'] ?? null) ? (string)$s['payment_intent']['id'] : (string)($s['payment_intent'] ?? '');
+  st_ref_paid($uid, (int)$pack['cents'], $pi);   // remembers the card; rewards an inviter on a first payment of $10+
   return true;
 }
 

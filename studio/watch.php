@@ -3,6 +3,8 @@
  *   php watch.php          (add --dry to print what it would do and change nothing)
  * 1. Refunds made in Stripe: takes the matching credits back (as many as the account still has).
  * 2. Chargebacks (disputes): takes the credits back, pauses the account and emails the owner.
+ * 2b. Studio Pass: adds the credits for each paid renewal and copies each pass's state (cancelled, card failing) from Stripe.
+ *     A refunded or disputed pass payment is handled like a top-up; any referral reward it earned is taken back too.
  * 3. Many creations failing in the last 24 hours: emails the owner (once a day).
  * 4. The hosting plan's disk quota 85% full or more: emails the owner (once a day).
  * It only reads Stripe; it never refunds or charges anyone. Not reachable from the web. */
@@ -30,6 +32,11 @@ function w_session(string $pi): array {
   $s = $r['data'][0] ?? [];
   return (!empty($s['metadata']['uid']) && isset(ST_PACKS[$s['metadata']['pack'] ?? ''])) ? $s : [];
 }
+/** A Studio Pass payment, as [uid, credits] (pass.php keeps the list), or []. */
+function w_pass_pay(string $pi): array {
+  $m = st_read(ST_DATA . '/pass-payments.json', [])[$pi] ?? [];
+  return $m ? [$m['uid'], (int)$m['credits']] : [];
+}
 /** Take up to $n credits back; returns how many were taken. */
 function w_take(string $uid, int $n, string $why, string $ref, bool $dry): int {
   $u = st_user($uid);
@@ -45,16 +52,19 @@ if (st_config()['stripe_key'] !== '') {
   $refunds = st_stripe('GET', '/v1/refunds?limit=100&created[gte]=' . $since);
   foreach ($refunds['data'] ?? [] as $rf) {
     if (($rf['status'] ?? '') !== 'succeeded' || isset($state['seen']['rf:' . $rf['id']])) continue;
-    $s = w_session((string)($rf['payment_intent'] ?? ''));
-    if (!$s) { $state['seen']['rf:' . $rf['id']] = time(); continue; }   // not a studio payment
-    $pack = ST_PACKS[$s['metadata']['pack']]; $uid = $s['metadata']['uid'];
-    $total = max(1, (int)($s['amount_total'] ?? $pack['cents']));
-    $credits = (int)round($pack['credits'] * min(1, $rf['amount'] / $total));
+    $pi = (string)($rf['payment_intent'] ?? '');
+    $s = w_session($pi); $pp = $s ? [] : w_pass_pay($pi);
+    if (!$s && !$pp) { $state['seen']['rf:' . $rf['id']] = time(); continue; }   // not a studio payment
+    if ($s) { $pack = ST_PACKS[$s['metadata']['pack']]; $uid = $s['metadata']['uid']; $full = $pack['credits']; $total = max(1, (int)($s['amount_total'] ?? $pack['cents'])); }
+    else { [$uid, $full] = $pp; $total = max(1, (int)(st_stripe('GET', '/v1/payment_intents/' . rawurlencode($pi))['amount'] ?? $rf['amount'])); }
+    $credits = (int)round($full * min(1, $rf['amount'] / $total));
+    $back = st_ref_reverse($uid, $pi, 'refund', $dry);
+    if ($back) $out[] = "refund {$rf['id']}: referral reward taken back ($back)";
     $took = w_take($uid, $credits, 'refund in Stripe: credits taken back', 'stripe-refund:' . $rf['id'], $dry);
     $u = st_user($uid);
     $out[] = "refund {$rf['id']}: take back $credits credits, took $took";
-    $mail('', 'Spark Studios: a top-up was refunded',
-      'A studio top-up was refunded in Stripe ($' . number_format($rf['amount'] / 100, 2) . ").\n\nAccount: " . ($u['email'] ?? '?')
+    $mail('', 'Spark Studios: a ' . ($s ? 'top-up' : 'Studio Pass payment') . ' was refunded',
+      'A studio ' . ($s ? 'top-up' : 'Studio Pass payment') . ' was refunded in Stripe ($' . number_format($rf['amount'] / 100, 2) . ").\n\nAccount: " . ($u['email'] ?? '?')
       . "\nCredits taken back: $took of $credits" . ($took < $credits ? ' (the rest had already been used)' : '') . '.');
     if (!$dry) $state['seen']['rf:' . $rf['id']] = time();
   }
@@ -62,10 +72,12 @@ if (st_config()['stripe_key'] !== '') {
   $disputes = st_stripe('GET', '/v1/disputes?limit=100&created[gte]=' . $since);
   foreach ($disputes['data'] ?? [] as $d) {
     if (isset($state['seen']['dp:' . $d['id']])) continue;
-    $s = w_session((string)($d['payment_intent'] ?? ''));
-    if (!$s) { $state['seen']['dp:' . $d['id']] = time(); continue; }
-    $pack = ST_PACKS[$s['metadata']['pack']]; $uid = $s['metadata']['uid'];
-    $took = w_take($uid, (int)$pack['credits'], 'chargeback: credits taken back', 'stripe-dispute:' . $d['id'], $dry);
+    $pi = (string)($d['payment_intent'] ?? '');
+    $s = w_session($pi); $pp = $s ? [] : w_pass_pay($pi);
+    if (!$s && !$pp) { $state['seen']['dp:' . $d['id']] = time(); continue; }
+    if ($s) { $uid = $s['metadata']['uid']; $full = (int)ST_PACKS[$s['metadata']['pack']]['credits']; } else [$uid, $full] = $pp;
+    st_ref_reverse($uid, $pi, 'chargeback', $dry);
+    $took = w_take($uid, $full, 'chargeback: credits taken back', 'stripe-dispute:' . $d['id'], $dry);
     if (!$dry) st_locked('credits', function () use ($uid, $d) { $u = st_user($uid); if ($u) { $u['suspended'] = 'chargeback ' . $d['id'] . ' ' . date('c'); st_save_user($u); } });
     $u = st_user($uid);
     $out[] = "dispute {$d['id']}: took $took credits, account paused";
@@ -75,6 +87,26 @@ if (st_config()['stripe_key'] !== '') {
       . 'To unpause the account later, remove "suspended" from its account file.');
     if (!$dry) $state['seen']['dp:' . $d['id']] = time();
   }
+}
+
+// 2b. Studio Pass: renewals (paid invoices of studio subscriptions) and each pass's current state.
+if (st_config()['stripe_key'] !== '') {
+  $invs = st_stripe('GET', '/v1/invoices?status=paid&limit=100&created[gte]=' . (time() - 3 * 86400));
+  $n = 0;
+  foreach ($invs['data'] ?? [] as $inv) {
+    $meta = $inv['parent']['subscription_details']['metadata'] ?? [];
+    if (($meta['site'] ?? '') !== 'spark-studio' || isset($state['seen']['inv:' . $inv['id']])) continue;
+    if ($dry) { $out[] = "pass invoice {$inv['id']}: would credit"; continue; }
+    if (st_pass_credit_invoice((string)$inv['id'], $inv)) { $state['seen']['inv:' . $inv['id']] = time(); $n++; }
+  }
+  $p = 0;
+  foreach (glob(st_dir('users') . '/*.json') ?: [] as $f) {
+    $u = st_read($f, []);
+    if (empty($u['pass']['sub']) || in_array($u['pass']['status'] ?? '', ['canceled', 'incomplete_expired'], true)) continue;
+    if (!$dry) st_pass_sync((string)$u['id']);
+    $p++;
+  }
+  $out[] = "passes: $p checked, $n renewals credited";
 }
 
 // 3. Failure spike: creations changed in the last 24 hours

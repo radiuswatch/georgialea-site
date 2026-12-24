@@ -51,7 +51,8 @@ case 'me':
     $u = st_user($u['id']);
   }
   st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs, 'chars' => $u ? st_char_list($u) : [], 'brand' => $u ? st_brand($u) : ['name' => '', 'colors' => []],
-    'catalog' => st_catalog(st_at_cost($u)) + ['kit' => ST_KIT_PRICE, 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price']], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
+    'pass' => $u ? st_pass_public($u) : [], 'ref' => $u ? st_ref_public($u) : [], 'passes' => ST_PASSES,
+    'catalog' => st_catalog(st_at_cost($u)) + ['kit' => st_kit_price($u), 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price']], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
     'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
     'apps' => $u ? array_values(array_map(fn($k, $a) => ['id' => $k, 'name' => $a['name'], 'since' => $a['since'], 'last' => $a['last'] ?? ''], array_keys($u['apps'] ?? []), $u['apps'] ?? [])) : []]);
 
@@ -71,12 +72,13 @@ case 'verify':
   $email = strtolower(trim((string)($in['email'] ?? '')));
   if (!st_rate_ok('verify-ip:' . $ip, 20)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait 15 minutes.'], 429);
   if (!st_check_code($email, (string)($in['code'] ?? ''))) st_json(['ok' => false, 'error' => 'That code is not right, or it has run out. Ask for a new one.'], 422);
-  $u = st_user_for_email($email, (string)($in['ad'] ?? ''));
+  $u = st_user_for_email($email, (string)($in['ad'] ?? ''), (string)($in['ref'] ?? ''));
   st_session_start();
   session_regenerate_id(true);
   $_SESSION['uid'] = $u['id'];
   st_remember_set($u['id']);
-  st_json(['ok' => true, 'credits' => $u['credits'], 'gift' => $u['gift_skipped'] ? 0 : (int)$cfg['signup_credits']]);
+  st_json(['ok' => true, 'credits' => $u['credits'], 'gift' => $u['gift_skipped'] ? 0 : (int)$cfg['signup_credits'],
+    'friend' => (!empty($u['ref_by']) && strtotime((string)$u['created']) > time() - 120) ? ST_REF_FRIEND : 0]);
 
 case 'app_off':   // disconnect an AI app (Claude, ChatGPT...) from this account: its tokens stop working at once
   if (!$post) st_json(['ok' => false], 405);
@@ -138,6 +140,22 @@ case 'checkout':
     st_save_user($x);
   });
   st_json(['ok' => true, 'url' => $s['url']]);
+
+case 'pass_checkout':   // Studio Pass (pass.php)
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!st_rate_ok('topup:' . $u['id'], 20)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait a few minutes.'], 429);
+  $r = st_pass_checkout($u, (string)($in['plan'] ?? ''));
+  if (empty($r['url'])) st_json(['ok' => false, 'error' => $r['error']], $r['code']);
+  st_json(['ok' => true, 'url' => $r['url']]);
+
+case 'pass_manage':
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!st_rate_ok('portal:' . $u['id'], 20)) st_json(['ok' => false, 'error' => 'Too many tries. Please wait a few minutes.'], 429);
+  $r = st_pass_portal($u);
+  if (empty($r['url'])) st_json(['ok' => false, 'error' => $r['error']], $r['code']);
+  st_json(['ok' => true, 'url' => $r['url']]);
 
 case 'create':
 case 'ask':   // the "Ask Spark" helper chat: how-to and price questions only; never spends the person's credits
@@ -567,7 +585,7 @@ case 'kit':
   if ($err !== '') st_json(['ok' => false, 'error' => $err], 422);
   $id = st_id(12);
   foreach (['logo', 'photo'] as $k) { $f = st_kit_upload($k, $id); if ($f !== '' && $f[0] === '!') st_json(['ok' => false, 'error' => substr($f, 1)], 422); $sheet[$k] = $f; }
-  $price = ST_KIT_PRICE;
+  $price = st_kit_price($u);   // 10% off with a Business pass
   $j = ['id' => $id, 'uid' => $u['id'], 'tool' => 'kit', 'model' => 'kit', 'kind' => 'book', 'prompt' => ($sheet['business'] ?: $sheet['name']) . ' · Business suite',
     'kit' => $sheet, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => 0, 'secs' => 0, 'after' => '', 'changes' => 0,
     'status' => 'done', 'demo' => false, 'created' => date('c'), 'ip' => $ip, 'free' => false];

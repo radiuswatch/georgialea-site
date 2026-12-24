@@ -68,6 +68,13 @@ function st_assist_prices(): string {
   $packs = implode(', ', array_map(fn($p) => $p['label'] . ' = ' . number_format($p['credits']) . ' credits', ST_PACKS));
   $out[] = '- Top-ups: ' . $packs . ' (the $100 top-up includes 5% bonus credits).';
   $out[] = '- New accounts get ' . (int)st_config()['signup_credits'] . ' free credits.';
+  if (defined('ST_PASSES')) {
+    $out[] = '- Studio Pass (optional, monthly, cancel any time from "Manage or cancel" in the studio, credits never expire): '
+      . implode('; ', array_map(fn($p) => $p['label'] . ' $' . number_format($p['cents'] / 100, 2) . ' a month for ' . number_format($p['credits']) . ' credits', ST_PASSES))
+      . '. The Business pass also takes ' . ST_PASS_KIT_OFF . '% off the Business suite. It renews every month until cancelled; it stops at the end of the paid month.';
+    $out[] = '- Share & earn: tap "Share & earn" in the studio for your link. A friend who joins with it gets ' . ST_REF_FRIEND . ' extra credits; you get '
+      . ST_REF_REWARD . ' credits ($5) when they first buy $10 or more. Up to ' . ST_REF_MONTH_MAX . ' rewards a month.';
+  }
   if (defined('ST_KIT_PRICE')) $out[] = '- Your Business kit: ' . number_format(ST_KIT_PRICE) . ' credits ($' . intdiv(ST_KIT_PRICE, 100) . '), fixed.';
   if (defined('ST_AD_TOOL')) $out[] = '- Ad Pack: about ' . (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price'] . ' credits per ad picture.';
   return implode("\n", $out);
@@ -75,7 +82,7 @@ function st_assist_prices(): string {
 
 /** The knowledge text, cached until help.html, index.html or the price files change. */
 function st_assist_kb(): string {
-  $src = ['help.html', 'index.html', 'models.php', 'kit.php', 'adpack.php', 'assist.php'];
+  $src = ['help.html', 'index.html', 'models.php', 'kit.php', 'adpack.php', 'pass.php', 'assist.php'];
   $stamp = implode(',', array_map(fn($f) => (string)@filemtime(__DIR__ . '/' . $f), $src)) . '|' . st_config()['signup_credits'];
   $f = ST_DATA . '/assist-kb.json';
   $c = st_read($f, []);
