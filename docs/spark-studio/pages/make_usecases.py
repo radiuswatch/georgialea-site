@@ -58,12 +58,23 @@ PAGES = [
  dict(slug='ai-ad-maker', goal='adpack', price='10 ads for $1.20', title='AI Ad Maker for Small Business',
       h1='One product photo, 10 to 30 ready-to-post ads', kw='ad maker',
       lead='Add a photo of your product and get a pack of ads with different headlines, scenes and sizes for Facebook, Instagram, TikTok and your website. Your product stays exactly as it looks in the photo.',
-      media=('img', 'img/product-blue.jpg', '', 'A product photo used to make a pack of ads'),
+      meta='Add one product photo and get 10, 20 or 30 ready-to-post ads, each with its own scene and headline, for Facebook, Instagram, TikTok and your website. No designer, no subscription.',
+      media=('img', 'img/ad-pack-grid.jpg', '', 'Nine ads from one real Ad Pack: the same blue teddy bear in nine different scenes, each with its own headline'),
+      caption='A real 10-ad pack made from one photo of a teddy bear, for a made-up brand. Nothing was edited afterwards.',
+      extra=[('Every ad is different on purpose', '<p>People stop scrolling for something new. So instead of one ad, your pack gives you:</p><ul class="pts">'
+              '<li><b>Different scenes:</b> a clean studio shot, the product in everyday use, a flat lay from above, outdoors in golden light, a hand holding it, a cozy home and more.</li>'
+              '<li><b>Different headlines:</b> a benefit, a question, a feeling, a problem solved, a simple invitation. Each uses only what you typed.</li>'
+              '<li><b>Different sizes:</b> tall, square and wide, so every app gets the right shape.</li></ul>'
+              '<p>Post them all, see which ones people like, and keep using the winners.</p>'),
+             ('Your product looks the same in every ad', '<p>Your product photo is saved in your <a href="brand-vault.html">Brand Vault</a> and every ad is made from it, so it is your real product, not a lookalike. Add your logo and up to 4 brand colors once and every pack uses them.</p>')],
       steps=['Tap <b>A pack of ads for my product</b> and add a clear photo of your product.', 'Type its name and one line about it (or tap Let AI help me write it). Add an offer and your logo if you like.', 'Pick 10, 20 or 30 ads and the sizes, see the price, and download every ad from Your creations.'],
       faq=[('How much does it cost?', '12¢ an ad: $1.20 for 10, $2.40 for 20 or $3.60 for 30. You see the price before anything is made, and any ad that fails is refunded.'),
            ('Will the headlines make things up?', 'No. Headlines use only what you typed. They never invent prices, discounts, reviews, awards or claims.'),
            ('Which sizes do I get?', 'Tall for TikTok, Reels, Shorts and stories, square for Instagram and Facebook posts, wide for websites and YouTube, or a mix of all three.'),
-           ('Can I use my logo and brand colors?', 'Yes. Save your logo and up to 4 brand colors in the Brand Vault and they are used in your ads.')]),
+           ('Can I use my logo and brand colors?', 'Yes. Save your logo and up to 4 brand colors in the Brand Vault and they are used in your ads.'),
+           ('Can I change a headline?', 'Yes. Tap Fix it on that ad, pick Words or letters are wrong, and type the headline you want. You see the price before it is made again.'),
+           ('Do I need a logo?', 'No. Without one, the ads show your product, the headline and your brand name if you add it.'),
+           ('Can I make video ads too?', 'Yes. Tap A video ad for my product for a slow, premium camera move around your product, from 70¢. Video ads and picture ads work well together.')]),
  dict(slug='business-suite', goal='brand', price='$100, one time', title='Digital Business Card, Letterhead and Envelope Set',
       h1='Your digital business card, letterhead and envelope, from one form', kw='digital business card',
       lead='Fill in one short form and get a digital business card designed for your business, plus a matching letterhead and envelope ready to print. One price, no monthly fee.',
@@ -132,9 +143,9 @@ def page(p):
 <script>try{{document.cookie="humans_21909=1; path=/; max-age=31536000; SameSite=Lax"}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{p['title']}: {p['price'].replace('from','From')}, No Experience Needed · Spark Studios</title>
-<meta name="description" content="{e(p['lead'])}">
+<meta name="description" content="{e(p.get('meta') or p['lead'])}">
 <link rel="canonical" href="{SITE}/{p['slug']}.html">
-<meta property="og:title" content="{e(p['h1'])} · Spark Studios"><meta property="og:description" content="{e(p['lead'])}">
+<meta property="og:title" content="{e(p['h1'])} · Spark Studios"><meta property="og:description" content="{e(p.get('meta') or p['lead'])}">
 <meta property="og:image" content="{SITE}/{poster or src}"><meta name="theme-color" content="#05070F">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
@@ -159,6 +170,7 @@ h1{{font-size:clamp(36px,5.6vw,60px)}}h2{{font-size:clamp(26px,3.6vw,36px);margi
 section{{padding:40px 0}}.steps{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0;counter-reset:s}}
 .steps li{{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;counter-increment:s}}
 .steps li::before{{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:12px;margin-bottom:12px;font:700 18px 'Space Grotesk',sans-serif;background:linear-gradient(140deg,rgba(59,130,246,.5),rgba(168,85,247,.5))}}
+.cap{{text-align:center;font-size:14px}}.pts{{padding-left:20px;margin:0 0 14px}}.pts li{{margin:8px 0}}section p{{max-width:760px}}
 .why{{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:0}}.why li{{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:600}}
 details{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}}summary{{font-weight:700;cursor:pointer}}details p{{color:var(--mut);margin:10px 0 2px}}
 .more{{display:flex;flex-wrap:wrap;gap:10px}}.more a{{border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none;color:var(--ink);background:var(--card)}}
@@ -170,8 +182,9 @@ footer{{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;col
 <main class="in">
 <div class="hero"><div><h1>{p['h1']}</h1><p class="lead">{p['lead']}</p><div class="price">{p['price']}</div><br>
 <a class="go" href="{go}">Make one now</a><p class="note">No subscription. You see the price before you create anything.</p></div>
-<div class="media">{media}</div></div>
+<div><div class="media">{media}</div>{f'<p class="note cap">{p["caption"]}</p>' if p.get('caption') else ''}</div></div>
 <section><h2>How it works</h2><ol class="steps">{''.join(f'<li>{s}</li>' for s in p['steps'])}</ol></section>
+{''.join(f'<section><h2>{h}</h2>{b}</section>' for h, b in p.get('extra', []))}
 <section><h2>Why beginners like Spark Studios</h2><ul class="why"><li>Plain words, no special prompts</li><li>Price shown first</li><li>Credits never expire</li><li>Failed creations give credits back</li><li>Fix it button for one-tap retries</li></ul></section>
 <section><h2>Questions</h2>{faq}</section>
 <section><h2>More things you can make</h2><div class="more">{others}</div></section>
