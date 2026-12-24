@@ -17,7 +17,7 @@ cat > "$B" <<PHP
 require_once __DIR__ . '/creator-poster.php';
 \$src = pd_dir() . '/creators/$ST.mp4'; if (!is_file(\$src)) { echo "upload missing\n"; exit; }
 \$cap = base64_decode('$CAPB'); if (stripos(ltrim(\$cap), '#ad') !== 0) \$cap = '#ad ' . ltrim(\$cap);   // promotions must start with #ad (portal rules check) \$day = '$DAY'; \$slug = '$SLUG'; \$size = filesize(\$src);
-\$plan = [['zuri', ['tt','ig','fb']], ['darius', ['tt','ig']], ['elena', ['tt','ig']], ['solomon', ['tt','ig']], ['doglovers', ['tt','ig']], ['catlovers', ['tt','ig']]];
+\$plan = [['zuri', ['tt','ig','fb']], ['darius', ['tt','ig']], ['elena', ['tt','ig']], ['solomon', ['tt','ig']], ['doglovers', ['tt','ig','fb']], ['catlovers', ['tt','ig']]];
 store_update('creators', function (&\$d) use (\$plan, \$src, \$cap, \$day, \$slug, \$size) {
   \$no = max(array_map(fn(\$m) => (int)(\$m['no'] ?? 0), \$d['media'] ?: [['no' => 0]])); \$min = 18 * 60; \$now = date('c');
   foreach (\$plan as [\$cid, \$pl]) {

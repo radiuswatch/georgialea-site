@@ -14,7 +14,7 @@ Joseph approves it in Admin -> Creators (the posts arrive as **drafts** dated th
    would go over, make a cheaper version (stills + motion + captions with ffmpeg) or skip the day.
    Check the finished video frame by frame (text spelled right, no cut-off words, no odd hands/faces) before using it.
 4. **Draft**: `bash tools/marketing/draft.sh video.mp4 caption.txt <tomorrow> <slug>` -> draft posts on Zuri (TT/IG/FB),
-   Darius, Elena, Solomon, Dog Lovers, Cat Lovers (TT/IG). The caption's first line is the title. The script refuses
+   Darius, Elena, Solomon, Cat Lovers (TT/IG), Dog Lovers (TT/IG/FB). The caption's first line is the title. The script refuses
    prices and AI tool names.
 5. **App Planet YouTube**: `bash tools/marketing/aptube.sh` uploads ads Joseph already approved (once each, at most 2 a run).
 6. **Library + preview**: copy the video to `docs/spark-studio/ads/daily/<date>-<slug>.mp4` and to
@@ -40,3 +40,4 @@ so aptube.sh also puts them on App Planet YouTube); squares on the Instagram fee
 Zuri's TikTok rejected all 5 posts on 2026-12-23 ("flagged as risky by TikTok", content_rejected), so TikTok was taken off
 Zuri's holiday videos. Watch Zuri's TikTok before adding it back.
 Joseph, 2026-12-24: "All of them have Instagram also" -> Cat Lovers gets Instagram too (holiday posts and draft.sh).
+Joseph, 2026-12-24: "Yes add Dog Lovers Facebook" -> Dog Lovers Facebook page gets the studio ads (holiday posts and draft.sh). Never the Dog Lovers/Emma & Bailey YouTube.
