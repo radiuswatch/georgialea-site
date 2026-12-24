@@ -49,13 +49,29 @@ PAGES = [
  dict(slug='ai-book-author', goal='book', price='from $3', title='AI Book Author for Amazon KDP',
       h1='Write and publish your own book', kw='Amazon KDP book',
       lead='Kids\' picture books, coloring books, full novels and book covers, made as print-ready files you can upload to Amazon KDP. No writing or design experience needed.',
+      meta='Make a kids\' picture book, coloring book or full novel with print-ready files for Amazon KDP: interior PDF, paperback cover with spine and a Kindle eBook cover. From $3, no subscription.',
       media=('img', 'img/book-author-3.jpg', '', 'Three real books made in Spark Studios: a novel, a picture book and a coloring book'),
       caption='Three real books made in Spark Studios: a novel, a picture book and a coloring book, each with print-ready files.',
       steps=['Tap <b>A kids\' book or coloring book</b> (or Book author in the tools) and pick a picture book, coloring book, novel or cover.', 'Type the title, your author name and what it is about. Check the plan before anything is made.', 'Download the interior PDF and the paperback cover with spine and bleed, sized for your trim and page count, plus an eBook cover.'],
+      extra=[('Pick your book', '<ul class="pts">'
+              '<li><b><a href="picture-book-maker.html">Kids\' picture book</a>, $9.50:</b> 24 full-color pages (8.5 x 8.5 in) with a picture on every page, in storybook painting, 3D animated or bright cartoon style. You read the story and can change any words before the pictures are made.</li>'
+              '<li><b><a href="coloring-book-maker.html">Coloring book</a>, $6:</b> 20 pictures to color on 8.5 x 11 in pages, each on its own page. Big, simple pictures for kids or detailed patterns for adults.</li>'
+              '<li><b><a href="ai-novel-writer.html">Novel</a>, $29.50:</b> about 40,000 words in 16 chapters, in your genre, for adults, teens or kids 8 to 12, in 5 x 8, 5.5 x 8.5 or 6 x 9 in. You read and change the chapter plan first.</li>'
+              '<li><b><a href="ai-book-cover-maker.html">Book cover only</a>, $3:</b> for a book you already wrote. Any of 6 common trim sizes, 24 to 828 pages.</li></ul>'),
+             ('What is in your download', '<ul class="pts">'
+              '<li><b>interior.pdf:</b> the inside of the book, ready to upload as your manuscript.</li>'
+              '<li><b>Paperback cover PDF:</b> back, spine and front with bleed, sized for your page count, with space left for Amazon\'s barcode.</li>'
+              '<li><b>eBook cover</b> (1600 x 2560) and the front cover picture on its own.</li>'
+              '<li><b>For novels:</b> a Kindle eBook file (EPUB) and the whole story as plain text, so you can edit it in your own program.</li>'
+              '<li><b>HOW-TO-UPLOAD.txt:</b> the exact KDP settings for your book (trim size, bleed, paper and ink, page count), step by step.</li></ul>'),
+             ('Your characters on every page', '<p>Save your child, your pet or your hero in the <a href="brand-vault.html">Brand Vault</a>, then tap up to 3 of them when you make a picture book. They keep the same look on every page, like the girl and her dog above.</p>')],
       faq=[('Can I sell the book on Amazon?', 'Yes. You own what you make and can sell it. The files are made for Amazon KDP paperbacks and eBooks. Amazon asks you to say that a book was made with AI when you upload it.'),
-           ('What kinds of books can I make?', 'A kids\' picture book with a story (20 pages, $9.50), a coloring book (20 pages, $6), a novel of about 40,000 words in 16 chapters ($29.50), or just a cover for a book you wrote ($3).'),
-           ('Which sizes does it support?', 'Common KDP trim sizes: 5 x 8, 6 x 9, 8 x 10, 8.5 x 8.5 and 8.5 x 11 inches. The spine width is worked out from your page count.'),
-           ('Can I change things before it is made?', 'Yes. You read the plan first and can change it before anything is drawn or written.')]),
+           ('What kinds of books can I make?', 'A kids\' picture book with a story (20 story pages, $9.50), a coloring book (20 pages, $6), a novel of about 40,000 words in 16 chapters ($29.50), or just a cover for a book you wrote ($3).'),
+           ('Which sizes does it support?', 'Picture books are 8.5 x 8.5 in, coloring books 8.5 x 11 in, and novels 5 x 8, 5.5 x 8.5 or 6 x 9 in. A cover on its own can be any of 6 common KDP sizes, and the spine width is worked out from your page count.'),
+           ('Can I change things before it is made?', 'Yes. You read the story or the chapter plan first and can change it before anything is drawn or written. You can also write your own back cover words, or let us write them.'),
+           ('Do I get an ISBN?', 'No. Amazon KDP gives you a free ISBN for your paperback when you publish, or you can use your own.'),
+           ('What if the cover has a spelling mistake?', 'Check the title and your name on the cover before you publish. You can make the cover again on its own for $3.'),
+           ('What if something goes wrong?', 'If your book cannot be made, your credits come back to your account automatically.')]),
  dict(slug='ai-ad-maker', goal='adpack', price='10 ads for $1.20', title='AI Ad Maker for Small Business',
       h1='One product photo, 10 to 30 ready-to-post ads', kw='ad maker',
       lead='Add a photo of your product and get a pack of ads with different headlines, scenes and sizes for Facebook, Instagram, TikTok and your website. Your product stays exactly as it looks in the photo.',
