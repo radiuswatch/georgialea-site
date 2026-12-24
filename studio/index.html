@@ -173,7 +173,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .tools{background:var(--bg);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
 .tools button{border:1.5px solid var(--acc);border-radius:10px;min-height:44px;padding:0 14px;text-align:left;background:transparent;color:var(--ink);font-weight:500;font-size:15px}
 .tools button[aria-current=page]{background:var(--tint);color:var(--acc2);font-weight:700}
-.aud{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:var(--tint)}.aud span{font-size:44px;color:var(--acc)}.aud audio{width:100%}#cVoice{max-width:260px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;padding:0 12px}.tools button.mcptab{background:var(--tint);color:var(--acc2);font-weight:700}dialog.appsdlg video.howvid{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;margin:4px 0 12px;display:block}
+.aud{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:var(--tint)}.aud span{font-size:44px;color:var(--acc)}.aud audio{width:100%}#cVoice{max-width:260px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;padding:0 12px}.tools button.mcptab{background:var(--tint);color:var(--acc2);font-weight:700}.helptab{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;flex:none;white-space:nowrap}dialog.appsdlg video.howvid{width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;margin:4px 0 12px;display:block}
 .tools a.mvtab{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:10px;min-height:44px;padding:0 14px;background:var(--okbg);color:var(--ok);font-weight:700;font-size:15px;text-decoration:none}.tools a.mvtab small{font-weight:700}
 .cmain{padding:28px}.cside{padding:28px 24px 28px 0}
 .pro{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:14px;border-top:1px solid var(--line);padding-top:18px;margin-top:18px}
@@ -346,7 +346,8 @@ section[id]{scroll-margin-top:84px}.pack{display:flex;flex-direction:column;alig
 </div>
 
 <script>(function(){try{if(localStorage.getItem("tr-off")==="1")return;}catch(x){}var q=new URLSearchParams(location.search);var a=(q.get("a")||q.get("utm_campaign")||"").toLowerCase().replace(/[^a-z0-9-]/g,"").slice(0,40);try{var o=JSON.parse(localStorage.getItem("sp-a")||"null");if(a&&(!o||Date.now()-o.t>2592e6))localStorage.setItem("sp-a",JSON.stringify({a:a,t:Date.now()}));}catch(x){}var b=JSON.stringify({e:"view",r:document.referrer,s:q.get("s")||q.get("utm_source")||"",a:a});try{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{type:"application/json"})))return;}catch(x){}fetch("track.php",{method:"POST",body:b,keepalive:true}).catch(function(){});})();</script>
-<script src="app.js?v=80" defer></script>
+<script src="app.js?v=81" defer></script>
+<script src="assist.js?v=1" defer></script>
 
 <dialog id="signin" aria-labelledby="siTitle">
 <h2 id="siTitle" style="font-size:22px;margin:0 0 4px">Sign in or create an account</h2>

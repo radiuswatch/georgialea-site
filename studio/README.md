@@ -43,3 +43,13 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
   matches the named people. Price $49 each from 2026-12-22 (Joseph): new price price_1UpRxzDdMQizXorWTzvPpCHi is also the
   product's default (the "Add" option on the $250 card checkout, which had been $100); old $50 links turned off; partner
   commission per team card $24.50; past team orders keep the price they were sold at. Backups: `site-backups/*before-49`.
+
+## Ask Spark helper chat (2026-12-24)
+- Round "Ask Spark" button at the bottom right of the studio and the Help Center (`assist.js`). Answers how-to and price
+  questions; never makes anything or spends credits; account, payment and refund problems go to the Contact us form.
+- What it knows (`assist.php`): help.html (every guide), index.html, the live price list from models.php, top-up packs,
+  the sign-up gift and the fixed facts at the top of assist.php. It rebuilds itself when those files change, so to
+  "teach" it something new: add it to a Help Center guide (best) or to ST_ASSIST_FACTS. Cache: studio-data/assist-kb.json.
+- API: `api.php?a=ask` {q, history}. Limits: 25 questions per visitor per 15 min, 150 a day, 3,000 a day site-wide.
+  Cost is a fraction of a cent per answer (text model through the existing AI key). Never names suppliers.
+- Help Center tab: last tab under More tools, after Available MCPs (Joseph, 2026-12-24).

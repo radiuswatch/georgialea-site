@@ -137,4 +137,4 @@ var q=document.getElementById('q'),none=document.getElementById('none');
 q.addEventListener('input',function(){var t=q.value.trim().toLowerCase(),hits=0;
 document.querySelectorAll('section.guide').forEach(function(el){var ok=!!t&&el.textContent.toLowerCase().indexOf(t)>=0;el.classList.toggle('hit',ok);if(ok)hits++;});
 document.querySelectorAll('details').forEach(function(el){var ok=!t||el.textContent.toLowerCase().indexOf(t)>=0;el.style.display=ok?'':'none';if(ok&&t)hits++;if(ok&&t)el.open=true;});
-document.querySelector('.grid').style.display=t?'none':'';none.style.display=(t&&!hits)?'block':'none';});})();</script></body></html>
+document.querySelector('.grid').style.display=t?'none':'';none.style.display=(t&&!hits)?'block':'none';});})();</script><script src="assist.js?v=1" defer></script></body></html>

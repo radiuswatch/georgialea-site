@@ -8,6 +8,7 @@
  *   create           form: tool, model, prompt, style, shape, photo (file)   start a creation (credits come off now)
  *   job (GET id)     check a creation; finished results are saved, failed ones refunded
  *   free             {prompt, style, shape, human, device}   the one free picture for visitors
+ *   ask              {q, history}   the Ask Spark helper chat (assist.php)
  *   app_off          {id}   disconnect an AI app that uses the connector (mcp.php) */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
@@ -138,6 +139,16 @@ case 'checkout':
   st_json(['ok' => true, 'url' => $s['url']]);
 
 case 'create':
+case 'ask':   // the "Ask Spark" helper chat: how-to and price questions only; never spends the person's credits
+  if (!$post) st_json(['ok' => false], 405);
+  require_once __DIR__ . '/assist.php';
+  if (!st_rate_ok('ask-ip:' . $ip, 25) || !st_rate_ok('ask-day-ip:' . $ip, 150, 86400))
+    st_json(['ok' => false, 'error' => 'You have asked a lot of questions in a short time. Please wait a few minutes, or open the Help Center.'], 429);
+  if (!st_rate_ok('ask-site', ST_ASSIST_DAILY, 86400))
+    st_json(['ok' => false, 'error' => 'The helper is resting for today. The Help Center has step-by-step guides.'], 429);
+  [$ok, $ans] = st_assist_answer((string)($in['q'] ?? ''), is_array($in['history'] ?? null) ? $in['history'] : [], st_user(st_uid()));
+  st_json(['ok' => $ok, 'answer' => $ans, 'error' => $ok ? '' : $ans]);
+
 case 'free':
   if (!$post) st_json(['ok' => false], 405);
   $free = $a === 'free';
