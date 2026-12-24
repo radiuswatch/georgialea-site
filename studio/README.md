@@ -56,4 +56,4 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
 - Available MCPs: only in the side tabs (top-of-page button removed, Joseph 2026-12-24); the tab shows how many apps are connected.
 - Top up button: centered on the second header row on iPad and computer (Joseph, 2026-12-24); on phones it stays beside the page title.
 - Ad Pack: "✨ Let AI help me write it" beside "One line about it" (api.php?a=write_about, signed-in, free, 20 per 15 min). Writes from the product name and the notes typed; never invents prices, ratings, claims or numbers.
-- Top up button flashes (grows a little and glows green) once every 5 seconds (Joseph, 2026-12-24); off for people whose device asks for less motion.
+- Top up button: a white light sweeps across it once every 5 seconds (Joseph, 2026-12-24, replaced the green flash); off for people whose device asks for less motion.
