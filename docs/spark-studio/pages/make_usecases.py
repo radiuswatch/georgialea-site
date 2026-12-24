@@ -88,12 +88,25 @@ PAGES = [
            ('How do I share my card?', 'Send its link by text or email, or put it in your email signature and on your social media.')]),
  dict(slug='brand-vault', goal='pic', price='free to use', title='Brand Vault: Keep Your Characters and Products the Same',
       h1='Your characters, products and logo, the same every time', kw='consistent character',
-      lead='Save a character, product, logo or place once, and it looks exactly the same in every picture and video you make. Perfect for a mascot, a kids\' series, a product line or a shop.',
-      media=('img', 'img/brand-vault-match.jpg', '', 'A product saved in the Brand Vault with two brand colors, and four ads that all show that same product'),
-      caption='One product photo and two colors saved in the Brand Vault, then used in a real Ad Pack.',
-      steps=['Make or upload a picture, then tap <b>★ Save to Brand Vault</b> and say if it is a character, product, logo or place.', 'Add your brand name and up to 4 brand colors.', 'When you create, tap up to 3 saved items (6 in talking scenes) and they keep their look in the new picture or video.'],
+      lead='A common problem with AI pictures: your character or product looks different every time. Save a character, pet, product, logo or place once, and it keeps the same look in every picture and video you make.',
+      meta='Save your character, pet, product, logo and brand colors once, then use them in pictures, videos, picture books and ads so they keep the same look every time. Free to use.',
+      media=('img', 'img/brand-vault-match.jpg', '', 'The same girl and dog in four different scenes of one picture book, and the same teddy bear in four different ads'),
+      caption='Real results: a girl and her dog saved once and used on every page of a picture book, and one product used in an Ad Pack.',
+      steps=['Tap <b>+ Character</b>, <b>+ Product</b>, <b>+ Logo</b> or <b>+ Place or thing</b> and add a clear photo. Or tap <b>★ Save to Brand Vault</b> on any picture you made.', 'Give it a name, like "Max the beagle" or "Honey Balm". Add your brand colors with <b>🎨 Brand colors</b> if you like.', 'When you create, tap up to 3 saved items (up to 6 in talking scenes), or just write the name in your idea, like "Max at the beach".', 'They keep their look in your new picture, video, picture book or ad.'],
+      extra=[('What people use it for', '<ul class="pts">'
+              '<li><b>You or your family:</b> be the hero of your own storybook, birthday video or holiday card. (Only use photos of other people with their permission.)</li>'
+              '<li><b>Your pet:</b> Max the beagle goes to the park, the beach and outer space, and it is still Max. Kids love books starring their own pet.</li>'
+              '<li><b>Your product:</b> the same candle, t-shirt or jar of honey in every product photo and every ad: your real product, not a lookalike.</li>'
+              '<li><b>Your brand:</b> save your logo and up to 4 brand colors once and your ads use them without you typing a color code.</li>'
+              '<li><b>Your world:</b> a place that comes back again and again, like your shop, your house or a fantasy village, across a whole series.</li></ul>'),
+             ('Built into the tools you use', '<p>Your saved items are right there when you make a picture, a video, a picture book or an <a href="ai-ad-maker.html">Ad Pack</a>. Made a picture you love? Tap <b>★ Save to Brand Vault</b> and that look is yours to use again.</p>'),
+             ('Check the picture before the video', '<p>When a talking video uses your saved characters, keep <b>Check the opening picture first</b> ticked. For a small extra price (shown before you start) you see the first picture and can ask for a new one, before you pay for the video.</p>')],
       faq=[('Does the Brand Vault cost extra?', 'No. Saving and using your Brand Vault is free. You only pay for what you create.'),
-           ('How many things can I save?', 'Up to 40 characters, products, logos and places, plus a brand name and 4 colors.'),
+           ('How many things can I save?', 'Up to 40 characters, products, logos and places, plus a brand name and 4 colors. Delete one any time to make room.'),
+           ('How does it keep things looking the same?', 'Your saved photo is sent along as the guide for every new creation, so the face, colors and shape follow it.'),
+           ('What makes a good photo to save?', 'A clear, well-lit photo of one subject, facing the camera. For products, a plain background works best.'),
+           ('Can I use it for my business?', 'Yes. Save your product and logo, then make product photos, Ad Packs and videos that all match.'),
+           ('Who can see my Brand Vault?', 'Only you. It is saved in your account, and your photos are used only to make what you ask for. They are never used to train AI and never sold.'),
            ('Where else is it used?', 'In pictures, videos, picture books and the Ad Pack, so your mascot or product looks the same everywhere.')]),
  dict(slug='ai-book-cover-maker', goal='book', bk='cover', price='$3', title='AI Book Cover Maker for KDP',
       h1='A print-ready book cover in minutes', kw='book cover maker',

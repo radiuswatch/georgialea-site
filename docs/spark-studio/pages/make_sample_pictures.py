@@ -48,3 +48,17 @@ for i,a in enumerate(['ad01','ad06','ad07','ad10']):
     put(c,fit(ads+a+'.jpg',w=245),520+(i%2)*270,290+(i//2)*275)
 d.text((470,535),'→',font=ImageFont.truetype(F+'LiberationSans-Bold.ttf',60),fill=(140,170,255))
 save(c,'brand-vault-match.jpg')
+
+# Brand Vault page picture (character row + product row), 2026-12-24
+c=canvas(); d=ImageDraw.Draw(c); fb=ImageFont.truetype(F+'LiberationSans-Bold.ttf',36)
+def sq(p,s=236,top=True):
+    im=Image.open(p).convert('RGB'); w,h=im.size; m=min(w,h); im=im.crop(((w-m)//2,0 if top else (h-m)//2,(w-m)//2+m,m if top else (h-m)//2+m))
+    return im.resize((s,s),Image.LANCZOS)
+# picture-book pages have a text box at the bottom: crop the top 72% of the page
+def scene(p,s=236):
+    im=Image.open(p).convert('RGB'); w,h=im.size; im=im.crop((int(w*.1),0,int(w*.9),int(h*.74))); return im.resize((s,s),Image.LANCZOS)
+d.text((40,180),'One saved character, every scene',font=fb,fill=(235,236,250))
+for i,p in enumerate(['books/hp-03.jpg','books/hp-08.jpg','books/hp-10.jpg','books/hp-12.jpg']): put(c,scene(p),40+i*256,240)
+d.text((40,560),'One saved product, every ad',font=fb,fill=(235,236,250))
+for i,a in enumerate(['ad02','ad04','ad07','ad09']): put(c,sq('ads/'+a+'.jpg'),40+i*256,620)
+c.save(OUT+'brand-vault-match.jpg',quality=86); print('ok')
