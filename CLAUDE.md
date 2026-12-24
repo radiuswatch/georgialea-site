@@ -38,6 +38,11 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
 9. **Give Joseph links and text to copy one per box** (Joseph, 2026-12-22): never in a table. Each link, caption or code he
    will paste goes in its own fenced code block with a bold label above it, so he can copy it on his iPad.
 
+10. **Everything comes from Spark Studios** (Joseph, 2026-12-24: "I want everything we have to come from the studio"): make pictures,
+   videos and voices with the Spark Studios tools (his account, at-cost prices), not Higgsfield. Photos it must read go through
+   `tools/studio/share.sh` (short-lived links, deleted right after); results download with `tools/studio/dl.cjs`. Switched so far:
+   listing tours and personalized coloring books (their runbooks). Older project notes that say Higgsfield are history.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).

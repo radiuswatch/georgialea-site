@@ -18,7 +18,7 @@ PD = '/home1/thrypjmy/portal-data'
 MUSIC_URL = 'https://appplanetusa.com/listing-video/music/'
 CA = '/root/.ccr/ca-bundle.crt'
 
-# One 5 s 720p camera move per photo (same settings as the approved sample tour, 5 credits each).
+# One 5 s camera move per photo, made in Spark Studios (grok, wide; 35 studio credits each, 2026-12-24).
 CLIP_MODEL = {'model': 'grok_video_v15_lite', 'resolution': '720p', 'duration': 5, 'aspect_ratio': '16:9'}
 PROMPT = ("Real estate video tour shot on a gimbal. Camera move: {move}. The room and everything in it stays exactly as in the photo: "
           "no objects appear, disappear, move or change shape, walls and lines stay straight. Only gentle natural motion like leaves "
@@ -107,7 +107,7 @@ def fetch(oid: str, d: pathlib.Path):
                                                                         'prompt': PROMPT.format(move='<slow smooth push in toward ...>')}} for i in range(len(photos))]
     (d / 'clips.json').write_text(json.dumps(req, indent=1, ensure_ascii=False))
     print(json.dumps({'id': oid, 'photos': photos, 'music': music or 'none', 'style': job['style'], 'kit': job['kit'],
-                      'watermark': job['watermark'], 'notes': o.get('notes', ''), 'rooms': rooms, 'credits': 5 * len(photos)}))
+                      'watermark': job['watermark'], 'notes': o.get('notes', ''), 'rooms': rooms, 'credits': 35 * len(photos)}))
 
 
 def probe(f):

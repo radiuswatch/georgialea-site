@@ -2,7 +2,9 @@
 
 Joseph (2026-12-03): "What about the automatic feature for the personalized coloring book", "Can we safeguard that one buyer
 isn't getting a lot of the same images", and earlier "as the orders come in I don't have to approve them ... automatically sends them".
-Standing OK: **up to 8 credits per paid order** ("go 8 credits", 2026-12-03). Never more for one order; never for unpaid orders.
+Standing OK: **studio credits NOT SET YET.** The old OK was "go 8 credits" (Higgsfield, 2026-12-03). Pages now come from Spark Studios
+(Joseph 2026-12-24: "I want everything we have to come from the studio") at 6 studio credits each (8 pages = 48), so until Joseph
+gives a new standing OK, ask him "Go N" for every order. Never more for one order; never for unpaid orders.
 
 A scheduled task runs this every 2 hours. Be quiet when there is nothing to do.
 
@@ -20,13 +22,16 @@ A scheduled task runs this every 2 hours. Be quiet when there is nothing to do.
    1. `pers.py fetch <oid> DIR` gets `order.json` and `photo-N.jpg`. Near-duplicate photos are renamed `.dup` and skipped.
       If it says the `.b64` copies are not there yet, try again next run.
    2. Look at every photo. If a photo is not family-friendly, stop on that order and tell Joseph (do not make anything).
-   3. **Photo pages (1 credit each, gpt_image_2_6, 3:4, quality medium, 1k):** upload each photo (media_upload, PUT, media_confirm),
-      then generate with the photo as `image_references` and this prompt:
+   3. **Photo pages (Spark Studios `edit_photo`, model `gptedit`, 6 studio credits each, max_credits 12):** `bash tools/studio/share.sh up
+      DIR/photo-*.jpg` gives a KEY and a short-lived link per photo; call `edit_photo` with `photo_url` = the link, `photo_permission`
+      true (the buyer confirmed the rights when ordering) and this prompt:
       "Turn this photo into a children's coloring-book page: clean black-and-white line art, bold smooth outlines, no shading,
       no gray, pure white background, keep the people/pets recognizable and friendly, simple background shapes only."
-      Budget: at most 7 photo pages (first child photos, then pet photos), plus **1 "together" page** (first child photo + first
-      pet photo as two references: "...the child and the pet together, hugging, ...") when the order has both. Never more than
-      8 credits in total for the order, redos included. Save results as `DIR/line-1.png`, `line-2.png`, ... (together page last).
+      Budget: at most 7 photo pages (first child photos, then pet photos), plus **1 "together" page** when the order has both
+      (put the first child photo and first pet photo side by side in one picture with ImageMagick `+append`, share it, and ask for
+      "...the child and the pet together, hugging, ..."). Poll `check_creation`, download with `node tools/studio/dl.cjs URL FILE`, and run
+      `share.sh rm KEY` as soon as every page has finished. Stay within the credits Joseph OKs for the order, redos included.
+      Pages come back square (1024 x 1024); cover.py and the page builder fit them. Tested 2026-12-24: clean line art, face kept. Save results as `DIR/line-1.png`, `line-2.png`, ... (together page last).
       Look at each page: a page with gray shading, text, or a changed face gets one redo only if the budget allows.
    4. `pers.py pages <oid> DIR` writes `page-sources.txt` (`<book>:<n> <job id or url>`) for the book the buyer picked, minus
       every design this buyer already received (repeat buyers get other books' designs instead). Resolve job ids to URLs with
@@ -45,4 +50,4 @@ A scheduled task runs this every 2 hours. Be quiet when there is nothing to do.
 ## Rules
 - Customer photos and books never go in the repo, on Drive, or anywhere public. Delete `$SCRATCH/pers/<oid>/` after upload.
 - Downloadable PDF only, nothing printed or shipped. Buyers are told "Your orders are always in My orders".
-- If the Higgsfield balance is under 20 credits, make nothing and tell Joseph (the order promise is 48 hours).
+- If the Spark Studios balance (`get_balance`) is under 100, make nothing and tell Joseph (the order promise is 48 hours).

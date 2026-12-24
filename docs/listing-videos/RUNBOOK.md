@@ -15,11 +15,17 @@ order needs more than the OK (redos included), stop on that order and ask Joseph
    1. `tours.py fetch <oid> DIR` gets the photos, music, headshot/logo, `job.json` (what tour.py reads) and `clips.json`.
    2. Look at every photo. Not a real-estate photo, or not family-friendly: stop on that order and tell Joseph.
       Read the agent's notes (in the fetch line) and any `redo_note`.
-   3. **Clips (5 credits each):** upload each photo (media_upload → curl PUT from this container → media_confirm). Fill
-      `clips.json`: the media id, and for each photo one camera move that fits the room ("slow smooth push in toward the
+   3. **Clips (Spark Studios, 35 studio credits each; Joseph 2026-12-24: "I want everything we have to come from the studio"):**
+      `bash tools/studio/share.sh up DIR/photo-*.jpg` gives a KEY and one short-lived link per photo. Fill
+      `clips.json` with, for each photo, one camera move that fits the room ("slow smooth push in toward the
       fireplace", "slow pan left across the kitchen island", exteriors "slow drone-style push in toward the front door, slight
-      rise"). Send all requests with `generate_video_batch` (`grok_video_v15_lite`, 720p, 5 s, 16:9, start_image only),
-      `jobs_wait`, and download each to `DIR/clips/c<N>.mp4`.
+      rise"). For each photo call the Spark Studios `create_video` tool: model `grok`, 5 s, shape `wide`, style `none`,
+      `photo_url` = its link, `photo_permission` true (the agent confirmed the rights when ordering), `max_credits` 35, prompt =
+      the camera move + "The room stays exactly the same; nothing appears or disappears; no people, no text." Poll
+      `check_creation` every 30 s; download each finished video with `node tools/studio/dl.cjs URL DIR/clips/c<N>.mp4` (curl is
+      blocked on studio links). As soon as every clip has finished, run `bash tools/studio/share.sh rm KEY` (the photos must
+      not stay online). Failed clips are refunded by the studio automatically.
+      (Before 2026-12-24 this step used Higgsfield; tested on the studio 2026-12-24 with the sample house: 35 credits, clean.)
    4. Check every clip (stills at 1 s, 2.5 s and 4.5 s): walls bending, objects appearing/vanishing/melting, a changed room,
       people or text = redo that clip once with a gentler move ("very slow push in"). Still bad: make a free still-photo
       move instead: `ffmpeg -loop 1 -i photo-N.jpg -vf "scale=2560:-2,zoompan=z='1+0.0008*on':d=150:s=1280x720:fps=30"
@@ -43,9 +49,11 @@ files as `rejected-<time>-phone/wide.mp4`.
 - Customers only ever see "App Planet USA" / "our video studio": no tool or model names in titles, file names, metadata or
   emails (tours.py checks the files). Never email agents yourself; the server does it after Joseph approves.
 - Photos, clips and tours never go in the repo, on Drive, or anywhere public.
-- If the credit balance is under 60, make nothing and tell Joseph (the promise is the same day, within 12 hours, for plan members and 24 hours for everyone else).
+- If the Spark Studios balance (`get_balance`) is under 500, make nothing and tell Joseph (the promise is the same day, within 12 hours, for plan members and 24 hours for everyone else).
 
 ## Joseph's standing OK
-**Up to 60 credits per paid order, redos included** (Joseph, 2026-12-18: "Go 60 per tour"). Never more for one order; never
+**Studio credits: NOT SET YET.** The old OK was "Go 60 per tour" in Higgsfield credits (2026-12-18). Studio clips cost 35 studio
+credits each (12 photos = 420), so until Joseph gives a new standing OK in studio credits, ask him "Go N" for every order.
+Never more for one order than he OKs; never
 for unpaid orders. Free first tours (offer until Jan 1, order `promo: free-first`, status paid) count as paid orders here.
 An order that would need more (e.g. 13+ photos, or redos past 60): stop on it and ask Joseph "Go N".
