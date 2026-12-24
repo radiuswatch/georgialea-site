@@ -46,7 +46,8 @@
   signed-in only (the app needs them). Triggers checked: still fire.
 - RadiusWatch: nearby_registrants and set_geom_from_latlng now have a fixed search_path.
 - Left as is: spatial_ref_sys / st_estimatedextent / postgis in public (PostGIS, owned by Supabase).
-- Leaked password protection: must be turned on by Joseph in each project's dashboard
+- Leaked password protection: turned on by Joseph for TabZero on 2026-12-24 (Sign In / Providers → Email); advisor warning gone.
+  The other projects have no password sign-in (code or token sign-in), so nothing to turn on there. Was: must be turned on by Joseph in each project's dashboard
   (Authentication → Attack Protection / Password security). There is no tool for it here.
 
 ## Leftover copies (2026-12-07)
