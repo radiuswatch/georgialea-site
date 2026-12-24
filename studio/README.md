@@ -52,4 +52,4 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
   "teach" it something new: add it to a Help Center guide (best) or to ST_ASSIST_FACTS. Cache: studio-data/assist-kb.json.
 - API: `api.php?a=ask` {q, history}. Limits: 25 questions per visitor per 15 min, 150 a day, 3,000 a day site-wide.
   Cost is a fraction of a cent per answer (text model through the existing AI key). Never names suppliers.
-- Help Center tab: last tab under More tools, after Available MCPs (Joseph, 2026-12-24).
+- Help Center tab: last tab under More tools, after Available MCPs, styled exactly like the other tool tabs (Joseph, 2026-12-24).

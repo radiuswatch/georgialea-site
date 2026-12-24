@@ -616,7 +616,7 @@ function crender() {
   $('ctools').innerHTML = T.filter(t => MAIN.includes(t[0])).map(tb).join('')
     + `<button type="button" id="moreTog" class="more" aria-expanded="${!!cs.more}">${cs.more ? 'Fewer tools ▴' : 'More tools ▾'}</button>`
     + (cs.more ? T.filter(t => !MAIN.includes(t[0])).map(tb).join('') + `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`
-      + '<button type="button" id="mcpTab" class="mcptab">Available MCPs</button><a class="helptab" href="help.html">Help Center</a>' : '');
+      + '<button type="button" id="mcpTab" class="mcptab">Available MCPs</button><button type="button" id="helpTab">Help Center</button>' : '');
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
   $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
@@ -1116,6 +1116,7 @@ document.addEventListener('click', e => {
     case 'siClose': $('signin').close(); break;
     case 'signin1': case 'signin2': openSignIn(); break;
     case 'aiApps': case 'mcpTab': openApps(); break;
+    case 'helpTab': location.href = 'help.html'; break;
     case 'moreTog': cs.more = !cs.more; crender(); break;
     case 'signin3': openSignIn(); break;
     case 'signout': api('logout', {}).then(() => { location.hash = '#top'; load(); }); break;
