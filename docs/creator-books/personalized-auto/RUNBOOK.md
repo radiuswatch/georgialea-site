@@ -2,9 +2,9 @@
 
 Joseph (2026-12-03): "What about the automatic feature for the personalized coloring book", "Can we safeguard that one buyer
 isn't getting a lot of the same images", and earlier "as the orders come in I don't have to approve them ... automatically sends them".
-Standing OK: **studio credits NOT SET YET.** The old OK was "go 8 credits" (Higgsfield, 2026-12-03). Pages now come from Spark Studios
-(Joseph 2026-12-24: "I want everything we have to come from the studio") at 6 studio credits each (8 pages = 48), so until Joseph
-gives a new standing OK, ask him "Go N" for every order. Never more for one order; never for unpaid orders.
+Standing OK: **up to 60 studio credits per book** (Joseph, 2026-12-24: "Yes use 500 and 60"). Pages come from Spark Studios
+(Joseph 2026-12-24: "I want everything we have to come from the studio") at 6 studio credits each (8 pages = 48, so one or two
+redos fit). An order that would need more: stop on it and ask Joseph "Go N". Never more for one order; never for unpaid orders.
 
 A scheduled task runs this every 2 hours. Be quiet when there is nothing to do.
 

@@ -53,8 +53,8 @@ files as `rejected-<time>-phone/wide.mp4`.
 - If the Spark Studios balance (`get_balance`) is under 500, make nothing and tell Joseph (the promise is the same day, within 12 hours, for plan members and 24 hours for everyone else).
 
 ## Joseph's standing OK
-**Studio credits: NOT SET YET.** The old OK was "Go 60 per tour" in Higgsfield credits (2026-12-18). Studio clips cost 35 studio
-credits each (12 photos = 420), so until Joseph gives a new standing OK in studio credits, ask him "Go N" for every order.
+**Standing OK: up to 500 studio credits per tour** (Joseph, 2026-12-24: "Yes use 500 and 60"). Studio clips cost 35 studio
+credits each (12 photos = 420), so a normal tour plus a redo or two fits.
 Never more for one order than he OKs; never
 for unpaid orders. Free first tours (offer until Jan 1, order `promo: free-first`, status paid) count as paid orders here.
-An order that would need more (e.g. 13+ photos, or redos past 60): stop on it and ask Joseph "Go N".
+An order that would need more than 500 (e.g. 14+ photos, or many redos): stop on it and ask Joseph "Go N".
