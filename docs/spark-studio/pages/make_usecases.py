@@ -54,7 +54,7 @@ PAGES = [
       caption='Three real books made in Spark Studios: a novel, a picture book and a coloring book, each with print-ready files.',
       steps=['Tap <b>A kids\' book or coloring book</b> (or Book author in the tools) and pick a picture book, coloring book, novel or cover.', 'Type the title, your author name and what it is about. Check the plan before anything is made.', 'Download the interior PDF and the paperback cover with spine and bleed, sized for your trim and page count, plus an eBook cover.'],
       extra=[('Pick your book', '<ul class="pts">'
-              '<li><b><a href="picture-book-maker.html">Kids\' picture book</a>, $9.50:</b> 24 full-color pages (8.5 x 8.5 in) with a picture on every page, in storybook painting, 3D animated or bright cartoon style. You read the story and can change any words before the pictures are made.</li>'
+              '<li><b><a href="picture-book-maker.html">Kids\' picture book</a>, $9.50:</b> 20 full-color pages (8.5 x 8.5 in) with a picture on every page, in storybook painting, 3D animated or bright cartoon style. You read the story and can change any words before the pictures are made.</li>'
               '<li><b><a href="coloring-book-maker.html">Coloring book</a>, $6:</b> 20 pictures to color on 8.5 x 11 in pages, each on its own page. Big, simple pictures for kids or detailed patterns for adults.</li>'
               '<li><b><a href="ai-novel-writer.html">Novel</a>, $29.50:</b> about 40,000 words in 16 chapters, in your genre, for adults, teens or kids 8 to 12, in 5 x 8, 5.5 x 8.5 or 6 x 9 in. You read and change the chapter plan first.</li>'
               '<li><b><a href="ai-book-cover-maker.html">Book cover only</a>, $3:</b> for a book you already wrote. Any of 6 common trim sizes, 24 to 828 pages.</li></ul>'),
@@ -98,11 +98,11 @@ PAGES = [
       media=('img', 'img/business-suite.jpg', '', 'A sample digital business card, letterhead and envelope for a made-up bakery'),
       steps=['Tap <b>Business suite</b> and fill in your business name, your name and title, phone, email, website, address and a short slogan (or tap Let AI help me write it).', 'Add your logo and a photo of you if you like, and pick two brand colors.', 'Your letterhead and envelope are ready to download in minutes. Your digital card is designed for you and checked by a real person before it is sent to you.'],
       faq=[('What do I get?', 'A digital business card with its own link that opens on any phone, designed for your business, a letterhead as a print-ready PDF and a Word file to type your letters in, and a matching #10 envelope PDF.'),
-           ('How much is it?', '$100 (10,000 credits), paid once. With a Business Studio Pass it is 10% off: $90.'),
+           ('How much is it?', '$100 (10,000 credits), paid once. With a Business Studio Pass (see the Top up page) it is 10% off: $90.'),
            ('Can I make changes?', 'Yes. Two rounds of changes are included free: send new details and we update your letterhead and envelope, and your card designer makes the change too.'),
            ('Does my card ever expire?', 'No. Your digital card stays online for good. It is yours.'),
            ('How do I share my card?', 'Send its link by text or email, or put it in your email signature and on your social media.')]),
- dict(slug='brand-vault', goal='pic', price='free to use', title='Brand Vault: Keep Your Characters and Products the Same',
+ dict(slug='brand-vault', goal='pic', price='free to use', cta='Open my Brand Vault', title='Brand Vault: Keep Your Characters and Products the Same',
       h1='Your characters, products and logo, the same every time', kw='consistent character',
       lead='A common problem with AI pictures: your character or product looks different every time. Save a character, pet, product, logo or place once, and it keeps the same look in every picture and video you make.',
       meta='Save your character, pet, product, logo and brand colors once, then use them in pictures, videos, picture books and ads so they keep the same look every time. Free to use.',
@@ -215,14 +215,14 @@ footer{{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;col
 <header><div class="in"><a class="logo" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studios</a><a href="{go}" style="font-weight:600">Get started</a></div></header>
 <main class="in">
 <div class="hero"><div><h1>{p['h1']}</h1><p class="lead">{p['lead']}</p><div class="price">{p['price']}</div><br>
-<a class="go" href="{go}">Make one now</a><p class="note">No subscription needed. You see the price before you create anything.</p></div>
+<a class="go" href="{go}">{p.get('cta', 'Make one now')}</a><p class="note">No subscription needed. You see the price before you create anything.</p></div>
 <div><div class="media">{media}</div>{f'<p class="note cap">{p["caption"]}</p>' if p.get('caption') else ''}</div></div>
 <section><h2>How it works</h2><ol class="steps">{''.join(f'<li>{s}</li>' for s in p['steps'])}</ol></section>
 {''.join(f'<section><h2>{h}</h2>{b}</section>' for h, b in p.get('extra', []))}
 <section><h2>Why beginners like Spark Studios</h2><ul class="why"><li>Plain words, no special prompts</li><li>Price shown first</li><li>Credits never expire</li><li>Failed creations give credits back</li><li>Fix it button for one-tap retries</li></ul></section>
 <section><h2>Questions</h2>{faq}</section>
 <section><h2>More things you can make</h2><div class="more">{others}</div></section>
-<section class="cta"><h2>Ready to try it?</h2><p class="note" style="margin:0 0 20px">{p['price'].capitalize()}. No experience needed.</p><a class="go" href="{go}">Make one now</a></section>
+<section class="cta"><h2>Ready to try it?</h2><p class="note" style="margin:0 0 20px">{p['price'].capitalize()}. No experience needed.</p><a class="go" href="{go}">{p.get('cta', 'Make one now')}</a></section>
 </main>
 <footer><div class="in"><span>© 2026 Spark Studios</span><span><a href="help.html">Help</a> · <a href="help.html#contact">Contact us</a> · <a href="terms.html">Terms</a> · <a href="terms.html#refunds">Refunds</a> · <a href="privacy.html">Privacy</a></span></div></footer>
 <script>(function(){{try{{if(localStorage.getItem("tr-off")==="1")return;}}catch(x){{}}var b=JSON.stringify({{e:"view",r:document.referrer,s:"page-{p['slug']}"}});try{{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{{type:"application/json"}})))return;}}catch(x){{}}fetch("track.php",{{method:"POST",body:b,keepalive:true}}).catch(function(){{}});}})();</script>
