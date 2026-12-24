@@ -40,3 +40,12 @@ only the place), then lip-sync each line on the photo for its location. Location
 - Outdoor café table, ready, not used yet (maya-cafe.png, studio m/PswiVoB7fk9vDosd.png)
 Ideas for next time: a desk in a small office, a market stall, a car (parked), a park bench, a home office, a salon.
 Ad builder: make_suite_ads.py (tall 1080x1920 + wide 1920x1080 with phrase captions and the Business suite end card).
+
+## Batch 1: Business suite ads (posted 2026-12-26 to 2027-01-03, approved by Joseph 2026-12-24)
+9 ads x tall + wide = 99 posts on zuri, darius, elena, solomon, doglovers, catlovers (not Emma & Bailey).
+Tall 11:00+ (tt/ig, zuri also fb), wide 20:00+ (ig, zuri also fb). The holiday ads in those slots were moved to
+09:05+ / 14:35+ the same days. Lines: suite-lines.json, captions: suite-captions.json. Preview: appplanetusa.com/concepts/maya-ads/.
+Places: home (1, 2, 4, 5, 9), bakery shop (7, 10), office (3, studio avatar), cafe (8, studio avatar).
+Ad 6 not made yet (lip-sync garbled it); redo it in the studio at the office when wanted.
+Lesson: the lip-sync tool sometimes changes the words (drops or repeats a phrase). make_suite_ads.py now compares
+the spoken words with the script and refuses any clip that does not match; always run it before posting.
