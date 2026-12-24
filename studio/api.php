@@ -170,18 +170,20 @@ case 'write_about':   // (older name, Ad Pack)
     'music' => ['You describe a song or music for an AI music maker: mood, style, tempo and instruments in one sentence, at most 200 characters. Keep their idea; say instrumental unless they asked for singing.', 240, false],
     'sfx'   => ['You describe one sound effect for an AI sound maker in one short sentence, at most 120 characters.', 160, false],
     'book'  => ['You write what a book is about for an AI book maker, in 2 or 3 sentences, at most 600 characters: the main idea, who or what is in it, the setting and the feeling. Keep everything the person gave and fill in gentle helpful detail.', 800, false],
-    'blurb' => ['You write back cover words for a book: 2 short paragraphs, at most 900 characters, warm and inviting, that make a reader want to open it. Use only the title, the idea and the notes given; no reviews, awards or claims about the author.', 1200, true],
+    'slogan'=> ['You write one short slogan for a business card and letterhead: 3 to 8 words, warm and professional, at most 60 characters, no period at the end, and do not repeat the business name. Use the details given; keep their slogan idea if they wrote one.' . $facts, 120, true],
+    'blurb' => ['You write back cover words for a book: 2 short paragraphs of 2 or 3 sentences each, at most 700 characters in all, warm and inviting, that make a reader want to open it. Use only the title, the idea and the notes given; no reviews, awards or claims about the author.', 1200, true],
   ];
   if (!isset($kinds[$kind])) st_json(['ok' => false, 'error' => 'Bad request.'], 400);
   [$rules, $max, $needsSomething] = $kinds[$kind];
-  if ($needsSomething && $text === '' && $name === '') st_json(['ok' => false, 'error' => $kind === 'about' ? 'Type the product name first.' : 'Type a few words first, and we will make them better.'], 422);
+  if ($needsSomething && $text === '' && $name === '') st_json(['ok' => false, 'error' => $kind === 'about' ? 'Type the product name first.' : ($kind === 'slogan' ? 'Type the business name first.' : 'Type a few words first, and we will make them better.')], 422);
   if ($kind === 'about' && $name === '') st_json(['ok' => false, 'error' => 'Type the product name first.'], 422);
   if (st_demo()) st_json(['ok' => true, 'text' => trim(($name !== '' ? "$name: " : '') . ($text !== '' ? $text : 'a cozy, bright scene') . ', written more clearly.')]);
   $prompt = ($name !== '' ? ($kind === 'about' ? 'Product name: ' : 'Title: ') . $name . "\n" : '') . ($extra !== '' ? "Details: $extra\n" : '') . 'What they wrote: ' . ($text !== '' ? $text : '(nothing yet)');
   $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => 'google/gemini-2.5-flash', 'system_prompt' => $rules . $plain, 'prompt' => $prompt]);
   $t = trim(preg_replace(['/["\x{201C}\x{201D}#*]/u', '/^(here is|here\'s)[^:\n]*:\s*/i'], '', (string)($r['body']['output'] ?? '')));
   if ($r['code'] !== 200 || $t === '') st_json(['ok' => false, 'error' => 'Sorry, that did not work. Please try again.'], 502);
-  st_json(['ok' => true, 'text' => mb_substr($t, 0, $max)]);
+  if (mb_strlen($t) > $max) { $t = mb_substr($t, 0, $max); if (preg_match('/^(.*[.!?])\s/su', $t, $mm) && mb_strlen($mm[1]) > $max / 2) $t = $mm[1]; }   // cut at a sentence end
+  st_json(['ok' => true, 'text' => $t]);
 
 case 'free':
   if (!$post) st_json(['ok' => false], 405);
