@@ -54,3 +54,4 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
   Cost is a fraction of a cent per answer (text model through the existing AI key). Never names suppliers.
 - Help Center tab: last tab under More tools, after Available MCPs, styled exactly like the other tool tabs (Joseph, 2026-12-24).
 - Available MCPs: only in the side tabs (top-of-page button removed, Joseph 2026-12-24); the tab shows how many apps are connected.
+- Top up button: centered on the second header row on iPad and computer (Joseph, 2026-12-24); on phones it stays beside the page title.

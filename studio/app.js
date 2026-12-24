@@ -621,7 +621,7 @@ function crender() {
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
   $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
-  $('cMid').innerHTML = '';   // Available MCPs lives only in the side tabs now (Joseph, 2026-12-24)
+  // #cMid holds the Top up button, centered on the second header row (Joseph, 2026-12-24); Available MCPs lives in the side tabs.
   $('cAcct').innerHTML = (S.signedIn ? `<button type="button" class="lnk" id="signout">Sign out</button> · <button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (goal) renderGoals();
