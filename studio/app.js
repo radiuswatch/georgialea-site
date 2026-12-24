@@ -1326,7 +1326,11 @@ if (q.get('paid') === 'wait') { toast('Thank you! Your credits will show in a mi
 if (q.has('paid')) history.replaceState(null, '', location.pathname + location.hash);
 const hdh = () => document.documentElement.style.setProperty('--hdh', (document.querySelector('#create header')?.offsetHeight || 120) + 'px');
 addEventListener('resize', hdh); setTimeout(hdh, 300);
-route(); load();
+route();
+// From the Top up page (topup.html): ?buy=p25 or ?buy=creator opens that payment (after sign-in if needed).
+const buy = q.get('buy');
+load().then(() => { if (!buy) return; history.replaceState(null, '', location.pathname + '#pricing'); route(); $('pricing') && $('pricing').scrollIntoView({block: 'start'});
+  if (packs.some(x => x[0] === buy)) topUp(buy); else if (passes.some(x => x[0] === buy)) passBuy(buy); });
 })();
 
 /* Home-screen app: register the service worker, and show a one-time tip on how to install. */

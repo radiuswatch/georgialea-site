@@ -174,7 +174,51 @@ footer{{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;col
 
 for p in PAGES:
     open(os.path.join(OUT, p['slug'] + '.html'), 'w').write(page(p))
-urls = [''] + [p['slug'] + '.html' for p in PAGES] + ['help.html', 'terms.html', 'privacy.html']
+
+# The Top up page (the studio's Top up buttons open it, 2026-12-24).
+def topup_page():
+    base = page(dict(PAGES[0], slug='topup', title='Top Up Spark Studios Credits', price='from $10',
+                     lead='Top up from $10 or save every month with a Studio Pass. 1 credit = 1 cent, credits never expire, and failed creations give their credits back.'))
+    head, rest = base.split('<main class="in">', 1)
+    foot = rest.split('</main>', 1)[1]
+    head = head.replace(head[head.index('<title>'):head.index('</title>') + 8], '<title>Top Up Credits: From $10, Credits Never Expire · Spark Studios</title>')
+    i = head.index('<script type="application/ld+json">'); head = head[:i] + head[head.index('</script>', i) + 9:]   # the FAQ data belongs to the other page
+    head = head.replace('</style>', """.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.pk{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 18px;transition:transform .15s,border-color .15s}
+.pk:hover{border-color:var(--blue);transform:translateY(-2px)}.pk.pop{border:2px solid var(--blue)}.pk.ps{border-color:rgba(168,85,247,.5)}.pk.ps:hover{border-color:var(--violet)}
+.pk .tag{font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;background:rgba(59,130,246,.2);color:#BFDBFE;min-height:1.6em}.pk.ps .tag{background:rgba(168,85,247,.22);color:#E9D5FF}
+.pk .big{font:700 42px/1.1 'Space Grotesk',Inter,sans-serif;margin:10px 0 4px}.pk .big small{font-size:17px;color:var(--mut)}.pk .b{color:var(--ok);font-weight:700;margin:2px 0}.pk .c{color:var(--mut);margin:0 0 16px}
+.pk .go{margin-top:auto;width:100%;justify-content:center;min-height:50px;font-size:17px}.buys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;list-style:none;padding:0;margin:0}
+.buys li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}.buys b{display:block;font:700 26px 'Space Grotesk',sans-serif;color:var(--cyan)}
+</style>""")
+    def card(id, price, name, credits, bonus, tag, kind):
+        per = '<small>/mo</small>' if kind == 'ps' else ''
+        cls = 'pk ' + kind + (' pop' if tag == 'Most popular' and kind == '' else '')
+        return (f'<div class="{cls}"><span class="tag"{"" if tag else " style=\"visibility:hidden\" aria-hidden=\"true\""}>{tag or "&nbsp;"}</span><div class="big">{price}{per}</div><p class="b">{bonus}</p>'
+                f'<p class="c">{credits}</p><a class="go" href="./?buy={id}">{name}</a></div>')
+    packs = ''.join(card(*x, '') for x in [('p10', '$10', 'Top up $10', '1,000 credits', 'Standard rate', ''), ('p25', '$25', 'Top up $25', '2,500 credits', 'Standard rate', 'Most popular'),
+                                           ('p50', '$50', 'Top up $50', '5,000 credits', 'Standard rate', ''), ('p100', '$100', 'Top up $100', '10,500 credits', '5% bonus', 'Best value')])
+    passes = ''.join(card(*x, 'ps') for x in [('starter', '$9.99', 'Get the Starter Pass', '1,100 credits a month', '10% more than top-ups', ''),
+                                             ('creator', '$24.99', 'Get the Creator Pass', '2,900 credits a month', '16% more than top-ups', 'Most popular'),
+                                             ('business', '$49.99', 'Get the Business Pass', '6,000 credits a month', '20% more, plus 10% off the Business suite', 'Best for business')])
+    faq = [('Do credits expire?', 'No. Credits from top-ups and from a Studio Pass never expire, even if you cancel the pass.'),
+           ('What if a creation fails?', 'Its credits go back into your account automatically.'),
+           ('How do I cancel a Studio Pass?', 'Tap your pass in the studio (next to Share &amp; earn), then Manage or cancel. The pass stops at the end of the month you already paid for. It renews every month until you cancel.'),
+           ('Is paying safe?', 'Payments are handled by Stripe, a large payment company. We never see or keep your card number.'),
+           ('Can I get a refund?', 'Purchases are final, as our <a href="terms.html#refunds">Terms</a> explain, but a creation that fails is always refunded in credits.'),
+           ('Do I need an account?', 'Yes, so your credits are kept safe. Signing in takes a 6-digit code from your email, with no password.')]
+    main = f"""<main class="in">
+<div style="padding:30px 0 10px"><h1>Top up your credits</h1><p class="lead">1 credit = 1 cent. Credits never expire, and a creation that fails gives its credits back. Pay once with a top-up, or save every month with a Studio Pass.</p></div>
+<section style="padding-top:10px"><h2>Top-ups</h2><div class="cards">{packs}</div><p class="note">Every new account also starts with free credits.</p></section>
+<section><h2>Or save with a monthly Studio Pass</h2><p class="lead" style="margin-top:-6px">Extra credits every month. Cancel any time.</p><div class="cards">{passes}</div></section>
+<section><h2>What $10 can make</h2><ul class="buys"><li><b>200</b>quick pictures (5¢ each)</li><li><b>14</b>five-second videos (from 70¢)</li><li><b>7</b>talking photos (from $1.35)</li><li><b>3</b>book covers ($3 each)</li></ul>
+<p class="note">You always see the exact price before anything is made.</p></section>
+<section><h2>Questions</h2>{''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faq)}</section>
+<section class="cta"><h2>Want to look around first?</h2><p class="note" style="margin:0 0 20px">Try a free picture on the home page, no account needed.</p><a class="go" href="./#try">Try it free</a></section>
+</main>"""
+    return head + main + foot.replace('page-ai-', 'page-topup-x-', 0).replace(f's:"page-{PAGES[0]["slug"]}"', 's:"page-topup"')
+open(os.path.join(OUT, 'topup.html'), 'w').write(topup_page())
+urls = [''] + [p['slug'] + '.html' for p in PAGES] + ['topup.html', 'help.html', 'terms.html', 'privacy.html']
 open(os.path.join(OUT, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + ''.join(f'<url><loc>{SITE}/{u}</loc></url>\n' for u in urls) + '</urlset>\n')
 open(os.path.join(OUT, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /api.php\nDisallow: /admin/\nDisallow: /preview.php\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
