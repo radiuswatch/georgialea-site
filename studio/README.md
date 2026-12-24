@@ -64,3 +64,9 @@ website, address, slogan, two colors, logo, headshot) for a fixed 10,000 credits
 - "How did we do?" email (studio/followup.php, now in the repo): once, about a day after an account's first finished creation (within 30 days), asks for a sentence and permission to share it with a first name. Not sent to admin, review or @sparkstudiosai.com accounts. Replies come to the studio@ inbox; only quotes with a clear yes go on the site.
 - Social proof: no counts or quotes yet (too few real customers). Add real ones only.
 - Studio Pass + Share & earn (2026-12-24, pass.php): monthly Starter $9.99/1,100, Creator $24.99/2,900, Business $49.99/6,000 credits (+10% off the Business suite). Stripe subscription; first month credited on return (st_settle_checkout), renewals and pass state by the hourly watch.php; cancel through Stripe's customer page (portal config id and live price ids in studio-data/pass-stripe.json, made by a one-off). Referrals: ?r=CODE, friend +100 at sign-up (not same network / no gift), sharer +500 on the friend's first paid $10+ (not same card, max 20 a month), reversed on refund or dispute. Terms section 2 has the auto-renew and referral rules. Local tests: scratchpad passtest (fake Stripe).
+
+## Family auto-refill (owner rule, 2026-12-24)
+- Owner's account (`auto_refill: true`): whenever a spend leaves it below **2,000** credits, it goes back up to **10,000**.
+- Owner's wife's account (`auto_refill: {"at":250,"to":1000}`, set on her server user file): below **250** goes back up to **1,000**.
+- No card is charged (these at-cost accounts' real cost is paid from the AI service balance); each refill is a ledger line
+  "family auto-refill to N (no charge)". Code: `st_refill_rule()` and `st_credit()` in `lib.php`. Customers never auto-refill.

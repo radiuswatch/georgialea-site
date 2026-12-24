@@ -265,7 +265,16 @@ function st_need_msg(int $n): string {
   if (!empty($GLOBALS['st_cap_hit'])) return 'This account reached its daily spending limit. Please try again tomorrow, or contact us to raise it.';
   return "You need $n credits for this. Top up to keep going.";
 }
-const ST_REFILL_AT = 2500, ST_REFILL_ADD = 10000;
+// Auto-refill rules (Joseph, 2026-12-24): the owner's account goes back up to 10,000 credits whenever it drops below 2,000;
+// his wife's account goes back up to 1,000 whenever it drops below 250. An account's 'auto_refill' is true (the owner's rule)
+// or ['at' => N, 'to' => N]. No card is charged: these at-cost accounts' real cost is paid from the AI service balance.
+const ST_REFILL_OWNER = ['at' => 2000, 'to' => 10000];
+function st_refill_rule(array $u): ?array {
+  $r = $u['auto_refill'] ?? null;
+  if ($r === true) return ST_REFILL_OWNER;
+  if (is_array($r) && (int)($r['at'] ?? 0) > 0 && (int)($r['to'] ?? 0) > (int)$r['at']) return ['at' => (int)$r['at'], 'to' => (int)$r['to']];
+  return null;
+}
 function st_ledger(array $u, int $delta, string $why, string $ref): void {
   @file_put_contents(ST_DATA . '/ledger.jsonl', json_encode(['t' => date('c'), 'uid' => $u['id'], 'email' => $u['email'], 'delta' => $delta,
     'balance' => $u['credits'], 'why' => $why, 'ref' => $ref], JSON_UNESCAPED_SLASHES) . "\n", FILE_APPEND | LOCK_EX);
@@ -278,13 +287,12 @@ function st_credit(string $uid, int $delta, string $why, string $ref): array {
     if (!$u) return [];
     $done = $u['refs'] ?? [];
     if (in_array($ref, $done, true)) return $u;
-    // The owner's at-cost account refills itself: no card charge, because its real cost is paid
-    // straight from the AI service balance. 10,000 credits each time it would drop below 2,500.
-    if ($delta < 0 && st_at_cost($u) && !empty($u['auto_refill'])) {
-      for ($n = 0; $u['credits'] + $delta < ST_REFILL_AT && $n < 10; $n++) {
-        $u['credits'] += ST_REFILL_ADD;
-        st_ledger($u, ST_REFILL_ADD, 'owner auto-refill (no charge)', 'refill');
-      }
+    // Family at-cost accounts refill themselves (see st_refill_rule): after this spend, a balance below the
+    // rule's floor is topped back up to the rule's level.
+    if ($delta < 0 && st_at_cost($u) && ($rule = st_refill_rule($u)) && $u['credits'] + $delta < $rule['at']) {
+      $add = $rule['to'] - ($u['credits'] + $delta);
+      $u['credits'] += $add;
+      st_ledger($u, $add, 'family auto-refill to ' . $rule['to'] . ' (no charge)', 'refill');
     }
     if ($u['credits'] + $delta < 0) return [];
     // Daily spending cap per account (Joseph's safety list, 2026-12-23): stops a stolen account or a runaway
