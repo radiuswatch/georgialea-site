@@ -1264,7 +1264,8 @@ async function load() {
   if (S.signedIn) ownNotice();
   // Arriving from a search page (sparkstudiosai.com/<page>.html): ?goal=<id> opens the studio with that goal set up.
   const g = new URLSearchParams(location.search).get('goal');
-  if (g && GOALS.some(x => x.id === g)) { history.replaceState(null, '', location.pathname + '#create'); route(); setTimeout(() => useGoal(g), 60); }
+  const bkq = new URLSearchParams(location.search).get('bk');   // book pages: ?goal=book&bk=cover|picture|novel|coloring
+  if (g && GOALS.some(x => x.id === g)) { history.replaceState(null, '', location.pathname + '#create'); route(); setTimeout(() => { useGoal(g); if (g === 'book' && ['cover', 'picture', 'novel', 'coloring'].includes(bkq)) { bk.kind = bkq; renderBook(); } }, 60); }
   if (S.human && !window.turnstile && !document.getElementById('tsjs')) {
     const s = document.createElement('script'); s.id = 'tsjs'; s.async = true;
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=sparkTs&render=explicit';
