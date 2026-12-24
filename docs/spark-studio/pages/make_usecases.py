@@ -46,6 +46,15 @@ PAGES = [
       faq=[('Can I sell the books I make?', 'Yes. The files are made to print, including on Amazon KDP. See our Terms.'),
            ('How many pages?', '20 pages, plus the cover. Picture books with a story are 20 pages too.'),
            ('Can I check it before the pictures are made?', 'Yes. You read the page plan first and can change it before anything is drawn.')]),
+ dict(slug='ai-book-author', goal='book', price='from $3', title='AI Book Author for Amazon KDP',
+      h1='Write and publish your own book', kw='Amazon KDP book',
+      lead='Kids\' picture books, coloring books, full novels and book covers, made as print-ready files you can upload to Amazon KDP. No writing or design experience needed.',
+      media=('img', 'img/book-novel.jpg', '', 'A finished novel cover made with Spark Studios'),
+      steps=['Tap <b>A kids\' book or coloring book</b> (or Book author in the tools) and pick a picture book, coloring book, novel or cover.', 'Type the title, your author name and what it is about. Check the plan before anything is made.', 'Download the interior PDF and the paperback cover with spine and bleed, sized for your trim and page count, plus an eBook cover.'],
+      faq=[('Can I sell the book on Amazon?', 'Yes. You own what you make and can sell it. The files are made for Amazon KDP paperbacks and eBooks. Amazon asks you to say that a book was made with AI when you upload it.'),
+           ('What kinds of books can I make?', 'A kids\' picture book with a story (20 pages, $9.50), a coloring book (20 pages, $6), a novel of about 40,000 words in 16 chapters ($29.50), or just a cover for a book you wrote ($3).'),
+           ('Which sizes does it support?', 'Common KDP trim sizes: 5 x 8, 6 x 9, 8 x 10, 8.5 x 8.5 and 8.5 x 11 inches. The spine width is worked out from your page count.'),
+           ('Can I change things before it is made?', 'Yes. You read the plan first and can change it before anything is drawn or written.')]),
  dict(slug='ai-picture-generator', goal='pic', price='from 5¢', title='AI Picture Generator for Beginners',
       h1='Make a picture from your words', kw='AI picture generator',
       lead='Describe what you want the way you\'d tell a friend, and get a picture in seconds: scenes, characters, logos, cards and art.',
@@ -117,7 +126,7 @@ footer{{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;col
 <section><h2>More things you can make</h2><div class="more">{others}</div></section>
 <section class="cta"><h2>Ready to try it?</h2><p class="note" style="margin:0 0 20px">{p['price'].capitalize()}. No experience needed.</p><a class="go" href="{go}">Make one now</a></section>
 </main>
-<footer><div class="in"><span>© 2026 Spark Studios</span><span><a href="help.html">Help</a> · <a href="help.html#contact">Contact us</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span></div></footer>
+<footer><div class="in"><span>© 2026 Spark Studios</span><span><a href="help.html">Help</a> · <a href="help.html#contact">Contact us</a> · <a href="terms.html">Terms</a> · <a href="terms.html#refunds">Refunds</a> · <a href="privacy.html">Privacy</a></span></div></footer>
 <script>(function(){{try{{if(localStorage.getItem("tr-off")==="1")return;}}catch(x){{}}var b=JSON.stringify({{e:"view",r:document.referrer,s:"page-{p['slug']}"}});try{{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{{type:"application/json"}})))return;}}catch(x){{}}fetch("track.php",{{method:"POST",body:b,keepalive:true}}).catch(function(){{}});}})();</script>
 </body></html>
 '''

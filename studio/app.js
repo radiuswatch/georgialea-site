@@ -46,6 +46,7 @@ function needHuman(where) {
     'expired-callback': () => { human[where + 'Tok'] = ''; }, 'refresh-expired': 'auto',
     appearance: 'interaction-only'});   // the box only shows when Cloudflare needs the person to tap it (Joseph, 2026-12-23)
 }
+$('keep').onsubmit = e => { e.preventDefault(); const em = $('keepEmail').value.trim(); openSignIn(); $('siEmail').value = em; };
 function openSignIn(then) {
   afterSignIn = then || null;
   $('siStep1').hidden = false; $('siStep2').hidden = true; $('siErr').textContent = '';
@@ -163,6 +164,7 @@ function renderTry() {
     : j && j.status === 'failed' ? `<div><b>It didn't work this time.</b><p class="note">${S.signedIn ? 'Your credits are back. ' : ''}Try different words.</p></div>`
     : `<img src="img/cinematic.jpg" alt="Example: cinematic forest scene">`;
   if (j && j.status === 'done') { $('dl').href = j.dl || j.url; }
+  $('keep').hidden = !(j && j.status === 'done' && !S.signedIn);   // email capture after the free try (2026-12-24)
 }
 async function tryCreate() {
   const free = st.kind === 'image' && S.freeLeft && !S.signedIn;
