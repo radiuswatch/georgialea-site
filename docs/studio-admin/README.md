@@ -14,3 +14,4 @@ installs (AI apps that registered with the connector, `studio-data/oauth/client-
 (`studio/track.php` events `pview` / `pcopy`, stored as `plug` in `stats/<day>.json`), and GitHub stars/forks/watchers for the
 Claude Code plugin's public repository (set `SSA_PLUGIN_REPO` = 'owner/repo' once it exists; cached 6 hours). GitHub download
 (clone) counts need a GitHub token and are not shown. Backup: site-backups/plugin-tracking-2026-12-25.
+- 2026-12-25 18:58 UTC: counts zeroed (Joseph: "Can you zero the counts out"). `SSA_PLUGIN_FRESH` = start time, `SSA_PLUGIN_BASE` = test visits already on that day. Nothing deleted; set SSA_PLUGIN_FRESH to an old date to see everything again.

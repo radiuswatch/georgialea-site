@@ -36,7 +36,11 @@ function ssa_et(string $iso, string $fmt = 'M j, g:i A'): string { $t = strtotim
 // Installs = AI apps that added the Spark Studios connector (each app registers itself, studio-data/oauth/client-*.json);
 // connected = accounts that signed in from an app (users' 'apps'); plugin page = studio/track.php events on claude.html
 // ('plug' in stats/<day>.json); GitHub = public counts for the plugin's repository, set SSA_PLUGIN_REPO once it exists.
-const SSA_PLUGIN_REPO = 'radiuswatch/spark-studios-claude';   // e.g. 'owner/spark-studios-claude'
+const SSA_PLUGIN_REPO = 'radiuswatch/spark-studios-claude';
+// Fresh start for this card (Joseph, 2026-12-25: "Can you zero the counts out"): only what happens after this moment counts.
+// Nothing is deleted. SSA_PLUGIN_BASE = the plugin page counts already on that day (our own tests), taken off that day.
+const SSA_PLUGIN_FRESH = '2026-12-25T18:58:39Z';
+const SSA_PLUGIN_BASE = ['day' => '2026-12-25', 'v' => 2, 'u' => 2, 'copy' => 0, 'src' => ['claude' => 2]];   // e.g. 'owner/spark-studios-claude'
 function ssa_github(string $repo): ?array {
   if ($repo === '') return null;
   $cf = sys_get_temp_dir() . '/ssa-gh-' . md5($repo) . '.json'; $c = json_decode((string)@file_get_contents($cf), true);
@@ -48,7 +52,7 @@ function ssa_github(string $repo): ?array {
 }
 function ssa_plugin_html(array $users, array $jobs): string {
   $days = in_array((int)($_GET['days'] ?? 30), [7, 30, 90], true) ? (int)($_GET['days'] ?? 30) : 30;
-  $since = strtotime('-' . $days . ' days'); $n = fn($v) => number_format((float)$v);
+  $fresh = strtotime(SSA_PLUGIN_FRESH); $since = max(strtotime('-' . $days . ' days'), $fresh); $n = fn($v) => number_format((float)$v);
   $box = fn($v, $l) => '<div class="lv-st"><b>' . $v . '</b><span>' . $l . '</span></div>';
   $app = function (string $name): string { $l = strtolower($name);
     foreach (['claude code' => 'Claude Code', 'claude' => 'Claude', 'chatgpt' => 'ChatGPT', 'openai' => 'ChatGPT', 'kimi' => 'Kimi', 'cursor' => 'Cursor'] as $k => $v) if (strpos($l, $k) !== false) return $v;
@@ -56,11 +60,12 @@ function ssa_plugin_html(array $users, array $jobs): string {
   // installs: app registrations
   $reg = []; $regAll = 0; $regNew = 0;
   foreach ((glob(ssa_dir() . '/oauth/client-*.json') ?: []) as $f) { $c = json_decode((string)@file_get_contents($f), true); if (!is_array($c)) continue;
+    if (($c['created'] ?? 0) < $fresh) continue;
     $regAll++; $k = $app((string)($c['client_name'] ?? '')); $reg[$k]['all'] = ($reg[$k]['all'] ?? 0) + 1;
     if (($c['created'] ?? 0) >= $since) { $regNew++; $reg[$k]['new'] = ($reg[$k]['new'] ?? 0) + 1; } }
   // connected accounts
   $rows = []; $acc = []; $accNew = 0;
-  foreach ($users as $u) foreach (($u['apps'] ?? []) as $a) { $k = $app((string)($a['name'] ?? '')); $acc[$u['id'] ?? ''] = 1;
+  foreach ($users as $u) foreach (($u['apps'] ?? []) as $a) { if (strtotime($a['since'] ?? '') < $fresh) continue; $k = $app((string)($a['name'] ?? '')); $acc[$u['id'] ?? ''] = 1;
     if (strtotime($a['since'] ?? '') >= $since) $accNew++;
     $rows[] = ['app' => $k, 'email' => $u['email'] ?? '', 'since' => $a['since'] ?? '', 'last' => $a['last'] ?? '', 'spent' => array_sum((array)($a['spent'] ?? []))]; }
   usort($rows, fn($x, $y) => strcmp($y['since'], $x['since']));
@@ -69,9 +74,11 @@ function ssa_plugin_html(array $users, array $jobs): string {
   // plugin page
   $pv = 0; $pu = 0; $pc = 0; $src = [];
   for ($t = $since; $t <= time() + 60; $t += 86400) { $j = json_decode((string)@file_get_contents(ssa_dir() . '/stats/' . gmdate('Y-m-d', $t) . '.json'), true) ?: []; $p = $j['plug'] ?? [];
-    $pv += (int)($p['v'] ?? 0); $pu += count($p['u'] ?? []); $pc += (int)($p['copy'] ?? 0); foreach (($p['src'] ?? []) as $k => $v) $src[$k] = ($src[$k] ?? 0) + $v; }
+    $b = gmdate('Y-m-d', $t) === SSA_PLUGIN_BASE['day'] ? SSA_PLUGIN_BASE : ['v' => 0, 'u' => 0, 'copy' => 0, 'src' => []];
+    $pv += max(0, (int)($p['v'] ?? 0) - $b['v']); $pu += max(0, count($p['u'] ?? []) - $b['u']); $pc += max(0, (int)($p['copy'] ?? 0) - $b['copy']);
+    foreach (($p['src'] ?? []) as $k => $v) if (($v -= $b['src'][$k] ?? 0) > 0) $src[$k] = ($src[$k] ?? 0) + $v; }
   $gh = ssa_github(SSA_PLUGIN_REPO);
-  $o = '<section class="q lv-act lv-green" id="plugin"><h3>Claude &amp; ChatGPT plugin <small>· last ' . $days . ' days · ' . implode(' ', array_map(fn($d) => $d === $days ? "<b>$d</b>" : '<a href="admin.php?tab=studio&days=' . $d . '#plugin">' . $d . '</a>', [7, 30, 90])) . '</small></h3>'
+  $o = '<section class="q lv-act lv-green" id="plugin"><h3>Claude &amp; ChatGPT plugin <small>· last ' . $days . ' days (counting since ' . h(ssa_et(SSA_PLUGIN_FRESH)) . ') · ' . implode(' ', array_map(fn($d) => $d === $days ? "<b>$d</b>" : '<a href="admin.php?tab=studio&days=' . $d . '#plugin">' . $d . '</a>', [7, 30, 90])) . '</small></h3>'
     . '<p class="hint">Installs are AI apps (Claude, ChatGPT, Claude Code and others) that added the Spark Studios connector. Connected accounts are people who then signed in with their Spark Studios account. The plugin page is sparkstudiosai.com/claude.html.</p><div class="lv-sts">'
     . $box($n($regNew), 'New installs') . $box($n($regAll), 'Installs, all time') . $box($n($accNew), 'New connected accounts') . $box($n(count($acc)), 'Accounts connected, all time')
     . $box($n($made), 'Creations from apps') . $box($n($madeC), 'Credits spent from apps') . $box($n($pu), 'Plugin page visitors') . $box($n($pc), 'Connector address copied') . '</div>';
