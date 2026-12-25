@@ -3,7 +3,7 @@
 Joseph, 2026-12-24: "Make sure we are using every safeguard that we have to check each finished product for any errors like
 movement and the big one lip sync."
 
-  python3 -I tools/video-qa/qa.py VIDEO [--script "exact words"] [--talking] [--out DIR] [--expect-motion]
+  python3 -I tools/video-qa/qa.py VIDEO [--script "exact words"] [--talking] [--out DIR] [--expect-motion] [--expect "..."]
 
 Checks (each prints PASS, WARN or FAIL; the last line is QA PASS / QA FAIL):
   1. Basics: it plays, has sound when it should, size, length, loudness, no clipping.
@@ -16,6 +16,14 @@ Checks (each prints PASS, WARN or FAIL; the last line is QA PASS / QA FAIL):
   5. Movement: sudden jumps inside a shot (a morph or glitch), frozen stretches (with --expect-motion), the face suddenly
      changing size or vanishing (talking clips), and black or white flashes. Writes stills.jpg: a frame every second,
      to look at for warped hands, faces, rooms or text.
+  6. Right face (--talking): every face in the shot is tried (Emma, the dog, a snowman...) and the one whose mouth follows
+     the voice is judged. No more cropping by hand.
+  7. Story (--expect "what the shot must show"): 9 frames go to a vision model that checks them against the description:
+     right characters, clothes and props (and missing ones, e.g. "the dog has NO scarf"), movement in one direction (no
+     running toward the camera then backwards), same look in every frame, no warped hands or faces. Writes story.jpg.
+     About a cent per clip on the OpenRouter key (network secret on openrouter.ai). Model: QA_VISION_MODEL env.
+  8. Cut sound (finished videos with several shots): the sound level just before and just after every cut. A sudden
+     jump (a noise, chime or loud room sound starting on the cut) is flagged.
 Automatic checks catch most problems, not all: ALWAYS also look at stills.jpg (and lipsync.jpg for talking clips).
 Needs ffmpeg, numpy, Pillow, OpenCV; faster-whisper for --script.
 """
@@ -126,18 +134,33 @@ def face_track(fr):
     return boxes
 
 
-def lipsync(v, d, w, h, out):
-    fps = 25
-    sw = 480; sh = int(h * sw / w) // 2 * 2
-    fr = frames(v, sw, sh, fps)
-    boxes = face_track(fr)
-    found = [b for b in boxes if b]
-    share = len(found) / max(1, len(boxes))
-    if share < 0.6:
-        say('FAIL' if share < 0.2 else 'WARN', 'lip sync', f'the face was found in only {share:.0%} of frames (turned away, covered, or not a face)')
-        if share < 0.2: return
-    # mouth = lower middle of the face box; motion = change between frames there
-    mot = np.zeros(len(fr)); gap = 0
+def face_tracks(fr):
+    """Every face in the shot, followed across frames: a list of tracks, each a per-frame list like face_track()."""
+    import cv2
+    h, w = fr.shape[1:3]
+    det = cv2.FaceDetectorYN_create(MODEL, '', (w, h), 0.6)
+    tracks = []   # each: {'boxes': [...], 'last': (cx, cy, fw)}
+    for i, f in enumerate(fr):
+        _, fs = det.detect(cv2.cvtColor(f, cv2.COLOR_RGB2BGR))
+        used = set()
+        for b in (fs if fs is not None else []):
+            cx, cy, fw = b[0] + b[2] / 2, b[1] + b[3] / 2, b[2]
+            mx, my = (b[10] + b[12]) / 2, (b[11] + b[13]) / 2
+            box = (int(b[0]), int(b[1]), int(b[2]), int(b[3]), int(mx), int(my), int(max(8, abs(b[12] - b[10]))), float(b[14]))
+            best = None
+            for k, t in enumerate(tracks):
+                if k in used or t['boxes'][i] is not None: continue
+                dist = abs(cx - t['last'][0]) + abs(cy - t['last'][1])
+                if dist < 0.8 * max(fw, t['last'][2]) and (best is None or dist < best[0]): best = (dist, k)
+            if best is None:
+                tracks.append({'boxes': [None] * len(fr), 'last': None}); best = (0, len(tracks) - 1)
+            t = tracks[best[1]]; t['boxes'][i] = box; t['last'] = (cx, cy, fw); used.add(best[1])
+    out = [t['boxes'] for t in tracks if sum(b is not None for b in t['boxes']) >= 0.3 * len(fr)]
+    return sorted(out, key=lambda bx: -sum(b is not None for b in bx))
+
+
+def mouth_motion(fr, boxes, sw, sh):
+    mot = np.zeros(len(fr))
     for i in range(1, len(fr)):
         b = boxes[i] or boxes[i - 1]
         if not b: continue
@@ -145,13 +168,10 @@ def lipsync(v, d, w, h, out):
         y0, y1, x0, x1 = max(0, my - int(mw * 0.35)), min(sh, my + int(mw * 0.6)), max(0, mx - int(mw * 0.75)), min(sw, mx + int(mw * 0.75))
         a, c = fr[i, y0:y1, x0:x1].astype(np.float32), fr[i - 1, y0:y1, x0:x1].astype(np.float32)
         if a.size and a.shape == c.shape: mot[i] = np.abs(a - c).mean()
-    # face size jumps / disappearing (a morph or a cut inside a talking clip)
-    sizes = np.array([b[2] if b else np.nan for b in boxes])
-    jumps = [i / fps for i in range(1, len(sizes)) if not np.isnan(sizes[i]) and not np.isnan(sizes[i - 1]) and abs(sizes[i] - sizes[i - 1]) > 0.25 * sizes[i - 1]]
-    say('WARN' if jumps else 'PASS', 'face steady', ('face changes size suddenly at ' + ', '.join(f'{t:.1f}s' for t in jumps[:6])) if jumps else 'no sudden face changes')
-    # voice level at the same 25 fps
-    sr = 16000; a = audio(v, sr); hop = sr // fps
-    env = np.array([np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2)) if i * hop < len(a) else 0 for i in range(len(fr))])
+    return mot
+
+
+def sync(mot, env):
     m2 = np.convolve(mot, np.ones(3) / 3, 'same'); e2 = np.convolve(env, np.ones(3) / 3, 'same')
     zm = (m2 - m2.mean()) / (m2.std() + 1e-9); ze = (e2 - e2.mean()) / (e2.std() + 1e-9)
     best, lag = -9, 0
@@ -159,11 +179,47 @@ def lipsync(v, d, w, h, out):
         if L >= 0: c = np.mean(zm[L:] * ze[:len(ze) - L])
         else: c = np.mean(zm[:L] * ze[-L:])
         if c > best: best, lag = c, L
+    return m2, e2, best, lag
+
+
+def lipsync(v, d, w, h, out):
+    fps = 25
+    sw = 480; sh = int(h * sw / w) // 2 * 2
+    fr = frames(v, sw, sh, fps)
+    sr = 16000; a = audio(v, sr); hop = sr // fps
+    env = np.array([np.sqrt(np.mean(a[i * hop:(i + 1) * hop] ** 2)) if i * hop < len(a) else 0 for i in range(len(fr))])
+    tracks = face_tracks(fr) or [face_track(fr)]
+    if len(tracks) > 1:   # several faces (girl, dog, snowman...): judge the one whose mouth follows the voice
+        # The face finder is surer of human faces (about 0.9) than of a cartoon dog or snowman (0.5-0.83): prefer those.
+        conf = [np.mean([b[7] for b in t if b and len(b) > 7] or [0.9]) for t in tracks]
+        cand = [k for k in range(len(tracks)) if conf[k] >= 0.86] or list(range(len(tracks)))
+        scored = sorted(((sync(mouth_motion(fr, tracks[k], sw, sh), env)[2], k) for k in cand), reverse=True)
+        if len(scored) == 1: scored.append((float('nan'), -1))
+        k = scored[0][1]; b0 = next(b for b in tracks[k] if b)
+        print(f'      {len(tracks)} faces in the shot; judging the speaking one (around {100 * b0[4] // sw}% across,'
+              f' {100 * b0[5] // sh}% down)' + (f'; next best face {scored[1][0]:.2f}' if scored[1][1] >= 0 else '; the others look like animals or toys'))
+        boxes = tracks[k]
+    else:
+        boxes = tracks[0]
+    found = [b for b in boxes if b]
+    share = len(found) / max(1, len(boxes))
+    if share < 0.6:
+        say('FAIL' if share < 0.2 else 'WARN', 'lip sync', f'the face was found in only {share:.0%} of frames (turned away, covered, or not a face)')
+        if share < 0.2: return
+    # mouth = lower middle of the face box; motion = change between frames there
+    mot = mouth_motion(fr, boxes, sw, sh)
+    # face size jumps / disappearing (a morph or a cut inside a talking clip)
+    sizes = np.array([b[2] if b else np.nan for b in boxes])
+    jumps = [i / fps for i in range(1, len(sizes)) if not np.isnan(sizes[i]) and not np.isnan(sizes[i - 1]) and abs(sizes[i] - sizes[i - 1]) > 0.25 * sizes[i - 1]]
+    say('WARN' if jumps else 'PASS', 'face steady', ('face changes size suddenly at ' + ', '.join(f'{t:.1f}s' for t in jumps[:6])) if jumps else 'no sudden face changes')
+    m2, e2, best, lag = sync(mot, env)
     off = lag / fps
     # A real mouth moves ~0.05-0.1 s before its sound. Voice ahead of the mouth (off > 0) is noticed sooner than voice behind it.
     lvl = 'FAIL' if off > 0.1 or off < -0.2 or best < 0.15 else 'WARN' if off > 0.04 or off < -0.16 or best < 0.3 else 'PASS'
-    say(lvl, 'lip sync', f'mouth {"after" if off > 0 else "before"} the voice by {abs(off):.2f} s, match {best:.2f}'
-        + ('' if best >= 0.15 else ' (weak: mouth movement hardly follows the voice)'))
+    partly = share < 0.6 and lvl == 'FAIL'   # face at the edge or turned away: the numbers can't be trusted, eyes decide
+    say('WARN' if partly else lvl, 'lip sync', f'mouth {"after" if off > 0 else "before"} the voice by {abs(off):.2f} s, match {best:.2f}'
+        + ('' if best >= 0.15 else ' (weak: mouth movement hardly follows the voice)')
+        + (' (face only partly visible: judge it by eye in lipsync.jpg and the clip)' if partly else ''))
     # mouth moving through silences (talking without sound, or the words changed)
     quiet = e2 < max(0.008, 0.12 * np.percentile(e2, 95))
     loud_mot = np.percentile(m2[~quiet], 60) if (~quiet).sum() > 5 else 0
@@ -200,7 +256,7 @@ def lipsync(v, d, w, h, out):
 def movement(v, d, w, h, out, expect):
     fps = 10; sw = 320; sh = int(h * sw / w) // 2 * 2
     fr = frames(v, sw, sh, fps).astype(np.float32)
-    if len(fr) < 3: return
+    if len(fr) < 3: return []
     diff = np.array([np.abs(fr[i] - fr[i - 1]).mean() for i in range(1, len(fr))])
     med = np.median(diff) + 0.5
     spikes = [(i + 1) / fps for i in range(len(diff)) if diff[i] > max(18, 6 * med)]
@@ -224,12 +280,71 @@ def movement(v, d, w, h, out, expect):
         for i, t in enumerate(tiles):
             x, y = i % cols * (tw + 4), i // cols * (th + 18); sheet.paste(t, (x, y)); ImageDraw.Draw(sheet).text((x + 4, y + th + 3), f'{i + 0.5:.1f}s', fill='black')
         sheet.save(f'{out}/stills.jpg', quality=85); print(f'      look at {out}/stills.jpg (warped hands, faces, rooms, misspelled text)')
+    return spikes
+
+
+def cut_sound(v, cuts):
+    """A sudden rise in loudness right on a cut (stray noise or chime from a clip, music that snaps instead of easing)."""
+    sr = 8000; a = audio(v, sr); st = sr // 10
+    lv = np.array([20 * np.log10(np.sqrt(np.mean(a[i:i + st] ** 2)) + 1e-6) for i in range(0, len(a) - st, st)])
+    bad = []
+    for t in cuts:
+        k = int(round(t * 10))
+        if k < 6 or k + 3 > len(lv): continue
+        before, after = np.median(lv[k - 6:k]), np.max(lv[k:k + 3])
+        if after - before >= 10 and after > -30: bad.append((t, after - before))
+    say('WARN' if bad else 'PASS', 'cut sound', ('the sound jumps up right on the cut at ' + ', '.join(f'{t:.1f}s (+{j:.0f} dB)' for t, j in bad[:6])
+        + ' (listen there: a noise or chime from the clip, or music that snaps; ease it in)') if bad else
+        (f'no sudden sound jumps at the {len(cuts)} cuts' if cuts else 'no cuts'))
+
+
+def story(v, d, w, h, expect, out):
+    """Frames + the shot description to a vision model: wrong props, reversed movement, changing looks, warped bodies."""
+    import base64, urllib.request
+    n = 9; tw = 300; th = int(h * tw / w) // 2 * 2
+    fr = frames(v, tw, th, max(0.5, n / max(d, 0.5)))
+    idx = np.linspace(0, len(fr) - 1, n).astype(int) if len(fr) else []
+    cols = 3 if th <= tw else 9
+    sheet = Image.new('RGB', (cols * (tw + 4), (n + cols - 1) // cols * (th + 20)), 'white')
+    for j, i in enumerate(idx):
+        x, y = j % cols * (tw + 4), j // cols * (th + 20); sheet.paste(Image.fromarray(fr[i]), (x, y))
+        ImageDraw.Draw(sheet).text((x + 4, y + th + 4), f'#{j + 1}  {i / len(fr) * d:.1f}s', fill='black')
+    sheet.save(f'{out}/story.jpg', quality=88)
+    import io; buf = io.BytesIO(); sheet.save(buf, 'JPEG', quality=88)
+    prompt = (f"These {n} frames come from one AI-generated video shot, in time order (numbered, left to right, then down). "
+              f"The shot MUST show: {expect}\n\nCheck strictly, as a viewer would:\n"
+              "1. Every frame matches the description: right characters, clothes, colors and props, and anything the "
+              "description says is NOT there is really absent.\n"
+              "2. Movement goes the way the description says and stays consistent: nobody reverses, walks or runs "
+              "backwards, slides, or comes toward the camera when they should move away (compare positions frame to frame).\n"
+              "3. Each character looks the same in every frame (face, hair, clothes, size).\n"
+              "4. No warped or extra hands, fingers, limbs or faces, and no objects appearing or vanishing in the middle of the picture.\n"
+              "Normal, NOT problems: someone walking or running into or out of the picture at its edge; turning the head or "
+              "glancing back while still moving the right way; small natural steps once someone has arrived (stepping back to pull "
+              "a door open, shifting weight); small camera moves; frame #1 still settling. Judge the overall direction "
+              "of travel, not one step.\n"
+              'Reply with JSON only: {"pass": true or false, "problems": ["frame #N: short plain description", ...]}. '
+              "pass is false if any problem would be noticed by a viewer.")
+    body = json.dumps({'model': os.environ.get('QA_VISION_MODEL', 'anthropic/claude-sonnet-5.6'), 'temperature': 0,
+                       'messages': [{'role': 'user', 'content': [{'type': 'text', 'text': prompt}, {'type': 'image_url',
+                       'image_url': {'url': 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()}}]}]}).encode()
+    try:
+        req = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions', body, {'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + os.environ.get('OPENROUTER_API_KEY', 'proxy-injected')})   # the proxy injects the real key
+        txt = json.loads(urllib.request.urlopen(req, timeout=120).read())['choices'][0]['message']['content']
+        j = json.loads(re.search(r'\{.*\}', txt, re.S).group(0))
+    except Exception as e:
+        say('WARN', 'story', f'could not run the check ({str(e)[:80]}): look at {out}/story.jpg yourself'); return
+    probs = [str(p) for p in j.get('problems', [])]
+    say('PASS' if j.get('pass') and not probs else 'FAIL', 'story', '; '.join(probs[:5]) if probs else 'every frame matches the description')
+    print(f'      frames sent: {out}/story.jpg')
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('video'); ap.add_argument('--script', default=''); ap.add_argument('--talking', action='store_true')
     ap.add_argument('--expect-motion', action='store_true'); ap.add_argument('--out', default='')
+    ap.add_argument('--expect', default='', help='what the shot must show (story check)')
     o = ap.parse_args()
     out = o.out or os.path.splitext(o.video)[0] + '-qa'; os.makedirs(out, exist_ok=True)
     print('QA', o.video)
@@ -239,7 +354,9 @@ def main():
     labels(o.video)
     if o.script and has_a: words(o.video, o.script)
     if o.talking: lipsync(o.video, d, w, h, out)
-    movement(o.video, d, w, h, out, o.expect_motion)
+    cuts = movement(o.video, d, w, h, out, o.expect_motion) or []
+    if has_a and cuts: cut_sound(o.video, cuts)
+    if o.expect: story(o.video, d, w, h, o.expect, out)
     ok = 'FAIL' not in results
     print('QA PASS' + (' (with warnings: look at them)' if 'WARN' in results else '') if ok else 'QA FAIL')
     sys.exit(0 if ok else 1)

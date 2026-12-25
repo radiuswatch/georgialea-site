@@ -26,3 +26,16 @@ mouth moves, or 0.2 s after (a real mouth leads its sound slightly); the match m
 Tested 2026-12-24: a good Maya clip passes (mouth 0.08 s ahead, match 0.69); the same clip with the voice moved 0.3 s late or
 early FAILS; the garbled Maya ad 6 clip FAILS (words changed); the 7 posted Maya ads pass. The label check passes finished tours
 and catches the vendor name inside a raw studio clip.
+
+## Three more checks (Joseph, 2026-12-25: "Build these three checks")
+- **Right face** (`--talking`): every face is followed; human-looking faces (finder confidence about 0.9) are preferred
+  over a cartoon dog or snowman (0.5-0.83), and the one whose mouth follows the voice is judged. A face visible in under
+  60% of frames (half off the edge) turns a sync FAIL into a WARN: judge it by eye. No more hand cropping.
+- **Story** (`--expect "what the shot must show"`): 9 frames -> vision model (default anthropic/claude-sonnet-5.6 via
+  OpenRouter, about half a cent; QA_VISION_MODEL to change; the proxy injects the key). Checks props present/absent,
+  direction of travel, same look in every frame, warped bodies. Write the description from the shot list and say what
+  must NOT be there ("the puppy wears NO scarf"). Gemini Flash was tested and was too jumpy (failed good shots).
+- **Cut sound** (automatic on any video with cuts and sound): flags a jump of 10 dB or more right on a cut.
+Tested on the Snowman's Scarf: caught the old running shot (toward the camera), a scarf that should be gone, the v2
+window sound jump (+17 dB), and passed the fixed shots and v3. It also found a morph in shot 7 (Bailey's face and fur
+change for a moment at the sneeze) that a frame-by-frame look had missed.
