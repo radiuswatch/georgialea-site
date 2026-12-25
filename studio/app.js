@@ -663,15 +663,15 @@ const aiHead = (label, id) => `<span style="display:flex;align-items:center;gap:
 async function aiWrite(btnId, boxId, kind, more, signedOut) {
   const btn = $(btnId), box = $(boxId), o = Object.assign({ kind, text: box.value }, more || {});
   if (kind === 'about' && !o.name) { toast('Type the product name first.', 1); $('adName').focus(); return; }
-  btn.disabled = true; btn.textContent = 'Writing…';
+  const lbl = btn.textContent; btn.disabled = true; btn.textContent = 'Writing…';
   try {
     const r = await fetch('api.php?a=write', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) });
     const j = await r.json().catch(() => ({}));
     if (j.signin) { if (signedOut) signedOut(); else openSignIn(); }
-    else if (j.ok) { box.value = j.text; box.dispatchEvent(new Event('input', { bubbles: true })); box.focus(); }
+    else if (j.ok) { box.value = j.text; box.dispatchEvent(new Event('input', { bubbles: true })); if (kind === 'song') box.style.height = Math.min(box.scrollHeight + 6, 560) + 'px'; box.focus(); }
     else toast(j.error || 'Sorry, that did not work. Please try again.', 1);
   } catch (e) { toast('You seem to be offline. Please try again.', 1); }
-  btn.disabled = false; btn.textContent = AIW;
+  btn.disabled = false; btn.textContent = lbl;
 }
 function cWriteKind() {
   const tool = S.catalog.tools[cs.tool], m = tool ? cModelNow(tool) : {};
@@ -723,7 +723,7 @@ function crender() {
     $('cSpeeds').innerHTML = [['slow', 'A bit slower'], ['normal', 'Normal'], ['fast', 'A bit faster']].map(([id, n]) => `<button type="button" class="chip" data-spd="${id}" aria-pressed="${cs.speed === id}">${n}</button>`).join('');
   }
   $('cIdea').placeholder = av ? 'For example: Hi everyone! Welcome to my shop. Today I want to show you our brand-new spring collection.' : au && m.voices ? 'For example: Once upon a time, Emma and Bailey found a glowing book under the old oak tree.'
-    : au && m.id === 'music' ? 'For example: a happy, bouncy kids\' song about a puppy, ukulele and hand claps, instrumental'
+    : au && m.id === 'music' ? 'Want singing? Type what your song is about (for example: a birthday song for Emma, who loves her dog Bailey), then tap Write my song. For music only: a happy, bouncy tune with ukulele and hand claps, instrumental'
     : au ? 'For example: a big wooden door creaking open slowly'
     : cs.tool === 'edit' ? 'For example: make it a snowy winter day'
     : vid && cs.after ? 'What happens next? For example: they sit down slowly at a table by the window'
@@ -736,7 +736,7 @@ function crender() {
   for (const b of document.querySelectorAll('[data-sb]')) b.setAttribute('aria-pressed', (b.dataset.sb === '1') === cs.sb);
   const np = !!tool.noprompt;
   $('cIdea').hidden = cs.sb || np; $('cLabel').hidden = cs.sb || np; $('sbShots').hidden = !cs.sb;
-  $('cHelp').hidden = np; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au || av; $('cStyles').hidden = np || au || av; $('cStylesPrev').hidden = np || au || av;
+  $('cHelp').hidden = np; $('cSong').hidden = np || cWriteKind() !== 'music'; $('cTip').hidden = np; $('cStyleLbl').hidden = np || au || av; $('cStyles').hidden = np || au || av; $('cStylesPrev').hidden = np || au || av;
   if (cs.sb) renderShots();
   const ch = (cs.mode === 'simple' ? tool.models.some(x => x.chars) : !!m.chars) && (vid || cs.tool === 'image');
   $('charBox').hidden = !ch;
@@ -1197,6 +1197,7 @@ document.addEventListener('click', e => {
     case 'bkWrite': aiWrite('bkWrite', 'bkAbout', 'book', { name: $('bkTitle').value.trim(), extra: 'Kind of book: ' + bk.kind + ($('bkGenre') && !$('bkNov').hidden ? ', genre: ' + $('bkGenre').value : '') }); break;
     case 'bkBlurbW': aiWrite('bkBlurbW', 'bkBlurb', 'blurb', { name: $('bkTitle').value.trim(), extra: 'Kind of book: ' + bk.kind + '. About: ' + $('bkAbout').value.trim() }); break;
     case 'cHelp': aiWrite('cHelp', 'cIdea', cWriteKind(), {}, cLocalHelp); break;
+    case 'cSong': aiWrite('cSong', 'cIdea', 'song', { extra: 'Song length: ' + cSecs(cModelNow(S.catalog.tools[cs.tool])) + ' seconds' }, openSignIn); break;
     case 'cPhoto': $('cFile').click(); break;
     case 'cEnd': if ($('cEndFile').files[0]) { $('cEndFile').value = ''; crender(); } else $('cEndFile').click(); break;
     case 'cGo': cCreate(); break;
