@@ -96,3 +96,8 @@ with the saved Marcus + Eli (p20 xhnaY25p7OJcMGga) -> c20 qvanwXPNj9oimpAH (Seed
 0.84, story check PASS with the cast described. Ending: minidrama/end-drama.html (the Photo fix ad look, "Create stunning
 Mini Dramas", Try it now), faded in after Maya with endcard.py --card. Episode v6 127.7 s, QA PASS.
 Lesson: run the story check with the cast described on talking shots too, not only lip sync (now the cast check).
+
+## Cast check (2026-12-25)
+castcheck.py with cast.json + plan.json: the 3 old wrong takes (stranger in 19 and 20, look-alike young man in 21) all FAIL;
+the episode passes 21 of 22. It found a real mistake nobody had seen: shot 8 (hands shining the shoe) shows a white shirt
+and dark vest instead of Eli's gray hoodie and tan apron. Redo costs about 132 credits (picture + Kling 3 Pro 5 s).

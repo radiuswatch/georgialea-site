@@ -1,6 +1,35 @@
 {
-  "Marcus": {"look": "Black man, 58, short silver beard, short gray hair, navy suit, white open-collar shirt", "ref": "https://appplanetusa.com/studio/m/c_NqYpr6R8lY6M2w.jpg"},
-  "Eli": {"look": "young Black man, 20, short dark locs/twists, gray hoodie, tan worn canvas apron", "ref": "https://appplanetusa.com/studio/m/c_Sqfmp8MLkt91PQ.jpg"},
-  "Walter": {"look": "Black man, 72, gray mustache, flat cap, red bow tie", "ref": "https://appplanetusa.com/studio/m/c_RMk6rGe84kjBvQ.jpg"},
-  "Maya": {"look": "Black woman, about 35, big natural curly hair, mustard sweater", "ref": "https://appplanetusa.com/studio/m/c_V3YLfwBMsw4EBg.png"}
+ "Marcus": {
+  "look": "Black man, 58, short silver beard, short gray hair, navy suit, white open-collar shirt",
+  "ref": "https://appplanetusa.com/studio/m/c_NqYpr6R8lY6M2w.jpg",
+  "must": [
+   "short silver-gray beard and short gray hair",
+   "navy suit"
+  ]
+ },
+ "Eli": {
+  "look": "young Black man, 20, short dark twists on top, gray hoodie, tan worn canvas apron",
+  "ref": "https://appplanetusa.com/studio/m/c_Sqfmp8MLkt91PQ.jpg",
+  "must": [
+   "tan worn canvas apron over a gray hoodie",
+   "slim build, about 20 years old"
+  ]
+ },
+ "Walter": {
+  "look": "Black man, 72, gray mustache, flat cap, red bow tie",
+  "ref": "https://appplanetusa.com/studio/m/c_RMk6rGe84kjBvQ.jpg",
+  "must": [
+   "flat cap",
+   "red bow tie",
+   "gray mustache, about 72 years old"
+  ]
+ },
+ "Maya": {
+  "look": "Black woman, about 35, big natural curly hair, mustard sweater",
+  "ref": "https://appplanetusa.com/studio/m/c_V3YLfwBMsw4EBg.png",
+  "must": [
+   "big natural curly hair",
+   "mustard sweater"
+  ]
+ }
 }

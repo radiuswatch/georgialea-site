@@ -39,3 +39,21 @@ and catches the vendor name inside a raw studio clip.
 Tested on the Snowman's Scarf: caught the old running shot (toward the camera), a scarf that should be gone, the v2
 window sound jump (+17 dB), and passed the fixed shots and v3. It also found a morph in shot 7 (Bailey's face and fur
 change for a moment at the sneeze) that a frame-by-frame look had missed.
+
+## Cast check: the right people in every drama shot (Joseph, 2026-12-25: "Build the cast check into Mini Dramas")
+People swapped out of scenes is one of the biggest problems with AI video (our Shoeshine Boy shots 19 to 21 showed a
+light-skinned stranger, and then a different young man, in place of Eli). `castcheck.py` checks every shot of a drama:
+
+    python3 -I tools/video-qa/castcheck.py shots/c*.mp4 --cast cast.json --plan plan.json --json report.json
+
+- `cast.json`: each character's saved Brand Vault portrait (`ref`), a short description (`look`) and SIGNATURE features
+  (`must`: a hairstyle or signature outfit piece that never changes). Example: docs/spark-studio/minidrama/shoeshine/.
+- `plan.json`: who is in each shot (`cast`), whose face is visible (`faces`), and `extras: true` for crowd shots.
+  Fill `faces` from the approved start picture, or from a good take (the report's `seen` list).
+- Faces: every face is matched to the saved portraits. FAIL if a face matches a cast member who isn't in the shot, or
+  if someone in `faces` never shows a face that matches them (a look-alike replaced them). Measured on the Shoeshine
+  Boy: the right person scores 0.39 to 0.85, strangers 0.25 or less.
+- Look: a vision model compares 12 frames with the portraits, including people seen from behind (skin tone, hair, age,
+  build, signature features). Other clothes changes are notes only.
+- A FAIL means the shot is remade before anyone sees it. The studio tool will do that once automatically, for free.
+- Costs about 1 to 2 cents per shot (OpenRouter key). The face model (38 MB) downloads on first use.

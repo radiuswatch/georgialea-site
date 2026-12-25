@@ -1,6 +1,164 @@
-{"_note": "Who appears in each shot (file name without .mp4). 'extras': true allows small background people (crowd, assistants).",
- "c01": [], "c02": [], "c03": ["Eli"], "c04": ["Walter"], "c05": ["Eli"],
- "c06": {"cast": ["Marcus"], "extras": true}, "c07": ["Marcus", "Eli"], "c08": ["Eli"], "c09": ["Eli"], "c10": ["Marcus"],
- "c11": ["Marcus"], "c12": ["Eli"], "c13": [], "c14": ["Marcus"], "c15": ["Eli"], "c16": ["Marcus"], "c17": ["Walter"],
- "c18": ["Eli"], "c19": ["Marcus", "Eli"], "c20": ["Marcus", "Eli"], "c21": {"cast": ["Marcus", "Eli", "Walter"], "extras": true},
- "c22": ["Maya"]}
+{
+ "_note": "Who appears in each shot (file name without .mp4). faces = cast whose face is visible (must match their portrait). extras: true allows background people; a sentence describes the extras the script calls for.",
+ "c01": [],
+ "c02": [],
+ "c03": {
+  "cast": [
+   "Eli"
+  ],
+  "faces": [
+   "Eli"
+  ]
+ },
+ "c04": {
+  "cast": [
+   "Walter"
+  ],
+  "faces": [
+   "Walter"
+  ]
+ },
+ "c05": {
+  "cast": [
+   "Eli"
+  ],
+  "faces": [
+   "Eli"
+  ]
+ },
+ "c06": {
+  "cast": [
+   "Marcus"
+  ],
+  "extras": "Marcus's two assistants walk with him; people in the lobby",
+  "faces": [
+   "Marcus"
+  ]
+ },
+ "c07": {
+  "cast": [
+   "Marcus",
+   "Eli"
+  ],
+  "faces": [
+   "Marcus"
+  ]
+ },
+ "c08": [
+  "Eli"
+ ],
+ "c09": {
+  "cast": [
+   "Eli"
+  ],
+  "faces": [
+   "Eli"
+  ]
+ },
+ "c10": {
+  "cast": [
+   "Marcus",
+   "Eli"
+  ],
+  "faces": [
+   "Marcus"
+  ]
+ },
+ "c11": {
+  "cast": [
+   "Marcus"
+  ],
+  "faces": [
+   "Marcus"
+  ]
+ },
+ "c12": {
+  "cast": [
+   "Eli"
+  ],
+  "faces": [
+   "Eli"
+  ]
+ },
+ "c13": [],
+ "c14": {
+  "cast": [
+   "Marcus"
+  ],
+  "faces": [
+   "Marcus"
+  ]
+ },
+ "c15": {
+  "cast": [
+   "Eli"
+  ],
+  "faces": [
+   "Eli"
+  ]
+ },
+ "c16": {
+  "cast": [
+   "Marcus"
+  ],
+  "faces": [
+   "Marcus"
+  ]
+ },
+ "c17": {
+  "cast": [
+   "Walter"
+  ],
+  "faces": [
+   "Walter"
+  ]
+ },
+ "c18": {
+  "cast": [
+   "Eli"
+  ],
+  "faces": [
+   "Eli"
+  ]
+ },
+ "c19": {
+  "cast": [
+   "Marcus",
+   "Eli"
+  ],
+  "faces": [
+   "Marcus"
+  ]
+ },
+ "c20": {
+  "cast": [
+   "Marcus",
+   "Eli",
+   "Walter"
+  ],
+  "faces": [
+   "Marcus"
+  ]
+ },
+ "c21": {
+  "cast": [
+   "Marcus",
+   "Eli",
+   "Walter"
+  ],
+  "extras": true,
+  "faces": [
+   "Eli",
+   "Marcus",
+   "Walter"
+  ]
+ },
+ "c22": {
+  "cast": [
+   "Maya"
+  ],
+  "faces": [
+   "Maya"
+  ]
+ }
+}

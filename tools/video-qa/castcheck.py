@@ -4,7 +4,9 @@ Mini Dramas"; people swapped out of scenes is one of the main problems with AI v
 Usage:
   python3 castcheck.py SHOT.mp4 [SHOT2.mp4 ...] --cast cast.json --plan plan.json [--out DIR] [--json report.json]
 cast.json: {"Eli": {"look": "young Black man, short locs, gray hoodie, tan apron", "ref": "portrait url or path"}, ...}
-plan.json: {"c20": ["Marcus", "Eli"], "c21": {"cast": ["Marcus", "Eli"], "extras": true}, ...}  (key = file name without .mp4)
+plan.json: {"c20": ["Marcus", "Eli"], "c21": {"cast": ["Marcus", "Eli"], "faces": ["Eli"], "extras": true}, ...}
+           (key = file name without .mp4; "faces" = cast whose face is visible in the shot: each must match their saved
+           portrait in 2+ frames. Fill it from the approved start picture, or from a good take: the JSON report's "seen")
 
 Two checks per shot:
  1. Faces: every clearly visible face (taller than 7% of the picture) is matched against the saved cast portraits
@@ -14,7 +16,9 @@ Two checks per shot:
     everyone in the shot) in 3+ frames. Unmatched faces are a WARN for the look check to settle.
  2. Look (decides identity): 12 frames plus the cast portraits and descriptions go to a vision model, which checks
     everyone, including people seen from behind or from the side: skin tone, hair, age, build. A different person =
-    FAIL; a changed outfit = WARN (note) only.
+    FAIL. Each cast member can list SIGNATURE features in cast.json ("must": hairstyle, a signature outfit piece); one that
+    is clearly different or missing while in view = FAIL (this caught the look-alike young man with a short haircut and no
+    apron in old shot 21). Other clothing differences = WARN (note) only.
 Exit code 1 if any shot fails. --json writes a machine-readable report (the studio uses it to redo a failed shot once,
 free, before the customer sees anything).
 Costs about 1 to 2 cents per shot on the OpenRouter key (network secret on openrouter.ai). Model: QA_VISION_MODEL env.
@@ -92,15 +96,16 @@ def sheet(fr, refs):
 
 
 def look_check(img, cast, names, extras):
-    who = '\n'.join(f'- {n}: {cast[n]["look"]}' for n in names) or '- nobody from the cast (no main characters should appear)'
+    who = '\n'.join(f'- {n}: {cast[n]["look"]}' + (f'. SIGNATURE (must match whenever visible): ' + '; '.join(cast[n]['must']) if cast[n].get('must') else '') for n in names) or '- nobody from the cast (no main characters should appear)'
     prompt = ("The top rows are 12 frames, in time order, from one AI-generated shot of a drama. The bottom row shows the saved "
               "portraits of the cast members who belong in this shot.\nCast in this shot:\n" + who + "\n\n"
               "Check every clearly visible person in every frame, INCLUDING people seen from behind, from the side or only "
               "partly (shoulder, back of the head): skin tone, hair, age, build and clothes must match one of the cast above.\n"
               "PROBLEMS (fail): a person who should be a cast member is a different person in any frame (different skin tone, "
-              "hair, age, build or face), a cast member turns into someone else during the shot, or a prominent extra "
-              "person appears who is not in the cast list" + (" (small background people and crowds are allowed here)" if extras else "") + ".\n"
-              "NOTES (do not fail): a cast member wearing different clothes than described while clearly the same person, "
+              "hairstyle, age, build or face), a SIGNATURE feature of a cast member is clearly different or missing while that "
+              "part of them is in view (compare with their portrait: e.g. a different haircut, or a missing apron), a cast member turns into someone else during the shot, or a prominent extra "
+              "person appears who is not in the cast list" + (f" (allowed here: {extras})" if isinstance(extras, str) else " (small background people and crowds are allowed here)" if extras else "") + ".\n"
+              "NOTES (do not fail): other clothes that differ from the description while every SIGNATURE feature matches, "
               "tiny slivers of people at the very edge, lighting changes, a face turned away, small blurry background people.\n"
               'Reply with JSON only: {"pass": true or false, "problems": ["frame #N: who is the wrong person and how", ...], '
               '"notes": ["minor things worth a look", ...]}. pass is true when problems is empty.')
@@ -135,20 +140,27 @@ def main():
         p = plan.get(key, None)
         if p is None: print(f'{key}: not in the plan, skipped'); continue
         names = p if isinstance(p, list) else p.get('cast', []); extras = isinstance(p, dict) and p.get('extras', False)
-        fr = frames(v)
+        fr = frames(v, w=720)
+        faces_need = p.get('faces', []) if isinstance(p, dict) else []
+        seen = {}
         # 1. faces
         strangers, wrong = [], []
         for j, (t, f) in enumerate(fr):
-            for box, feat in F.find(f):
+            for box, feat in F.find(f, 0.025):
                 sc = {n: F.score(feat, reffeat[n]) for n in reffeat}
+                for n, x in sc.items():
+                    if x >= 0.5: seen.setdefault(n, set()).add(j)
+                if box[3] < 0.07 * f.shape[0]: continue   # small faces only count toward 'seen'
                 inshot = max([sc[n] for n in names if n in sc] or [-1])
                 if inshot >= 0.30: continue
-                if extras and box[3] < 0.15 * f.shape[0]: continue   # small background face in a crowd shot
+                if extras and (isinstance(extras, str) or box[3] < 0.15 * f.shape[0]): continue   # background people / extras the script calls for
                 other = {n: x for n, x in sc.items() if n not in names}
                 bo = max(other, key=other.get) if other else None
                 if bo and other[bo] >= 0.5 and other[bo] >= inshot + 0.15: wrong.append(f'frame #{j + 1}: face looks like {bo}, who is not in this shot')
                 else: strangers.append(f'frame #{j + 1}: unmatched face at {box[:2]}')
         face_ok = len({x.split(':')[0] for x in wrong}) < 3
+        for n in faces_need:   # the plan says this person's face is visible in the shot: it must be recognizably them
+            if len(seen.get(n, ())) < 2: wrong.append(f'{n} should show their face in this shot, but no face matches {n} (a different person?)'); face_ok = False
         # 2. look
         img = sheet(fr, [(n, refimg[n]) for n in names]); img.save(f'{a.out}/{key}.jpg', quality=86)
         try: look_ok, probs, notes = look_check(img, cast, names, extras)
@@ -156,7 +168,7 @@ def main():
         ok = face_ok and look_ok; bad += not ok
         warns = strangers[:3] + notes[:3]
         report[key] = {'pass': ok, 'faces': {'pass': face_ok, 'problems': wrong[:6], 'warnings': strangers[:6]},
-                       'look': {'pass': look_ok, 'problems': probs[:6], 'notes': notes[:6]}, 'sheet': f'{a.out}/{key}.jpg'}
+                       'look': {'pass': look_ok, 'problems': probs[:6], 'notes': notes[:6]}, 'seen': sorted(n for n, fs in seen.items() if len(fs) >= 2), 'sheet': f'{a.out}/{key}.jpg'}
         print(f"{'PASS' if ok else 'FAIL'} {key}: faces {'ok' if face_ok else 'FAIL'}, look {'ok' if look_ok else 'FAIL'}"
               + ('' if ok else ' | ' + '; '.join(wrong[:2] + probs[:3])) + (f"  (WARN: {'; '.join(warns)[:300]})" if warns else ''))
     if a.json: json.dump(report, open(a.json, 'w'), indent=1)
