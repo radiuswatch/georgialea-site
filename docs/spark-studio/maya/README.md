@@ -52,3 +52,17 @@ the spoken words with the script and refuses any clip that does not match; alway
 Then run `python3 -I tools/video-qa/qa.py <ad>.mp4 --talking --script "<line>"` on every finished ad (2026-12-24): it checks the
 lip sync and catches the mouth moving with no voice. It fails the garbled ad 6 clip (words changed) and passes the 7 posted ads (ad 10 has one short silent-mouth warning at
 0.9-1.4 s, checked by eye: her mouth getting ready for "look").
+
+## Spark "news" ads: Maya + Darius (Joseph, 2026-12-25, Go 2840)
+Joseph sent a reference ad (product on screen on top, a presenter talking below, big captions) and asked for one Maya and one
+Darius ad for Spark Studios, with their saved natural voices, sitting in a nice home office, new clothes for Maya, the Spark end
+card, posted everywhere after his approval.
+- Pictures (GPT Image 2 edits, saved as their Brand Vault pictures, voices kept): Maya in a cream blazer and blush top; Darius
+  in his navy suit from the listing ad. Darius's first office picture narrowed his eyes and the talking shot came out sleepy
+  (eyes half shut), so it was not used; his picture was redone with eyes wide open.
+- Talking shots: Seedance 2.5, 20 s, square, `characters: ["Maya"]` / `["Darius"]`, lines in quotes in the prompt.
+- Top half: a fresh phone recording of the live site (hero, typing an idea, results, prices, the Claude page), never the old
+  help recordings (they show supplier names and old "Make" wording). Avoid the robot-check box under Create.
+- Build: `news_ad.py` (layout, word-lit captions, "AI-generated spokesperson · #ad" tag, end card `end-news.html` faded in after
+  the last word, file labels stripped). Then tools/video-qa/qa.py `--talking --script`.
+- Maya's ad passed QA and is on the private preview page appplanetusa.com/concepts/spark-news-5b5f92/.
