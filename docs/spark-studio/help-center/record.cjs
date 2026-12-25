@@ -211,6 +211,16 @@ const FLOWS = {
     ['The price shows on the button. Tap it, and confirm.', async h => { await h.show('#adGo'); }],
     ['Your ads land in Your creations, each with its own headline and scene, ready to post.', async h => { await h.show('#adGo'); }],
   ],
+  pass: [
+    ['You never need a subscription. Credits you top up never expire. But if you make things every month, the Studio Pass can save you money.', async h => { await h.p.evaluate(() => { location.hash = '#home'; scrollTo(0, 0); }); await h.wait(900); }],   // the home page (the recording starts on Create)
+    ['On the home page, scroll down to Pricing. Under the top-ups, you will find the monthly Studio Pass.', async h => { const y = await h.p.evaluate(() => document.querySelector('.passwrap').getBoundingClientRect().top + scrollY - 140); await h.glide(y); }],
+    ['There are three plans. Starter is nine ninety-nine a month, for eleven hundred credits.', async h => { await h.show('#passes .pass:nth-child(1)'); }],
+    ['Creator is twenty-four ninety-nine a month, for twenty-nine hundred credits, our most popular.', async h => { await h.show('#passes .pass:nth-child(2)'); }],
+    ['Business is forty-nine ninety-nine a month, for six thousand credits, plus ten percent off the Business suite.', async h => { await h.show('#passes .pass:nth-child(3)'); }],
+    ['To join, tap Get the Pass on the plan you want, and pay safely by card. Your first month of credits is added as soon as you pay, then again every month.', async h => { await h.show('#passes .pass:nth-child(2) [data-pass]'); }],
+    ['To change your card or cancel, come back here and tap Your pass, Manage or cancel.', async h => { await h.show('#passes'); }],
+    ['You can cancel any time. Your pass stops at the end of the month you paid for, and you keep every credit you already have.', async h => { await h.show('#passes'); }],
+  ],
   episode: [
     ['Made a few video clips? You can join them into one episode. On the left, tap More tools, then tap Episode builder.', async h => { await h.toCreate(); await h.tap('#moreTog', 1000); await h.tap('[data-t="episode"]', 1000); }],
     ['Type the episode title, and a subtitle if you like.', async h => { await h.type('#epTitle', 'The Snow Day'); await h.type('#epSub', 'Episode 1'); }],

@@ -8,6 +8,13 @@ Writes out/<name>.mp4 (720x1280) and out/<name>.jpg (poster). Upload both to the
 import json, os, re, subprocess, sys
 import numpy as np
 
+# Prices are written out in the script so Evie says them naturally; captions show them as numbers (easier to read).
+SPOKEN = {'nine ninety-nine': '$9.99', 'twenty-four ninety-nine': '$24.99', 'forty-nine ninety-nine': '$49.99',
+          'eleven hundred': '1,100', 'twenty-nine hundred': '2,900', 'six thousand': '6,000', 'ten percent': '10%'}
+def show_numbers(t):
+    for k, v in SPOKEN.items(): t = t.replace(k, v)
+    return t
+
 W, H, PH = 720, 1280, 1060          # frame size; the phone screen is shown 1060 px tall, captions go below it
 BG = '0x0F172A'
 
@@ -48,7 +55,7 @@ def step_spans(wav, steps):
         first.append(len(script)); script += [_norm(x) for x in t.split() if _norm(x)]
     sm = difflib.SequenceMatcher(None, script, said, autojunk=False)
     ratio = sum(b.size for b in sm.get_matching_blocks()) / len(script)
-    if ratio < 0.9:
+    if ratio < float(os.environ.get('MIN_MATCH', '0.9')):   # MIN_MATCH=0.85 when prices are spoken as words (the transcriber writes digits)
         raise SystemExit(f'{wav}: narration matches only {ratio:.0%} of the script')
     pos = [None] * len(script)   # script word -> transcript word
     for b in sm.get_matching_blocks():
@@ -99,7 +106,7 @@ def build(work, name, steps):
         seg = voice[int(s0 * sr):int(e0 * sr)]
         track[int(at * sr):int(at * sr) + len(seg)] += seg[:max(0, len(track) - int(at * sr))]
         end = marks[k + 1] if k + 1 < len(marks) else total
-        parts = [p.strip() for p in re.split(r'(?<=[.?!])\s+', steps[k]) if p.strip()]   # one caption per sentence
+        parts = [p.strip() for p in re.split(r'(?<=[.?!])\s+', show_numbers(steps[k])) if p.strip()]   # one caption per sentence
         nw, c = sum(len(p.split()) for p in parts), 0
         for p in parts:
             t0 = at + (e0 - s0) * c / nw; c += len(p.split())

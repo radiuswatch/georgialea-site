@@ -48,3 +48,6 @@ chatting with a beginner, unhurried, with a natural pause after each phrase:"). 
 - Live files: `img/help/<name>-v3.mp4` + `-v3.jpg`; kit is `-v4` (social media step, 2026-12-25). help.html picks the version per video (`ver` map).
 - qa.py's word check can "hear" repeats in long calm pauses (voice, vault failed that way): re-transcribe the final audio
   with build.py's words(); both were clean.
+- Studio Pass video (`pass-v3`, 2026-12-25). Prices are written out in words in the script so Evie says them naturally;
+  build.py `SPOKEN` turns them back into $9.99 etc. in the captions. The transcriber writes prices as digits, so build with
+  `MIN_MATCH=0.85` and run qa.py with a digits copy of the script.
