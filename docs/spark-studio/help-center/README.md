@@ -23,3 +23,17 @@ Since 2026-12-24 the narration comes from Spark Studios (`create_audio`, voice `
 leaves 2-5 s pauses between sentences: shorten every pause with `python3 tighten.py in.mp3 aud/<name>.wav` before building, then
 run `tools/video-qa/qa.py out/<name>.mp4 --script "<words>"` (words must match; scrolling shows up as "jumps", which is fine).
 When a new tool is added to the studio, add its guide, script, walkthrough (record.cjs) and video in the same change.
+
+
+## Version 2 (2026-12-25): full walkthroughs at a beginner's pace
+Joseph: "long enough to do the full task for that tool and not rushed through very fast we will have more beginners".
+- `record.cjs` FLOWS: every video is a list of steps `[Evie's words, what happens on screen]`; every task is finished
+  (card made, kit and book forms filled to the last button, ads set up). `node record.cjs --lines > <work>/lines.json`.
+- One voiceover per video (Spark, Evie, about 19 credits each). `python3 build.py <work> lens` lines the transcript up with
+  the script word by word (stops if under 90% match) and writes each step's length to len.json.
+- Record with `LEN=<work>/len.json`: each step waits for its words plus a 1.3 s pause. Never sped up.
+- `python3 build.py <work>` puts each step's words where that step starts on screen and adds captions. Then even the volume
+  (loudnorm -16), run `tools/video-qa/qa.py --script`, look at stills.jpg.
+- Live files: `studio/img/help/<name>-v2.mp4` + `-v2.jpg` (the old `<name>.mp4` files are left on the server; video files
+  can't be downloaded through the cPanel login, so never overwrite one without a local master). Next version: `-v3`.
+- tighten.py is no longer used.

@@ -1,6 +1,6 @@
 // Spark Studios home-screen app. Keeps the page shell for when the network drops; everything else
 // (sign-in, credits, creations, payments) always goes to the server and is never cached.
-const VERSION = 'spark-98';
+const VERSION = 'spark-99';
 const SHELL = ['./', 'app.js?v=94', 'img/favicon.svg', 'img/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
