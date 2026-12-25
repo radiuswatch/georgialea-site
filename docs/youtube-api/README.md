@@ -81,3 +81,13 @@ Joseph sent the failure email and approved moving everything: that post was re-a
 YouTube-only posts still booked at Upload-Post were cancelled there (`up_cancel`) and set back to Approved with the up_* fields
 cleared, so the poster uploads them directly (earliest first, about 6 a day, Private with publishAt). 0 failed to cancel.
 Backup: site-backups/creators.json-2026-12-22-before-yt-direct-move.
+
+## Channel update (2026-12-25)
+Joseph: "Look at and update all channels". Plan and full text: channel-update-2026-12-25/ (yt-proposals.json/.md).
+Applied to Emma and Bailey and App Planet USA: channel description, keywords, country/language, new-visitor trailer;
+13 + 15 videos got new titles, descriptions and tags (old #ad / AI lines and links kept); 7 new playlists.
+Backups of the old channel text and video snippets: site-backups/youtube-2026-12-25-before-update/.
+Gotcha: the first playlistItems insert right after creating a playlist often fails; re-run the add (ytfix) and it works.
+Home page sections were not changed: the API no longer lets apps edit them; Joseph arranges them in YouTube Studio
+(Customization → Layout). The Spark Studios channel is not on this connection (its posts go through Upload-Post, which
+can't change channel settings); it needs Admin → YouTube → Connect another channel.
