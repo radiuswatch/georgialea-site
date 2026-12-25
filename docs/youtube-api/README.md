@@ -95,3 +95,8 @@ can't change channel settings); it needs Admin → YouTube → Connect another c
   It had his banner, no text and 0 videos. Saved: description, keywords, country US, language en (backup in the same folder).
   Playlists wait until it has videos. Its scheduled posts still go through Upload-Post: after the first one (Dec 26 09:30 ET),
   check that it landed on this channel.
+- Same day (Joseph: "Create playlists for the Spark channel"): 6 public playlists on Spark Studios Creator, empty until videos
+  post: Spark Studios: Start Here · How to Create with Spark Studios · Spark Studios in Claude and ChatGPT · Created with
+  Spark Studios · Spark Studios for Small Business · Mini Dramas by Spark Studios. Spark posts go up through Upload-Post, which
+  can't add to playlists: sort new uploads in with yt_use('UCgWdUnhN2YEkRqNn964Jrwg') + yt_playlist_add (Maya Business suite
+  ads → Small Business + Created with; news ads → Start Here; help videos → How to Create; plugin videos → Claude and ChatGPT).
