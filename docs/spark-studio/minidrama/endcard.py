@@ -49,10 +49,10 @@ def end_card(pic, path, w=1080, h=1920):
     for ln in ['Made in', 'Spark Studios']: gradient_text(img, (80, y), ln, f); y += 155
     d.text((84, y + 20), 'Actors · Voices · Scenes · Music', font=font(F_SB, 46), fill=(75, 85, 99))
     if pic:
-        s = Image.open(pic).convert('RGB'); pw = 560; ph = int(pw * 16 / 9)
+        s = Image.open(pic).convert('RGB'); pw = 470; ph = int(pw * 16 / 9)
         r = max(pw / s.width, ph / s.height); s = s.resize((int(s.width * r) + 1, int(s.height * r) + 1), Image.LANCZOS)
         s = s.crop(((s.width - pw) // 2, (s.height - ph) // 2, (s.width - pw) // 2 + pw, (s.height - ph) // 2 + ph))
-        px, py = (w - pw) // 2, y + 120
+        px, py = (w - pw) // 2, y + 110
         card(img, (px - 20, py - 20, px + pw + 20, py + ph + 20), 36)
         m = Image.new('L', (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw, ph), 24, fill=255)
         img.paste(s, (px, py), m); y = py + ph + 20
@@ -73,7 +73,7 @@ if __name__ == '__main__':
     w, h = probe(a.src, ('v', 'stream=width,height')).split(',')[:2]
     t = tempfile.mkdtemp(); jpg = os.path.join(t, 'end.jpg'); end_card(a.pic, jpg)
     D = a.after + 0.35; X = 0.8  # keep a breath after her last word, then an 0.8 s fade
-    fc = (f"[0:v]trim=0:{D + X:.3f},setpts=PTS-STARTPTS,fps=30,format=yuv420p[mv];"
+    fc = (f"[0:v]tpad=stop_mode=clone:stop_duration=3,trim=0:{D + X:.3f},setpts=PTS-STARTPTS,fps=30,format=yuv420p[mv];"
           f"[1:v]scale={w}:{h},setsar=1,fps=30,format=yuv420p[e];"
           f"[mv][e]xfade=transition=fade:duration={X}:offset={D:.3f}[v];"
           f"[0:a]apad=pad_dur={a.hold + X},atrim=0:{D + a.hold:.3f},afade=t=out:st={D - 0.1:.3f}:d={a.hold:.2f}[a]")
