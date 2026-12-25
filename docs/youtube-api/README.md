@@ -91,3 +91,7 @@ Gotcha: the first playlistItems insert right after creating a playlist often fai
 Home page sections were not changed: the API no longer lets apps edit them; Joseph arranges them in YouTube Studio
 (Customization → Layout). The Spark Studios channel is not on this connection (its posts go through Upload-Post, which
 can't change channel settings); it needs Admin → YouTube → Connect another channel.
+- Same day: Joseph connected "Spark Studios Creator" (@sparkstudioscreator, UCgWdUnhN2YEkRqNn964Jrwg) under Other channels.
+  It had his banner, no text and 0 videos. Saved: description, keywords, country US, language en (backup in the same folder).
+  Playlists wait until it has videos. Its scheduled posts still go through Upload-Post: after the first one (Dec 26 09:30 ET),
+  check that it landed on this channel.
