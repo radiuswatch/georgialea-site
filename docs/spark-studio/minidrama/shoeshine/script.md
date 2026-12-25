@@ -68,3 +68,12 @@ is his long lost son". Original story and characters. Realistic, vertical 9:16, 
   (1.45-4.45 s), Marcus c16 thbHYei72D0mSAG7 (his 5 s line was too short to copy from: needs 2 s+).
 - With saved voices: c09 VMqqGJYpegOxHSAC, c12 VbQ4GLE8wx4gOzAC, c15 fQvvw5GEPPzjYjfX, c17 lo4iSYFtcdzzotEg.
 - QA: c04, c11 (first take) PASS; c05 mouth moves before the line (0.4-1.2 s): prep.py trims to 0.25 s before the words.
+
+## v2 finished (2026-12-25)
+All 10 talking shots on Seedance 2.5 with saved natural voices (Brand Vault: Marcus, Eli, Walter, each with voice).
+Final takes: c04 mOAXyhyWVPNg4Xoc, c05 8ExpHi5wt3xCj4rd, c09 f8JEyM7vHaTqSNEH (first take VMqqGJYpegOxHSAC sang "lies"),
+c11 3S10Al6fC7ehjiI3, c12 VbQ4GLE8wx4gOzAC, c14 tej3ID0m42phLSAu, c15 fQvvw5GEPPzjYjfX, c16 h9HBfHYDHeYJcg5A (first take
+thbHYei72D0mSAG7 added words), c17 lo4iSYFtcdzzotEg, c20 IcjzqTWDVfJ2cMqC. Marcus voice saved from c16 at 1.25 s, 6 s.
+All passed words + lip sync. Episode: 109.6 s, QA PASS (-16.8 LUFS, no hidden labels); preview
+appplanetusa.com/concepts/shoeshine/ (shoeshine-boy-ep1-v2.mp4). v2 talking shots cost about 5,600 credits.
+Mini Dramas landing page uses a 12 s silent loop from 62 s (studio img/mini-drama.mp4).

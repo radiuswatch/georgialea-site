@@ -151,6 +151,22 @@ PAGES = [
       faq=[('How long is the novel?', '16 chapters, about 40,000 words. That is $29.50 for the whole book with its cover.'),
            ('Which genres can I pick?', 'Mystery, thriller, romance, fantasy, science fiction, adventure, historical, literary, horror, comedy, family drama and inspirational.'),
            ('Can I sell it?', 'Yes. You own what you make. When you upload to Amazon KDP, Amazon asks you to say the book was made with AI.')]),
+ dict(slug='mini-dramas', goal='drama', soon=True, price='Coming soon', cta='Open the studio', title='AI Mini Drama Maker: Vertical Drama Series',
+      h1='Make your own mini drama series', kw='mini drama',
+      lead='Short vertical dramas with real-looking actors, natural voices and lip sync. Type your story idea, meet your cast, hear their voices, and get a finished episode with music and titles.',
+      meta='Coming soon to Spark Studios: turn a story idea into a vertical mini drama episode with real-looking actors, natural voices, lip sync, music and titles. Your cast keeps the same face and voice in every episode.',
+      media=('video', 'img/mini-drama.mp4', 'img/mini-drama.jpg', 'A scene from The Shoeshine Boy, a mini drama made in Spark Studios'),
+      caption='From our test episode, The Shoeshine Boy: every face, voice and shot was made in Spark Studios.',
+      steps=['Type your story idea, or pick a ready-made plot, like a hidden billionaire or a long-lost son.', 'Meet your cast: see each actor and hear their voice before anything else is made.', 'Get a finished episode with music, titles and "To be continued". Then make the next one with the same cast.'],
+      extra=[('Same cast, every episode', '<p>Your actors are saved in your <a href="brand-vault.html">Brand Vault</a> with their face <b>and</b> their voice, so they look and sound the same from the first episode to the last.</p>'),
+             ('Checked before you see it', '<p>Every shot is checked for lip sync, the right words, faces that stay the same and movement that makes sense. Shots that fail are fixed before your episode is put together.</p>'),
+             ('While you wait', '<p>Mini Dramas is in testing now. You can already make the pieces yourself: talking scenes in <b>Video</b>, your cast in the <a href="brand-vault.html">Brand Vault</a>, and a finished episode with the <b>Episode builder</b>.</p>')],
+      faq=[('When can I use it?', 'Mini Dramas is in testing now. It will appear in the studio menu as soon as it is ready. You can already make talking scenes and join them with the Episode builder.'),
+           ('How long is an episode?', 'Our test episode is about 2 minutes, the length of a typical vertical drama episode. Longer episodes are planned.'),
+           ('Will the voices sound natural?', 'Yes. Each actor speaks with a natural voice that is saved with them, so it stays the same in every scene.'),
+           ('Can I use my own story?', 'Yes. Type your idea in plain words, or start from a ready-made plot and change it.'),
+           ('Can I post my episodes?', 'Yes, you can post what you make on TikTok, YouTube Shorts, Instagram Reels and Facebook. Only use real people\'s faces or voices with their permission.'),
+           ('What will it cost?', 'You will see the full price before anything is made, like every Spark Studios tool. Credits never expire.')]),
  dict(slug='ai-picture-generator', goal='pic', price='from 5¢', title='AI Picture Generator for Beginners',
       h1='Make a picture from your words', kw='AI picture generator',
       lead='Describe what you want the way you\'d tell a friend, and get a picture in seconds: scenes, characters, logos, cards and art.',
@@ -169,6 +185,9 @@ def page(p):
     media = (f'<video src="{src}" poster="{poster}" autoplay muted loop playsinline aria-label="{e(alt)}"></video>' if kind == 'video'
              else f'<img src="{src}" alt="{e(alt)}">')
     go = f'./?goal={p["goal"]}' + (f'&amp;bk={p["bk"]}' if p.get('bk') else '') + f'&amp;s=page-{p["slug"]}'
+    if p.get('soon'): go = f'./?s=page-{p["slug"]}'   # not open yet: the button opens the studio's other tools
+    note = ('In testing now. Until it opens, every other tool in the studio is ready to use.' if p.get('soon')
+            else 'No subscription needed. You see the price before you create anything.')
     faq = ''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in p['faq'])
     others = ''.join(f'<a href="{o["slug"]}.html">{o["title"]}</a>' for o in PAGES if o is not p)
     ld = ('{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[' + ','.join(
@@ -176,7 +195,7 @@ def page(p):
     return f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <script>try{{document.cookie="humans_21909=1; path=/; max-age=31536000; SameSite=Lax"}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{p['title']}: {p['price'].replace('from','From')}, No Experience Needed · Spark Studios</title>
+<title>{p['title']}{'' if p.get('soon') else ': ' + p['price'].replace('from','From') + ', No Experience Needed'} · Spark Studios</title>
 <meta name="description" content="{e(p.get('meta') or p['lead'])}">
 <link rel="canonical" href="{SITE}/{p['slug']}.html">
 <meta property="og:title" content="{e(p['h1'])} · Spark Studios"><meta property="og:description" content="{e(p.get('meta') or p['lead'])}">
@@ -215,14 +234,14 @@ footer{{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;col
 <header><div class="in"><a class="logo" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studios</a><a href="{go}" style="font-weight:600">Get started</a></div></header>
 <main class="in">
 <div class="hero"><div><h1>{p['h1']}</h1><p class="lead">{p['lead']}</p><div class="price">{p['price']}</div><br>
-<a class="go" href="{go}">{p.get('cta', 'Make one now')}</a><p class="note">No subscription needed. You see the price before you create anything.</p></div>
+<a class="go" href="{go}">{p.get('cta', 'Make one now')}</a><p class="note">{note}</p></div>
 <div><div class="media">{media}</div>{f'<p class="note cap">{p["caption"]}</p>' if p.get('caption') else ''}</div></div>
 <section><h2>How it works</h2><ol class="steps">{''.join(f'<li>{s}</li>' for s in p['steps'])}</ol></section>
 {''.join(f'<section><h2>{h}</h2>{b}</section>' for h, b in p.get('extra', []))}
 <section><h2>Why beginners like Spark Studios</h2><ul class="why"><li>Plain words, no special prompts</li><li>Price shown first</li><li>Credits never expire</li><li>Failed creations give credits back</li><li>Fix it button for one-tap retries</li></ul></section>
 <section><h2>Questions</h2>{faq}</section>
 <section><h2>More things you can make</h2><div class="more">{others}</div></section>
-<section class="cta"><h2>Ready to try it?</h2><p class="note" style="margin:0 0 20px">{p['price'].capitalize()}. No experience needed.</p><a class="go" href="{go}">{p.get('cta', 'Make one now')}</a></section>
+<section class="cta"><h2>{'Get started today' if p.get('soon') else 'Ready to try it?'}</h2><p class="note" style="margin:0 0 20px">{'Mini Dramas is coming soon. Everything else is ready now.' if p.get('soon') else p['price'].capitalize() + '. No experience needed.'}</p><a class="go" href="{go}">{p.get('cta', 'Make one now')}</a></section>
 </main>
 <footer><div class="in"><span>© 2026 Spark Studios</span><span><a href="help.html">Help</a> · <a href="help.html#contact">Contact us</a> · <a href="terms.html">Terms</a> · <a href="terms.html#refunds">Refunds</a> · <a href="privacy.html">Privacy</a></span></div></footer>
 <script>(function(){{try{{if(localStorage.getItem("tr-off")==="1")return;}}catch(x){{}}var b=JSON.stringify({{e:"view",r:document.referrer,s:"page-{p['slug']}"}});try{{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{{type:"application/json"}})))return;}}catch(x){{}}fetch("track.php",{{method:"POST",body:b,keepalive:true}}).catch(function(){{}});}})();</script>
