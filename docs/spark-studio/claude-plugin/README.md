@@ -21,7 +21,7 @@ You always see the price first, and nothing is created until you say yes.
 
 ## Install (Claude Code)
 ```
-/plugin marketplace add sparkstudiosai/spark-studios-claude
+/plugin marketplace add radiuswatch/spark-studios-claude
 /plugin install spark-studios@spark-studios
 ```
 Then run `/mcp`, pick **spark-studios** and sign in with your Spark Studios email. New here? Create a free account at

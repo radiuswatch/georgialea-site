@@ -36,7 +36,7 @@ function ssa_et(string $iso, string $fmt = 'M j, g:i A'): string { $t = strtotim
 // Installs = AI apps that added the Spark Studios connector (each app registers itself, studio-data/oauth/client-*.json);
 // connected = accounts that signed in from an app (users' 'apps'); plugin page = studio/track.php events on claude.html
 // ('plug' in stats/<day>.json); GitHub = public counts for the plugin's repository, set SSA_PLUGIN_REPO once it exists.
-const SSA_PLUGIN_REPO = '';   // e.g. 'owner/spark-studios-claude'
+const SSA_PLUGIN_REPO = 'radiuswatch/spark-studios-claude';   // e.g. 'owner/spark-studios-claude'
 function ssa_github(string $repo): ?array {
   if ($repo === '') return null;
   $cf = sys_get_temp_dir() . '/ssa-gh-' . md5($repo) . '.json'; $c = json_decode((string)@file_get_contents($cf), true);

@@ -107,3 +107,9 @@ the chat (yes: credit top-ups on the studio site).
 - Page live: https://sparkstudiosai.com/claude.html (generator `docs/spark-studio/pages/make_claude_page.py`), in the
   sitemap and linked from the studio's "Use in Claude" box (app.js v96, sw spark-114). Backup:
   site-backups/studio-2026-12-25-before-claude-page.
+
+### 2026-12-25: plugin repository live
+- Public repository: github.com/radiuswatch/spark-studios-claude (Joseph created it; copy of `docs/spark-studio/claude-plugin/`).
+  Edit the plugin here first, then copy it there (`cp -a docs/spark-studio/claude-plugin/. <clone>/`) and push.
+- Install tested from GitHub in a clean home: `/plugin marketplace add radiuswatch/spark-studios-claude`, then
+  `/plugin install spark-studios@spark-studios`. claude.html now shows these steps; the admin plugin card shows GitHub counts.

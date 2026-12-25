@@ -28,7 +28,7 @@ JOBS = [('Product ad pictures', 'Your product in fresh scenes, in every social m
         ('Old photo, new life', 'Sharpen, repair and color it, then watch it move.'),
         ('Talking avatars', 'A face photo says your words in a natural voice.'),
         ('Voiceovers and songs', 'Narration, jingles and sound effects for your videos.')]
-PLUGIN_REPO = os.environ.get('SPARK_PLUGIN_REPO', '')   # owner/repo once the public GitHub repository exists
+PLUGIN_REPO = os.environ.get('SPARK_PLUGIN_REPO', 'radiuswatch/spark-studios-claude')   # owner/repo once the public GitHub repository exists
 PLUGIN = (f'''<h2>Claude Code: the free Spark Studios plugin</h2>
 <p>The plugin adds the connector plus ready-to-go jobs you start with one command. In Claude Code, type:</p>
 {code('/plugin marketplace add ' + PLUGIN_REPO, 'first command')}

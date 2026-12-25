@@ -5,7 +5,7 @@
   "description": "Create pictures, videos, voiceovers and talking avatars with Spark Studios, right from Claude. Easy for beginners. Powerful for pros.",
   "author": { "name": "Spark Studios", "url": "https://sparkstudiosai.com" },
   "homepage": "https://sparkstudiosai.com/claude.html",
-  "repository": "https://github.com/sparkstudiosai/spark-studios-claude",
+  "repository": "https://github.com/radiuswatch/spark-studios-claude",
   "license": "MIT",
   "keywords": ["ai", "images", "video", "voiceover", "ads", "small business", "content creation"],
   "icon": "icon.png",
