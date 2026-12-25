@@ -29,3 +29,14 @@ are built by hand with these steps; the studio tool must follow the same steps. 
 - `cast.json` comes from the customer's saved characters (portrait + description); the signature features come from
   the picture prompt (hair, outfit). `faces` is filled from the approved start picture.
 - Cost: about 1 to 2 cents per shot (vision check), plus the free face match.
+
+### Saving to the Brand Vault (Joseph, 2026-12-25: "Can the creators be able to save their clips and images from mini drama builds to their vault")
+- Every scene picture and every shot clip of a build stays in the creator's "My creations", as all creations do now.
+- Pictures: the existing "★ Save to Brand Vault" button (character, product, logo, place or thing) appears on every scene
+  picture of the build. Saving a place keeps the same set for the next episode.
+- Clips: add a new "Clips" section to the Brand Vault with a "★ Save clip to Brand Vault" button on every finished shot
+  (and on the finished episode). Saved clips can be picked in the Episode builder and in the next episode's build
+  (an intro, a recap, a "previously on" shot), so the creator never pays twice for the same shot.
+- Only shots that passed every check can be saved to the vault (cast check, qa.py), so a wrong-cast shot is never reused.
+- Saving costs nothing. Clips stay on our server under the creator's account like other creations; deleting the
+  account deletes them.
