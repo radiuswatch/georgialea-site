@@ -100,3 +100,8 @@ can't change channel settings); it needs Admin → YouTube → Connect another c
   Spark Studios · Spark Studios for Small Business · Mini Dramas by Spark Studios. Spark posts go up through Upload-Post, which
   can't add to playlists: sort new uploads in with yt_use('UCgWdUnhN2YEkRqNn964Jrwg') + yt_playlist_add (Maya Business suite
   ads → Small Business + Created with; news ads → Start Here; help videos → How to Create; plugin videos → Claude and ChatGPT).
+- Same day (Joseph: "Add the Spark videos to the playlists after they post"): yt-spark-sort.php, run from the creator-poster
+  cron (does work at most once an hour). Lists the Spark channel's uploads, puts each new one in "Created with Spark Studios"
+  plus any playlist whose keyword rule matches (YSS_RULES: Claude/ChatGPT/plugin, Mini Drama, how-to, small business /
+  Brand Vault, Start Here). Handled videos kept in portal-data/yt-spark-sorted.json; failed adds retry next hour.
+  By hand: `php yt-spark-sort.php --now --dry`. Backup: site-backups/portal-creator-poster-2026-12-25-before-spark-playlists.
