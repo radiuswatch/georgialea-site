@@ -107,7 +107,7 @@ textarea::placeholder{color:var(--mut);opacity:1;font-weight:500}
 [hidden]{display:none!important}button,a,select,input,label,textarea{touch-action:manipulation}
 #toolgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 #toolgrid .wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
-#toolgrid .wide .pair{margin:0;padding:0}
+#toolgrid .wide .pair{margin:0;padding:0}#toolgrid .wide.drama{grid-template-columns:minmax(0,240px) minmax(0,1fr)}#toolgrid .drama .pair{grid-template-columns:minmax(0,1fr)}@media(max-width:640px){#toolgrid .wide.drama{grid-template-columns:minmax(0,1fr)}#toolgrid .drama .pair{max-width:280px}}
 #toolgrid .book{border:2px solid var(--acc);background:linear-gradient(135deg,var(--tint),var(--bg) 70%);padding:28px}
 #toolgrid .book h3{font-size:26px;margin-top:10px}#toolgrid .book p{font-size:16px}
 .covers{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.covers figure{margin:0;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}.covers figcaption{font-size:13px;color:var(--mut);padding:8px 10px}
