@@ -229,7 +229,7 @@ const shapes = [['tall','Tall · TikTok, Reels, Shorts'],['square','Square · In
 const MOVIE = 'https://doglovers.space/movie/';
 let cs = {mode: 'simple', tool: 'start', model: '', style: 'photo', shape: 'wide', busy: false, secs: 5, start: null, after: '', okWarn: false,
   sb: false, shots: [{p: '', s: 5}, {p: '', s: 5}, {p: '', s: 5}], chars: new Set(), voice: 'evie', speed: 'normal'};
-try { const t = sessionStorage.getItem('sparkTool'); if (t && location.hash === '#create') cs.tool = t; } catch (e) {}
+try { const t = sessionStorage.getItem('sparkTool'); if (t && t !== 'drama' && location.hash === '#create') cs.tool = t; } catch (e) {}
 /* ---------- Templates: one-tap recipes that set up an existing tool (no extra cost) ---------- */
 const HOL = {Christmas: 'Merry Christmas', Thanksgiving: 'Happy Thanksgiving', Easter: 'Happy Easter', 'New Year': 'Happy New Year', Hanukkah: 'Happy Hanukkah', "Valentine's Day": "Happy Valentine's Day", "Mother's Day": "Happy Mother's Day", "Father's Day": "Happy Father's Day"};
 const TPL = [
@@ -1165,6 +1165,7 @@ document.addEventListener('click', e => {
   else if (d.vadd) { if (!S.signedIn) return openSignIn(); addKind = d.vadd; $('charFile').click(); }
   else if (d.adfix) adFix(d.adfix);
   else if (d.cheap) { cs.mode = 'pro'; cs.model = d.cheap; crender(); }
+  else if (d.t === 'drama') { location.href = 'mini-dramas.html'; }   // coming soon: the Mini Dramas page, not an empty tool
   else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); if (t.closest('#mine')) $('create').scrollIntoView({behavior: 'smooth', block: 'start'}); }
   else if (d.tpl) useTpl(d.tpl, t.closest('.tpl'));
   else if (d.goal) useGoal(d.goal);
