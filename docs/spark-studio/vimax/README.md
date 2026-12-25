@@ -19,3 +19,17 @@ The proxy adds it, so the env vars above are placeholders. Free ":free" models w
 - Notes: asked for 4-6 shots, made 14; one continuity slip (Emma holds cocoa in the bedroom in shot 1); it invents
   character looks, so our real Emma/Bailey references must be fed in before any picture is made.
 - Pictures and clips would still be made in Spark Studios (rule 10), using this plan as the shot list.
+
+## First full mini drama (2026-12-25): "The Snowman's Scarf", 70 s, 14 shots
+- Plan: ViMax (above). Everything else in Spark Studios (rule 10), using the saved characters "Emma" and "Bailey"
+  (ViMax invents looks: always rewrite its picture prompts around the saved characters).
+- Pictures: GPT Image 2 with characters, 6 credits each at cost (3 remade for scarf continuity).
+- Moving shots: Kling 3, 5 s, photo_url = the approved picture, 42 credits each.
+- Talking shots: Seedance 2.5 Flash, 5 s, line in quotes, 151 credits each. Ask for the line "right at the start" and
+  "lips move only while she speaks": the first shot-8 try had the mouth moving before the words.
+- QA: qa.py's lip-sync check locks onto the wrong face when Bailey or a snowman is in frame. Crop the clip to the
+  speaker's face (ffmpeg crop) and re-run `--talking --script`; that is the real measurement. Kling files carry a
+  vendor label: re-encode with -map_metadata -1 (assemble.py does this for the final too).
+- Assembly: `python3 -I assemble.py CLIPDIR OUT.mp4 --title "..." --music music.mp3 --sfx file@SHOT@SECONDS`
+  (talking clips normalized to -18, music ducked under speech, final -16 LUFS).
+- Total spent: 1,518 studio credits ($15.18), quote ceiling was 2,400. Preview: appplanetusa.com/concepts/vimax-test/
