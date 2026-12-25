@@ -45,3 +45,13 @@ The proxy adds it, so the env vars above are placeholders. Free ":free" models w
 - v3 added with tools/shorts-factory/post.py: portal post f72e2412ef (media b103a7c984), doglovers YouTube, made for
   kids, playlist PLIspYGX6NRWU (Trailer & Episodes), 2026-12-25 08:00 ET, status approved (the poster cron sends it).
 - Backup before the change: /home1/thrypjmy/backups/creators-20261225-052241-before-snowman.json
+
+## v4 (2026-12-25, Joseph: "Remake shot 7")
+- The new story check found Bailey morphing at the sneeze in shot 7 (3.4 s). Two Kling 3 Pro remakes (112 credits) morphed
+  him at the sneeze too: Kling turns the sneeze into a different, smoother dog. Fix: shot 7 = first 3.1 s of the original.
+- Story check across all 14 shots also flagged shot 9 (Bailey smears into the snowman around 2.2-2.8 s) and shot 12 (mug
+  handle vanishes for a frame); left for Joseph to decide. Lesson: avoid sneezes/sudden actions for the dog in Kling.
+- The 08:00 post had already been uploaded to YouTube as a private scheduled video (g-8fmWUBYgg). It was removed with the
+  poster's up_cancel and the post re-queued; the poster uploaded v4 (YouTube id tfI06VLItuk), still 08:00 ET, same playlist.
+  To swap a scheduled direct-YouTube post: replace portal-data/creators/<media>.mp4, then up_cancel + status approved.
+- Total spent on this drama: 1,742 credits.
