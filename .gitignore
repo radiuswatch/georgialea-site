@@ -14,3 +14,5 @@ review/
 
 # cast check face model (38 MB, downloaded on first use)
 tools/video-qa/models/sface.onnx
+# full Shoeshine Boy episode (11.7 MB): lives on the server only, rebuild from docs/spark-studio/minidrama/shoeshine
+studio/img/shoeshine-boy-ep1.mp4

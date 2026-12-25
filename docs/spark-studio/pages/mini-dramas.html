@@ -153,7 +153,7 @@ dialog h2{font-size:28px;margin:0 0 6px}dialog p{color:var(--mut);margin:0 0 18p
 </style>
 <style>
 .stage{aspect-ratio:9/16;max-height:620px;margin-inline:auto}
-.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}.stage .tag{z-index:2;pointer-events:none;top:12px;bottom:auto}
 .goRow{display:flex;flex-direction:column;gap:10px;max-width:540px}
 .goBig{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:16px;background:linear-gradient(100deg,var(--blue),var(--violet));color:#fff;font:700 17px Inter,sans-serif;text-decoration:none;box-shadow:0 12px 34px -8px rgba(168,85,247,.7);transition:transform .15s,box-shadow .15s}
 .goBig:hover{transform:translateY(-1px);box-shadow:0 16px 40px -8px rgba(168,85,247,.9)}
@@ -186,7 +186,7 @@ dialog h2{font-size:28px;margin:0 0 6px}dialog p{color:var(--mut);margin:0 0 18p
 <div class="bar" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="prompt"><span class="t"><span id="typed"></span><span class="caret" aria-hidden="true"></span></span><span class="mk" id="mk">Create</span></div>
 <div class="stage" style="--pic:url(img/drama-tear.jpg)">
-<video src="img/mini-drama.mp4" poster="img/drama-tear.jpg" autoplay muted loop playsinline aria-label="A scene from The Shoeshine Boy, a Mini Drama created in Spark Studios"></video>
+<video src="img/shoeshine-boy-ep1.mp4" poster="img/shoeshine-boy-ep1.jpg" controls playsinline preload="metadata" aria-label="The Shoeshine Boy, episode 1, a Mini Drama created in Spark Studios (2 minutes, with sound)"></video>
 <span class="tag">The Shoeshine Boy · Episode 1</span>
 </div>
 </div>
