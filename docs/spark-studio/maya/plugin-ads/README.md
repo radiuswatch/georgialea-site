@@ -24,3 +24,8 @@ Lines:
   one sentence and it creates your product ads, social posts and video ads, using your own logo and products from your Brand
   Vault. Nothing is created until you say yes. Search Spark Studios for Claude."
 Posting (after Joseph approves): creator sparkstudiosai, TikTok + Instagram + YouTube, caption starts with #ad, no prices.
+
+Posted (Joseph, 2026-12-25: "Yes post the plugin ads to TikTok and instagram"): creator sparkstudios, TikTok + Instagram
+only, 11:30 ET (the free slot after the news ads): Maya 2026-12-28, Darius 2026-12-29. Captions start with #ad, AI label on,
+links sparkstudiosai.com/claude.html?a=spark-plugin-maya / ?a=spark-plugin-darius. Booked with addplug.php (same as the
+news ads' addnews.php) through tools/marketing/ck.sh; both passed cr_check and are "approved" for the poster.
