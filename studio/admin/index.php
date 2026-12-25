@@ -121,11 +121,6 @@ button.sec{background:var(--line);color:var(--ink)}.msg{background:#DCFCE7;paddi
   $rev = array_sum(array_map(fn($j) => $j['cost'], $paidJobs)); $whole = array_sum(array_map(fn($j) => $j['demo'] ? 0 : $j['wholesale'], array_filter($jobs, fn($j) => $j['status'] !== 'failed')));
 ?>
 <p class="mut">Signed in as <?= $h($_SESSION['admin']) ?>. <form method="post" style="display:inline"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="do" value="logout"><button class="sec" style="margin:0;min-height:32px;padding:0 12px">Sign out</button></form></p>
-<?php $wait = array_reverse(st_read(ST_DATA . '/waitlist.json', [])); ?>
-<div class="card"><h2>Waitlist (<?= count($wait) ?>)</h2><p class="mut">People who left their email on the coming-soon page. Email them when the studio opens.</p>
-<?php if ($wait): ?><div class="tbl"><table><tr><th>Email</th><th>Joined</th><th>Came from</th></tr>
-<?php foreach ($wait as $w): ?><tr><td><?= $h($w['email'] ?? '') ?></td><td><?= $h(substr((string)($w['t'] ?? ''), 0, 10)) ?></td><td><?= $h(($w['s'] ?? '') ?: '-') ?></td></tr><?php endforeach; ?>
-</table></div><?php else: ?><p>No one yet.</p><?php endif; ?></div>
 
 <div class="card"><h2>Status</h2>
 <p>AI service (fal.ai): <?= st_demo() ? '<span class="no">no key: sample results only (demo)</span>' : '<span class="yes">connected</span>' ?> ·

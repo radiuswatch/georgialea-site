@@ -1,0 +1,6 @@
+{"_note": "Who appears in each shot (file name without .mp4). 'extras': true allows small background people (crowd, assistants).",
+ "c01": [], "c02": [], "c03": ["Eli"], "c04": ["Walter"], "c05": ["Eli"],
+ "c06": {"cast": ["Marcus"], "extras": true}, "c07": ["Marcus", "Eli"], "c08": ["Eli"], "c09": ["Eli"], "c10": ["Marcus"],
+ "c11": ["Marcus"], "c12": ["Eli"], "c13": [], "c14": ["Marcus"], "c15": ["Eli"], "c16": ["Marcus"], "c17": ["Walter"],
+ "c18": ["Eli"], "c19": ["Marcus", "Eli"], "c20": ["Marcus", "Eli"], "c21": {"cast": ["Marcus", "Eli", "Walter"], "extras": true},
+ "c22": ["Maya"]}
