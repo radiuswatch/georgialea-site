@@ -40,3 +40,16 @@ are built by hand with these steps; the studio tool must follow the same steps. 
 - Only shots that passed every check can be saved to the vault (cast check, qa.py), so a wrong-cast shot is never reused.
 - Saving costs nothing. Clips stay on our server under the creator's account like other creations; deleting the
   account deletes them.
+
+## Private build (2026-12-25)
+Joseph: "Why we can't go ahead and build mini drama while it's in coming soon just don't make it live until I give your the ok".
+- Live but private: `studio/drama.php` (server: scripts, shot plans, cast check) and `studio/drama.js` (the screen). Only the owner's
+  at-cost accounts (studio-data/at-cost.json), an admin session, or uids in config `beta.drama` see it (`st_beta()`); everyone else
+  still gets the coming-soon page, and the `drama` API answers 401/403. **Opening it to customers needs Joseph's OK.**
+- Flow: idea → script (free) → cast from the Brand Vault (or create a portrait and save it) → each shot created with the top tools
+  (Seedance 2.5 talking, Kling 3 Pro moving) → talking shots show their opening picture in the shot card with "Looks right: create the
+  video" → every finished shot gets the cast check (first failure refunded and created again automatically) → "Build the episode"
+  fills the Episode builder.
+- Tested end to end in test mode (local copy, no AI key, nothing charged). Not yet tried with real creations: needs Joseph's Go with a price.
+- Backup of the files it replaced: site-backups/studio-2026-12-25-before-drama-private.
+- Still to build: the vault "Clips" section (above).

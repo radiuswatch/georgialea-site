@@ -13,6 +13,7 @@
  *   app_off          {id}   disconnect an AI app that uses the connector (mcp.php) */
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
+require_once __DIR__ . '/drama.php';   // Mini Dramas (private build: st_beta)
 
 $a = (string)($_GET['a'] ?? '');
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
@@ -55,6 +56,7 @@ case 'me':
     'pass' => $u ? st_pass_public($u) : [], 'ref' => $u ? st_ref_public($u) : [], 'passes' => ST_PASSES,
     'catalog' => st_catalog(st_at_cost($u)) + ['kit' => st_kit_price($u), 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price']], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
     'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
+    'beta' => ['drama' => $u ? st_beta($u, 'drama') : false],   // private builds this account may open
     'apps' => $u ? array_values(array_map(fn($k, $a) => ['id' => $k, 'name' => $a['name'], 'since' => $a['since'], 'last' => $a['last'] ?? ''], array_keys($u['apps'] ?? []), $u['apps'] ?? [])) : []]);
 
 case 'send_code':
@@ -726,6 +728,15 @@ case 'episode':
   st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('job started', ['job' => $j['id'], 'tool' => 'episode', 'clips' => count($ep['clips'])]);
   st_json(['ok' => true, 'job' => st_public_job($j), 'credits' => st_user($u['id'])['credits']]);
+
+case 'drama':
+  // Mini Dramas (drama.php). Private build: st_beta() decides who can open it until Joseph's OK.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  $res = st_drama_api($u, $in);
+  $code = (int)($res['code'] ?? 200); unset($res['code']);
+  st_json($res, $res['ok'] ? 200 : $code);
 
 case 'up_start':   // the person's own video or song, sent in 8 MB pieces (episode.php, "Your own uploads"); free
 case 'up_chunk':

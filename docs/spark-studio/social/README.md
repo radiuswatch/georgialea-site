@@ -1,0 +1,18 @@
+# Spark Studios social pictures (2026-12-25)
+
+Joseph: "I need the spark icon and background for TikTok, facebook and instagram". Then, of the choices: "I like to use this one"
+(the icon on the dark glow), so that is the profile picture.
+
+- Build: `python3 make_social.py OUTDIR` (no AI, no credits). Same look as the ads' end card: dark background, soft blue/purple/teal glows,
+  the blue-to-purple Spark icon with the white star from `studio/img/favicon.svg`.
+- Files: spark-profile-1080.png (profile picture), spark-facebook-cover.png (1640x624), spark-background-1080x1920.png (stories / pinned
+  post), spark-highlight-1080.png (Instagram highlight cover, same design as the profile picture).
+- Preview for Joseph (noindex): https://appplanetusa.com/concepts/spark-social/
+
+## Spark Studios as an App Planet creator (2026-12-25)
+Joseph: "We will add Spark Studios as a creator in the admin card like the others".
+- portal-data/creators.json: creator `sparkstudios` (name Spark Studios, link page https://sparkstudiosai.com/, niche "AI pictures,
+  videos & Mini Dramas"), photo = media `4d6b9bb87c` (the profile picture, 640px, in portal-data/creators/).
+- `ig` / `tt` are empty: fill them in Admin → Creators once the accounts exist.
+- Mailbox sparkstudios@appplanetusa.com set up through the mail relay (standing rule for new creators).
+- Backup: site-backups/creators-2026-12-25-before-sparkstudios/creators.json.

@@ -693,7 +693,7 @@ function cLocalHelp() {   // the old quick add-on, for visitors who are not sign
 function form(o) { const f = new FormData(); for (const k in o) f.append(k, o[k]); return f; }
 function crender() {
   try { sessionStorage.setItem('sparkTool', cs.tool); } catch (e) {}   // a refresh reopens the same tab (2026-12-22)
-  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', goal = cs.tool === 'start', kit = cs.tool === 'kit', ads = cs.tool === 'ads', soon = !tool && !tpl && !book && !epi && !goal && !kit && !ads;
+  const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', goal = cs.tool === 'start', kit = cs.tool === 'kit', ads = cs.tool === 'ads', dr = cs.tool === 'drama' && !!(S.beta && S.beta.drama), soon = !tool && !tpl && !book && !epi && !goal && !kit && !ads && !dr;
   const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' || t[0] === 'ads' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
   if (!MAIN.includes(cs.tool)) cs.more = true;
   $('ctools').innerHTML = T.filter(t => MAIN.includes(t[0])).map(tb).join('')
@@ -703,7 +703,7 @@ function crender() {
       + `<button type="button" id="mcpTab" class="mcptab">Available MCPs${S.apps && S.apps.length ? ` <small>(${S.apps.length} connected)</small>` : ''}</button>` + '<button type="button" id="helpTab">Help Center</button>' : '');
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
-  $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; if (soon) $('cSoon').innerHTML = cs.tool === 'drama' ? '<p style="margin:0"><b>Coming soon.</b> Mini Dramas is in testing now. <a href="mini-dramas.html">See what it creates</a>. Until it opens, create talking scenes in Video and join them with the Episode builder.</p>' : '<p style="margin:0"><b>Coming soon.</b> This tool is being built. Images, videos and photo edits are ready now.</p>'; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
+  $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads || dr; $('dramaBox').hidden = !dr; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; if (soon) $('cSoon').innerHTML = cs.tool === 'drama' ? '<p style="margin:0"><b>Coming soon.</b> Mini Dramas is in testing now. <a href="mini-dramas.html">See what it creates</a>. Until it opens, create talking scenes in Video and join them with the Episode builder.</p>' : '<p style="margin:0"><b>Coming soon.</b> This tool is being built. Images, videos and photo edits are ready now.</p>'; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   // #cMid holds the Top up button, centered on the second header row (Joseph, 2026-12-24); Available MCPs lives in the side tabs.
   const ps = S.pass && S.pass.plan ? `<button type="button" class="lnk" id="passMg">${S.pass.label} Pass${S.pass.ends && S.pass.until ? ` (ends ${new Date(S.pass.until * 1000).toLocaleDateString()})` : S.pass.late ? ' (update your card)' : ''}</button>` : '';
@@ -714,7 +714,8 @@ function crender() {
   if (epi) renderEpisode();
   if (kit) renderKit();
   if (ads) renderAds();
-  if (soon || tpl || book || epi || goal || kit || ads) return renderMine();
+  if (dr) drLoad();
+  if (soon || tpl || book || epi || goal || kit || ads || dr) return renderMine();
   if (!tool.models.find(m => m.id === cs.model)) cs.model = tool.models[0].id;
   const m = cModelNow(tool), vid = cs.tool === 'video';
   if (!vid) { cs.start = null; cs.after = ''; $('cWarn').hidden = true; }
@@ -1165,7 +1166,7 @@ document.addEventListener('click', e => {
   else if (d.vadd) { if (!S.signedIn) return openSignIn(); addKind = d.vadd; $('charFile').click(); }
   else if (d.adfix) adFix(d.adfix);
   else if (d.cheap) { cs.mode = 'pro'; cs.model = d.cheap; crender(); }
-  else if (d.t === 'drama') { location.href = 'mini-dramas.html'; }   // coming soon: the Mini Dramas page, not an empty tool
+  else if (d.t === 'drama' && !(S.beta && S.beta.drama)) { location.href = 'mini-dramas.html'; }   // coming soon: the Mini Dramas page (the private build opens the tool)
   else if (d.t) { cs.tool = d.t; cs.needPhoto = ''; crender(); if (t.closest('#mine')) $('create').scrollIntoView({behavior: 'smooth', block: 'start'}); }
   else if (d.tpl) useTpl(d.tpl, t.closest('.tpl'));
   else if (d.goal) useGoal(d.goal);
@@ -1405,6 +1406,14 @@ async function loadOlder() {
   const have = new Set(S.jobs.map(j => j.id));
   S.jobs.push(...r.jobs.filter(j => !have.has(j.id))); S.jobsMore = r.more; olderNext = r.next;
   crender();
+}
+/* Mini Dramas, private build: drama.js is loaded only for accounts the server allows (S.beta.drama). */
+function drLoad() {
+  if (window.renderDrama) return window.renderDrama();
+  if (drLoad.started) return; drLoad.started = 1;
+  // drama.js lives outside this closure: it gets only these helpers (S, cs and ep are read fresh each time).
+  window.SparkAPI = {$, api, esc, toast, watch, saveChar, crender, load, get S() { return S; }, get cs() { return cs; }, get ep() { return ep; }};
+  const s = document.createElement('script'); s.src = 'drama.js?v=1'; s.onload = () => window.renderDrama(); document.head.appendChild(s);
 }
 async function load() {
   const r = await api('me');
