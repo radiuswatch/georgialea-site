@@ -158,7 +158,6 @@ case 'pass_manage':
   if (empty($r['url'])) st_json(['ok' => false, 'error' => $r['error']], $r['code']);
   st_json(['ok' => true, 'url' => $r['url']]);
 
-case 'create':
 case 'ask':   // the "Ask Spark" helper chat: how-to and price questions only; never spends the person's credits
   if (!$post) st_json(['ok' => false], 405);
   require_once __DIR__ . '/assist.php';
@@ -204,6 +203,7 @@ case 'write_about':   // (older name, Ad Pack)
   if (mb_strlen($t) > $max) { $t = mb_substr($t, 0, $max); if (preg_match('/^(.*[.!?])\s/su', $t, $mm) && mb_strlen($mm[1]) > $max / 2) $t = $mm[1]; }   // cut at a sentence end
   st_json(['ok' => true, 'text' => $t]);
 
+case 'create':
 case 'free':
   if (!$post) st_json(['ok' => false], 405);
   $free = $a === 'free';

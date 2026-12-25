@@ -28,14 +28,41 @@ def words(wav):
     return [w for s in segs for w in s.words]
 
 
+def _norm(t):
+    return re.sub(r"[^a-z0-9']", '', t.lower().replace('’', "'"))
+
+
+_spans = {}
+
+
 def step_spans(wav, steps):
-    """Where each step's words are in the narration: [(start, end)] in seconds, from the narration's own word times."""
-    ws = words(wav)
-    counts = [len(t.split()) for t in steps]
-    n, out, c = sum(counts), [], 0
-    for k in counts:
-        a = min(len(ws) - 1, round(c * len(ws) / n)); b = min(len(ws) - 1, max(a, round((c + k) * len(ws) / n) - 1))
-        out.append((max(0.0, ws[a].start - 0.08), ws[b].end + 0.2)); c += k
+    """Where each step's words are in the narration: [(start, end)] seconds. The transcript is lined up with the script word
+    by word, so each step starts exactly where its first word is spoken. Stops if the narration doesn't match the script."""
+    if wav in _spans:
+        return _spans[wav]
+    import difflib
+    ws = [w for w in words(wav) if _norm(w.word)]
+    said = [_norm(w.word) for w in ws]
+    script, first = [], []
+    for t in steps:
+        first.append(len(script)); script += [_norm(x) for x in t.split() if _norm(x)]
+    sm = difflib.SequenceMatcher(None, script, said, autojunk=False)
+    ratio = sum(b.size for b in sm.get_matching_blocks()) / len(script)
+    if ratio < 0.9:
+        raise SystemExit(f'{wav}: narration matches only {ratio:.0%} of the script')
+    pos = [None] * len(script)   # script word -> transcript word
+    for b in sm.get_matching_blocks():
+        for k in range(b.size):
+            pos[b.a + k] = b.b + k
+    def at(i, back=False):   # nearest matched transcript word
+        rng = range(i, -1, -1) if back else range(i, len(script))
+        return next((pos[x] for x in rng if pos[x] is not None), len(ws) - 1 if not back else 0)
+    out = []
+    for k, a in enumerate(first):
+        b = (first[k + 1] if k + 1 < len(first) else len(script)) - 1
+        out.append((max(0.0, ws[at(a)].start - 0.08), ws[at(b, True)].end + 0.2))
+    _spans[wav] = out
+    print(f'  {os.path.basename(wav)}: {ratio:.0%} of the words match')
     return out
 
 
