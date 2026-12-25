@@ -77,3 +77,9 @@ thbHYei72D0mSAG7 added words), c17 lo4iSYFtcdzzotEg, c20 IcjzqTWDVfJ2cMqC. Marcu
 All passed words + lip sync. Episode: 109.6 s, QA PASS (-16.8 LUFS, no hidden labels); preview
 appplanetusa.com/concepts/shoeshine/ (shoeshine-boy-ep1-v2.mp4). v2 talking shots cost about 5,600 credits.
 Mini Dramas landing page uses a 12 s silent loop from 62 s (studio img/mini-drama.mp4).
+
+## v3 (2026-12-25)
+Joseph: Eli changed in shot 19 (son seen from behind looked like a different man) and the wide ending. Remade both from new
+pictures made with the saved Marcus/Eli/Walter faces: p19 gbcqe0sVzAKs7KPb -> c19 VS7lNLOMikrT8vMx, p21 RnipDROJnXRJxByM ->
+c21 RIwGABljLIv3ywii (Kling 3 Pro). Story check PASS, frames checked. Episode v3 QA PASS. Lesson: every shot where a
+character appears, even from behind, starts from a picture made with that character saved.
