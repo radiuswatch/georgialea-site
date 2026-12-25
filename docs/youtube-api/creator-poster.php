@@ -353,5 +353,5 @@ if (PHP_SAPI === 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'creat
   try { echo date('c') . ' ' . up_rules_sweep() . "\n"; } catch (Throwable $e) { echo 'rules sweep: ' . $e->getMessage() . "\n"; }
   echo date('c') . ' ' . up_tick() . "\n";
   try { require_once __DIR__ . '/creator-shop.php'; echo date('c') . ' ' . cs_sweep() . "\n"; } catch (Throwable $e) { echo 'shop sweep: ' . $e->getMessage() . "\n"; }   // creator product safety net
-  try { require_once __DIR__ . '/yt-spark-sort.php'; echo date('c') . ' ' . yss_run() . "\n"; } catch (Throwable $e) { echo 'spark playlists: ' . $e->getMessage() . "\n"; }   // hourly
+  try { require_once __DIR__ . '/yt-spark-sort.php'; echo date('c') . ' ' . yss_run() . "\n"; echo date('c') . ' ' . yss_queue() . "\n"; } catch (Throwable $e) { echo 'spark playlists: ' . $e->getMessage() . "\n"; }   // hourly
 }

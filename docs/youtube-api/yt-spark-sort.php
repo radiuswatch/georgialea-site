@@ -47,6 +47,41 @@ function yss_run(bool $force = false, bool $dry = false): string {
   return "Spark playlists: $new new video(s), $added playlist add(s)" . ($fails ? ", $fails failed (retry next hour)" : '') . '.';
 }
 
+// Upload queue (Joseph, 2026-12-25: "Add all of the how to videos and all other finished creations in the correct category to
+// sparks YouTube channel"): yt-spark-queue.json lists server files with title, description and playlists. Uploads straight to
+// the Spark channel with our own Google quota, so it only runs late in YouTube's day (8 pm Pacific or later, when the day's
+// Emma and Bailey uploads are done; unused quota is lost at midnight Pacific) and at most YSS_PER_DAY a day. Stops on a quota error.
+const YSS_PER_DAY = 4;
+function yss_queue(bool $force = false): string {
+  $Q = json_decode((string)@file_get_contents(__DIR__ . '/yt-spark-queue.json'), true) ?: [];
+  $sf = pd_dir() . '/yt-spark-uploaded.json'; $U = json_decode((string)@file_get_contents($sf), true) ?: ['done' => [], 'day' => '', 'n' => 0];
+  $left = array_filter($Q, fn($q) => !isset($U['done'][$q['key']])); if (!$left) return 'Spark uploads: queue empty.';
+  $pt = new DateTime('now', new DateTimeZone('America/Los_Angeles')); $day = $pt->format('Y-m-d');
+  if ($U['day'] !== $day) { $U['day'] = $day; $U['n'] = 0; }
+  if (!$force && (int)$pt->format('G') < 20) return 'Spark uploads: ' . count($left) . ' waiting (uploads start 8 pm Pacific).';
+  if ($U['n'] >= YSS_PER_DAY) return 'Spark uploads: ' . count($left) . ' waiting (today\'s ' . YSS_PER_DAY . ' are done).';
+  $key = null; foreach (yt_channels() as $k => $ch) { yt_use((string)$k); [$s, $c] = yt_api('GET', 'channels', ['part' => 'id', 'mine' => 'true']);
+    if (($c['items'][0]['id'] ?? '') === YSS_CHANNEL) { $key = (string)$k; break; } }
+  if ($key === null) { yt_use(''); return 'Spark uploads: channel not connected.'; }
+  [$s, $pls] = yt_api('GET', 'playlists', ['part' => 'snippet', 'mine' => 'true', 'maxResults' => 50]);
+  $pid = []; foreach ($pls['items'] ?? [] as $p) $pid[$p['snippet']['title']] = $p['id'];
+  $SS = json_decode((string)@file_get_contents(pd_dir() . '/yt-spark-sorted.json'), true) ?: ['done' => [], 'last' => 0];
+  $out = [];
+  foreach ($left as $q) {
+    if ($U['n'] >= YSS_PER_DAY) break;
+    if (!is_file($q['file'])) { $out[] = $q['key'] . ': file missing'; continue; }
+    [$vid, $msg] = yt_upload($q['file'], ['title' => $q['title'], 'description' => $q['description'], 'tags' => ['Spark Studios', 'AI', 'how to', 'AI video', 'AI pictures'], 'privacy' => 'public', 'kids' => false, 'ai' => true]);
+    if ($vid === '') { $out[] = $q['key'] . ': ' . $msg; if (yt_quota_hit($msg)) break; continue; }
+    $U['n']++; $U['done'][$q['key']] = ['vid' => $vid, 'at' => date('c')]; $SS['done'][$vid] = date('c');
+    $pl = []; foreach ($q['playlists'] as $t) if (isset($pid[$t])) { [$r] = yt_playlist_add($pid[$t], $vid); if (!$r) [$r] = yt_playlist_add($pid[$t], $vid); $pl[] = $r ? 'ok' : 'failed'; }
+    $out[] = $q['key'] . ': uploaded ' . $vid . ' (playlists ' . implode('/', $pl) . ')';
+  }
+  file_put_contents($sf, json_encode($U), LOCK_EX); file_put_contents(pd_dir() . '/yt-spark-sorted.json', json_encode($SS), LOCK_EX);
+  yt_use('');
+  return 'Spark uploads: ' . implode('; ', $out) . '.';
+}
+
 if (PHP_SAPI === 'cli' && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'yt-spark-sort.php') {
   echo date('c') . ' ' . yss_run(in_array('--now', $argv, true), in_array('--dry', $argv, true)) . "\n";
+  if (in_array('--upload', $argv, true)) echo date('c') . ' ' . yss_queue(true) . "\n";
 }
