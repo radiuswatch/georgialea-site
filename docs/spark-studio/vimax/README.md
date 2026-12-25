@@ -40,3 +40,8 @@ The proxy adds it, so the env vars above are placeholders. Free ":free" models w
 - Sound: talking clips from the video tool carry stray room sound / chimes around the words, which loudness
   normalizing boosted right at the cut. assemble.py now keeps only the spoken words (faster-whisper word times,
   soft edges) and ducks the music with 0.6 s ramps. Total spent 1,574 credits.
+
+## Posted (Joseph 2026-12-25: "Add that video to YouTube")
+- v3 added with tools/shorts-factory/post.py: portal post f72e2412ef (media b103a7c984), doglovers YouTube, made for
+  kids, playlist PLIspYGX6NRWU (Trailer & Episodes), 2026-12-25 08:00 ET, status approved (the poster cron sends it).
+- Backup before the change: /home1/thrypjmy/backups/creators-20261225-052241-before-snowman.json
