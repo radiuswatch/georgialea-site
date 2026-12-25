@@ -46,3 +46,9 @@ is his long lost son". Original story and characters. Realistic, vertical 9:16, 
   c06 Awawd3BBs1gAX5dI, c07 ZdgmX5HEjI2jVKYC, c08 HDLLUTwxItBB2yVO, c10 p2fFIsNca44VhNKE, c13 SXbP9CAsr5PWx923,
   c18 0HrA8ivGKGQY1u1u, c19 TMjljMBiIfOy4xdM, c21 BqCPrtaxCBzHFzkw.
 - Talking test c04 (OmniHuman, magnus): CHoolVQxV1hBXOP7, 163 credits. The studio refuses more than ~6 videos at once.
+- QA on moving clips (story check + frame strips): pass c01 c02 c03 c07 c13 c19 c21 (c03 = box already open, fine).
+  Trims instead of remakes: c06 0-1.8 s (assistant hair + face drift after 2 s), c08 0-2.2 s (hand smear/pale after),
+  c10 0-3.7 s (phone vanishes at 4 s), c18 2.3-5.0 s (eyes rolled up early). All carry vendor tags: strip at assembly.
+- Talking clips: c04 fOhJYXi0nMZAA6FX, c05 ZokGTrJCu8TGOVGk, c09 YGnhZFjzz3z856kL (all lip sync/words PASS; quiet, normalize),
+  c12 O5S60CADWKVILFA4, c11 A13rFDBXSbxJwW8Z, c14 5Tmc3kQdKwHgYQhI. Talking tool needs 40+ characters per line:
+  c11 became "Wait. Stop. Where did you learn that song? Who taught you that?", c14 "Grace... Grace Coleman. That's my Grace. Where is she? Where is she now?"
