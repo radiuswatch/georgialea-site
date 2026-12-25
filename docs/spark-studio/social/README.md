@@ -36,3 +36,14 @@ Joseph: "Let's post everything that we have for the studio" and "Let's set studi
   ("Make yours", never approved), fine print ad ("Opening soon" button, "what you make"). Recreate them with new wording if wanted.
 - Still booked on the six other creators with the old "make" captions (approved before rule 13): holiday 04-08 and 10, photo fix.
 - Backup: site-backups/creators-2026-12-25-before-spark-posts/creators.json.
+
+## Spark ads on every creator (2026-12-25)
+Joseph: "Post all spark studio ads to all of our creators social media accounts make it priority ASAP", then "Yes everywhere"
+(this lifts the earlier "studio content stays off Emma and Bailey" rule for Spark ads).
+- Zuri, Darius, Elena, Solomon already had 37 of the 41 Spark ads; the 4 newest (news Maya/Darius, plugin Maya/Darius) were
+  added Dec 26–27 (16 posts, notes "Spark priority cross-post").
+- Dog Lovers and Cat Lovers: all 41, 3 a day (about 10:30, 14:00, 19:30 ET), Dec 26 → Jan 8, newest 4 first (82 posts).
+  Dog Lovers videos on TikTok, Instagram, Facebook (pictures Instagram + Facebook); Cat Lovers videos TikTok + Instagram,
+  pictures Instagram. Not on the Emma and Bailey YouTube channel: it uploads with our own Google quota (about 6 uploads a day
+  for all channels) and is set as made for kids.
+- The posts reuse the Spark media files (no copies, saves about 280 MB). Links carry ?a=<ad>-<creator> for tracking.
