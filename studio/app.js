@@ -696,11 +696,13 @@ function crender() {
   try { sessionStorage.setItem('sparkTool', cs.tool); } catch (e) {}   // a refresh reopens the same tab (2026-12-22)
   const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', goal = cs.tool === 'start', kit = cs.tool === 'kit', ads = cs.tool === 'ads', dr = cs.tool === 'drama' && !!(S.beta && S.beta.drama), soon = !tool && !tpl && !book && !epi && !goal && !kit && !ads && !dr;
   const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' || t[0] === 'ads' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
-  const all = T.map(t => [t[0], tb(t)]).concat(
+  const all = T.map(t => [t[0], tb(t)]);
+  if (S.signedIn) all.splice(1, 0, ['', '<button type="button" id="vaultGo" class="vlttab">★ Brand Vault</button>']);   // sidebar only (Joseph, 2026-12-25)
+  all.push(...[].concat(
     S.signedIn ? [['', `<button type="button" id="refOpen" class="sharetab">🎁 Share &amp; earn</button>`]] : [],
     [['', `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`]],
     [['', `<button type="button" id="mcpTab" class="mcptab">Available MCPs${S.apps && S.apps.length ? ` <small>(${S.apps.length} connected)</small>` : ''}</button>`]],
-    [['', '<button type="button" id="helpTab">Help Center</button>']]);
+    [['', '<button type="button" id="helpTab">Help Center</button>']]));
   const half = Math.ceil(all.length / 2), shown = all.slice(0, half), extra = all.slice(half);
   if (extra.some(x => x[0] === cs.tool)) cs.more = true;
   $('ctools').innerHTML = shown.map(x => x[1]).join('')
@@ -712,7 +714,7 @@ function crender() {
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   // #cMid holds the Top up button, centered on the second header row (Joseph, 2026-12-24); Available MCPs lives in the side tabs.
   const ps = S.pass && S.pass.plan ? `<button type="button" class="lnk" id="passMg">${S.pass.label} Pass${S.pass.ends && S.pass.until ? ` (ends ${new Date(S.pass.until * 1000).toLocaleDateString()})` : S.pass.late ? ' (update your card)' : ''}</button>` : '';
-  $('cAcct').innerHTML = (S.signedIn ? `${ps}<button type="button" class="lnk vlt" id="vaultGo">★ Brand Vault</button><button type="button" class="lnk" id="signout">Sign out</button><button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
+  $('cAcct').innerHTML = (S.signedIn ? `${ps}<button type="button" class="lnk" id="signout">Sign out</button><button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (goal) renderGoals();
   if (book) renderBook();
@@ -1229,7 +1231,7 @@ document.addEventListener('click', e => {
       for (const b of document.querySelectorAll('#mine [data-pick]')) { const on = picked.has(b.dataset.pick); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : ''; b.closest('figure').classList.toggle('picked', on); }
       pickLabels(can.length); break; }
     case 'pickDel': manageMany('delete'); break;
-    case 'vaultGo': case 'vaultGo2': openVault(); break;
+    case 'vaultGo': openVault(); break;
     case 'charAdd': addKind = 'char'; $('charFile').click(); break;
     case 'propAdd': addKind = 'prop'; $('charFile').click(); break;
     case 'prodAdd': addKind = 'product'; $('charFile').click(); break;
@@ -1433,7 +1435,7 @@ async function load() {
   const r = await api('me');
   if (r.ok) S = r;
   passButtons();
-  $('hdAcct').innerHTML = S.signedIn ? `<button type="button" class="lnk vlt" id="vaultGo2">★ Brand Vault</button> <a href="#create" style="font-weight:600">${S.credits} credits</a>` : `<button type="button" class="lnk" id="signin1">Sign in</button>`;
+  $('hdAcct').innerHTML = S.signedIn ? `<a href="#create" style="font-weight:600">${S.credits} credits</a>` : `<button type="button" class="lnk" id="signin1">Sign in</button>`;
   $('demoNote').hidden = !S.demo;
   renderTry(); crender();
   for (const j of S.jobs) if (j.status === 'running') watch(j.id);
