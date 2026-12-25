@@ -1,0 +1,39 @@
+# The Shoeshine Boy (mini drama, episode 1 test, about 2 minutes)
+Joseph, 2026-12-25: "do a 2 minute episode billionaire finds out that the boy whose been shining his shoes for 5 years
+is his long lost son". Original story and characters. Realistic, vertical 9:16, warm golden light.
+
+## Cast (voice = Spark Studios stock voice, the same in every shot)
+- **Marcus Hale**, 58, self-made billionaire, silver short beard, navy three-piece suit, gold cufflinks. Voice: quentin (deep).
+- **Eli Coleman**, 20, shines shoes in the lobby of Hale Tower since he was 15. Short twists, gray hoodie, worn canvas apron. Voice: kian.
+- **Mr. Walter**, 72, runs the stand next to Eli, bow tie and flat cap, the comic heart. Voice: magnus.
+- **Grace Coleman**, Eli's late mother, seen only in an old photo taped inside his shoeshine box.
+
+## Shots (talking lines in quotes)
+1. Aerial sunrise over Atlanta. Caption "Atlanta, Georgia." Title "The Shoeshine Boy".
+2. Glass skyscraper "Hale Tower", slow push in.
+3. Lobby: Eli opens his shoeshine box; an old photo of a young woman is taped inside the lid.
+4. WALTER: "Five years, Eli. Five years that man sits in your chair, and he still don't know your name."
+5. ELI (smiling): "He knows my shine, Mr. Walter. Best shine in Atlanta."
+6. Marcus walks in with two assistants; the whole lobby straightens up.
+7. Marcus sits in Eli's chair, on his phone, never looking down.
+8. Close-up: Eli's hands shining black leather shoes.
+9. ELI (softly singing as he works): "Hush now, little light... your daddy's coming home tonight."
+10. Marcus freezes, slowly lowers his phone.
+11. MARCUS: "Where did you learn that song?"
+12. ELI: "My mama. Sang it every night. Said my father wrote it for her... before he got too big to remember us."
+13. Marcus sees the photo in the box lid. Slow push in on the photo of young Grace.
+14. MARCUS (shaken): "Grace... Grace Coleman. Where is she?"
+15. ELI: "She passed. Five years ago. That's when I started working here. You knew my mama?"
+16. MARCUS (tears): "I wrote that song for her in a dorm room. She left without a word. I looked for her for years."
+17. WALTER (to himself): "Lord have mercy. Five years that boy been shining his own daddy's shoes."
+18. Eli, stunned, the brush slipping from his hand.
+19. Marcus kneels on the marble floor and picks up the brush.
+20. MARCUS: "Sit down, son. Five years you took care of me. Let me start taking care of you."
+21. Wide: Marcus shining Eli's worn sneakers while the lobby stares. "To be continued..."
+
+## Progress
+- Cast portraits (GPT Image 2): Marcus qqubGKfvGPq96GaF, Eli gazHicx89BIRgUnE, Walter mEOMWGenWSruqFNk.
+- Voice samples (all lines): Marcus vBWhAuWJYZwALBuN (quentin, slow), Eli fl99AtMBGSF2Zm0G (kian), Walter yBr8hD2mjfXWGQji (magnus).
+- Preview for Joseph: appplanetusa.com/concepts/shoeshine/ (noindex). Spent so far: 75 credits of the ~3,300 approved.
+- Plan for talking shots: the studio's talking-photo tool (OmniHuman) with the SAME stock voices, so each character
+  sounds the same in every shot (Seedance makes up a new voice per clip). Moving shots: Kling 3 Pro.
