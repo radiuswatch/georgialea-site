@@ -218,7 +218,7 @@ case 'free':
     $u = need_user();
     $tool = (string)($in['tool'] ?? ''); $mid = (string)($in['model'] ?? '');
     if (!isset(ST_TOOLS[$tool]) || !empty(ST_TOOLS[$tool]['hidden'])) st_json(['ok' => false, 'error' => isset(ST_SOON[$tool]) ? 'This one is coming soon.' : 'Pick a tool.'], 422);
-    if ($mid === '' || !isset(ST_TOOLS[$tool]['models'][$mid])) $mid = array_key_first(ST_TOOLS[$tool]['models']);
+    $mid = st_live_model($tool, $mid);
   }
   $m = st_model($tool, $mid);
   $secs = st_secs($m, (int)($in['secs'] ?? 5));

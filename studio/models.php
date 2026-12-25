@@ -44,7 +44,7 @@ const ST_TOOLS = [
   'avatar' => ['kind' => 'video', 'photo' => 'required', 'models' => [
     'omni'    => ['name' => 'OmniHuman (most lifelike)', 'fal' => 'bytedance/omnihuman/v2', 'in' => 'avatar', 'voices' => true, 'price' => 245, 'cost' => 163,
                   'secs' => [15 => [245, 163], 30 => [490, 325], 60 => [975, 649]], 'maxlens' => [15 => 230, 30 => 450, 60 => 900], 'maxlen' => 900],
-    'klingav' => ['name' => 'Kling Avatar', 'fal' => 'fal-ai/kling-video/ai-avatar/v2/standard', 'in' => 'avatar', 'voices' => true, 'price' => 135, 'cost' => 90,
+    'klingav' => ['name' => 'Kling Avatar', 'off' => true, 'use' => 'omni', 'fal' => 'fal-ai/kling-video/ai-avatar/v2/standard', 'in' => 'avatar', 'voices' => true, 'price' => 135, 'cost' => 90,
                   'secs' => [15 => [135, 90], 30 => [270, 179], 60 => [535, 356]], 'maxlens' => [15 => 230, 30 => 450, 60 => 900], 'maxlen' => 900],
   ]],
   /* Voice and music (kind 'audio'). Voiceover: Seed Audio, $0.1875 a minute, text up to 900 characters (about a minute).
@@ -66,7 +66,7 @@ const ST_TOOLS = [
        lip-synced speech. 720p costs 47.3¢/s (Flash 30.2¢/s); prices are about 1.5x cost (Joseph, 2026-12-20). */
     'seed25'    => ['name' => 'Seedance 2.5 (talking scenes)', 'fal' => 'bytedance/seedance-2.5/reference-to-video', 'price' => 360, 'cost' => 237, 'in' => 'seedref',
                     'secs' => [5 => [360, 237], 10 => [710, 473], 15 => [1070, 710], 20 => [1420, 946], 30 => [2130, 1419]], 'chars' => true, 'noframe' => true, 'frame' => 'gpt', 'check' => true, 'ext' => 29.1],
-    'seed25f'   => ['name' => 'Seedance 2.5 Flash (talking scenes)', 'fal' => 'bytedance/seedance-2.5/flash/reference-to-video', 'price' => 230, 'cost' => 151, 'in' => 'seedref',
+    'seed25f'   => ['name' => 'Seedance 2.5 Flash (talking scenes)', 'off' => true, 'use' => 'seed25', 'fal' => 'bytedance/seedance-2.5/flash/reference-to-video', 'price' => 230, 'cost' => 151, 'in' => 'seedref',
                     'secs' => [5 => [230, 151], 10 => [455, 302], 15 => [680, 454], 20 => [910, 605], 30 => [1360, 907]], 'chars' => true, 'noframe' => true, 'frame' => 'gpt', 'check' => true, 'ext' => 18.6],
     /* Grok Imagine 720p (7¢/s): the Emma & Bailey movie look. Characters go in through the opening picture (GPT Image 2). */
     'grok'      => ['name' => 'Grok Imagine', 'fal' => 'xai/grok-imagine-video/text-to-video', 'fal_photo' => 'xai/grok-imagine-video/image-to-video',
@@ -305,13 +305,24 @@ function st_demo_sample(array $j): string {
   return ['photo' => 'product-hero.jpg', 'cinematic' => 'cinematic.jpg', 'd3' => 'character3d.jpg', 'anime' => 'animation.jpg',
     'illus' => 'illustration.jpg', 'product' => 'product-blue.jpg'][$j['style']] ?? 'interior.jpg';
 }
+/** Talking tools offer only the top model (Joseph, 2026-12-25: "on all talking products we use the top tool, no other
+    options to choose from"). Retired models ('off') stay defined so older creations still work; a request for one gets
+    its 'use' model, anything unknown the tool's first open model. */
+function st_open_models(string $tool): array { return array_filter(ST_TOOLS[$tool]['models'], fn($m) => empty($m['off'])); }
+function st_live_model(string $tool, string $mid): string {
+  $all = ST_TOOLS[$tool]['models'];
+  if (isset($all[$mid]) && empty($all[$mid]['off'])) return $mid;
+  if (isset($all[$mid]['use'])) return $all[$mid]['use'];
+  return (string)array_key_first(st_open_models($tool));
+}
+
 /** The price list the page shows. */
 function st_catalog(bool $atCost = false): array {
   $tools = [];
   foreach (ST_TOOLS as $t => $d) {
     if (!empty($d['hidden'])) continue;
     $tools[$t] = ['photo' => $d['photo'], 'noprompt' => !empty($d['noprompt']), 'models' => array_map(fn($k, $m) => ['id' => $k, 'name' => $m['name'], 'price' => $atCost ? max(1, (int)$m['cost']) : $m['price']]
-      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true, 'maxchars' => st_max_chars($m)]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['check']) ? [] : ['check' => true]) + (empty($m['endpic']) ? [] : ['endpic' => true]) + (empty($m['ext']) ? [] : ['ext' => $m['ext'], 'extx' => $atCost ? 1 : ST_EXT_MARKUP]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys($d['models']), $d['models'])];
+      + (empty($m['secs']) ? [] : ['secs' => array_map(fn($x) => $atCost ? max(1, $x[1]) : $x[0], $m['secs'])]) + (empty($m['chars']) ? [] : ['chars' => true, 'maxchars' => st_max_chars($m)]) + (empty($m['noframe']) ? [] : ['noframe' => true]) + (empty($m['check']) ? [] : ['check' => true]) + (empty($m['endpic']) ? [] : ['endpic' => true]) + (empty($m['ext']) ? [] : ['ext' => $m['ext'], 'extx' => $atCost ? 1 : ST_EXT_MARKUP]) + (empty($m['voices']) ? [] : ['voices' => true, 'maxlen' => $m['maxlen']] + (empty($m['maxlens']) ? [] : ['maxlens' => $m['maxlens']])), array_keys(st_open_models($t)), st_open_models($t))];
   }
   return ['tools' => $tools, 'vfix' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_VFIX), 'book' => array_map(fn($x) => $atCost ? $x['cost'] : $x['price'], ST_BOOK_KINDS), 'voices' => array_map(fn($k, $v) => [$k, $v[0]], array_keys(ST_VOICES), ST_VOICES), 'frame' => $atCost ? ST_FRAME_COST : ST_FRAME_PRICE, 'check' => $atCost ? ST_CHECK_COST : ST_CHECK_PRICE, 'episode' => $atCost ? 0 : ST_EP_PRICE, 'atCost' => $atCost, 'soon' => ST_SOON, 'packs' => array_map(fn($p) => ['label' => $p['label'], 'credits' => $p['credits']], ST_PACKS)];
 }

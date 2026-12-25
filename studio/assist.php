@@ -55,7 +55,7 @@ function st_assist_prices(): string {
   foreach (ST_TOOLS as $t => $d) {
     if (!empty($d['hidden'])) continue;
     $line = [];
-    foreach ($d['models'] as $m) {
+    foreach (st_open_models($t) as $m) {
       $p = (int)$m['price'];
       if (!empty($m['secs'])) {
         $bits = [];

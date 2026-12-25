@@ -57,6 +57,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    time). Talking shots are Seedance 2.5 with each character's natural voice saved in the Brand Vault so it stays the same;
    never the preset `_en_zh` stock voices or the talking-photo tools for anything delivered (they sound robotic). Quote the
    top-tool price up front.
+   **Customers get the top talking tool only** (Joseph, 2026-12-25: "on all talking products we use the top tool no other options
+   to choose from"): the studio's talking tools offer one model each, OmniHuman for talking photos and Seedance 2.5 for talking
+   scenes. Kling Avatar and Seedance 2.5 Flash are retired (`'off'` in `studio/models.php`). Never add a cheaper talking model back.
+   The voice list stays as it is (Joseph chose to keep every voice).
 
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library

@@ -31,7 +31,7 @@ $TIPS = [
         'Welcome to Spark Studios! Not sure where to start? Open the studio and tap <b>Start here</b>. Pick what you want and we set everything up:',
         '<b>A picture from your words</b>, from 5¢: describe a scene the way you\'d tell a friend.',
         '<b>Bring a photo to life</b>, from 70¢: add any photo and it becomes a short moving video.',
-        '<b>A talking photo</b>, from $1.35: a face photo says your message out loud. Great for birthdays.',
+        '<b>A talking photo</b>, from $2.45: a face photo says your message out loud. Great for birthdays.',
         'You always see the price before anything is made, and if a creation fails, your credits come back automatically.'],
         'Open Start here', '/#create'],
   3 => ['How to get better results', [

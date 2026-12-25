@@ -14,7 +14,7 @@ PAGES = [
       faq=[('How long is the video?', 'Most birthday videos are 5 to 10 seconds, perfect for texts, Facebook, Instagram and TikTok.'),
            ('Can I use a photo of the birthday person?', 'Yes. Add a clear photo of their face and they appear in the video.'),
            ('What size is it?', 'Pick tall for phones and stories, square for posts, or wide for TV and YouTube.')]),
- dict(slug='talking-photo', goal='talk', price='from $1.35', title='Talking Photo Maker',
+ dict(slug='talking-photo', goal='talk', price='from $2.45', title='Talking Photo Maker',
       h1='Make a photo talk', kw='talking photo',
       lead='Add a face photo, type a message, and it says it out loud with natural lip movement. Great for birthday wishes, thank-yous and announcements.',
       media=('video', 'img/avatar2.mp4', 'img/avatar2-poster.jpg', 'A photo of a person speaking a message'),
@@ -289,7 +289,7 @@ def topup_page():
 <div style="padding:30px 0 10px"><h1>Top up your credits</h1><p class="lead">1 credit = 1 cent. Credits never expire, and a creation that fails gives its credits back. Pay once with a top-up, or save every month with a Studio Pass.</p></div>
 <section style="padding-top:10px"><h2>Top-ups</h2><div class="cards">{packs}</div><p class="note">Every new account also starts with free credits.</p></section>
 <section><h2>Or save with a monthly Studio Pass</h2><p class="lead" style="margin-top:-6px">Extra credits every month. Cancel any time.</p><div class="cards">{passes}</div></section>
-<section><h2>What $10 can make</h2><ul class="buys"><li><b>200</b>quick pictures (5¢ each)</li><li><b>14</b>five-second videos (from 70¢)</li><li><b>7</b>talking photos (from $1.35)</li><li><b>3</b>book covers ($3 each)</li></ul>
+<section><h2>What $10 can make</h2><ul class="buys"><li><b>200</b>quick pictures (5¢ each)</li><li><b>14</b>five-second videos (from 70¢)</li><li><b>4</b>talking photos (from $2.45)</li><li><b>3</b>book covers ($3 each)</li></ul>
 <p class="note">You always see the exact price before anything is made.</p></section>
 <section><h2>Questions</h2>{''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faq)}</section>
 <section class="cta"><h2>Want to look around first?</h2><p class="note" style="margin:0 0 20px">Try a free picture on the home page, no account needed.</p><a class="go" href="./#try">Try it free</a></section>

@@ -237,10 +237,10 @@ $text = fn(string $s, bool $err = false, $data = null) => $reply(['content' => [
   + ($data !== null ? ['structuredContent' => $data] : []));
 
 function mcp_tools(): array {
-  $models = fn(string $tool) => array_keys(ST_TOOLS[$tool]['models']);
+  $models = fn(string $tool) => array_keys(st_open_models($tool));
   $plain = fn(string $n) => trim(preg_replace('/\s*\((most|best|better|top)[^)]*\)/i', '', $n));
   $price = fn(string $tool) => implode(', ', array_map(fn($k, $m) => "$k (" . $plain($m['name']) . "): " . (isset($m['secs'])
-    ? implode(' / ', array_map(fn($s, $p) => "{$s}s {$p[0]}", array_keys($m['secs']), $m['secs'])) : $m['price']) . ' credits', array_keys(ST_TOOLS[$tool]['models']), ST_TOOLS[$tool]['models']));
+    ? implode(' / ', array_map(fn($s, $p) => "{$s}s {$p[0]}", array_keys($m['secs']), $m['secs'])) : $m['price']) . ' credits', array_keys(st_open_models($tool)), st_open_models($tool)));
   $styles = array_keys(ST_STYLES); $shapes = array_keys(ST_SHAPES);
   $agree = ['type' => 'integer', 'minimum' => 1, 'description' => 'The most credits the person agreed to spend on this one creation. Tell them the price first; if it costs more than this, nothing is made.'];
   // Spends the person's credits on a new creation; never deletes or changes anything they already have.
@@ -285,7 +285,7 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'The exact words the person in the photo says.'],
         'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to a clear, front-facing face photo.'],
-        'model' => ['type' => 'string', 'enum' => $models('avatar'), 'description' => 'omni (default) or klingav; see the prices above.'],
+        'model' => ['type' => 'string', 'enum' => $models('avatar'), 'description' => 'omni, the only talking-photo model; see the prices above.'],
         'voice' => ['type' => 'string', 'description' => 'Default evie. A stock voice id (' . implode(', ', array_keys(ST_VOICES)) . ') or the name of a saved character with a voice.'], 'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS)],
         'seconds' => ['type' => 'integer', 'enum' => [15, 30, 60], 'description' => 'Longest the video can be. Default 15.'],
         'max_credits' => $agree]], 'annotations' => $spend],
@@ -336,7 +336,7 @@ case 'tools/call':
   case 'list_prices':
     $c = st_catalog();
     $d = ['tools' => [], 'styles' => array_keys(ST_STYLES), 'shapes' => array_keys(ST_SHAPES), 'packs' => $c['packs']];
-    foreach (array_keys(array_filter(ST_TOOLS, fn($t) => empty($t['hidden']))) as $tl) foreach (ST_TOOLS[$tl]['models'] as $k => $m)
+    foreach (array_keys(array_filter(ST_TOOLS, fn($t) => empty($t['hidden']))) as $tl) foreach (st_open_models($tl) as $k => $m)
       $d['tools'][$tl][] = ['model' => $k, 'name' => $m['name'], 'credits' => isset($m['secs']) ? array_map(fn($p) => $p[0], $m['secs']) : $m['price']];
     $text(json_encode($d, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), false, $d);
   case 'create_image': case 'edit_photo': case 'create_video': case 'create_audio': case 'talking_avatar': case 'fix_photo':
@@ -346,7 +346,7 @@ case 'tools/call':
     $mid = (string)($args['model'] ?? $args['kind'] ?? '');
     if ($tool === 'avatar' && !isset($args['seconds'])) $args['seconds'] = 15;
     if (!empty(ST_TOOLS[$tool]['noprompt'])) $args['prompt'] = ST_TOOLS[$tool]['noprompt'];
-    if (!isset(ST_TOOLS[$tool]['models'][$mid])) $mid = array_key_first(ST_TOOLS[$tool]['models']);
+    $mid = st_live_model($tool, $mid);
     // Saved characters: keep them the same in every creation (pictures use GPT Image 2 with their reference pictures).
     $chars = [];
     $raw = $args['characters'] ?? [];
@@ -360,7 +360,7 @@ case 'tools/call':
         if (!$c) $text('No saved character called "' . $n . '". Saved: ' . ($mine ? implode(', ', array_map(fn($c) => $c['name'], $mine)) : 'none yet (add them on ' . ST_SITE . '/)') . '.', true);
         $chars[] = st_char_ref($c);
       }
-      if (empty(ST_TOOLS[$tool]['models'][$mid]['chars'])) foreach (ST_TOOLS[$tool]['models'] as $k => $mm) if (!empty($mm['chars'])) { $mid = $k; break; }
+      if (empty(ST_TOOLS[$tool]['models'][$mid]['chars'])) foreach (st_open_models($tool) as $k => $mm) if (!empty($mm['chars'])) { $mid = $k; break; }
     }
     $m = st_model($tool, $mid);
     if (count($chars) > st_max_chars($m)) $text('This model takes up to ' . st_max_chars($m) . ' saved characters, places or things. Seedance (talking scenes) takes up to ' . ST_MAX_REFS . '.', true);
@@ -382,7 +382,7 @@ case 'tools/call':
     // Continue one of the person's talking clips from the video itself (Seedance extension).
     $after = ''; $extUrl = ''; $cf = trim((string)($args['continue_from'] ?? ''));
     if ($cf !== '' && $tool === 'video') {
-      if (empty($m['ext'])) $text('continue_from works with Seedance (seed25 or seed25f) only.', true);
+      if (empty($m['ext'])) $text('continue_from works with Seedance 2.5 (seed25) only.', true);
       $prev = st_job($cf);
       if (!$prev || $prev['uid'] !== $u['id'] || $prev['kind'] !== 'video' || $prev['status'] !== 'done' || !empty($prev['deleted'])) $text('No finished video with that creation id.', true);
       st_has((string)$prev['file']); $dur = st_ep_probe(ST_PUB . '/' . basename((string)$prev['file']))['dur'];
@@ -391,7 +391,7 @@ case 'tools/call':
     }
     if ($chars && $photo === '' && $tool === 'video' && empty($m['noframe'])) { $price += ST_FRAME_PRICE; $cost += ST_FRAME_COST; }
     $check = !empty($args['check_picture']) && !empty($m['check']) && $chars && $photo === '' && $extUrl === '';
-    if (!empty($args['check_picture']) && !$check) $text('check_picture works with Seedance (seed25 or seed25f), saved characters and no photo_url or continue_from.', true);
+    if (!empty($args['check_picture']) && !$check) $text('check_picture works with Seedance 2.5 (seed25), saved characters and no photo_url or continue_from.', true);
     if ($check) { $price += ST_CHECK_PRICE; $cost += ST_CHECK_COST; }
     if (st_at_cost($u)) $price = max(1, $cost);
     if ($max < $price) $text("This costs $price credits (" . trim(preg_replace('/\s*\((most|best|better|top)[^)]*\)/i', '', $m['name'])) . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
