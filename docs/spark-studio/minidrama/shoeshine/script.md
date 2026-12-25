@@ -58,3 +58,13 @@ is his long lost son". Original story and characters. Realistic, vertical 9:16, 
   DejaVu Serif Bold title. Result 143.4 s, -16.3 LUFS, QA PASS; cut-sound warnings at 14.6/62.2/77.2/111 s are lines
   starting on the cut (checked levels: no chime/noise). Preview: appplanetusa.com/concepts/shoeshine/ (noindex).
 - Total spent on this episode: about 2712 credits ($27) at Joseph's at-cost prices.
+
+## v2: natural voices (Joseph, 2026-12-25: "Everyone's voice sounds like robot"; "Yes remake it")
+- Cause: preset _en_zh stock voices (machine voices). Evie is natural because she is copied from a real recording.
+- Fix: every talking shot remade on Seedance 2.5 (top tool). Each man's first Seedance line gives his natural voice,
+  saved on a Brand Vault character (Marcus, Eli, Walter added to Joseph's vault with portraits + voice), so later shots
+  with characters=[name] speak in the same voice. Server step: copy of srv/chars.php run through tools/marketing/ck.sh.
+- Seedance at-cost: 5 s 237, 10 s 473. Voice sources: Walter c04 mOAXyhyWVPNg4Xoc (0-6 s), Eli c05 8ExpHi5wt3xCj4rd
+  (1.45-4.45 s), Marcus c16 thbHYei72D0mSAG7 (his 5 s line was too short to copy from: needs 2 s+).
+- With saved voices: c09 VMqqGJYpegOxHSAC, c12 VbQ4GLE8wx4gOzAC, c15 fQvvw5GEPPzjYjfX, c17 lo4iSYFtcdzzotEg.
+- QA: c04, c11 (first take) PASS; c05 mouth moves before the line (0.4-1.2 s): prep.py trims to 0.25 s before the words.

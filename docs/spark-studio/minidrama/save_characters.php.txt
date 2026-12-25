@@ -1,0 +1,25 @@
+require_once __DIR__ . '/lib.php';
+// Add Marcus, Eli and Walter to the owner's Brand Vault with natural voices taken from their first talking shots.
+$add = [ // name => [portrait file in m/, seedance clip in m/, speech start, length]
+  'Eli'    => ['gazHicx89BIRgUnE.jpg', '8ExpHi5wt3xCj4rd.mp4', 1.45, 3.0],
+  'Walter' => ['mEOMWGenWSruqFNk.jpg', 'mOAXyhyWVPNg4Xoc.mp4', 0.0, 6.0],
+];
+$uid = '';
+foreach (glob(st_dir('users') . '/*.json') as $f) { $u = json_decode((string)file_get_contents($f), true); $n = array_column($u['chars'] ?? [], 'name');
+  if (in_array('Farmer Joe', $n, true) && in_array('Spark Studios app', $n, true)) { $uid = $u['id']; break; } }
+if ($uid === '') { echo "owner not found\n"; exit; }
+echo "owner found\n";
+foreach ($add as $name => [$pic, $clip, $ss, $len]) {
+  $u = st_user($uid);
+  if (in_array($name, array_column($u['chars'] ?? [], 'name'), true)) { echo "$name already saved\n"; }
+  else { $r = st_char_add($uid, $name, ST_PUB . "/$pic", pathinfo($pic, PATHINFO_EXTENSION), 'char'); echo "$name added: " . ($r['ok'] ? 'ok' : $r['error']) . "\n"; }
+  $u = st_user($uid); $cid = ''; foreach ($u['chars'] as $c) if ($c['name'] === $name) $cid = $c['id'];
+  $file = 'v_' . bin2hex(random_bytes(8)) . '.mp3';
+  $trim = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.15,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.25,areverse';
+  st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -ss ' . $ss . ' -i ' . escapeshellarg(ST_PUB . "/$clip") . " -vn -af $trim -t $len -ac 1 -ar 44100 -b:a 128k " . escapeshellarg(ST_PUB . "/$file"));
+  $d = st_ep_probe(ST_PUB . "/$file")['dur'];
+  st_locked('credits', function () use ($uid, $cid, $file, $name) { $x = st_user($uid);
+    foreach ($x['chars'] as &$c) if ($c['id'] === $cid) { if (!empty($c['voice'])) $c['voice_prev'][] = $c['voice']; $c['voice'] = $file; $c['speaker'] = $name; }
+    unset($c); st_save_user($x); });
+  echo "$name voice: " . round($d, 1) . " s\n";
+}
