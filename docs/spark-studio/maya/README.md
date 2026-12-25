@@ -65,4 +65,4 @@ card, posted everywhere after his approval.
   help recordings (they show supplier names and old "Make" wording). Avoid the robot-check box under Create.
 - Build: `news_ad.py` (layout, word-lit captions, "AI-generated spokesperson · #ad" tag, end card `end-news.html` faded in after
   the last word, file labels stripped). Then tools/video-qa/qa.py `--talking --script`.
-- Maya's ad passed QA and is on the private preview page appplanetusa.com/concepts/spark-news-5b5f92/.
+- Darius's remake (Go 946, prompt insists eyes stay open) passed; both ads passed QA and are on the private preview page appplanetusa.com/concepts/spark-news-5b5f92/, waiting for Joseph's approval before posting.
