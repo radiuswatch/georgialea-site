@@ -75,7 +75,9 @@ body = STY + f'''
 <p style="margin-top:30px"><a class="cta" href="./">Create your free account</a></p>
 '''
 JS = '''<script>document.querySelectorAll('.cp').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-c');
-(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}).catch(function(){});});});</script>'''
+pt('pcopy');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}).catch(function(){});});});
+function pt(e){try{if(localStorage.getItem('tr-off')==='1')return;var q=new URLSearchParams(location.search);var d=JSON.stringify({e:e,r:document.referrer,s:q.get('s')||q.get('utm_source')||''});if(navigator.sendBeacon&&navigator.sendBeacon('track.php',new Blob([d],{type:'application/json'})))return;fetch('track.php',{method:'POST',body:d,keepalive:true}).catch(function(){});}catch(x){}}
+pt('pview');</script>'''
 html = HEAD % ('Use Spark Studios in Claude · Create pictures and videos from your chat',
                'Connect Spark Studios to Claude, ChatGPT or Kimi and create pictures, videos, voiceovers and talking avatars right from your chat. You see the price first.') + body + FOOT % JS
 assert not re.search(r'\b(make|makes|made|making)\b', re.sub(r'<[^>]+>', ' ', html.split('</style>')[-1]), re.I), 'make found'

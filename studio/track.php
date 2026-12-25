@@ -9,7 +9,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') exit;
 $ua = substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400);
 if ($ua === '' || preg_match('/bot|crawl|spider|slurp|preview|fetch|monitor|headless|lighthouse|curl|wget|python|scrapy|httpclient|facebookexternalhit|whatsapp|telegram|discord|skype|embedly|uptime|pingdom/i', $ua)) exit;
 $in = json_decode((string)file_get_contents('php://input', false, null, 0, 2000), true);
-if (!is_array($in) || ($in['e'] ?? '') !== 'view') exit;
+$ev = is_array($in) ? (string)($in['e'] ?? '') : '';
+if (!in_array($ev, ['view', 'pview', 'pcopy'], true)) exit;   // pview / pcopy: the Claude plugin page (2026-12-25)
 
 function sst_source(string $tag, string $ref): string {
   $tag = strtolower(preg_replace('/[^a-z0-9]/i', '', $tag));
@@ -35,6 +36,17 @@ $who = substr(hash('sha256', $day . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' 
 $h = @fopen("$dir/$day.json", 'c+'); if (!$h) exit;
 flock($h, LOCK_EX);
 $j = json_decode(stream_get_contents($h) ?: '{}', true); if (!is_array($j)) $j = [];
+if ($ev !== 'view') {   // plugin page: views, unique visitors, where they came from, and clicks on "Copy" for the connector address
+  $p = $j['plug'] ?? [];
+  if ($ev === 'pcopy') $p['copy'] = ($p['copy'] ?? 0) + 1;
+  else {
+    $p['v'] = ($p['v'] ?? 0) + 1;
+    if (empty($p['u'][$who]) && count($p['u'] ?? []) < 20000) { $p['u'][$who] = 1;
+      $src = sst_source((string)($in['s'] ?? ''), (string)($in['r'] ?? '')); $p['src'][$src] = ($p['src'][$src] ?? 0) + 1; }
+  }
+  $j['plug'] = $p;
+  ftruncate($h, 0); rewind($h); fwrite($h, json_encode($j, JSON_UNESCAPED_SLASHES)); fflush($h); flock($h, LOCK_UN); fclose($h); exit;
+}
 $j['v'] = ($j['v'] ?? 0) + 1;
 if (empty($j['u'][$who]) && count($j['u'] ?? []) < 50000) {
   $j['u'][$who] = 1;
