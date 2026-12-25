@@ -33,3 +33,10 @@ The proxy adds it, so the env vars above are placeholders. Free ":free" models w
 - Assembly: `python3 -I assemble.py CLIPDIR OUT.mp4 --title "..." --music music.mp3 --sfx file@SHOT@SECONDS`
   (talking clips normalized to -18, music ducked under speech, final -16 LUFS).
 - Total spent: 1,518 studio credits ($15.18), quote ceiling was 2,400. Preview: appplanetusa.com/concepts/vimax-test/
+
+## Fixes after Joseph's review (v3)
+- Shot order: wake up -> window line -> dog wakes (the dog-then-girl-at-window cut felt like a jump).
+- Running shot: Kling kept running Emma toward the camera first; used only the last 2.5 s (Kling 3 Pro, 56 credits).
+- Sound: talking clips from the video tool carry stray room sound / chimes around the words, which loudness
+  normalizing boosted right at the cut. assemble.py now keeps only the spoken words (faster-whisper word times,
+  soft edges) and ducks the music with 0.6 s ramps. Total spent 1,574 credits.
