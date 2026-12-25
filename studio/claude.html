@@ -1,0 +1,92 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("spark-theme")||"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
+<script>try{document.cookie="humans_21909=1; path=/; max-age=31536000; SameSite=Lax"}catch(e){}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Use Spark Studios in Claude · Create pictures and videos from your chat</title><meta name="description" content="Connect Spark Studios to Claude, ChatGPT or Kimi and create pictures, videos, voiceovers and talking avatars right from your chat. You see the price first.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F8FC;--card:#fff;--ink:#0F172A;--mut:#475569;--line:#E2E8F0;--acc:#2563EB;--acc2:#7C3AED;--ok:#047857;--err:#B91C1C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070A14;--card:#0F1424;--ink:#F1F5FF;--mut:#A3AECB;--line:#232B42;--acc:#60A5FA;--acc2:#A78BFA;--ok:#6EE7B7;--err:#FDA4AF}}
+:root[data-theme="dark"]{--bg:#070A14;--card:#0F1424;--ink:#F1F5FF;--mut:#A3AECB;--line:#232B42;--acc:#60A5FA;--acc2:#A78BFA;--ok:#6EE7B7;--err:#FDA4AF}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Inter,system-ui,sans-serif}
+.in{max-width:820px;margin:0 auto;padding:0 16px}a{color:var(--acc)}
+header{border-bottom:1px solid var(--line);background:var(--card)}header .in{display:flex;align-items:center;justify-content:space-between;padding-block:14px}
+.logo{display:flex;align-items:center;gap:10px;font:700 19px 'Space Grotesk',Inter,sans-serif;color:var(--ink);text-decoration:none}
+.back{font-weight:600;text-decoration:none}
+h1,h2{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.15;letter-spacing:-.02em}
+h1{font-size:clamp(32px,6vw,46px);margin:40px 0 6px}h2{font-size:22px;margin:34px 0 8px}
+.upd{color:var(--mut);margin:0 0 20px}p,li{color:var(--ink)}.mut{color:var(--mut)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:10px 0}
+summary{font-weight:700;cursor:pointer}details p{margin:10px 0 2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:24px 0}
+.cf{display:grid;gap:12px}.cf label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.cf input,.cf textarea,.cf select{width:100%;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:12px 14px}
+.cf textarea{min-height:130px;resize:vertical}
+.btn{min-height:48px;border:0;border-radius:12px;background:linear-gradient(100deg,var(--acc),var(--acc2));color:#fff;font:700 16px Inter,sans-serif;padding:0 22px;cursor:pointer;justify-self:start}
+.btn:disabled{opacity:.6}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{font-weight:600;margin:0}.msg:empty{display:none}.msg.err{color:var(--err)}.thanks{color:var(--ok);font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0 40px;color:var(--mut);font-size:15px}
+footer .in{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}footer a{color:inherit}
+</style></head><body>
+<header><div class="in"><a class="logo" href="./"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studios</a><a class="back" href="./">← Back to the studio</a></div></header>
+<main class="in">
+<style>
+.hero{margin:34px 0 10px}.hero p{font-size:19px;color:var(--mut);margin:6px 0 18px}
+.g{background:linear-gradient(100deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cta{display:inline-flex;align-items:center;min-height:50px;border-radius:12px;background:linear-gradient(100deg,var(--acc),var(--acc2));color:#fff;font-weight:700;padding:0 24px;text-decoration:none}
+.code{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 14px;margin:10px 0;overflow-x:auto}
+.code code{flex:1;min-width:0;font:600 14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.cp{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;font:600 14px Inter,sans-serif;padding:8px 12px;cursor:pointer}
+.jobs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:12px 0}
+.job{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}.job b{display:block}.job span{color:var(--mut);font-size:15px}
+.chat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:16px 0}
+.me,.cl{border-radius:14px;padding:10px 14px;margin:8px 0;max-width:92%}.me{background:linear-gradient(100deg,var(--acc),var(--acc2));color:#fff;margin-left:auto}
+.cl{background:var(--bg);border:1px solid var(--line)}.tag{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+ol li{margin:6px 0}
+</style>
+<section class="hero"><h1>Create with Spark Studios <span class="g">right inside Claude</span></h1>
+<p>Ask for a picture, a video, a voiceover or a talking avatar in your chat. Claude shows you the price, you say yes, and Spark Studios creates it with your own credits.</p>
+<a class="cta" href="./">Create your free account</a></section>
+
+<div class="chat" aria-label="Example chat"><div class="tag">How it looks</div>
+<div class="me">Create a square picture of my candle on a cozy winter windowsill for Instagram.</div>
+<div class="cl">I can create that with Spark Studios. One picture with the top picture tool is <b>12 credits (12¢)</b>. Want me to go ahead?</div>
+<div class="me">Yes</div>
+<div class="cl">Done! Here is your picture, saved in your Spark Studios account. Want a tall version for Stories too?</div></div>
+
+<h2>Set it up in the Claude app (web, desktop or phone)</h2>
+<ol><li>Open <b>Settings → Connectors → Add custom connector</b>.</li>
+<li>Name it <b>Spark Studios</b> and paste this address:</li></ol>
+<div class="code"><code>https://sparkstudiosai.com/mcp</code><button type="button" class="cp" data-c="https://sparkstudiosai.com/mcp" aria-label="Copy connector address">Copy</button></div>
+<ol start="3"><li>Tap <b>Connect</b>, sign in with your Spark Studios email and the code we send you, then tap <b>Allow</b>.</li>
+<li>Start a chat and ask for anything you want to create.</li></ol>
+
+<h2>Ready-to-go jobs</h2>
+<div class="jobs"><div class="job"><b>Product ad pictures</b><span>Your product in fresh scenes, in every social media size.</span></div><div class="job"><b>A week of posts</b><span>Matching pictures with captions from one idea.</span></div><div class="job"><b>Video ads</b><span>A short script, video shots and a voiceover.</span></div><div class="job"><b>Old photo, new life</b><span>Sharpen, repair and color it, then watch it move.</span></div><div class="job"><b>Talking avatars</b><span>A face photo says your words in a natural voice.</span></div><div class="job"><b>Voiceovers and songs</b><span>Narration, jingles and sound effects for your videos.</span></div></div>
+<h2>Also works in ChatGPT and Kimi</h2>
+<p><b>ChatGPT:</b> Settings → Apps &amp; Connectors → Advanced → turn on Developer mode, then Create, and paste the same address.<br>
+<b>Kimi:</b> in Kimi Code, type <b>/mcp-config</b> and add the address with sign-in turned on.</p>
+
+<h2>You stay in control</h2>
+<ul><li>You always see the price first. Nothing is created until you say yes.</li>
+<li>Pay as you go with Spark Studios credits (1 credit = 1¢). No subscription needed.</li>
+<li>Each connected app has a daily spending limit, and anything that fails is refunded automatically.</li>
+<li>Everything you create is saved in your Spark Studios account.</li>
+<li>Disconnect an app any time from your account page.</li></ul>
+
+<h2>Questions</h2>
+<details><summary>Do I need a paid Claude plan?</summary><p>Custom connectors are available on Claude plans that include connectors. Check Settings → Connectors in your Claude app. Spark Studios itself has no subscription: you only pay for what you create.</p></details>
+
+<details><summary>Can Claude spend my credits without asking?</summary><p>No. Every creation needs your yes on the exact price, and each connected app also has a daily limit you can rely on.</p></details>
+
+<details><summary>Can I use my own photos?</summary><p>Yes. Save your photos, products, logo or characters in the Brand Vault in Spark Studios, and Claude can use them in your creations.</p></details>
+
+<details><summary>Where do my creations go?</summary><p>They are saved in your Spark Studios account, and Claude gives you a link to each one.</p></details>
+
+<details><summary>Something went wrong. Who do I contact?</summary><p>Use the <a href="help.html#contact">contact form</a> and we will reply by email.</p></details>
+
+<p style="margin-top:30px"><a class="cta" href="./">Create your free account</a></p>
+</main>
+<footer><div class="in"><span>© 2026 Spark Studios</span><span><a href="help.html">Help</a> · <a href="help.html#contact">Contact us</a> · <a href="help.html#report">Report a creation</a> · <a href="terms.html">Terms</a> · <a href="terms.html#refunds">Refunds</a> · <a href="privacy.html">Privacy</a></span></div></footer>
+<script>document.querySelectorAll('.cp').forEach(function(b){b.addEventListener('click',function(){var t=b.getAttribute('data-c');
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1500)}).catch(function(){});});});</script></body></html>

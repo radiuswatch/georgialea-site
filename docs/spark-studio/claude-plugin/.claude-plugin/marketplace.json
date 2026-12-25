@@ -1,0 +1,15 @@
+{
+  "name": "spark-studios",
+  "description": "Spark Studios for Claude: create pictures, videos, voiceovers and talking avatars with your own Spark Studios credits.",
+  "owner": {
+    "name": "Spark Studios",
+    "url": "https://sparkstudiosai.com"
+  },
+  "plugins": [
+    {
+      "name": "spark-studios",
+      "source": "./",
+      "description": "Create pictures, videos, voiceovers and talking avatars with Spark Studios, right from Claude."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "spark-studios": {
+      "type": "http",
+      "url": "https://sparkstudiosai.com/mcp"
+    }
+  }
+}

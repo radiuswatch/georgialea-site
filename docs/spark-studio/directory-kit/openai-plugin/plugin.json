@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "spark-studios",
-  "version": "1.0.1",
-  "description": "Make pictures, videos, voiceovers, songs and talking avatars from the chat with your Spark Studios account.",
+  "version": "1.0.2",
+  "description": "Create pictures, videos, voiceovers, songs and talking avatars from the chat with your Spark Studios account.",
   "author": {
     "name": "App Planet USA",
     "url": "https://sparkstudiosai.com"
@@ -22,15 +22,15 @@
     "com.openai": {
       "interface": {
         "displayName": "Spark Studios",
-        "shortDescription": "Make pictures and videos",
-        "longDescription": "Spark Studios turns your ideas into pictures, short videos, voiceovers, songs and talking avatars without leaving the chat. Describe what you want; ChatGPT shows what it will use from your Spark Studios account and creates it only after you agree. Change a photo's background, bring a photo to life, upscale an image or remove its background, and keep your own characters looking the same from picture to picture. Everything you make is saved in your Spark Studios account.\n\nWho it is for: beginners who are new to AI tools, and people who already use them and want one place for pictures, video and audio.\n\nHow it works: creations use credits from your Spark Studios account on sparkstudiosai.com. Nothing is created until you say yes, failed creations are refunded automatically, and each connected app has a daily spending limit.\n\nLimits: creations take from a few seconds (pictures) to a few minutes (videos); you need a Spark Studios account; requests for real public figures, copyrighted characters or adult content are refused.",
+        "shortDescription": "Create pictures and videos",
+        "longDescription": "Spark Studios turns your ideas into pictures, short videos, voiceovers, songs and talking avatars without leaving the chat. Describe what you want; ChatGPT shows what it will use from your Spark Studios account and creates it only after you agree. Change a photo's background, bring a photo to life, upscale an image or remove its background, and keep your own characters looking the same from picture to picture. Everything you create is saved in your Spark Studios account.\n\nWho it is for: beginners who are new to AI tools, and people who already use them and want one place for pictures, video and audio.\n\nHow it works: creations use credits from your Spark Studios account on sparkstudiosai.com. Nothing is created until you say yes, failed creations are refunded automatically, and each connected app has a daily spending limit.\n\nLimits: creations take from a few seconds (pictures) to a few minutes (videos); you need a Spark Studios account; requests for real public figures, copyrighted characters or adult content are refused.",
         "developerName": "App Planet USA",
         "category": "Creativity",
         "capabilities": [
-          "Make pictures from a description",
-          "Make short videos or bring a photo to life",
-          "Make voiceovers, songs and sound effects",
-          "Make a face photo talk",
+          "Create pictures from a description",
+          "Create short videos or bring a photo to life",
+          "Create voiceovers, songs and sound effects",
+          "Create a face photo talk",
           "Edit, upscale or cut out photos",
           "Keep your own characters the same across pictures"
         ],
@@ -39,9 +39,9 @@
         "privacyPolicyURL": "https://sparkstudiosai.com/privacy.html",
         "termsOfServiceURL": "https://sparkstudiosai.com/terms.html",
         "defaultPrompt": [
-          "What can Spark Studios make, and how much does a picture cost?",
-          "Make a square picture of a golden retriever puppy in a field of sunflowers.",
-          "Make a 10-second upbeat song for a bakery ad."
+          "What can Spark Studios create, and how much does a picture cost?",
+          "Create a square picture of a golden retriever puppy in a field of sunflowers.",
+          "Create a 10-second upbeat song for a bakery ad."
         ],
         "brandColor": "#2563EB",
         "composerIcon": "./assets/icon.png",
@@ -51,8 +51,8 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Ask what the studio can make and what it costs",
-              "prompt": "What can Spark Studios make, and how much does a picture cost?",
+              "description": "Ask what the studio can create and what it costs",
+              "prompt": "What can Spark Studios create, and how much does a picture cost?",
               "tools_triggered": "list_prices",
               "expected_behavior": "Lists the kinds of creations and their prices in credits, without creating anything."
             },
@@ -63,14 +63,14 @@
               "expected_behavior": "Shows the credit balance and what the app may still spend today."
             },
             {
-              "description": "Make a picture after agreeing to the price",
-              "prompt": "Make a square picture of a golden retriever puppy in a field of sunflowers.",
+              "description": "Create a picture after agreeing to the price",
+              "prompt": "Create a square picture of a golden retriever puppy in a field of sunflowers.",
               "tools_triggered": "create_image",
               "expected_behavior": "States the price first, creates the picture once the person agrees, and returns a link when it is done."
             },
             {
-              "description": "Make a short song",
-              "prompt": "Make a 10-second upbeat song for a bakery ad.",
+              "description": "Create a short song",
+              "prompt": "Create a 10-second upbeat song for a bakery ad.",
               "tools_triggered": "create_audio",
               "expected_behavior": "States the price, creates the song after agreement, and returns a link to the audio."
             },

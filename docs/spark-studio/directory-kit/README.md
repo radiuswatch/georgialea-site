@@ -23,12 +23,12 @@ Preview for Joseph: https://appplanetusa.com/concepts/spark-directory-kit/
 
 ## Listing text
 - **Name:** Spark Studios
-- **Short description (under 80 characters):** Make pictures, videos, voiceovers and talking avatars right from your chat.
+- **Short description (under 80 characters):** Create pictures, videos, voiceovers and talking avatars right from your chat.
 - **Long description:**
   Spark Studios turns your ideas into pictures, short videos, voiceovers, songs and talking avatars without leaving the chat.
   Describe what you want; Claude (or ChatGPT) tells you the price in credits, and creates it only after you agree. Change a
   photo's background, bring a photo to life, upscale an image or remove its background, and keep your own characters looking
-  the same from picture to picture. Everything you make is saved in your Spark Studios account. Built for beginners who are
+  the same from picture to picture. Everything you create is saved in your Spark Studios account. Built for beginners who are
   new to AI tools, and fast for people who already use them. Pay as you go: 1 credit = 1 US cent, failed creations are
   refunded automatically, and each connected app can spend at most 2,000 credits a day.
 - **Category:** Design / creative tools (pick the closest one the form offers).
@@ -45,10 +45,10 @@ Preview for Joseph: https://appplanetusa.com/concepts/spark-directory-kit/
 | check_creation | Status of a creation, with its link when done | read |
 | my_creations | The person's latest creations | read |
 | top_up | A link to buy more credits | read |
-| create_image | Make a picture from a description | spends credits |
+| create_image | Create a picture from a description | spends credits |
 | edit_photo | Change a photo as described | spends credits |
-| create_video | Make a short video, or bring a photo to life | spends credits |
-| create_audio | Make a voiceover, song or sound effect | spends credits |
+| create_video | Create a short video, or bring a photo to life | spends credits |
+| create_audio | Create a voiceover, song or sound effect | spends credits |
 | talking_avatar | A face photo says the given words | spends credits |
 | fix_photo | Upscale a photo or remove its background | spends credits |
 | approve_picture | Approve or remake a video's opening picture | spends credits |
@@ -56,10 +56,10 @@ Preview for Joseph: https://appplanetusa.com/concepts/spark-directory-kit/
 Every spending tool takes `max_credits`, the most the person agreed to; a creation that would cost more is refused.
 
 ## Example prompts (for the use-cases step and reviewer testing)
-1. "What can Spark Studios make, and how much does a picture cost?"
-2. "Make a picture of a golden retriever puppy in a field of sunflowers, square."
+1. "What can Spark Studios create, and how much does a picture cost?"
+2. "Create a picture of a golden retriever puppy in a field of sunflowers, square."
 3. "Turn that picture into a 5-second video of the puppy running toward the camera."
-4. "Make a 10-second upbeat song for a bakery ad."
+4. "Create a 10-second upbeat song for a bakery ad."
 5. "Show me my last three creations."
 
 ## How to submit
@@ -87,4 +87,23 @@ the chat (yes: credit top-ups on the studio site).
 - Domain verified: token file at studio/.well-known/openai-apps-challenge on the server (not in git). Keep it there.
 - Scan fixes: every MCP tool states all four hints. Creation tools: openWorldHint true. approve_picture: destructiveHint true (it can cancel a video). top_up: read-only, open-world. No prices, promos or comparison words in the listing or tool text (OpenAI flags them).
 - Reviewer login: reviewer@sparkstudiosai.com, fixed code (hash in studio-data/review.json); it skips the human check. Delete review.json after approval.
-- Demo video: YouTube Short NKKYoCRXuy0 (App Planet USA, unlisted). Reviewers may ask for a take that shows a picture being made.
+- Demo video: YouTube Short NKKYoCRXuy0 (App Planet USA, unlisted). Reviewers may ask for a take that shows a picture being created.
+
+## 2026-12-25: growth push (Joseph: "Build everything and let's move in that direction")
+- Listing text changed to "Create" (rule 13). ChatGPT plugin package rebuilt as version 1.0.2 (`spark-studios-plugin.zip`);
+  upload it in the OpenAI dashboard once 1.0.1 finishes review. The Claude directory listing text must be edited by Joseph
+  in claude.ai/directory/manage (the short description still says "Make").
+- **Official MCP registry: published** `com.sparkstudiosai/spark-studios` 1.0.0 (remote https://sparkstudiosai.com/mcp),
+  source `docs/spark-studio/registry/server.json`. Ownership proof: public key at sparkstudiosai.com/.well-known/mcp-registry-auth
+  (server file studio/.well-known/mcp-registry-auth, not in git). Private key: /home1/thrypjmy/studio-data/mcp-registry-key.hex
+  (never print or commit). To update: bump version in server.json, build the publisher (`go install
+  github.com/modelcontextprotocol/registry/cmd/publisher@latest`), `publisher login http --domain sparkstudiosai.com
+  --private-key-file <key>` (read the key into a scratch file, delete it after), then `publisher publish`.
+- Directories that copy the official registry (PulseMCP, Glama) should pick it up on their own. Smithery and mcp.so need
+  Joseph's own sign-in to submit (listing text above).
+- Free Claude Code plugin: `docs/spark-studio/claude-plugin/` (connector + 6 jobs, MIT code, name/logo reserved). Validated
+  with `claude plugin validate --strict` and installed in a test home. It needs its own public GitHub repository (it goes
+  at the repo root); then build the page with SPARK_PLUGIN_REPO=owner/repo so the Claude Code steps appear.
+- Page live: https://sparkstudiosai.com/claude.html (generator `docs/spark-studio/pages/make_claude_page.py`), in the
+  sitemap and linked from the studio's "Use in Claude" box (app.js v96, sw spark-114). Backup:
+  site-backups/studio-2026-12-25-before-claude-page.

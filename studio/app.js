@@ -111,6 +111,7 @@ function openApps() {
 <li><b>ChatGPT:</b> Settings → Apps &amp; Connectors → Advanced → turn on Developer mode, then Create, and paste the address.</li>
 <li><b>Kimi:</b> in Kimi Code, type <b>/mcp-config</b>, add the address with sign-in turned on (OAuth), then log in. On kimi.com, add it as a custom connector (MCP) in your plugin settings, where your plan offers it.</li>
 <li>Sign in with your email code and tap <b>Allow</b>. Then ask: "Create a picture of a puppy in a teacup with Spark Studios."</li></ol>
+<p><a href="claude.html" target="_blank" rel="noopener">Full steps, examples and the free Claude Code plugin</a></p>
 ${S.signedIn ? `<p><b>Connected apps</b></p>${apps.length ? apps.map(a => `<div class="approw"><span>${esc(a.name)}<small> since ${esc((a.since || '').slice(0, 10))}</small></span><button type="button" class="btn" data-off="${esc(a.id)}">Disconnect</button></div>`).join('') : '<p class="mut">None yet.</p>'}` : ''}
 <p style="text-align:right;margin-top:16px"><button type="button" class="btn" data-close>Close</button></p>`;
   if (!d.open) d.showModal();

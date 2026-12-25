@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.sparkstudiosai/spark-studios",
+  "title": "Spark Studios",
+  "description": "Create AI pictures, videos, voiceovers, songs and talking avatars. See the price first.",
+  "version": "1.0.0",
+  "websiteUrl": "https://sparkstudiosai.com/claude.html",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://sparkstudiosai.com/mcp"
+    }
+  ]
+}
