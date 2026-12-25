@@ -83,3 +83,9 @@ Joseph: Eli changed in shot 19 (son seen from behind looked like a different man
 pictures made with the saved Marcus/Eli/Walter faces: p19 gbcqe0sVzAKs7KPb -> c19 VS7lNLOMikrT8vMx, p21 RnipDROJnXRJxByM ->
 c21 RIwGABljLIv3ywii (Kling 3 Pro). Story check PASS, frames checked. Episode v3 QA PASS. Lesson: every shot where a
 character appears, even from behind, starts from a picture made with that character saved.
+
+## v4 (2026-12-25): Maya end card
+Joseph: "End card have Maya to thank viewers and let them know that this short demo was created in Spark Studios".
+Maya saved in the Brand Vault with Evie voice (from maya-ads line 3, uploaded as m/mref_e7k2q9.mp3). End card c22
+qsZXKKQk9cKsCB5T (Seedance 2.5 10 s, home office photo m/cnLl0hbyxGGwfdfB.png, caption sparkstudiosai.com). Words 100%,
+lip sync PASS. Episode v4 QA PASS; preview shoeshine-boy-ep1-v4.mp4.

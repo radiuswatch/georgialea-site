@@ -36,7 +36,7 @@ with the studio's photo edit on maya-portrait-natural.png (same face, hair, swea
 only the place), then lip-sync each line on the photo for its location. Locations so far:
 - Home living room with bookshelf (maya-portrait-natural.png, studio m/WPM6KzqHH4BNxXCo.png)
 - Her own bakery / coffee shop counter (maya-shop.png, studio m/M8PVwAwBBuHxt4RI.png)
-- Home office desk, ready, not used yet (maya-office.png, studio m/cnLl0hbyxGGwfdfB.png)
+- Home office desk (maya-office.png, studio m/cnLl0hbyxGGwfdfB.png): used for the Shoeshine Boy end card. Maya is saved in the Brand Vault with Evie's voice (2026-12-25), so Seedance 2.5 talking shots keep her voice.
 - Outdoor café table, ready, not used yet (maya-cafe.png, studio m/PswiVoB7fk9vDosd.png)
 Ideas for next time: a desk in a small office, a market stall, a car (parked), a park bench, a home office, a salon.
 Ad builder: make_suite_ads.py (tall 1080x1920 + wide 1920x1080 with phrase captions and the Business suite end card).
