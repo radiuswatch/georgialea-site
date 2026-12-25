@@ -1,0 +1,44 @@
+require_once __DIR__ . '/lib.php'; require_once __DIR__ . '/youtube.php';
+$P = json_decode(file_get_contents(__DIR__ . "/yt-proposals.json"), true);   // copy the json next to it on the server, or paste it in
+$bk = '/home1/thrypjmy/site-backups/youtube-2026-12-25-before-update'; @mkdir($bk, 0750, true);
+$chs = yt_channels(); $keyOf = [];
+foreach ($chs as $k => $ch) { yt_use((string)$k); [$s, $c] = yt_api('GET', 'channels', ['part' => 'id', 'mine' => 'true']); $keyOf[$c['items'][0]['id'] ?? ''] = (string)$k; }
+foreach ($P as $cid => $p) {
+  if (!isset($keyOf[$cid])) { echo "skip $cid not connected\n"; continue; }
+  yt_use($keyOf[$cid]); echo "== {$p['channel_title']}\n";
+  // channel text
+  [$s, $c] = yt_api('GET', 'channels', ['part' => 'brandingSettings,snippet', 'id' => $cid]); $c = $c['items'][0];
+  file_put_contents("$bk/channel-$cid.json", json_encode($c));
+  $bs = $c['brandingSettings']; $x = $p['channel'];
+  $bs['channel']['description'] = $x['description']; $bs['channel']['keywords'] = $x['keywords']; $bs['channel']['country'] = 'US'; $bs['channel']['defaultLanguage'] = 'en';
+  if (!empty($x['trailer_video_id'])) $bs['channel']['unsubscribedTrailer'] = $x['trailer_video_id'];
+  unset($bs['image'], $bs['hints'], $bs['watch']);
+  [$s, $r] = yt_api('PUT', 'channels', ['part' => 'brandingSettings'], ['id' => $cid, 'brandingSettings' => $bs]);
+  echo 'channel text: ' . ($s === 200 ? 'saved' : 'FAILED ' . yt_err($r)) . "\n";
+  // videos
+  $ok = 0; $old = [];
+  foreach ($p['videos'] as $v) {
+    [$s, $g] = yt_api('GET', 'videos', ['part' => 'snippet', 'id' => $v['id']]); $sn = $g['items'][0]['snippet'] ?? null;
+    if (!$sn) { echo "video {$v['id']}: not found\n"; continue; }
+    $old[$v['id']] = $sn; $od = (string)$sn['description']; $nd = (string)$v['description'];
+    if (preg_match('/(^|\s)#ad\b/i', $od) && !preg_match('/^\s*#ad\b/i', $nd)) $nd = "#ad\n" . $nd;
+    preg_match_all('~https?://\S+|www\.\S+~i', $od, $m); $keep = [];
+    foreach (array_unique($m[0]) as $u) { $bare = preg_replace('~^https?://(www\.)?|/+$~i', '', rtrim($u, '.,)')); if (stripos($nd, $bare) === false) $keep[] = rtrim($u, '.,)'); }
+    foreach (preg_split('/\R/', $od) as $line) if (preg_match('/\b(AI|artificial|synthetic|altered)\b.*\b(generated|created|label|content)\b/i', $line) && stripos($nd, trim($line)) === false) $keep[] = trim($line);
+    if ($keep) $nd .= "\n\n" . implode("\n", array_unique($keep));
+    $sn2 = ['title' => $v['title'], 'description' => mb_substr($nd, 0, 4900), 'tags' => $v['tags'], 'categoryId' => $sn['categoryId']];
+    foreach (['defaultLanguage', 'defaultAudioLanguage'] as $f) if (!empty($sn[$f])) $sn2[$f] = $sn[$f];
+    [$s, $r] = yt_api('PUT', 'videos', ['part' => 'snippet'], ['id' => $v['id'], 'snippet' => $sn2]);
+    if ($s === 200) $ok++; else echo "video {$v['id']}: FAILED " . yt_err($r) . "\n";
+    if ($keep) echo "video {$v['id']}: kept " . count($keep) . " old line(s)\n";
+  }
+  file_put_contents("$bk/videos-$cid.json", json_encode($old));
+  echo "videos updated: $ok of " . count($p['videos']) . "\n";
+  // playlists
+  foreach ($p['playlists_new'] as $pl) {
+    [$pid, $msg] = yt_playlist_create($pl['title'], $pl['description'], 'public');
+    if ($pid === '') { echo "playlist {$pl['title']}: FAILED $msg\n"; continue; }
+    $n = 0; foreach ($pl['video_ids'] as $vid) { [$ok] = yt_playlist_add($pid, $vid); if ($ok) $n++; }
+    echo "playlist {$pl['title']}: created with $n of " . count($pl['video_ids']) . " videos\n";
+  }
+}
