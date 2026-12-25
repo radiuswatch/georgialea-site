@@ -702,6 +702,9 @@ function crender() {
     S.signedIn ? [['', `<button type="button" id="refOpen" class="sharetab">🎁 Share &amp; earn</button>`]] : [],
     [['', `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`]],
     [['', `<button type="button" id="mcpTab" class="mcptab">Available MCPs${S.apps && S.apps.length ? ` <small>(${S.apps.length} connected)</small>` : ''}</button>`]],
+    [['', '<a class="sblink" href="#business">For business</a>']],   // moved here from the home header (Joseph, 2026-12-25)
+    [['', '<a class="sblink" href="#tools">What you can create</a>']],
+    [['', '<a class="sblink" href="#gallery">Examples</a>']],
     [['', '<button type="button" id="helpTab">Help Center</button>']]));
   const half = Math.ceil(all.length / 2), shown = all.slice(0, half), extra = all.slice(half);
   if (extra.some(x => x[0] === cs.tool)) cs.more = true;
