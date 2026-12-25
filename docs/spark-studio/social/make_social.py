@@ -8,6 +8,7 @@ Writes:
   spark-facebook-cover.png       Facebook cover 1640x624 (words kept in the middle, which phones show)
   spark-background-1080x1920.png tall background for TikTok and Instagram (stories, highlights, profile video)
   spark-highlight-1080.png       Instagram story highlight cover (the icon alone, round crop safe)
+  spark-youtube-banner.jpg       YouTube banner 2560x1440 (words inside the 1546x423 middle that phones show)
 No prices and no email address (CLAUDE.md rules 8 and 13: "Create", never "Make")."""
 import os, sys
 import numpy as np
@@ -111,10 +112,21 @@ def tall_background(path, w=1080, h=1920):
     d.text((cx, y + 600), 'sparkstudiosai.com', font=font(F_B, 58), fill='white', anchor='ma')
     img.convert('RGB').save(path)
 
+def youtube_banner(path, w=2560, h=1440):
+    """YouTube channel banner. Phones show only the middle 1546x423, so every word stays inside it; TVs show the whole glow."""
+    img = glow_bg(w, h, [(0.2, 0.25, 0.4, BLUE, 0.6), (0.82, 0.6, 0.4, PURPLE, 0.55), (0.5, 0.95, 0.3, TEAL, 0.4)])
+    d = ImageDraw.Draw(img); cx = w // 2; top = (h - 423) // 2
+    y = brand(img, cx, top + 18, 54)
+    d.text((cx, y + 22), 'Create stunning', font=font(F_XB, 76), fill='white', anchor='ma')
+    grad_text(img, (cx, y + 104), 'pictures, videos & Mini Dramas', font(F_XB, 64), anchor='ma')
+    d.text((cx, y + 196), 'Easy for beginners. Powerful for pros.  ·  sparkstudiosai.com', font=font(F_SB, 36), fill=(203, 213, 225), anchor='ma')
+    img.convert('RGB').save(path, quality=92)
+
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     profile(os.path.join(out, 'spark-profile-1080.png'))
     highlight(os.path.join(out, 'spark-highlight-1080.png'))
     facebook_cover(os.path.join(out, 'spark-facebook-cover.png'))
     tall_background(os.path.join(out, 'spark-background-1080x1920.png'))
+    youtube_banner(os.path.join(out, 'spark-youtube-banner.jpg'))
     print('done', out)
