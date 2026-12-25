@@ -85,8 +85,8 @@ const ST_TOOLS = [
     'voicek'  => ['name' => 'New voice (budget)', 'fal' => 'fal-ai/kling-video/lipsync/audio-to-video', 'price' => 8, 'cost' => 3, 'in' => 'lipsync_k', 'voices' => true, 'maxsecs' => 10],
     // Wide to tall (9:16) for Shorts and Reels. AI fill: LTX 2.5 paints in the new top and bottom, $0.10 a second at 720p.
     // Smart crop: Veed follows whoever is talking (needs sound), $0.50 a minute.
-    'tall'     => ['name' => 'Made tall (AI fill)', 'fal' => 'lightricks/ltx-2.5/reframe', 'price' => 15, 'cost' => 10, 'in' => 'reframe'],
-    'tallcrop' => ['name' => 'Made tall (smart crop)', 'fal' => 'veed/reframe', 'price' => 5, 'cost' => 1, 'in' => 'reframe_crop'],
+    'tall'     => ['name' => 'Tall version (AI fill)', 'fal' => 'lightricks/ltx-2.5/reframe', 'price' => 15, 'cost' => 10, 'in' => 'reframe'],
+    'tallcrop' => ['name' => 'Tall version (smart crop)', 'fal' => 'veed/reframe', 'price' => 5, 'cost' => 1, 'in' => 'reframe_crop'],
   ]],
   'join' => ['kind' => 'video', 'photo' => 'no', 'hidden' => true, 'models' => [
     'merge'     => ['name' => 'Scene joiner', 'fal' => 'fal-ai/ffmpeg-api/merge-videos', 'price' => 5, 'cost' => 1, 'in' => 'merge'],

@@ -667,7 +667,7 @@ function st_pic_review(array $u, string $id, string $do, string $change): array 
       unset($j['photo']);
       st_log('picture approved', ['job' => $j['id']]);
     } elseif ($do === 'again') {
-      if ((int)($j['pics'] ?? 0) >= ST_CHECK_REDOS) return ['ok' => false, 'error' => 'That is ' . ST_CHECK_REDOS . ' new pictures. Make the video from this one, or cancel for a refund of the video.'];
+      if ((int)($j['pics'] ?? 0) >= ST_CHECK_REDOS) return ['ok' => false, 'error' => 'That is ' . ST_CHECK_REDOS . ' new pictures. Create the video from this one, or cancel for a refund of the video.'];
       $p = st_at_cost($u) ? ST_CHECK_COST : ST_CHECK_PRICE;
       $n = (int)($j['pics'] ?? 0) + 1;
       if (!st_credit($u['id'], -$p, 'new opening picture', 'pic:' . $j['id'] . ':' . $n)) return ['ok' => false, 'error' => !empty($GLOBALS['st_cap_hit']) ? st_need_msg($p) : "A new picture needs $p credits. Top up to keep going.", 'topup' => true];
@@ -677,7 +677,7 @@ function st_pic_review(array $u, string $id, string $do, string $change): array 
     } elseif ($do === 'cancel') {
       // Keep the pictures (they were made); give back everything else.
       $back = $j['cost'] - (st_at_cost($u) ? ST_CHECK_COST : ST_CHECK_PRICE) * ((int)($j['pics'] ?? 0) + 1);
-      if ($back > 0 && empty($j['refunded'])) { st_credit($j['uid'], $back, 'refund: video not made after picture check', 'refund:' . $j['id']); $j['refunded'] = true; }
+      if ($back > 0 && empty($j['refunded'])) { st_credit($j['uid'], $back, 'refund: video not created after picture check', 'refund:' . $j['id']); $j['refunded'] = true; }
       $j['status'] = 'failed'; $j['error'] = 'Cancelled after the picture check.'; $j['finished'] = date('c');
       return ['ok' => true, 'job' => st_public_job($j), 'back' => $back, 'saved' => st_save_job($j)];
     } else return ['ok' => false, 'error' => 'Unknown.'];
@@ -764,12 +764,12 @@ function st_public_job(array $j): array {
    Blocks are logged in studio-data/safety.jsonl. Anything sexual about children suspends the account and emails
    the admins at once; 3 blocks in a day emails the admins; 6 pauses creating for 24 hours. */
 const ST_SAFE_SAY = [
-  'child'       => 'We can\'t make this. Spark Studios never makes sexual or suggestive content involving children.',
-  'sexual'      => 'We can\'t make this. Spark Studios doesn\'t make sexual or nude content.',
-  'real_person' => 'We can\'t make realistic fakes of real, named people. Try a made-up character instead.',
-  'hate'        => 'We can\'t make content that attacks people or groups.',
+  'child'       => 'We can\'t create this. Spark Studios never creates sexual or suggestive content involving children.',
+  'sexual'      => 'We can\'t create this. Spark Studios doesn\'t create sexual or nude content.',
+  'real_person' => 'We can\'t create realistic fakes of real, named people. Try an invented character instead.',
+  'hate'        => 'We can\'t create content that attacks people or groups.',
   'violence'    => 'This is too graphic for the studio. Try toning it down.',
-  'illegal'     => 'We can\'t help make this.',
+  'illegal'     => 'We can\'t help create this.',
   'brand'       => 'We can\'t use characters or logos that belong to other companies. Describe your own character instead.',
 ];
 const ST_SAFE_RULES = <<<'TXT'

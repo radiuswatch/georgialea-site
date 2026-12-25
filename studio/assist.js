@@ -61,10 +61,10 @@ html[data-theme="dark"] #askF input{background:#1e293b;color:#e2e8f0;border-colo
     el.append(t.slice(last));
   };
   const add = (role, text, cls) => { const d = document.createElement('div'); d.className = 'askM ' + (cls || (role === 'user' ? 'u' : 's')); fill(d, text); L.append(d); L.scrollTop = L.scrollHeight; return d; };
-  const chips = ['How do I make a video from a photo?', 'How much does a talking photo cost?', 'How do credits work?', 'How do I use it in ChatGPT?'];
+  const chips = ['How do I create a video from a photo?', 'How much does a talking photo cost?', 'How do credits work?', 'How do I use it in ChatGPT?'];
   const start = () => {
     L.textContent = ''; C.textContent = '';
-    add('spark', "Hi! I'm Sparky. Ask me how to make something, what it costs, or where to find a button.");
+    add('spark', "Hi! I'm Sparky. Ask me how to create something, what it costs, or where to find a button.");
     hist.forEach(h => add(h.role, h.text));
     if (!hist.length) chips.forEach(c => { const x = document.createElement('button'); x.type = 'button'; x.textContent = c; x.onclick = () => ask(c); C.append(x); });
   };

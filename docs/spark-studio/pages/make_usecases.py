@@ -7,7 +7,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else '.'
 SITE = 'https://sparkstudiosai.com'
 PAGES = [
  dict(slug='ai-birthday-video', goal='bday', price='from 70¢', title='AI Birthday Video Maker',
-      h1='Make a birthday video in minutes', kw='birthday video maker',
+      h1='Create a birthday video in minutes', kw='birthday video maker',
       lead='Cake, candles, balloons and confetti, with their name in it. Add their photo to put them in the party. No editing skills needed.',
       media=('video', 'img/party-scene.mp4', 'img/party-scene.jpg', 'Kids dancing at a colorful birthday party'),
       steps=['Tap <b>A birthday video</b> and type their name and age.', 'Add their photo if you want them in it.', 'See the price, tap Create, and share it in minutes.'],
@@ -15,7 +15,7 @@ PAGES = [
            ('Can I use a photo of the birthday person?', 'Yes. Add a clear photo of their face and they appear in the video.'),
            ('What size is it?', 'Pick tall for phones and stories, square for posts, or wide for TV and YouTube.')]),
  dict(slug='talking-photo', goal='talk', price='from $2.45', title='Talking Photo Maker',
-      h1='Make a photo talk', kw='talking photo',
+      h1='Create a talking photo', kw='talking photo',
       lead='Add a face photo, type a message, and it says it out loud with natural lip movement. Great for birthday wishes, thank-yous and announcements.',
       media=('video', 'img/avatar2.mp4', 'img/avatar2-poster.jpg', 'A photo of a person speaking a message'),
       steps=['Tap <b>A talking photo</b> and add a clear face photo.', 'Type what they should say and pick a voice.', 'See the price, tap Create, and download the video.'],
@@ -28,33 +28,33 @@ PAGES = [
       media=('img', 'img/product-hero.jpg', '', 'A teddy bear product photo on a clean mint background'),
       steps=['Tap <b>A product photo for my business</b> and add a photo of your product.', 'Pick a background style, or describe the one you want.', 'See the price, tap Create, and download a ready-to-post photo.'],
       faq=[('Will it change my product?', 'It keeps your product and changes the scene around it. Check the result before you use it, and use Fix it if something is off.'),
-           ('What sizes can I make?', 'Square for shops and Instagram, tall for stories and Pinterest, wide for banners and websites.'),
-           ('Can I use the photos to sell?', 'Yes. You can use what you make for your business. See our Terms.')]),
+           ('What sizes can I create?', 'Square for shops and Instagram, tall for stories and Pinterest, wide for banners and websites.'),
+           ('Can I use the photos to sell?', 'Yes. You can use what you create for your business. See our Terms.')]),
  dict(slug='photo-to-video', goal='life', price='from 70¢', title='Photo to Video with AI',
       h1='Turn any photo into a moving video', kw='photo to video',
       lead='Add a photo and it comes to life with gentle movement, smiles and a slow camera move. Old family photos, pets, products and places all work.',
       media=('video', 'img/video-real.mp4', 'img/video-poster.jpg', 'A still photo turned into a moving video'),
       steps=['Tap <b>Bring a photo to life</b> and add your photo.', 'Keep our suggested movement or describe your own.', 'See the price, tap Create, and share your video.'],
-      faq=[('Does it work with old photos?', 'Yes. Clear photos work best. You can sharpen an old photo first with Make a photo sharper.'),
-           ('How long is the video?', 'Usually 5 or 10 seconds. You can continue a scene to make it longer.'),
+      faq=[('Does it work with old photos?', 'Yes. Clear photos work best. You can sharpen an old photo first with Create a sharper photo.'),
+           ('How long is the video?', 'Usually 5 or 10 seconds. You can continue a scene for a longer video.'),
            ('What if the movement looks strange?', 'Tap Fix it under the video and pick "Movement looks strange". We set up a new try for you.')]),
  dict(slug='coloring-book-maker', goal='book', price='from $6', title='Coloring Book Maker',
-      h1='Make a personalized coloring book', kw='coloring book maker',
+      h1='Create a personalized coloring book', kw='coloring book maker',
       lead='A kids\' coloring book with their name on the cover and pages about the things they love. Ready to print at home or sell on Amazon.',
       media=('img', 'img/book-coloring.jpg', '', 'Cover of a personalized dog coloring book'),
-      steps=['Tap <b>A kids\' book or coloring book</b> and say who it\'s for and what they love.', 'Check the page plan before anything is drawn.', 'We make the pages and a print-ready file.'],
-      faq=[('Can I sell the books I make?', 'Yes. The files are made to print, including on Amazon KDP. See our Terms.'),
+      steps=['Tap <b>A kids\' book or coloring book</b> and say who it\'s for and what they love.', 'Check the page plan before anything is drawn.', 'We create the pages and a print-ready file.'],
+      faq=[('Can I sell the books I create?', 'Yes. The files are created to print, including on Amazon KDP. See our Terms.'),
            ('How many pages?', '20 pages, plus the cover. Picture books with a story are 20 pages too.'),
-           ('Can I check it before the pictures are made?', 'Yes. You read the page plan first and can change it before anything is drawn.')]),
+           ('Can I check it before the pictures are created?', 'Yes. You read the page plan first and can change it before anything is drawn.')]),
  dict(slug='ai-book-author', goal='book', price='from $3', title='AI Book Author for Amazon KDP',
       h1='Write and publish your own book', kw='Amazon KDP book',
-      lead='Kids\' picture books, coloring books, full novels and book covers, made as print-ready files you can upload to Amazon KDP. No writing or design experience needed.',
-      meta='Make a kids\' picture book, coloring book or full novel with print-ready files for Amazon KDP: interior PDF, paperback cover with spine and a Kindle eBook cover. From $3, no subscription needed.',
-      media=('img', 'img/book-author-3.jpg', '', 'Three real books made in Spark Studios: a novel, a picture book and a coloring book'),
-      caption='Three real books made in Spark Studios: a novel, a picture book and a coloring book, each with print-ready files.',
-      steps=['Tap <b>A kids\' book or coloring book</b> (or Book author in the tools) and pick a picture book, coloring book, novel or cover.', 'Type the title, your author name and what it is about. Check the plan before anything is made.', 'Download the interior PDF and the paperback cover with spine and bleed, sized for your trim and page count, plus an eBook cover.'],
+      lead='Kids\' picture books, coloring books, full novels and book covers, created as print-ready files you can upload to Amazon KDP. No writing or design experience needed.',
+      meta='Create a kids\' picture book, coloring book or full novel with print-ready files for Amazon KDP: interior PDF, paperback cover with spine and a Kindle eBook cover. From $3, no subscription needed.',
+      media=('img', 'img/book-author-3.jpg', '', 'Three real books created in Spark Studios: a novel, a picture book and a coloring book'),
+      caption='Three real books created in Spark Studios: a novel, a picture book and a coloring book, each with print-ready files.',
+      steps=['Tap <b>A kids\' book or coloring book</b> (or Book author in the tools) and pick a picture book, coloring book, novel or cover.', 'Type the title, your author name and what it is about. Check the plan before anything is created.', 'Download the interior PDF and the paperback cover with spine and bleed, sized for your trim and page count, plus an eBook cover.'],
       extra=[('Pick your book', '<ul class="pts">'
-              '<li><b><a href="picture-book-maker.html">Kids\' picture book</a>, $9.50:</b> 20 full-color pages (8.5 x 8.5 in) with a picture on every page, in storybook painting, 3D animated or bright cartoon style. You read the story and can change any words before the pictures are made.</li>'
+              '<li><b><a href="picture-book-maker.html">Kids\' picture book</a>, $9.50:</b> 20 full-color pages (8.5 x 8.5 in) with a picture on every page, in storybook painting, 3D animated or bright cartoon style. You read the story and can change any words before the pictures are created.</li>'
               '<li><b><a href="coloring-book-maker.html">Coloring book</a>, $6:</b> 20 pictures to color on 8.5 x 11 in pages, each on its own page. Big, simple pictures for kids or detailed patterns for adults.</li>'
               '<li><b><a href="ai-novel-writer.html">Novel</a>, $29.50:</b> about 40,000 words in 16 chapters, in your genre, for adults, teens or kids 8 to 12, in 5 x 8, 5.5 x 8.5 or 6 x 9 in. You read and change the chapter plan first.</li>'
               '<li><b><a href="ai-book-cover-maker.html">Book cover only</a>, $3:</b> for a book you already wrote. Any of 6 common trim sizes, 24 to 828 pages.</li></ul>'),
@@ -64,111 +64,111 @@ PAGES = [
               '<li><b>eBook cover</b> (1600 x 2560) and the front cover picture on its own.</li>'
               '<li><b>For novels:</b> a Kindle eBook file (EPUB) and the whole story as plain text, so you can edit it in your own program.</li>'
               '<li><b>HOW-TO-UPLOAD.txt:</b> the exact KDP settings for your book (trim size, bleed, paper and ink, page count), step by step.</li></ul>'),
-             ('Your characters on every page', '<p>Save your child, your pet or your hero in the <a href="brand-vault.html">Brand Vault</a>, then tap up to 3 of them when you make a picture book. They keep the same look on every page, like the girl and her dog above.</p>')],
-      faq=[('Can I sell the book on Amazon?', 'Yes. You own what you make and can sell it. The files are made for Amazon KDP paperbacks and eBooks. Amazon asks you to say that a book was made with AI when you upload it.'),
-           ('What kinds of books can I make?', 'A kids\' picture book with a story (20 story pages, $9.50), a coloring book (20 pages, $6), a novel of about 40,000 words in 16 chapters ($29.50), or just a cover for a book you wrote ($3).'),
+             ('Your characters on every page', '<p>Save your child, your pet or your hero in the <a href="brand-vault.html">Brand Vault</a>, then tap up to 3 of them when you create a picture book. They keep the same look on every page, like the girl and her dog above.</p>')],
+      faq=[('Can I sell the book on Amazon?', 'Yes. You own what you create and can sell it. The files are created for Amazon KDP paperbacks and eBooks. Amazon asks you to say that a book was created with AI when you upload it.'),
+           ('What kinds of books can I create?', 'A kids\' picture book with a story (20 story pages, $9.50), a coloring book (20 pages, $6), a novel of about 40,000 words in 16 chapters ($29.50), or just a cover for a book you wrote ($3).'),
            ('Which sizes does it support?', 'Picture books are 8.5 x 8.5 in, coloring books 8.5 x 11 in, and novels 5 x 8, 5.5 x 8.5 or 6 x 9 in. A cover on its own can be any of 6 common KDP sizes, and the spine width is worked out from your page count.'),
-           ('Can I change things before it is made?', 'Yes. You read the story or the chapter plan first and can change it before anything is drawn or written. You can also write your own back cover words, or let us write them.'),
+           ('Can I change things before it is created?', 'Yes. You read the story or the chapter plan first and can change it before anything is drawn or written. You can also write your own back cover words, or let us write them.'),
            ('Do I get an ISBN?', 'No. Amazon KDP gives you a free ISBN for your paperback when you publish, or you can use your own.'),
-           ('What if the cover has a spelling mistake?', 'Check the title and your name on the cover before you publish. You can make the cover again on its own for $3.'),
-           ('What if something goes wrong?', 'If your book cannot be made, your credits come back to your account automatically.')]),
+           ('What if the cover has a spelling mistake?', 'Check the title and your name on the cover before you publish. You can create the cover again on its own for $3.'),
+           ('What if something goes wrong?', 'If your book cannot be created, your credits come back to your account automatically.')]),
  dict(slug='ai-ad-maker', goal='adpack', price='10 ads for $1.20', title='AI Ad Maker for Small Business',
       h1='One product photo, 10 to 30 ready-to-post ads', kw='ad maker',
       lead='Add a photo of your product and get a pack of ads with different headlines, scenes and sizes for Facebook, Instagram, TikTok and your website. Your product stays exactly as it looks in the photo.',
       meta='Add one product photo and get 10, 20 or 30 ready-to-post ads, each with its own scene and headline, for Facebook, Instagram, TikTok and your website. No designer, no subscription needed.',
       media=('img', 'img/ad-pack-grid.jpg', '', 'Nine ads from one real Ad Pack: the same blue teddy bear in nine different scenes, each with its own headline'),
-      caption='A real 10-ad pack made from one photo of a teddy bear, for a made-up brand. Nothing was edited afterwards.',
+      caption='A real 10-ad pack created from one photo of a teddy bear, for a fictional brand. Nothing was edited afterwards.',
       extra=[('Every ad is different on purpose', '<p>People stop scrolling for something new. So instead of one ad, your pack gives you:</p><ul class="pts">'
               '<li><b>Different scenes:</b> a clean studio shot, the product in everyday use, a flat lay from above, outdoors in golden light, a hand holding it, a cozy home and more.</li>'
               '<li><b>Different headlines:</b> a benefit, a question, a feeling, a problem solved, a simple invitation. Each uses only what you typed.</li>'
               '<li><b>Different sizes:</b> tall, square and wide, so every app gets the right shape.</li></ul>'
               '<p>Post them all, see which ones people like, and keep using the winners.</p>'),
-             ('Your product looks the same in every ad', '<p>Your product photo is saved in your <a href="brand-vault.html">Brand Vault</a> and every ad is made from it, so it is your real product, not a lookalike. Add your logo and up to 4 brand colors once and every pack uses them.</p>')],
+             ('Your product looks the same in every ad', '<p>Your product photo is saved in your <a href="brand-vault.html">Brand Vault</a> and every ad is created from it, so it is your real product, not a lookalike. Add your logo and up to 4 brand colors once and every pack uses them.</p>')],
       steps=['Tap <b>A pack of ads for my product</b> and add a clear photo of your product.', 'Type its name and one line about it (or tap Let AI help me write it). Add an offer and your logo if you like.', 'Pick 10, 20 or 30 ads and the sizes, see the price, and download every ad from Your creations.'],
-      faq=[('How much does it cost?', '12¢ an ad: $1.20 for 10, $2.40 for 20 or $3.60 for 30. You see the price before anything is made, and any ad that fails is refunded.'),
-           ('Will the headlines make things up?', 'No. Headlines use only what you typed. They never invent prices, discounts, reviews, awards or claims.'),
+      faq=[('How much does it cost?', '12¢ an ad: $1.20 for 10, $2.40 for 20 or $3.60 for 30. You see the price before anything is created, and any ad that fails is refunded.'),
+           ('Will the headlines invent things?', 'No. Headlines use only what you typed. They never invent prices, discounts, reviews, awards or claims.'),
            ('Which sizes do I get?', 'Tall for TikTok, Reels, Shorts and stories, square for Instagram and Facebook posts, wide for websites and YouTube, or a mix of all three.'),
            ('Can I use my logo and brand colors?', 'Yes. Save your logo and up to 4 brand colors in the Brand Vault and they are used in your ads.'),
-           ('Can I change a headline?', 'Yes. Tap Fix it on that ad, pick Words or letters are wrong, and type the headline you want. You see the price before it is made again.'),
+           ('Can I change a headline?', 'Yes. Tap Fix it on that ad, pick Words or letters are wrong, and type the headline you want. You see the price before it is created again.'),
            ('Do I need a logo?', 'No. Without one, the ads show your product, the headline and your brand name if you add it.'),
-           ('Can I make video ads too?', 'Yes. Tap A video ad for my product for a slow, premium camera move around your product, from 70¢. Video ads and picture ads work well together.')]),
+           ('Can I create video ads too?', 'Yes. Tap A video ad for my product for a slow, premium camera move around your product, from 70¢. Video ads and picture ads work well together.')]),
  dict(slug='business-suite', goal='brand', price='$100, one time', title='Digital Business Card, Letterhead and Envelope Set',
       h1='Your digital business card, letterhead and envelope, from one form', kw='digital business card',
       lead='Fill in one short form and get a digital business card designed for your business, plus a matching letterhead and envelope ready to print. One price, no monthly fee.',
-      media=('img', 'img/business-suite.jpg', '', 'A sample digital business card, letterhead and envelope for a made-up bakery'),
+      media=('img', 'img/business-suite.jpg', '', 'A sample digital business card, letterhead and envelope for a fictional bakery'),
       steps=['Tap <b>Business suite</b> and fill in your business name, your name and title, phone, email, website, address and a short slogan (or tap Let AI help me write it).', 'Add your logo and a photo of you if you like, and pick two brand colors.', 'Your letterhead and envelope are ready to download in minutes. Your digital card is designed for you and checked by a real person before it is sent to you.'],
       faq=[('What do I get?', 'A digital business card with its own link that opens on any phone, designed for your business, a letterhead as a print-ready PDF and a Word file to type your letters in, and a matching #10 envelope PDF.'),
            ('How much is it?', '$100 (10,000 credits), paid once. With a Business Studio Pass (see the Top up page) it is 10% off: $90.'),
-           ('Can I make changes?', 'Yes. Two rounds of changes are included free: send new details and we update your letterhead and envelope, and your card designer makes the change too.'),
+           ('Can I change things?', 'Yes. Two rounds of changes are included free: send new details and we update your letterhead and envelope, and your card designer updates your card too.'),
            ('Does my card ever expire?', 'No. Your digital card stays online for good. It is yours.'),
            ('How do I share my card?', 'Send its link by text or email, or put it in your email signature and on your social media.')]),
  dict(slug='brand-vault', goal='pic', price='free to use', cta='Open my Brand Vault', title='Brand Vault: Keep Your Characters and Products the Same',
       h1='Your characters, products and logo, the same every time', kw='consistent character',
-      lead='A common problem with AI pictures: your character or product looks different every time. Save a character, pet, product, logo or place once, and it keeps the same look in every picture and video you make.',
+      lead='A common problem with AI pictures: your character or product looks different every time. Save a character, pet, product, logo or place once, and it keeps the same look in every picture and video you create.',
       meta='Save your character, pet, product, logo and brand colors once, then use them in pictures, videos, picture books and ads so they keep the same look every time. Free to use.',
       media=('img', 'img/brand-vault-match.jpg', '', 'The same girl and dog in four different scenes of one picture book, and the same teddy bear in four different ads'),
       caption='Real results: a girl and her dog saved once and used on every page of a picture book, and one product used in an Ad Pack.',
-      steps=['Tap <b>+ Character</b>, <b>+ Product</b>, <b>+ Logo</b> or <b>+ Place or thing</b> and add a clear photo. Or tap <b>★ Save to Brand Vault</b> on any picture you made.', 'Give it a name, like "Max the beagle" or "Honey Balm". Add your brand colors with <b>🎨 Brand colors</b> if you like.', 'When you create, tap up to 3 saved items (up to 6 in talking scenes), or just write the name in your idea, like "Max at the beach".', 'They keep their look in your new picture, video, picture book or ad.'],
+      steps=['Tap <b>+ Character</b>, <b>+ Product</b>, <b>+ Logo</b> or <b>+ Place or thing</b> and add a clear photo. Or tap <b>★ Save to Brand Vault</b> on any picture you created.', 'Give it a name, like "Max the beagle" or "Honey Balm". Add your brand colors with <b>🎨 Brand colors</b> if you like.', 'When you create, tap up to 3 saved items (up to 6 in talking scenes), or just write the name in your idea, like "Max at the beach".', 'They keep their look in your new picture, video, picture book or ad.'],
       extra=[('What people use it for', '<ul class="pts">'
               '<li><b>You or your family:</b> be the hero of your own storybook, birthday video or holiday card. (Only use photos of other people with their permission.)</li>'
               '<li><b>Your pet:</b> Max the beagle goes to the park, the beach and outer space, and it is still Max. Kids love books starring their own pet.</li>'
               '<li><b>Your product:</b> the same candle, t-shirt or jar of honey in every product photo and every ad: your real product, not a lookalike.</li>'
               '<li><b>Your brand:</b> save your logo and up to 4 brand colors once and your ads use them without you typing a color code.</li>'
               '<li><b>Your world:</b> a place that comes back again and again, like your shop, your house or a fantasy village, across a whole series.</li></ul>'),
-             ('Built into the tools you use', '<p>Your saved items are right there when you make a picture, a video, a picture book or an <a href="ai-ad-maker.html">Ad Pack</a>. Made a picture you love? Tap <b>★ Save to Brand Vault</b> and that look is yours to use again.</p>'),
+             ('Built into the tools you use', '<p>Your saved items are right there when you create a picture, a video, a picture book or an <a href="ai-ad-maker.html">Ad Pack</a>. Created a picture you love? Tap <b>★ Save to Brand Vault</b> and that look is yours to use again.</p>'),
              ('Check the picture before the video', '<p>When a talking video uses your saved characters, keep <b>Check the opening picture first</b> ticked. For a small extra price (shown before you start) you see the first picture and can ask for a new one, before you pay for the video.</p>')],
       faq=[('Does the Brand Vault cost extra?', 'No. Saving and using your Brand Vault is free. You only pay for what you create.'),
-           ('How many things can I save?', 'Up to 40 characters, products, logos and places, plus a brand name and 4 colors. Delete one any time to make room.'),
+           ('How many things can I save?', 'Up to 40 characters, products, logos and places, plus a brand name and 4 colors. Delete one any time to free up room.'),
            ('How does it keep things looking the same?', 'Your saved photo is sent along as the guide for every new creation, so the face, colors and shape follow it.'),
-           ('What makes a good photo to save?', 'A clear, well-lit photo of one subject, facing the camera. For products, a plain background works best.'),
-           ('Can I use it for my business?', 'Yes. Save your product and logo, then make product photos, Ad Packs and videos that all match.'),
-           ('Who can see my Brand Vault?', 'Only you. It is saved in your account, and your photos are used only to make what you ask for. They are never used to train AI and never sold.'),
+           ('What is a good photo to save?', 'A clear, well-lit photo of one subject, facing the camera. For products, a plain background works best.'),
+           ('Can I use it for my business?', 'Yes. Save your product and logo, then create product photos, Ad Packs and videos that all match.'),
+           ('Who can see my Brand Vault?', 'Only you. It is saved in your account, and your photos are used only to create what you ask for. They are never used to train AI and never sold.'),
            ('Where else is it used?', 'In pictures, videos, picture books and the Ad Pack, so your mascot or product looks the same everywhere.')]),
  dict(slug='ai-book-cover-maker', goal='book', bk='cover', price='$3', title='AI Book Cover Maker for KDP',
       h1='A print-ready book cover in minutes', kw='book cover maker',
-      lead='A full paperback cover (front, spine and back, with bleed) plus an eBook cover, sized for your trim size and page count. Made for Amazon KDP.',
-      media=('img', 'img/cover-wrap.jpg', '', 'A full paperback cover made in Spark Studios: back cover text, spine and front'),
+      lead='A full paperback cover (front, spine and back, with bleed) plus an eBook cover, sized for your trim size and page count. Ready for Amazon KDP.',
+      media=('img', 'img/cover-wrap.jpg', '', 'A full paperback cover created in Spark Studios: back cover text, spine and front'),
       caption='A real paperback cover from Spark Studios: back, spine and front in one file. The white box is where Amazon prints the barcode.',
       steps=['Open <b>Book author</b> and tap <b>Book cover</b>.', 'Type your title, author name and what the book is about. Pick the trim size and page count.', 'Download the paperback cover PDF and the eBook cover, ready to upload.'],
       faq=[('How much is a cover?', '$3 for the paperback cover and the eBook cover together.'),
            ('Is the spine the right width?', 'Yes. The spine is worked out from your page count, and the cover includes the bleed KDP asks for.'),
            ('Which sizes are there?', '5 x 8, 6 x 9, 8 x 10, 8.5 x 8.5 and 8.5 x 11 inches.')]),
  dict(slug='picture-book-maker', goal='book', bk='picture', price='$9.50', title='Kids\' Picture Book Maker',
-      h1='Make a kids\' picture book with your own story', kw='picture book maker',
+      h1='Create a kids\' picture book with your own story', kw='picture book maker',
       lead='A 20-page illustrated story book for children, with the same characters on every page. Print it at home, give it as a gift, or sell it on Amazon KDP.',
-      media=('img', 'img/picture-book-pages.jpg', '', 'A real picture book made in Spark Studios: the cover and two illustrated pages with the story text'),
-      caption='A real picture book made in Spark Studios: the same girl and dog on the cover and every page.',
-      steps=['Open <b>Book author</b> and tap <b>Kids\' picture book</b>.', 'Type the title, your author name and what the story is about. Pick an art style, and characters from your Brand Vault if you have them.', 'Read the page plan, change it if you like, then we draw every page and make the print-ready files.'],
+      media=('img', 'img/picture-book-pages.jpg', '', 'A real picture book created in Spark Studios: the cover and two illustrated pages with the story text'),
+      caption='A real picture book created in Spark Studios: the same girl and dog on the cover and every page.',
+      steps=['Open <b>Book author</b> and tap <b>Kids\' picture book</b>.', 'Type the title, your author name and what the story is about. Pick an art style, and characters from your Brand Vault if you have them.', 'Read the page plan, change it if you like, then we draw every page and create the print-ready files.'],
       faq=[('How much is a picture book?', '$9.50 for 20 illustrated pages plus the cover files.'),
            ('Which art styles are there?', 'Storybook painting, 3D animated movie, or bright cartoon.'),
-           ('Will the characters look the same on every page?', 'Yes. Pick saved characters from your Brand Vault, or let us make them, and they stay the same throughout.')]),
+           ('Will the characters look the same on every page?', 'Yes. Pick saved characters from your Brand Vault, or let us create them, and they stay the same throughout.')]),
  dict(slug='ai-novel-writer', goal='book', bk='novel', price='$29.50', title='AI Novel Writer: A Full Book, Ready for KDP',
       h1='Write a full novel from your idea', kw='novel writer',
       lead='Tell us the idea and get a complete novel of about 40,000 words in 16 chapters, with a cover, laid out as a print-ready paperback and an eBook.',
-      media=('img', 'img/novel-pages.jpg', '', 'A real novel made in Spark Studios: the cover and two typeset pages from chapter 1'),
-      caption='A real novel made in Spark Studios: the cover and the first pages of chapter 1, ready to print.',
-      steps=['Open <b>Book author</b> and tap <b>Novel</b>.', 'Type the title, your author name and the idea. Pick the genre, the readers (adults, teens or kids 8 to 12) and the book size.', 'Read the chapter plan, change it if you like, then we write the book and make the interior, cover and eBook files.'],
+      media=('img', 'img/novel-pages.jpg', '', 'A real novel created in Spark Studios: the cover and two typeset pages from chapter 1'),
+      caption='A real novel created in Spark Studios: the cover and the first pages of chapter 1, ready to print.',
+      steps=['Open <b>Book author</b> and tap <b>Novel</b>.', 'Type the title, your author name and the idea. Pick the genre, the readers (adults, teens or kids 8 to 12) and the book size.', 'Read the chapter plan, change it if you like, then we write the book and create the interior, cover and eBook files.'],
       faq=[('How long is the novel?', '16 chapters, about 40,000 words. That is $29.50 for the whole book with its cover.'),
            ('Which genres can I pick?', 'Mystery, thriller, romance, fantasy, science fiction, adventure, historical, literary, horror, comedy, family drama and inspirational.'),
-           ('Can I sell it?', 'Yes. You own what you make. When you upload to Amazon KDP, Amazon asks you to say the book was made with AI.')]),
+           ('Can I sell it?', 'Yes. You own what you create. When you upload to Amazon KDP, Amazon asks you to say the book was created with AI.')]),
  dict(slug='mini-dramas', goal='drama', soon=True, custom=True, price='Coming soon', cta='Open the studio', title='Mini Dramas',
-      h1='Make your own mini drama series', kw='mini drama',
+      h1='Create your own mini drama series', kw='mini drama',
       lead='Short vertical dramas with real-looking actors, natural voices and lip sync. Type your story idea, meet your cast, hear their voices, and get a finished episode with music and titles.',
       meta='Coming soon to Spark Studios: turn a story idea into a vertical mini drama episode with real-looking actors, natural voices, lip sync, music and titles. Your cast keeps the same face and voice in every episode.',
-      media=('video', 'img/mini-drama.mp4', 'img/mini-drama.jpg', 'A scene from The Shoeshine Boy, a mini drama made in Spark Studios'),
-      caption='From our test episode, The Shoeshine Boy: every face, voice and shot was made in Spark Studios.',
-      steps=['Type your story idea, or pick a ready-made plot, like a hidden billionaire or a long-lost son.', 'Meet your cast: see each actor and hear their voice before anything else is made.', 'Get a finished episode with music, titles and "To be continued". Then make the next one with the same cast.'],
+      media=('video', 'img/mini-drama.mp4', 'img/mini-drama.jpg', 'A scene from The Shoeshine Boy, a mini drama created in Spark Studios'),
+      caption='From our test episode, The Shoeshine Boy: every face, voice and shot was created in Spark Studios.',
+      steps=['Type your story idea, or pick a ready-to-use plot, like a hidden billionaire or a long-lost son.', 'Meet your cast: see each actor and hear their voice before anything else is created.', 'Get a finished episode with music, titles and "To be continued". Then create the next one with the same cast.'],
       extra=[('Same cast, every episode', '<p>Your actors are saved in your <a href="brand-vault.html">Brand Vault</a> with their face <b>and</b> their voice, so they look and sound the same from the first episode to the last.</p>'),
-             ('Checked before you see it', '<p>Every shot is checked for lip sync, the right words, faces that stay the same and movement that makes sense. Shots that fail are fixed before your episode is put together.</p>'),
-             ('While you wait', '<p>Mini Dramas is in testing now. You can already make the pieces yourself: talking scenes in <b>Video</b>, your cast in the <a href="brand-vault.html">Brand Vault</a>, and a finished episode with the <b>Episode builder</b>.</p>')],
-      faq=[('When can I use it?', 'Mini Dramas is in testing now. It will appear in the studio menu as soon as it is ready. You can already make talking scenes and join them with the Episode builder.'),
+             ('Checked before you see it', '<p>Every shot is checked for lip sync, the right words, faces that stay the same and natural movement. Shots that fail are fixed before your episode is put together.</p>'),
+             ('While you wait', '<p>Mini Dramas is in testing now. You can already create the pieces yourself: talking scenes in <b>Video</b>, your cast in the <a href="brand-vault.html">Brand Vault</a>, and a finished episode with the <b>Episode builder</b>.</p>')],
+      faq=[('When can I use it?', 'Mini Dramas is in testing now. It will appear in the studio menu as soon as it is ready. You can already create talking scenes and join them with the Episode builder.'),
            ('How long is an episode?', 'Our test episode is about 2 minutes, the length of a typical vertical drama episode. Longer episodes are planned.'),
            ('Will the voices sound natural?', 'Yes. Each actor speaks with a natural voice that is saved with them, so it stays the same in every scene.'),
-           ('Can I use my own story?', 'Yes. Type your idea in plain words, or start from a ready-made plot and change it.'),
-           ('Can I post my episodes?', 'Yes, you can post what you make on TikTok, YouTube Shorts, Instagram Reels and Facebook. Only use real people\'s faces or voices with their permission.'),
-           ('What will it cost?', 'You will see the full price before anything is made, like every Spark Studios tool. Credits never expire.')]),
+           ('Can I use my own story?', 'Yes. Type your idea in plain words, or start from a ready-to-use plot and change it.'),
+           ('Can I post my episodes?', 'Yes, you can post what you create on TikTok, YouTube Shorts, Instagram Reels and Facebook. Only use real people\'s faces or voices with their permission.'),
+           ('What will it cost?', 'You will see the full price before anything is created, like every Spark Studios tool. Credits never expire.')]),
  dict(slug='ai-picture-generator', goal='pic', price='from 5¢', title='AI Picture Generator for Beginners',
-      h1='Make a picture from your words', kw='AI picture generator',
+      h1='Create a picture from your words', kw='AI picture generator',
       lead='Describe what you want the way you\'d tell a friend, and get a picture in seconds: scenes, characters, logos, cards and art.',
       media=('img', 'img/cinematic.jpg', '', 'A girl and her puppy find a baby dinosaur in a forest'),
       steps=['Tap <b>A picture from my words</b>.', 'Say who or what, where it is, and the feeling.', 'See the price, tap Create, and download it.'],
@@ -234,14 +234,14 @@ footer{{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;col
 <header><div class="in"><a class="logo" href="./"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B82F6"/><stop offset="1" stop-color="#A855F7"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6z" fill="#fff"/></svg>Spark Studios</a><a href="{go}" style="font-weight:600">Get started</a></div></header>
 <main class="in">
 <div class="hero"><div><h1>{p['h1']}</h1><p class="lead">{p['lead']}</p><div class="price">{p['price']}</div><br>
-<a class="go" href="{go}">{p.get('cta', 'Make one now')}</a><p class="note">{note}</p></div>
+<a class="go" href="{go}">{p.get('cta', 'Create one now')}</a><p class="note">{note}</p></div>
 <div><div class="media">{media}</div>{f'<p class="note cap">{p["caption"]}</p>' if p.get('caption') else ''}</div></div>
 <section><h2>How it works</h2><ol class="steps">{''.join(f'<li>{s}</li>' for s in p['steps'])}</ol></section>
 {''.join(f'<section><h2>{h}</h2>{b}</section>' for h, b in p.get('extra', []))}
 <section><h2>Why beginners like Spark Studios</h2><ul class="why"><li>Plain words, no special prompts</li><li>Price shown first</li><li>Credits never expire</li><li>Failed creations give credits back</li><li>Fix it button for one-tap retries</li></ul></section>
 <section><h2>Questions</h2>{faq}</section>
-<section><h2>More things you can make</h2><div class="more">{others}</div></section>
-<section class="cta"><h2>{'Get started today' if p.get('soon') else 'Ready to try it?'}</h2><p class="note" style="margin:0 0 20px">{'Mini Dramas is coming soon. Everything else is ready now.' if p.get('soon') else p['price'].capitalize() + '. No experience needed.'}</p><a class="go" href="{go}">{p.get('cta', 'Make one now')}</a></section>
+<section><h2>More things you can create</h2><div class="more">{others}</div></section>
+<section class="cta"><h2>{'Get started today' if p.get('soon') else 'Ready to try it?'}</h2><p class="note" style="margin:0 0 20px">{'Mini Dramas is coming soon. Everything else is ready now.' if p.get('soon') else p['price'].capitalize() + '. No experience needed.'}</p><a class="go" href="{go}">{p.get('cta', 'Create one now')}</a></section>
 </main>
 <footer><div class="in"><span>© 2026 Spark Studios</span><span><a href="help.html">Help</a> · <a href="help.html#contact">Contact us</a> · <a href="terms.html">Terms</a> · <a href="terms.html#refunds">Refunds</a> · <a href="privacy.html">Privacy</a></span></div></footer>
 <script>(function(){{try{{if(localStorage.getItem("tr-off")==="1")return;}}catch(x){{}}var b=JSON.stringify({{e:"view",r:document.referrer,s:"page-{p['slug']}"}});try{{if(navigator.sendBeacon&&navigator.sendBeacon("track.php",new Blob([b],{{type:"application/json"}})))return;}}catch(x){{}}fetch("track.php",{{method:"POST",body:b,keepalive:true}}).catch(function(){{}});}})();</script>
@@ -289,8 +289,8 @@ def topup_page():
 <div style="padding:30px 0 10px"><h1>Top up your credits</h1><p class="lead">1 credit = 1 cent. Credits never expire, and a creation that fails gives its credits back. Pay once with a top-up, or save every month with a Studio Pass.</p></div>
 <section style="padding-top:10px"><h2>Top-ups</h2><div class="cards">{packs}</div><p class="note">Every new account also starts with free credits.</p></section>
 <section><h2>Or save with a monthly Studio Pass</h2><p class="lead" style="margin-top:-6px">Extra credits every month. Cancel any time.</p><div class="cards">{passes}</div></section>
-<section><h2>What $10 can make</h2><ul class="buys"><li><b>200</b>quick pictures (5¢ each)</li><li><b>14</b>five-second videos (from 70¢)</li><li><b>4</b>talking photos (from $2.45)</li><li><b>3</b>book covers ($3 each)</li></ul>
-<p class="note">You always see the exact price before anything is made.</p></section>
+<section><h2>What $10 can create</h2><ul class="buys"><li><b>200</b>quick pictures (5¢ each)</li><li><b>14</b>five-second videos (from 70¢)</li><li><b>4</b>talking photos (from $2.45)</li><li><b>3</b>book covers ($3 each)</li></ul>
+<p class="note">You always see the exact price before anything is created.</p></section>
 <section><h2>Questions</h2>{''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in faq)}</section>
 <section class="cta"><h2>Want to look around first?</h2><p class="note" style="margin:0 0 20px">Try a free picture on the home page, no account needed.</p><a class="go" href="./#try">Try it free</a></section>
 </main>"""

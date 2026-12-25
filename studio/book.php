@@ -427,7 +427,7 @@ function st_book_progress(array $j): string {
   }
   $n = count($j['parts'] ?? []);
   $done = count(array_filter($j['parts'] ?? [], fn($p) => $p['st'] === 'done'));
-  return "Making the pictures: $done of $n done";
+  return "Creating the pictures: $done of $n done";
 }
 
 /* ---------- step 3: the files ---------- */
@@ -633,8 +633,8 @@ function st_book_build(array $j): array {
       : ($picture ? "- Bleed settings: Bleed (PDF only)\n- Paper and ink: Premium color ink, white paper\n- Manuscript: upload interior.pdf ($pages pages)\n"
       : ($novel ? "- Bleed settings: No bleed\n- Paper and ink: Black & white interior, white paper\n- Manuscript: upload interior.pdf ($pages pages)\n" : "- Paper: White\n")))
     . "- Cover: choose \"Upload a cover you already have\" and upload paperback-cover.pdf.\n"
-    . "  It is made for $pages pages on " . ($picture ? 'premium color' : 'white') . " paper (spine " . number_format($cv['spine'], 3) . " in, full size " . number_format($cv['w'], 3) . ' x ' . number_format($cv['h'], 3) . " in).\n"
-    . "  If your page count or paper is different, make the cover again with the right page count.\n"
+    . "  It is sized for $pages pages on " . ($picture ? 'premium color' : 'white') . " paper (spine " . number_format($cv['spine'], 3) . " in, full size " . number_format($cv['w'], 3) . ' x ' . number_format($cv['h'], 3) . " in).\n"
+    . "  If your page count or paper is different, create the cover again with the right page count.\n"
     . "  The white box on the back is where Amazon prints the barcode.\n\n"
     . ($novel ? "KINDLE EBOOK: upload book.epub as the manuscript and ebook-cover.jpg as the cover (1600 x 2560).\n"
       . "manuscript.txt has the whole story as plain text, if you want to edit it in your own program.\n\n"

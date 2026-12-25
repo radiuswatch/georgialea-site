@@ -209,7 +209,7 @@ function st_ref_paid(string $uid, int $cents, string $pi): void {
     }
   });
   if ($mail !== '') st_mail($mail, 'You earned $5 in Spark Studios credits',
-    "Good news: a friend you invited to Spark Studios just made their first purchase, so we added " . ST_REF_REWARD . " credits (\$5) to your account.\n\n"
+    "Good news: a friend you invited to Spark Studios just completed their first purchase, so we added " . ST_REF_REWARD . " credits (\$5) to your account.\n\n"
     . "Keep sharing your link (tap \"Share & earn\" in the studio). Thank you for telling people about us!\n\n" . ST_SITE . "/#create");
 }
 function st_card_fingerprint(string $pi): string {

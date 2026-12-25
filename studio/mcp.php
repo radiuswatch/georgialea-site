@@ -139,7 +139,7 @@ h1{font-size:22px;margin:0 0 10px}p{color:var(--mut);margin:0 0 14px}b{color:var
     if (isset($q[$k])) $hidden .= '<input type="hidden" name="' . $k . '" value="' . mcp_h($q[$k]) . '">';
   $limit = (int)($cfg['mcp_daily_credits'] ?? 2000);
   $page('Connect ' . $client['client_name'] . '?', '<p><b>' . mcp_h($client['client_name']) . '</b> wants to use your Spark Studios account <b>' . mcp_h($u['email']) . '</b>.</p>'
-    . '<ul><li>See your credit balance and creations</li><li>Make pictures and videos with your credits (it tells you the price first)</li><li>At most ' . number_format($limit) . ' credits a day</li></ul>'
+    . '<ul><li>See your credit balance and creations</li><li>Create pictures and videos with your credits (it tells you the price first)</li><li>At most ' . number_format($limit) . ' credits a day</li></ul>'
     . '<p>You have <b>' . number_format((int)$u['credits']) . ' credits</b>. You can disconnect it any time on the studio page.</p>'
     . '<form method="post"><input type="hidden" name="csrf" value="' . mcp_h($csrf) . '">' . $hidden
     . '<div class="row"><button class="n" name="allow" value="0">Cancel</button><button class="y" name="allow" value="1">Allow</button></div></form>');
@@ -204,11 +204,11 @@ h1{font-size:23px;margin:0 0 10px}p,li{color:var(--mut)}b{color:var(--ink)}code{
 button,a.b{font:inherit;font-weight:700;border-radius:12px;padding:11px 16px;border:2px solid var(--acc);background:var(--acc);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
 ol{padding-left:22px}li{margin:8px 0}.logo{font-weight:800;color:var(--acc);margin-bottom:12px}</style></head>
 <body><main class="c"><div class="logo">✦ Spark Studios</div><h1>This is the connector address</h1>
-<p>It doesn't open as a page. Copy it and paste it into your AI app, so you can make pictures and videos just by asking.</p>
+<p>It doesn't open as a page. Copy it and paste it into your AI app, so you can create pictures and videos just by asking.</p>
 <code id="a"><?= $a ?></code><p><button type="button" onclick="navigator.clipboard.writeText(document.getElementById('a').textContent).then(()=>this.textContent='Copied')">Copy address</button></p>
 <ol><li><b>Claude:</b> Settings → Connectors → Add custom connector. Name it <b>Spark Studios</b> and paste the address. Then tap Connect.</li>
 <li><b>ChatGPT:</b> Settings → Apps &amp; Connectors → Advanced → turn on Developer mode, then Create, and paste the address.</li>
-<li>Sign in with your email code and tap <b>Allow</b>. Then ask: "Make me a picture of a puppy in a teacup with Spark Studios."</li></ol>
+<li>Sign in with your email code and tap <b>Allow</b>. Then ask: "Create a picture of a puppy in a teacup with Spark Studios."</li></ol>
 <p><a class="b" href="<?= mcp_h(ST_SITE) ?>/">Open Spark Studios</a></p></main></body></html>
 <?php exit;
 }
@@ -242,7 +242,7 @@ function mcp_tools(): array {
   $price = fn(string $tool) => implode(', ', array_map(fn($k, $m) => "$k (" . $plain($m['name']) . "): " . (isset($m['secs'])
     ? implode(' / ', array_map(fn($s, $p) => "{$s}s {$p[0]}", array_keys($m['secs']), $m['secs'])) : $m['price']) . ' credits', array_keys(st_open_models($tool)), st_open_models($tool)));
   $styles = array_keys(ST_STYLES); $shapes = array_keys(ST_SHAPES);
-  $agree = ['type' => 'integer', 'minimum' => 1, 'description' => 'The most credits the person agreed to spend on this one creation. Tell them the price first; if it costs more than this, nothing is made.'];
+  $agree = ['type' => 'integer', 'minimum' => 1, 'description' => 'The most credits the person agreed to spend on this one creation. Tell them the price first; if it costs more than this, nothing is created.'];
   // Spends the person's credits on a new creation; never deletes or changes anything they already have.
   $spend = ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => true];
   $read = ['readOnlyHint' => true, 'destructiveHint' => false, 'idempotentHint' => true, 'openWorldHint' => false];
@@ -251,7 +251,7 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => $read],
     ['name' => 'list_prices', 'title' => 'Tools and prices', 'description' => 'Every tool, model, style and shape with its price in credits. Check this before quoting a price.',
       'inputSchema' => ['type' => 'object', 'properties' => new stdClass()], 'annotations' => $read],
-    ['name' => 'create_image', 'title' => 'Make a picture', 'description' => 'Make a picture from a description. Prices: ' . $price('image') . '. Ask the person before spending credits. Returns a creation id: then call check_creation until it is done (usually 5-30 seconds).',
+    ['name' => 'create_image', 'title' => 'Create a picture', 'description' => 'Create a picture from a description. Prices: ' . $price('image') . '. Ask the person before spending credits. Returns a creation id: then call check_creation until it is done (usually 5-30 seconds).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'What to draw, in plain words (up to 1,500 characters).'],
         'model' => ['type' => 'string', 'enum' => $models('image'), 'description' => 'Default: ' . $models('image')[0]],
@@ -262,18 +262,18 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'What to change.'], 'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
         'model' => ['type' => 'string', 'enum' => $models('edit'), 'description' => 'Default: ' . $models('edit')[0]], 'max_credits' => $agree]], 'annotations' => $spend],
-    ['name' => 'create_video', 'title' => 'Make a video', 'description' => 'Make a short video from a description, or bring a photo to life. Prices: ' . $price('video') . '. Ask the person before spending credits. Then call check_creation every 20-30 seconds (videos take 1-6 minutes).',
+    ['name' => 'create_video', 'title' => 'Create a video', 'description' => 'Create a short video from a description, or bring a photo to life. Prices: ' . $price('video') . '. Ask the person before spending credits. Then call check_creation every 20-30 seconds (videos take 1-6 minutes).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'What happens in the video: who, where, what moves, camera.'],
         'model' => ['type' => 'string', 'enum' => $models('video'), 'description' => 'Default: ' . $models('video')[0]],
         'seconds' => ['type' => 'integer', 'enum' => [5, 10, 15, 20, 30], 'description' => 'Length. Default 5. Kling: 5, 10 or 15. Budget model: 5 or 10. Seedance (talking scenes, with sound and speech): 5, 10, 15, 20 or 30.'],
         'shape' => ['type' => 'string', 'enum' => $shapes], 'style' => ['type' => 'string', 'enum' => $styles],
         'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Optional: public https link to a picture to start from.'],
-        'check_picture' => ['type' => 'boolean', 'description' => 'Optional, Seedance with characters: make the opening picture first (' . ST_CHECK_PRICE . ' credits more) and wait. check_creation then shows status review with the picture; show it to the person, then call approve_picture. Use it for talking scenes so people face the right way before the video is paid for.'],
+        'check_picture' => ['type' => 'boolean', 'description' => 'Optional, Seedance with characters: create the opening picture first (' . ST_CHECK_PRICE . ' credits more) and wait. check_creation then shows status review with the picture; show it to the person, then call approve_picture. Use it for talking scenes so people face the right way before the video is paid for.'],
         'continue_from' => ['type' => 'string', 'description' => 'Optional, Seedance only: the creation id of one of the person\'s finished videos. The new clip carries on from its end with the same voices and movement (priced on its last 5 seconds plus the new seconds; the error message gives the price).'],
         'characters' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 6, 'description' => 'Optional: names from the person\'s Brand Vault: saved characters, products, logos, places and things (see my_characters) to keep them looking exactly the same. Up to 6 with Seedance (talking scenes), 3 with other models. Pictures with characters use GPT Image 2; Kling videos add 10 credits for the opening picture; Seedance takes them directly (put spoken lines in quotes).'],
         'max_credits' => $agree]], 'annotations' => $spend],
-    ['name' => 'create_audio', 'title' => 'Make a voiceover, song or sound', 'description' => 'Make a voiceover (speech) from words, a song or music, or a sound effect. Prices: ' . $price('voice') . ' (voiceover up to 900 characters). Ask the person before spending credits. Then call check_creation (usually 10-60 seconds).',
+    ['name' => 'create_audio', 'title' => 'Create a voiceover, song or sound', 'description' => 'Create a voiceover (speech) from words, a song or music, or a sound effect. Prices: ' . $price('voice') . ' (voiceover up to 900 characters). Ask the person before spending credits. Then call check_creation (usually 10-60 seconds).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'max_credits'], 'properties' => [
         'kind' => ['type' => 'string', 'enum' => $models('voice'), 'description' => 'speech = voiceover of the exact words; music = song or music described in prompt; sfx = a sound effect. Default: speech.'],
         'prompt' => ['type' => 'string', 'description' => 'speech: the exact words to say. music or sfx: what it should sound like.'],
@@ -281,7 +281,7 @@ function mcp_tools(): array {
         'speed' => ['type' => 'string', 'enum' => array_keys(ST_SPEEDS), 'description' => 'speech only. Default normal.'],
         'seconds' => ['type' => 'integer', 'enum' => [30, 60, 120], 'description' => 'music only: length. Default 30.'],
         'max_credits' => $agree]], 'annotations' => $spend],
-    ['name' => 'talking_avatar', 'title' => 'Make a talking avatar', 'description' => 'A face photo says the given words in a chosen voice. Prices: ' . $price('avatar') . '. Words: up to 230 characters for 15 s, 450 for 30 s, 900 for 60 s; at least 40. Ask the person before spending credits. Then call check_creation every 30 seconds (2-6 minutes).',
+    ['name' => 'talking_avatar', 'title' => 'Create a talking avatar', 'description' => 'A face photo says the given words in a chosen voice. Prices: ' . $price('avatar') . '. Words: up to 230 characters for 15 s, 450 for 30 s, 900 for 60 s; at least 40. Ask the person before spending credits. Then call check_creation every 30 seconds (2-6 minutes).',
       'inputSchema' => ['type' => 'object', 'required' => ['prompt', 'photo_url', 'max_credits'], 'properties' => [
         'prompt' => ['type' => 'string', 'description' => 'The exact words the person in the photo says.'],
         'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to a clear, front-facing face photo.'],
@@ -293,7 +293,7 @@ function mcp_tools(): array {
       'inputSchema' => ['type' => 'object', 'required' => ['action', 'photo_url', 'max_credits'], 'properties' => [
         'action' => ['type' => 'string', 'enum' => ['upscale', 'cutout']], 'photo_permission' => ['type' => 'boolean', 'description' => 'Set true only after the person confirms they own the photo and anyone in it agreed to its use.'], 'photo_url' => ['type' => 'string', 'description' => 'Public https link to the photo.'],
         'max_credits' => $agree]], 'annotations' => $spend],
-    ['name' => 'approve_picture', 'title' => 'Approve the opening picture', 'description' => 'For a video made with check_picture, after the person has looked at its opening picture. make_video: make the video from this picture (already paid). new_picture: make a new picture (' . ST_CHECK_PRICE . ' credits; up to ' . ST_CHECK_REDOS . ' times), with `change` saying what to fix, e.g. "Emma faces James". cancel: stop; the video credits come back (the pictures are kept).',
+    ['name' => 'approve_picture', 'title' => 'Approve the opening picture', 'description' => 'For a video created with check_picture, after the person has looked at its opening picture. make_video: create the video from this picture (already paid). new_picture: create a new picture (' . ST_CHECK_PRICE . ' credits; up to ' . ST_CHECK_REDOS . ' times), with `change` saying what to fix, e.g. "Emma faces James". cancel: stop; the video credits come back (the pictures are kept).',
       'inputSchema' => ['type' => 'object', 'required' => ['id', 'action'], 'properties' => ['id' => ['type' => 'string'], 'action' => ['type' => 'string', 'enum' => ['make_video', 'new_picture', 'cancel']],
         'change' => ['type' => 'string', 'description' => 'Optional: words added to the description, for the new picture and the video.']]], 'annotations' => ['readOnlyHint' => false, 'destructiveHint' => true, 'idempotentHint' => false, 'openWorldHint' => true]],
     ['name' => 'my_characters', 'title' => 'My characters', 'description' => "The person's saved characters (people, pets, mascots), places and things. Pass their names in `characters` on create_image or create_video so they look the same every time.",
@@ -310,7 +310,7 @@ function mcp_spent_today(array $u, string $client): int { $s = $u['apps'][$clien
 function mcp_job_view(array $j): array {
   $p = st_public_job($j);
   return ['id' => $p['id'], 'kind' => $p['kind'], 'model' => $p['model'], 'status' => $p['status'], 'credits' => $p['cost'], 'prompt' => $p['prompt'],
-    'url' => $p['url'] !== '' ? ST_SITE . '/' . $p['url'] : '', 'created' => $p['created'], 'note' => $p['error'] ?: ($p['status'] === 'running' ? 'Still making it. Check again soon.' : '')];
+    'url' => $p['url'] !== '' ? ST_SITE . '/' . $p['url'] : '', 'created' => $p['created'], 'note' => $p['error'] ?: ($p['status'] === 'running' ? 'Still creating it. Check again soon.' : '')];
 }
 
 switch ($method) {
@@ -319,7 +319,7 @@ case 'initialize':
   $reply(['protocolVersion' => in_array($v, MCP_VERSIONS, true) ? $v : '2025-06-18',
     'capabilities' => ['tools' => ['listChanged' => false]],
     'serverInfo' => ['name' => 'spark-studios', 'title' => ST_BRAND, 'version' => '1.0.0', 'websiteUrl' => ST_SITE],
-    'instructions' => 'Spark Studios makes AI pictures and videos with the person\'s own credits (1 credit = 1 US cent). Always tell the person the price and get a yes before create_image, edit_photo or create_video, and pass that price as max_credits. Creations run in the background: poll check_creation and share the link when it is done. Failed creations are refunded automatically.']);
+    'instructions' => 'Spark Studios creates AI pictures and videos with the person\'s own credits (1 credit = 1 US cent). Always tell the person the price and get a yes before create_image, edit_photo or create_video, and pass that price as max_credits. Creations run in the background: poll check_creation and share the link when it is done. Failed creations are refunded automatically.']);
 case 'ping':
   $reply(new stdClass());
 case 'tools/list':
@@ -426,7 +426,7 @@ case 'tools/call':
     $do = ['make_video' => 'go', 'new_picture' => 'again', 'cancel' => 'cancel'][(string)($args['action'] ?? '')] ?? '';
     $r = st_pic_review($u, (string)($args['id'] ?? ''), $do, (string)($args['change'] ?? ''));
     if (!$r['ok']) $text($r['error'] ?? 'That did not work.', true);
-    $text($do === 'go' ? 'Making the video from this picture now. Call check_creation every 20-30 seconds.' : ($do === 'again' ? 'Making a new opening picture. Call check_creation in about a minute.' : 'Cancelled. ' . (int)($r['back'] ?? 0) . ' credits are back.'), false, ['id' => $r['job']['id'], 'status' => $r['job']['status']]);
+    $text($do === 'go' ? 'Creating the video from this picture now. Call check_creation every 20-30 seconds.' : ($do === 'again' ? 'Creating a new opening picture. Call check_creation in about a minute.' : 'Cancelled. ' . (int)($r['back'] ?? 0) . ' credits are back.'), false, ['id' => $r['job']['id'], 'status' => $r['job']['status']]);
   case 'my_characters':
     $list = array_values(array_filter(array_map(fn($c) => is_file(ST_PUB . '/' . $c['file']) ? ['name' => $c['name'], 'picture' => ST_SITE . '/m/' . $c['file'], 'kind' => ['prop' => 'place or thing', 'product' => 'product', 'logo' => 'logo'][$c['kind'] ?? ''] ?? 'character', 'voice' => st_char_voice($c) !== ''] : null, $u['chars'] ?? [])));
     $text($list ? 'Brand Vault (characters, products, logos, places and things): ' . implode(', ', array_map(fn($x) => $x['name'] . ' (' . $x['kind'] . ')', $list)) . '. Pass the names in `characters`.' : 'The Brand Vault is empty. Add characters, products and logos on ' . ST_SITE . '/ (Brand Vault, in the picture or video tool).', false, ['characters' => $list]);
@@ -440,7 +440,7 @@ case 'tools/call':
       'structuredContent' => $v, 'isError' => false]);
     if ($v['status'] === 'review' && !empty($j['check'])) $reply(['content' => [['type' => 'text', 'text' => "The opening picture is ready: {$j['frame']} . Show it to the person: are the right people in it, facing the right way? Then call approve_picture with make_video, new_picture (with a change) or cancel."],
       ['type' => 'resource_link', 'uri' => $j['frame'], 'name' => $j['id'] . '-picture.jpg', 'mimeType' => 'image/jpeg']], 'structuredContent' => $v + ['picture' => $j['frame']], 'isError' => false]);
-    $text($v['status'] === 'failed' ? 'It did not work this time. The ' . $v['credits'] . ' credits are back on the account.' : 'Still making it. Check again in ' . ($v['kind'] === 'video' ? '20-30' : 'a few') . ' seconds.', false, $v);
+    $text($v['status'] === 'failed' ? 'It did not work this time. The ' . $v['credits'] . ' credits are back on the account.' : 'Still creating it. Check again in ' . ($v['kind'] === 'video' ? '20-30' : 'a few') . ' seconds.', false, $v);
   case 'my_creations':
     $n = max(1, min(30, (int)($args['limit'] ?? 10)));
     $list = [];

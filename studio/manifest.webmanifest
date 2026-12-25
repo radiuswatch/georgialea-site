@@ -1,7 +1,7 @@
 {
   "name": "Spark Studios",
   "short_name": "Spark Studios",
-  "description": "Make pictures, videos and more with AI. Pay only for what you make.",
+  "description": "Create pictures, videos and more with AI. Pay only for what you create.",
   "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",

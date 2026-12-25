@@ -13,13 +13,13 @@ const api = async (a, body, isForm) => {
 };
 
 /* ---------- static parts of the page ---------- */
-const tools = [['Mini Dramas','Vertical drama episodes with real-looking actors, natural voices and lip sync. Type a story idea, meet your cast, and get a finished episode with music and titles. Same cast, same voices, every episode.','Coming soon'],['Book author','Book covers and 20-page coloring books, ready to upload to Amazon KDP: the inside pages, the paperback cover with spine, and the eBook cover. Kids\' picture books and full novels too.','From $3'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 70¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices from 35¢, songs, and sound effects from 9¢ for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $2.45'],['Upscale and clean up','Make pictures and videos sharper and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 10¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
+const tools = [['Mini Dramas','Vertical drama episodes with real-looking actors, natural voices and lip sync. Type a story idea, meet your cast, and get a finished episode with music and titles. Same cast, same voices, every episode.','Coming soon'],['Book author','Book covers and 20-page coloring books, ready to upload to Amazon KDP: the inside pages, the paperback cover with spine, and the eBook cover. Kids\' picture books and full novels too.','From $3'],['Images from words','Describe it and get photos, art, logos and characters in any style.','From 5¢'],['Videos from words or photos','Turn an idea or a still photo into a moving clip.','From 70¢'],['Edit any photo','Change the background, the outfit, the lighting or the season in plain words.','From 8¢'],['Voiceovers and music','Natural voices from 35¢, songs, and sound effects from 9¢ for your videos.','From 9¢'],['Talking avatars','Add a face photo, type the words, and it talks with natural lip sync. Give any video new words too.','From $2.45'],['Upscale and clean up','Sharpen pictures and videos and remove backgrounds in one click.','From 5¢'],['Product shots and ads','Put your product in a beautiful scene, ready for your store or social post.','From 10¢'],['One-click templates','Holiday cards, home tours, kids\' movie scenes and more, with every step done for you.','Free to use']];
 const fig = (src, alt, cap, vid) => `<figure><div class="ph" style="--pic:url(${src})">${vid ? `<video src="${vid}" poster="${src}" controls playsinline preload="none"></video>` : `<img src="${src}" alt="${alt}">`}</div>${cap ? `<figcaption>${cap}</figcaption>` : ''}</figure>`;
 $('toolgrid').innerHTML = tools.map(([h, p, c]) => h === 'Book author'
   ? `<div class="card tool wide book"><div class="covers">${fig('img/book-novel.jpg','Novel cover','Novel')}${fig('img/book-coloring.jpg','Coloring book cover','Coloring book')}</div><div><span class="tag">New</span><h3>${h}</h3><p>${p}</p><ul class="bprices"><li>Cover <b>$3</b></li><li>Coloring book <b>$6</b></li><li>Picture book <b>$9.50</b></li><li>Novel <b>$29.50</b></li></ul></div></div>`
-  : h === 'Mini Dramas' ? `<div class="card tool wide drama"><div class="pair">${fig('img/drama-tear.jpg','','The Shoeshine Boy, episode 1','img/mini-drama.mp4')}</div><div><span class="tag">Coming soon</span><h3>${h}</h3><p>${p}</p><a class="price" href="mini-dramas.html" style="text-decoration:none">See what it makes →</a></div></div>`
+  : h === 'Mini Dramas' ? `<div class="card tool wide drama"><div class="pair">${fig('img/drama-tear.jpg','','The Shoeshine Boy, episode 1','img/mini-drama.mp4')}</div><div><span class="tag">Coming soon</span><h3>${h}</h3><p>${p}</p><a class="price" href="mini-dramas.html" style="text-decoration:none">See what it creates →</a></div></div>`
   : h === 'One-click templates' ? `<div class="card tool wide slim"><div><h3>${h}</h3><p>${p}</p></div><span class="price">${c}</span></div>`
-  : h === 'Talking avatars' ? `<div class="card tool wide"><div class="pair trio">${fig('img/avatar2-poster.jpg','','A ready-made voice','img/avatar2.mp4')}${fig('img/avatar3-poster.jpg','','Or your own recorded voice','img/avatar3.mp4')}${fig('img/avatar4-poster.jpg','','Voice: Evie','img/avatar4.mp4')}</div><div><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div></div>`
+  : h === 'Talking avatars' ? `<div class="card tool wide"><div class="pair trio">${fig('img/avatar2-poster.jpg','','One of our ready voices','img/avatar2.mp4')}${fig('img/avatar3-poster.jpg','','Or your own recorded voice','img/avatar3.mp4')}${fig('img/avatar4-poster.jpg','','Voice: Evie','img/avatar4.mp4')}</div><div><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div></div>`
   : `<div class="card tool"><h3>${h}</h3><p>${p}</p><span class="price">${c}</span></div>`).join('');
 const why = [['1 credit = 1¢','A 50-credit video costs 50 cents. No guessing what a credit is worth.'],['$0 a month','No subscription needed. Top up only when you want to create.'],['Failed? Free.','If a creation fails, your credits come back automatically.'],['Simple mode','Just say what you want. We choose the model and settings for you.'],['Pro mode','Pick the model yourself when you want full control.'],['A real person to ask','Stuck? Ask Sparky, our help chat, any time, or send us a message and a real person answers.']];
 $('whygrid').innerHTML = why.map(([h, p]) => `<div class="card why"><h3>${h}</h3><p>${p}</p></div>`).join('');
@@ -105,12 +105,12 @@ function openApps() {
   const apps = S.apps || [];
   d.innerHTML = `<h2>Use Spark Studios in Claude, ChatGPT or Kimi</h2>
 <video class="howvid" src="img/connect-mcp-${/sparkstudiosai/.test(S.mcp || '') ? 'v5' : 'v4'}.mp4" poster="img/connect-mcp-poster.jpg" controls playsinline preload="none"></video>
-<p>Make pictures and videos just by asking your AI assistant. It uses your Spark Studios credits and always tells you the price first.</p>
+<p>Create pictures and videos just by asking your AI assistant. It uses your Spark Studios credits and always tells you the price first.</p>
 <p><b>Your connector address</b></p><div class="cpy"><code>${esc(S.mcp || '')}</code><button type="button" class="btn" data-copy>Copy</button></div>
 <ol><li><b>Claude:</b> Settings → Connectors → Add custom connector. Name it Spark Studios and paste the address.</li>
 <li><b>ChatGPT:</b> Settings → Apps &amp; Connectors → Advanced → turn on Developer mode, then Create, and paste the address.</li>
 <li><b>Kimi:</b> in Kimi Code, type <b>/mcp-config</b>, add the address with sign-in turned on (OAuth), then log in. On kimi.com, add it as a custom connector (MCP) in your plugin settings, where your plan offers it.</li>
-<li>Sign in with your email code and tap <b>Allow</b>. Then ask: "Make me a picture of a puppy in a teacup with Spark Studios."</li></ol>
+<li>Sign in with your email code and tap <b>Allow</b>. Then ask: "Create a picture of a puppy in a teacup with Spark Studios."</li></ol>
 ${S.signedIn ? `<p><b>Connected apps</b></p>${apps.length ? apps.map(a => `<div class="approw"><span>${esc(a.name)}<small> since ${esc((a.since || '').slice(0, 10))}</small></span><button type="button" class="btn" data-off="${esc(a.id)}">Disconnect</button></div>`).join('') : '<p class="mut">None yet.</p>'}` : ''}
 <p style="text-align:right;margin-top:16px"><button type="button" class="btn" data-close>Close</button></p>`;
   if (!d.open) d.showModal();
@@ -199,7 +199,7 @@ function renderTry() {
   const j = st.job;
   $('after').hidden = !(j && j.status === 'done');
   $('stage').innerHTML = st.busy || (j && j.status === 'running')
-    ? `<div><b>Making your ${j && j.kind === 'video' ? 'video' : 'image'}…</b><div class="bar"><i></i></div><p class="note">Pictures take about 10 seconds; videos 1 to 3 minutes.</p></div>`
+    ? `<div><b>Creating your ${j && j.kind === 'video' ? 'video' : 'image'}…</b><div class="bar"><i></i></div><p class="note">Pictures take about 10 seconds; videos 1 to 3 minutes.</p></div>`
     : j && j.status === 'done' ? (j.kind === 'video' ? `<video src="${j.url}#t=0.1" autoplay muted loop playsinline controls preload="metadata"></video>` : `<img src="${j.url}" alt="${esc(j.prompt)}">`)
     : j && j.status === 'failed' ? `<div><b>It didn't work this time.</b><p class="note">${S.signedIn ? 'Your credits are back. ' : ''}Try different words.</p></div>`
     : `<img src="img/cinematic.jpg" alt="Example: cinematic forest scene">`;
@@ -221,7 +221,7 @@ async function tryCreate() {
 }
 
 /* ---------- Create screen ---------- */
-const T = [['start','Start here','What do you want to create?','Tap one. We pick the right AI and set it up for you, and you always see the price before anything is made.'],['image','Image','Make an image','Photos, art, logos and characters from your words.'],['video','Video','Make a video','Describe a scene, or add a photo to bring it to life. 5, 10 or 15 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Make a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Make a voiceover or song','Type the words or describe the music.'],['upscale','Make sharper','Make a photo sharper','Add a photo to make it bigger and sharper. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Make a book','A book cover, a 20-page coloring book, a kids\' picture book or a novel, ready to upload to Amazon KDP.'],['drama','Mini Dramas','Create a Mini Drama','Vertical drama episodes with real-looking actors, natural voices and lip sync. Same cast, same voices, every episode.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['kit','Business suite','Your Business starts here!','Your digital business card, plus a matching letterhead and envelope, made from one form.'],['ads','Ad Pack','Make a pack of ads','One product photo becomes 10, 20 or 30 ready-to-post ads: different headlines, scenes and sizes.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
+const T = [['start','Start here','What do you want to create?','Tap one. We pick the right AI and set it up for you, and you always see the price before anything is created.'],['image','Image','Create an image','Photos, art, logos and characters from your words.'],['video','Video','Create a video','Describe a scene, or add a photo to bring it to life. 5, 10 or 15 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Create a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Create a voiceover or song','Type the words or describe the music.'],['upscale','Sharpen','Create a sharper photo','Add a photo to get a bigger, sharper version. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Create a book','A book cover, a 20-page coloring book, a kids\' picture book or a novel, ready to upload to Amazon KDP.'],['drama','Mini Dramas','Create a Mini Drama','Vertical drama episodes with real-looking actors, natural voices and lip sync. Same cast, same voices, every episode.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['kit','Business suite','Your Business starts here!','Your digital business card, plus a matching letterhead and envelope, created from one form.'],['ads','Ad Pack','Create a pack of ads','One product photo becomes 10, 20 or 30 ready-to-post ads: different headlines, scenes and sizes.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
 /* Beginners see four tools first; the rest sit under More tools. */
 const MAIN = ['start', 'image', 'video', 'edit', 'avatar'];
 const shapes = [['tall','Tall · TikTok, Reels, Shorts'],['square','Square · Instagram, Facebook post'],['wide','Wide · YouTube, websites']];
@@ -269,7 +269,7 @@ function renderBook() {
   if (!box.dataset.built) {
     box.dataset.built = 1;
     box.innerHTML = `<div class="bk">
-      <div class="row" role="group" aria-label="What to make"><button type="button" class="chip" data-bk="picture">Kids' picture book</button><button type="button" class="chip" data-bk="novel">Novel</button><button type="button" class="chip" data-bk="coloring">Coloring book (20 pages)</button><button type="button" class="chip" data-bk="cover">Book cover</button></div>
+      <div class="row" role="group" aria-label="What to create"><button type="button" class="chip" data-bk="picture">Kids' picture book</button><button type="button" class="chip" data-bk="novel">Novel</button><button type="button" class="chip" data-bk="coloring">Coloring book (20 pages)</button><button type="button" class="chip" data-bk="cover">Book cover</button></div>
       <p class="bkn" id="bkWhat" style="margin:0"></p>
       <div class="two"><label>Book title<input id="bkTitle" maxlength="120" placeholder="For example: Ocean Friends to Color"></label>
       <label>Author name (as it shows on the cover)<input id="bkAuthor" maxlength="80" placeholder="For example: Joseph Smith"></label></div>
@@ -284,7 +284,7 @@ function renderBook() {
       <label>Number of pages<input id="bkPages" type="number" min="24" max="828" value="200" inputmode="numeric"><span class="bkn">Sets the spine width. Use your book's real page count.</span></label></div>
       <label>${aiHead('Back cover words', 'bkBlurbW')}<span class="bkn">(optional: leave empty and we'll write them)</span><textarea id="bkBlurb" maxlength="1200"></textarea></label>
       <button type="button" class="btn pri" id="bkGo" style="justify-self:start"></button>
-      <p class="bkn" style="margin:0">Takes about 2 to 5 minutes. It shows up under Your creations. Check the spelling on the cover before you publish; you can make it again.</p></div>`;
+      <p class="bkn" style="margin:0">Takes about 2 to 5 minutes. It shows up under Your creations. Check the spelling on the cover before you publish; you can create it again.</p></div>`;
   }
   const kinds = S.catalog.book || {cover: 300, coloring: 600};
   box.querySelectorAll('[data-bk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.bk === bk.kind));
@@ -293,11 +293,11 @@ function renderBook() {
   for (const id of [...bk.chars]) if (!(S.chars || []).some(c => c.id === id)) bk.chars.delete(id);
   $('bkChars').innerHTML = (S.chars || []).length ? S.chars.map(c => `<span class="cchip" role="button" tabindex="0" data-bkch="${c.id}" aria-pressed="${bk.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}</span>`).join('') : '<span class="bkn">No saved characters yet. We\'ll draw the characters from your story.</span>';
   $('bkWhat').textContent = nov ? 'You get: a complete novel of about 40,000 words in 16 chapters, as a print-ready paperback interior (PDF), a Kindle eBook (EPUB), the paperback cover with spine and an eBook cover. You read and change the chapter plan first; then every chapter is written. Your characters (optional) go on the cover.'
-    : pic ? 'You get: a 24-page full-color picture book, 8.5 x 8.5 in: 20 story pages with a picture on every page, a title page and "The End", plus the paperback cover and an eBook cover. You read the story first and can change any words before the pictures are made.'
+    : pic ? 'You get: a 24-page full-color picture book, 8.5 x 8.5 in: 20 story pages with a picture on every page, a title page and "The End", plus the paperback cover and an eBook cover. You read the story first and can change any words before the pictures are created.'
     : col ? 'You get: 20 pictures to color on 8.5 x 11 in pages (each on its own page with a blank back), a title page, the paperback cover with spine, and an eBook cover.'
     : 'You get: the paperback cover (back, spine and front, sized for your page count) and an eBook cover, with the back cover words.';
   $('bkGo').disabled = bk.busy;
-  $('bkGo').textContent = bk.busy ? 'Starting…' : S.signedIn ? `Make it · ${money(kinds[bk.kind])}` : 'Sign in to make it';
+  $('bkGo').textContent = bk.busy ? 'Starting…' : S.signedIn ? `Create it · ${money(kinds[bk.kind])}` : 'Sign in to create it';
 }
 async function bookGo() {
   if (!S.signedIn) return openSignIn();
@@ -314,26 +314,26 @@ async function bookGo() {
   S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
   toast(nov ? 'Planning your novel. In a minute or two you can read the chapter plan under Your creations.' : bk.kind === 'picture' ? 'Writing your story. In about a minute you can read it under Your creations.' : 'Started. Your book shows up under Your creations in a few minutes.');
 }
-/* A picture book's story, waiting to be read: every page's words can be changed before the pictures are made. */
+/* A picture book's story, waiting to be read: every page's words can be changed before the pictures are created. */
 const bkEdits = {};
 const picEdits = {};
 const picTile = j => `<div class="bkrev"><b>Check the opening picture</b><p class="bkn">Is everyone there and facing the right way? The video starts from this picture.</p>`
   + `<a href="${esc(j.pic)}" target="_blank" rel="noopener"><img src="${esc(j.pic)}" alt="Opening picture" style="width:100%;border-radius:10px;display:block"></a>`
   + `<label>Something to fix? (optional)<textarea data-picfix="${j.id}" maxlength="400" placeholder="Example: Emma and Sweetpooh face James, not the camera">${esc(picEdits[j.id] || '')}</textarea></label>`
-  + `<div class="row"><button type="button" class="btn pri" data-picgo="${j.id}">Looks right: make the video</button>${j.picRedos > 0 ? `<button type="button" class="chip" data-picagain="${j.id}">New picture · ${money(S.catalog.check ?? 12)}</button>` : ''}<button type="button" class="chip" data-piccancel="${j.id}">Cancel and refund the video</button></div></div>`;
+  + `<div class="row"><button type="button" class="btn pri" data-picgo="${j.id}">Looks right: create the video</button>${j.picRedos > 0 ? `<button type="button" class="chip" data-picagain="${j.id}">New picture · ${money(S.catalog.check ?? 12)}</button>` : ''}<button type="button" class="chip" data-piccancel="${j.id}">Cancel and refund the video</button></div></div>`;
 async function picReview(id, d) {
   if (d === 'cancel' && !confirm('Stop here and get the video credits back? The picture is kept.')) return;
-  if (d === 'again' && !(picEdits[id] || '').trim() && !confirm('Make a new picture without changing the words?')) return;
+  if (d === 'again' && !(picEdits[id] || '').trim() && !confirm('Create a new picture without changing the words?')) return;
   const r = await api('pic_review', {id, do: d, change: picEdits[id] || ''});
   if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
   delete picEdits[id]; S.credits = r.credits;
   const i = S.jobs.findIndex(j => j.id === id); if (i >= 0) S.jobs[i] = r.job;
   crender(); if (r.job.status === 'running') watch(id);
-  toast(d === 'go' ? 'Making the video from this picture. It takes about 2 to 6 minutes.' : d === 'again' ? 'Making a new picture…' : 'Cancelled. The video credits are back.');
+  toast(d === 'go' ? 'Creating the video from this picture. It takes about 2 to 6 minutes.' : d === 'again' ? 'Creating a new picture…' : 'Cancelled. The video credits are back.');
 }
-const reviewTile = j => { const nov = (j.labels || []).length > 0; return `<div class="bkrev"><b>${esc(j.kindName)}: ${nov ? 'read your chapter plan' : 'read your story'}</b><p class="bkn">${nov ? 'Change anything you like: each chapter is written from these words.' : 'Change any words you like, then make the pictures.'} ${esc(j.prompt.split(' · ')[0])}</p>`
+const reviewTile = j => { const nov = (j.labels || []).length > 0; return `<div class="bkrev"><b>${esc(j.kindName)}: ${nov ? 'read your chapter plan' : 'read your story'}</b><p class="bkn">${nov ? 'Change anything you like: each chapter is written from these words.' : 'Change any words you like, then create the pictures.'} ${esc(j.prompt.split(' · ')[0])}</p>`
   + j.story.map((t, i) => `<label>${nov ? esc(j.labels[i]) : `Page ${i + 1}`}<textarea data-bkrev="${j.id}" data-i="${i}" maxlength="${nov ? 1000 : 400}">${esc((bkEdits[j.id] || {})[i] ?? t)}</textarea></label>`).join('')
-  + `<div class="row"><button type="button" class="btn pri" data-bkgo="${j.id}" data-nov="${nov ? 1 : ''}">${nov ? 'Write the book' : 'Make the pictures'}</button>${j.redos > 0 ? `<button type="button" class="chip" data-bkredo="${j.id}">Write it again (free, ${j.redos} left)</button>` : ''}<button type="button" class="chip" data-bkcancel="${j.id}">Cancel and refund</button></div></div>`; };
+  + `<div class="row"><button type="button" class="btn pri" data-bkgo="${j.id}" data-nov="${nov ? 1 : ''}">${nov ? 'Write the book' : 'Create the pictures'}</button>${j.redos > 0 ? `<button type="button" class="chip" data-bkredo="${j.id}">Write it again (free, ${j.redos} left)</button>` : ''}<button type="button" class="chip" data-bkcancel="${j.id}">Cancel and refund</button></div></div>`; };
 async function bookReview(id, d) {
   if (d === 'cancel' && !confirm('Cancel this book and get your credits back?')) return;
   const texts = d === 'go' ? [...document.querySelectorAll(`[data-bkrev="${id}"]`)].map(t => t.value) : [];
@@ -342,7 +342,7 @@ async function bookReview(id, d) {
   delete bkEdits[id]; S.credits = r.credits;
   const i = S.jobs.findIndex(j => j.id === id); if (i >= 0) S.jobs[i] = r.job;
   crender(); if (r.job.status === 'running') watch(id);
-  toast(d === 'go' ? (r.job.model === 'novel' || /Novel/.test(r.job.kindName || '') ? 'Writing your novel: every chapter is drafted, then edited. It takes about 20 to 40 minutes.' : 'Making the pictures. It takes about 3 to 5 minutes.') : d === 'redo' ? 'Writing a new story…' : 'Cancelled. Your credits are back.');
+  toast(d === 'go' ? (r.job.model === 'novel' || /Novel/.test(r.job.kindName || '') ? 'Writing your novel: every chapter is drafted, then edited. It takes about 20 to 40 minutes.' : 'Creating the pictures. It takes about 3 to 5 minutes.') : d === 'redo' ? 'Writing a new story…' : 'Cancelled. Your credits are back.');
 }
 const bookTile = j => `<div class="ph" style="--pic:url(${j.url})"><a href="${j.url}" target="_blank" rel="noopener"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a></div>`
   + `<figcaption><b>${esc(j.kindName || 'Book')}</b>${j.demo ? ' · sample' : ''}<div class="bkf">${(j.files || []).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div></figcaption>`;
@@ -375,18 +375,18 @@ function renderAds() {
       <label id="adOkL" hidden style="display:flex;gap:8px;align-items:flex-start;font-weight:400"><input type="checkbox" id="adOk" style="width:auto;margin-top:4px"> I own this photo, or I have the right to use it.</label></div>
     <div class="two"><label>Product name<input id="adName" maxlength="60" placeholder="For example: Lavender soy candle"></label>
       <label>Offer <span class="bkn">(optional, written exactly)</span><input id="adOffer" maxlength="40" placeholder="For example: Free shipping"></label></div>
-    <label>${aiHead('One line about it', 'adWrite')}<span class="bkn">(what it is and who it is for)</span><textarea id="adAbout" maxlength="240" placeholder="For example: Hand-poured candle that smells like a summer garden. Made in small batches for cozy nights at home."></textarea></label>
+    <label>${aiHead('One line about it', 'adWrite')}<span class="bkn">(what it is and who it is for)</span><textarea id="adAbout" maxlength="240" placeholder="For example: Hand-poured candle that smells like a summer garden. Crafted in small batches for cozy nights at home."></textarea></label>
     <div class="two"><label>Logo <span class="bkn">(from your Brand Vault)</span><select id="adLogo" style="width:100%;display:block"><option value="">No logo</option>${logos.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button type="button" class="lnk" data-vadd="logo" style="margin-top:4px">+ Add my logo (JPG or PNG)</button></label>
       <label>Sizes<select id="adSizes" style="width:100%;display:block"><option value="mix">A mix of all three</option><option value="tall">Tall · TikTok, Reels, Stories</option><option value="square">Square · feeds</option><option value="wide">Wide · Facebook, YouTube</option></select></label></div>
     <label>How many ads<select id="adN" style="width:100%;display:block">${[10, 20, 30].map(n => `<option value="${n}">${n} ads · ${money(n * (S.catalog.ad || 12))}</option>`).join('')}</select></label>
-    <p class="bkn" style="margin:0">${S.brand && S.brand.colors && S.brand.colors.length ? 'Your brand colors are used for the headlines.' : 'Tip: save your brand colors in the Brand Vault (Image tool) and the headlines use them.'} Prices are fixed and shown before anything is made. If an ad fails, its credits come back.</p>
+    <p class="bkn" style="margin:0">${S.brand && S.brand.colors && S.brand.colors.length ? 'Your brand colors are used for the headlines.' : 'Tip: save your brand colors in the Brand Vault (Image tool) and the headlines use them.'} Prices are fixed and shown before anything is created. If an ad fails, its credits come back.</p>
     <button type="button" class="btn pri" id="adGo" style="justify-self:start"></button></div>`;
   box.dataset.built = 1;
   if (keep.prod !== undefined && [...$('adProd').options].some(o => o.value === keep.prod)) $('adProd').value = keep.prod;
   if (keep.logo && [...$('adLogo').options].some(o => o.value === keep.logo)) $('adLogo').value = keep.logo;
   const sync = () => { const nw = $('adProd').value === ''; $('adNew').hidden = !nw; $('adOkL').hidden = !(nw && $('adPhoto').files[0]);
     const p = prods.find(c => c.id === $('adProd').value); if (p && !$('adName').value) $('adName').value = p.name;
-    $('adGo').disabled = adBusy; $('adGo').textContent = adBusy ? 'Making your ads…' : S.signedIn ? `Make ${$('adN').value} ads · ${money(adPrice())}` : 'Sign in to make ads'; };
+    $('adGo').disabled = adBusy; $('adGo').textContent = adBusy ? 'Creating your ads…' : S.signedIn ? `Create ${$('adN').value} ads · ${money(adPrice())}` : 'Sign in to create ads'; };
   $('adProd').onchange = sync; $('adPhoto').onchange = sync; $('adN').onchange = sync; sync();
 }
 async function adsGo() {
@@ -397,7 +397,7 @@ async function adsGo() {
   if ($('adName').value.trim().length < 2) return toast('Type the product name.', 1);
   if ($('adAbout').value.trim().length < 5) return toast('Add one line about the product.', 1);
   if ((S.credits || 0) < price) { toast(`This pack is ${money(price)}. Top up to keep going.`, 1); setTimeout(() => location.hash = '#pricing', 1200); return; }
-  if (!confirm(`Make ${$('adN').value} ads for ${money(price)} (${price.toLocaleString()} credits)?`)) return;
+  if (!confirm(`Create ${$('adN').value} ads for ${money(price)} (${price.toLocaleString()} credits)?`)) return;
   for (const [k, id] of [['name', 'adName'], ['about', 'adAbout'], ['offer', 'adOffer'], ['logo', 'adLogo'], ['sizes', 'adSizes'], ['count', 'adN']]) f.append(k, $(id).value.trim());
   if (nw) { f.append('photo', $('adPhoto').files[0]); f.append('consent', '1'); } else f.append('product', $('adProd').value);
   adBusy = true; renderAds(); toast('Writing headlines and starting your ads…');
@@ -407,7 +407,7 @@ async function adsGo() {
   S.credits = r.credits; if (r.chars) S.chars = r.chars; S.jobs = [...r.jobs, ...S.jobs];
   renderAds(); renderMine(); crender();
   r.jobs.forEach((j, i) => j.status === 'running' && setTimeout(() => watch(j.id), 1500 + i * 700));
-  toast(r.back ? `Your ads are being made. ${r.back} credits came back for ads the AI did not take.` : 'Your ads are being made. They appear in Your creations in about a minute.');
+  toast(r.back ? `Your ads are being created. ${r.back} credits came back for ads the AI did not take.` : 'Your ads are being created. They appear in Your creations in about a minute.');
   $('mine') && $('mine').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 /* ---------- Business suite (kit.php): digital card + matching letterhead + envelope, from one brand sheet (2026-12-22) ---------- */
@@ -431,11 +431,11 @@ function renderKit() {
       <div class="two"><label>Logo (optional, JPG or PNG)<input type="file" id="kfLogo" accept="image/png,image/jpeg"></label><label>Your headshot for the card (optional)<input type="file" id="kfPhoto" accept="image/png,image/jpeg"></label></div>
       <label>Anything else for the card? <span class="bkn">(optional: buttons you want, like Book now or Call me; a deadline)</span><textarea id="kfNotes" maxlength="1500"></textarea></label>
       <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="kfNoShow" style="width:auto"> Please don't show my card in your examples</label>
-      <p class="bkn" style="margin:0">Fixed price: ${(S.catalog?.kit || 10000).toLocaleString()} credits (${money(S.catalog?.kit || 10000)}), shown before anything is made. Your letterhead and envelope are ready right away; your card usually takes 1 to 2 days, and every card is checked by a person before it goes out. Includes 2 free change rounds.</p>
+      <p class="bkn" style="margin:0">Fixed price: ${(S.catalog?.kit || 10000).toLocaleString()} credits (${money(S.catalog?.kit || 10000)}), shown before anything is created. Your letterhead and envelope are ready right away; your card usually takes 1 to 2 days, and every card is checked by a person before it goes out. Includes 2 free change rounds.</p>
       <button type="button" class="btn pri" id="kfGo" style="justify-self:start"></button></div>`;
   }
   $('kfGo').disabled = kitBusy;
-  $('kfGo').textContent = kitBusy ? 'Making your files…' : S.signedIn ? `Make my business look · ${money(S.catalog.kit || 10000)}` : 'Sign in to make it';
+  $('kfGo').textContent = kitBusy ? 'Creating your files…' : S.signedIn ? `Create my business look · ${money(S.catalog.kit || 10000)}` : 'Sign in to create it';
 }
 async function kitGo() {
   if (!S.signedIn) return openSignIn();
@@ -444,7 +444,7 @@ async function kitGo() {
   if ((f.get('business') || '').length < 2 && (f.get('name') || '').length < 2) return toast('Please type your business name or your name.', 1);
   if (!f.get('phone') && !f.get('email')) return toast('Please add a phone number or an email for the card.', 1);
   if ((S.credits || 0) < (S.catalog.kit || 10000)) { toast(`The business suite is ${money(S.catalog.kit || 10000)}. Top up to keep going.`, 1); setTimeout(() => location.hash = '#pricing', 1200); return; }
-  if (!confirm(`Make your business look for ${money(S.catalog.kit || 10000)} (${(S.catalog.kit || 10000).toLocaleString()} credits)?`)) return;
+  if (!confirm(`Create your business look for ${money(S.catalog.kit || 10000)} (${(S.catalog.kit || 10000).toLocaleString()} credits)?`)) return;
   f.append('notes', $('kfNotes').value.trim()); f.append('no_showcase', $('kfNoShow').checked ? '1' : '0');
   if ($('kfLogo').files[0]) f.append('logo', $('kfLogo').files[0]);
   if ($('kfPhoto').files[0]) f.append('photo', $('kfPhoto').files[0]);
@@ -476,7 +476,7 @@ const kitTile = j => `<div class="ph" style="--pic:url(${j.url})"><a href="${j.f
   + `<div class="bkf">${(j.files || []).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>`
   + (j.changesLeft > 0 ? (kitOpen.has(j.id) ? `<div class="bkrev bk" style="margin-top:10px" data-kitform="${j.id}"><b>Change something</b> <span class="bkn">(${j.changesLeft} free change round${j.changesLeft > 1 ? 's' : ''} left)</span>${kitFields('kc', Object.assign({}, j.sheet || {}, kitDraft[j.id] || {}))}`
       + `<label>Logo <span class="bkn">(only to replace it)</span><input type="file" id="kcLogo${j.id}" accept="image/png,image/jpeg"></label>`
-      + `<label>What should change on the card?<textarea id="kcNote${j.id}" data-kc="note" maxlength="1500" placeholder="For example: make my name bigger and add a Book now button">${esc((kitDraft[j.id] || {}).note || '')}</textarea></label>`
+      + `<label>What should change on the card?<textarea id="kcNote${j.id}" data-kc="note" maxlength="1500" placeholder="For example: a bigger name and a Book now button">${esc((kitDraft[j.id] || {}).note || '')}</textarea></label>`
       + `<div class="row"><button type="button" class="btn pri" data-kitsend="${j.id}">Send my changes</button><button type="button" class="chip" data-kitopen="${j.id}">Close</button></div></div>`
     : `<div class="row" style="margin-top:8px"><button type="button" class="chip" data-kitopen="${j.id}">Change something (${j.changesLeft} free left)</button></div>`) : '')
   + `</figcaption>`;
@@ -510,7 +510,7 @@ const GOALS = [
   {id: 'brand', icon: '💼', name: 'Your Business starts here!', sub: 'A digital business card, plus a matching letterhead and envelope.', tool: 'kit', price: 10000, fixed: true},
   {id: 'book', icon: '📚', name: 'A kids\' book or coloring book', sub: 'Ready to print or sell on Amazon.', tool: 'book', price: 600},
   {id: 'voice', icon: '🎵', name: 'A voiceover or a song', sub: 'Type the words or describe the music.', tool: 'voice', price: 35},
-  {id: 'sharp', icon: '🔍', name: 'Make a photo sharper', sub: 'Bigger and clearer, no words needed.', tool: 'upscale', price: 5, needPhoto: 'the photo to sharpen'},
+  {id: 'sharp', icon: '🔍', name: 'Create a sharper photo', sub: 'Bigger and clearer, no words needed.', tool: 'upscale', price: 5, needPhoto: 'the photo to sharpen'},
   {id: 'cut', icon: '✂️', name: 'Remove a background', sub: 'A clean cut-out of your photo.', tool: 'cutout', price: 5, needPhoto: 'your photo'}
 ];
 function renderGoals() {
@@ -582,7 +582,7 @@ function renderEpisode() {
   if (!box.dataset.built) {
     box.dataset.built = 1;
     box.innerHTML = `<div class="bk">
-      <p class="bkn" style="margin:0">Joins videos you made here into one episode: a title card, your opening video, the clips in your order, rolling credits, then your end card. Music plays quietly under the clips and full on the title and credits. Make the clips first with Video or Talking avatar.</p>
+      <p class="bkn" style="margin:0">Joins videos you created here into one episode: a title card, your opening video, the clips in your order, rolling credits, then your end card. Music plays quietly under the clips and full on the title and credits. Create the clips first with Video or Talking avatar.</p>
       <div class="two"><label>Episode title<input id="epTitle" maxlength="80" placeholder="For example: Emma &amp; Bailey: The Snow Day"></label>
       <label>Line under the title <span class="bkn">(optional)</span><input id="epSub" maxlength="80" placeholder="For example: Episode 7"></label></div>
       <div><b>Clips, in order</b> <span class="bkn">(tap them in the order they play; tap again to take one out)</span><div class="epgrid" id="epClips" style="margin-top:8px"></div>
@@ -591,7 +591,7 @@ function renderEpisode() {
         <span class="bkn">Free. Videos up to 10 minutes, songs and voiceovers up to 15 minutes, up to 500 MB (MP4, MOV, WebM, MP3, M4A, WAV). Only upload what you own or have the right to use.</span></div>
         <div id="epUpBar" class="bkn" hidden style="margin-top:6px"></div>
         <input type="file" id="epUpFile" accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mp3,.m4a,.wav" hidden></div>
-      <div id="epSoundBox" hidden><b>Sound for each clip</b> <span class="bkn">(optional: music level, seconds to make silent, and one of your own sounds, like a voiceover or song, starting at a set second)</span><div id="epSound" style="display:grid;gap:8px;margin-top:8px"></div></div>
+      <div id="epSoundBox" hidden><b>Sound for each clip</b> <span class="bkn">(optional: music level, seconds to mute, and one of your own sounds, like a voiceover or song, starting at a set second)</span><div id="epSound" style="display:grid;gap:8px;margin-top:8px"></div></div>
       <div class="two"><label>Opening video <span class="bkn">(optional, like your theme song)</span><select id="epIntro"></select></label>
       <label>Music <span class="bkn">(optional)</span><select id="epMusic"></select></label></div>
       <label>Credits <span class="bkn">(optional: one line each; a line ending with : is bold; leave a blank line between roles)</span><textarea id="epCredits" maxlength="2500" placeholder="Written by:&#10;Your name&#10;&#10;Starring:&#10;Emma and Bailey"></textarea></label>
@@ -607,14 +607,14 @@ function renderEpisode() {
   $('epOlderBox').hidden = !S.jobsMore;
   $('epClips').innerHTML = vids.length ? vids.map(j => { const n = ep.clips.indexOf(j.id) + 1;
     return `<button type="button" class="epc" data-epc="${j.id}" aria-pressed="${n > 0}" title="${esc(j.prompt || '')}"><video src="${j.url}#t=0.1" muted playsinline preload="metadata"></video>${n ? `<b>${n}</b>` : ''}<span>${esc((j.prompt || '').slice(0, 40))}</span></button>`; }).join('')
-    : '<span class="bkn">No videos yet. Make some with Video or Talking avatar, or upload your own clips below.</span>';
+    : '<span class="bkn">No videos yet. Create some with Video or Talking avatar, or upload your own clips below.</span>';
   // One row of sound settings per chosen clip, in play order.
   $('epSoundBox').hidden = !ep.clips.length;
   const aopt = `<option value="">No added sound</option>` + auds.map(j => `<option value="${j.id}">${esc((j.prompt || '').slice(0, 50))}${j.secs ? ` (${j.secs} s)` : ''}</option>`).join('');
   $('epSound').innerHTML = ep.clips.map((id, i) => { const x = ep.snd[id] || {}, j = vids.find(v => v.id === id);
     return `<div class="bk" data-eps="${id}" style="padding:10px;gap:6px"><b>Clip ${i + 1}</b> <span class="bkn">${esc((j?.prompt || '').slice(0, 60))}</span>
       <div class="two"><label>Music under this clip<select data-k="music"><option value="soft">Quiet (normal)</option><option value="song">Louder (a song)</option><option value="lead">The song leads (full music, clip sound low)</option><option value="off">No music</option></select></label>
-      <label>Make the clip's own sound silent <span class="bkn">(seconds, like 2-4)</span><input data-k="mute" maxlength="40" placeholder="For example: 2-4, 7-8"></label></div>
+      <label>Mute the clip's own sound <span class="bkn">(seconds, like 2-4)</span><input data-k="mute" maxlength="40" placeholder="For example: 2-4, 7-8"></label></div>
       <div class="two"><label>Add one of your sounds<select data-k="add">${aopt}</select></label>
       <label>Starts at second<input data-k="at" type="number" min="0" max="600" step="0.5" placeholder="0"></label></div>
       <label style="display:flex;gap:6px;align-items:center"><input data-k="rep" type="checkbox" style="width:auto"> Silence the clip's own sound while the added sound plays</label></div>`; }).join('');
@@ -703,7 +703,7 @@ function crender() {
       + `<button type="button" id="mcpTab" class="mcptab">Available MCPs${S.apps && S.apps.length ? ` <small>(${S.apps.length} connected)</small>` : ''}</button>` + '<button type="button" id="helpTab">Help Center</button>' : '');
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
-  $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; if (soon) $('cSoon').innerHTML = cs.tool === 'drama' ? '<p style="margin:0"><b>Coming soon.</b> Mini Dramas is in testing now. <a href="mini-dramas.html">See what it makes</a>. Until it opens, make talking scenes in Video and join them with the Episode builder.</p>' : '<p style="margin:0"><b>Coming soon.</b> This tool is being built. Images, videos and photo edits are ready now.</p>'; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
+  $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; if (soon) $('cSoon').innerHTML = cs.tool === 'drama' ? '<p style="margin:0"><b>Coming soon.</b> Mini Dramas is in testing now. <a href="mini-dramas.html">See what it creates</a>. Until it opens, create talking scenes in Video and join them with the Episode builder.</p>' : '<p style="margin:0"><b>Coming soon.</b> This tool is being built. Images, videos and photo edits are ready now.</p>'; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   // #cMid holds the Top up button, centered on the second header row (Joseph, 2026-12-24); Available MCPs lives in the side tabs.
   const ps = S.pass && S.pass.plan ? `<button type="button" class="lnk" id="passMg">${S.pass.label} Pass${S.pass.ends && S.pass.until ? ` (ends ${new Date(S.pass.until * 1000).toLocaleDateString()})` : S.pass.late ? ' (update your card)' : ''}</button>` : '';
@@ -730,7 +730,7 @@ function crender() {
   $('cIdea').placeholder = av ? 'For example: Hi everyone! Welcome to my shop. Today I want to show you our brand-new spring collection.' : au && m.voices ? 'For example: Once upon a time, Emma and Bailey found a glowing book under the old oak tree.'
     : au && m.id === 'music' ? 'Want singing? Type what your song is about (for example: a birthday song for Emma, who loves her dog Bailey), then tap Write my song. For music only: a happy, bouncy tune with ukulele and hand claps, instrumental'
     : au ? 'For example: a big wooden door creaking open slowly'
-    : cs.tool === 'edit' ? 'For example: make it a snowy winter day'
+    : cs.tool === 'edit' ? 'For example: change it to a snowy winter day'
     : vid && cs.after ? 'What happens next? For example: they sit down slowly at a table by the window'
     : vid && cs.start ? 'What should move? For example: she smiles and slowly turns toward the window'
     : vid ? 'For example: two women walk slowly into a cozy coffee shop on a rainy evening' : 'For example: a cozy coffee shop on a rainy evening, warm lights';
@@ -750,7 +750,7 @@ function crender() {
     for (const id of [...cs.chars]) if (!(S.chars || []).some(c => c.id === id)) cs.chars.delete(id);
     $('cChars').innerHTML = (S.chars || []).map(c => `<span class="cchip" role="button" tabindex="0" data-ch="${c.id}" aria-pressed="${cs.chars.has(c.id)}"><img src="${c.url}" alt="">${esc(c.name)}${c.kind !== 'char' ? ` <small class="soft">${VKIND[c.kind] || ''}</small>` : `<button type="button" class="x" data-chvoice="${c.id}" aria-label="${c.voice ? 'Change' : 'Add'} ${esc(c.name)}'s voice" title="${c.voice ? 'Has a voice: tap to hear or change it' : 'Give them a voice'}">${c.voice ? '🔊' : '🎤'}</button>`}<button type="button" class="x" data-chdel="${c.id}" aria-label="Delete ${esc(c.name)}">×</button></span>`).join('')
       + `<button type="button" class="chip" id="charAdd">+ Character</button><button type="button" class="chip" id="prodAdd">+ Product</button><button type="button" class="chip" id="logoAdd">+ Logo</button><button type="button" class="chip" id="propAdd">+ Place or thing</button><button type="button" class="chip" id="brandEd">🎨 Brand colors${(S.brand && S.brand.colors || []).map(c => ` <span class="sw" style="background:${c}"></span>`).join('')}</button>`
-      + (vid && cs.chars.size && !cs.start ? `<p class="soft" style="flex-basis:100%;margin:4px 0 0">${m.noframe ? 'Your characters go straight into the scene. Write what each one says in quotes to hear them talk.' : `We'll first make the opening picture with your characters in it (+${S.catalog.frame ?? 10} credits), then bring it to life.`}</p>` : '');
+      + (vid && cs.chars.size && !cs.start ? `<p class="soft" style="flex-basis:100%;margin:4px 0 0">${m.noframe ? 'Your characters go straight into the scene. Write what each one says in quotes to hear them talk.' : `We'll first create the opening picture with your characters in it (+${S.catalog.frame ?? 10} credits), then bring it to life.`}</p>` : '');
   }
   $('lenBox').hidden = !m.secs || cs.sb;
   if (m.secs) $('cLens').innerHTML = Object.entries(m.secs).map(([k, p]) => `<button type="button" class="chip" data-len="${k}" aria-pressed="${+k === cSecs(m)}">${k} seconds · ${money(p)}</button>`).join('');
@@ -826,9 +826,9 @@ function renderMine() {
   const mineNew = jobs.length ? jobs.map(j => `<figure data-id="${j.id}"${picking && picked.has(j.id) ? ' class="picked"' : ''}>${picking && j.status !== 'running' ? `<button type="button" class="pick" data-pick="${j.id}" aria-pressed="${picked.has(j.id)}" aria-label="Select">${picked.has(j.id) ? '✓' : ''}</button>` : ''}${j.status === 'done'
     ? j.kind === 'book' ? (j.tool === 'kit' ? kitTile(j) : bookTile(j)) : `<div class="ph"${j.kind === 'image' ? ` data-pic="${j.url}"` : ''}>${j.kind === 'video' ? `<video data-src="${j.url}#t=0.1" controls playsinline muted preload="metadata"></video>` : j.kind === 'audio' ? `<div class="aud"><span aria-hidden="true">♪</span><audio src="${j.url}" controls preload="none"></audio></div>` : `<a href="${j.url}" data-view="${j.url}"><img src="${j.url}" alt="${esc(j.prompt)}" loading="lazy"></a>`}</div><figcaption><a href="${j.dl || j.url}">Download</a> · ${esc(j.model)}${j.secs ? ' · ' + j.secs + 's' : ''}${j.demo ? ' · sample' : ''}</figcaption>${acts(j)}`
     : j.status === 'review' ? (j.pic ? picTile(j) : reviewTile(j))
-    : j.status === 'running' ? `<div class="ph"><div class="busy">${j.progress ? esc(j.progress) + '…' : j.stage === 'check' ? 'Almost done: listening to check the words…' : j.stage === 'frame' ? 'Step 1 of 2: making the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Making it with ' + esc(j.model) + '…'}</div></div>`
+    : j.status === 'running' ? `<div class="ph"><div class="busy">${j.progress ? esc(j.progress) + '…' : j.stage === 'check' ? 'Almost done: listening to check the words…' : j.stage === 'frame' ? 'Step 1 of 2: creating the opening picture with your characters…' : j.stage === 'video' ? 'Step 2 of 2: bringing it to life…' : 'Creating it with ' + esc(j.model) + '…'}</div></div>`
     : `<div class="ph"><div class="busy">Didn't work. ${j.cost ? j.cost + ' credits are back.' : ''}</div></div>`}${j.status !== 'running' && j.status !== 'review' && !picking ? `<div class="keep"><button type="button" data-arch="${j.id}">${j.archived ? 'Unarchive' : 'Archive'}</button><button type="button" data-del="${j.id}">Delete</button></div>` : ''}</figure>`).join('')
-    : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you make shows up here.' : 'Sign in to see what you make here.'}</p>`;
+    : `<p class="note">${showArch ? 'Nothing archived.' : S.signedIn ? 'What you create shows up here.' : 'Sign in to see what you create here.'}</p>`;
   const left = jobsAll.length - jobs.length;
   $('mineMoreBox').hidden = left <= 0 && !S.jobsMore; $('mineMore').textContent = left > 0 ? `Show more (${left} more)` : 'Show older creations';
   if (mineNew === mineHtml) return;   // nothing changed: leave the tiles (and any playing video) alone
@@ -894,14 +894,14 @@ async function adFix(id) {
   const h = headline.trim() === old.trim() ? '' : headline.trim();
   if (!h && !note.trim()) return toast('Nothing to change. Type a new headline or what to change.', 1);
   const price = S.catalog.ad || 12;
-  if (!confirm(`Make this ad again with your product${h ? ` and the headline "${h}"` : ''}? It costs ${money(price)}.`)) return;
+  if (!confirm(`Create this ad again with your product${h ? ` and the headline "${h}"` : ''}? It costs ${money(price)}.`)) return;
   const r = await api('ad_redo', {id, headline: h, note: note.trim()});
   if (!r.ok) { if (r.topup) location.hash = '#pricing'; return toast(r.error, 1); }
   S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
-  toast('Making your fixed ad. It shows up first in Your creations.');
+  toast('Creating your fixed ad. It shows up first in Your creations.');
 }
 function acts(j) {
-  if (!S.signedIn) return `<div class="acts"><button type="button" id="signin3">Keep it and make more: sign in free</button></div>`;
+  if (!S.signedIn) return `<div class="acts"><button type="button" id="signin3">Keep it and create more: sign in free</button></div>`;
   if (j.tool === 'upload') return `<div class="acts"><button type="button" data-t="episode">🎬 Use it in the Episode builder</button></div>`;   // the person's own file: no paid AI fixes
   if (j.kind === 'image') return `<div class="acts">${fixBtn(j)}<button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save to Brand Vault</button></div>`;
   if (j.kind !== 'video') return '';
@@ -911,10 +911,10 @@ function acts(j) {
   const sp = j.speech, miss = sp ? sp.lines.filter(l => !l.ok) : [];
   const words = !sp ? '' : sp.ok ? `<p class="soft" style="margin:4px 0">✓ Words check: every line was heard.</p>`
     : `<p style="margin:4px 0;color:#b91c1c"><b>⚠ Words check:</b> ${sp.label ? 'the clip says a picture label out loud. ' : ''}${miss.length ? `We didn't clearly hear ${miss.map(l => '"' + esc(l.said) + '"').join(', ')}. ` : ''}<span class="soft">Heard: "${esc(sp.heard)}"</span></p>`;
-  return `${words}<div class="acts">${fixBtn(j)}${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button>${j.shape !== 'tall' ? `<button type="button" data-tall="${j.id}">📱 Make it tall</button>` : ''}</div>
+  return `${words}<div class="acts">${fixBtn(j)}${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button>${j.shape !== 'tall' ? `<button type="button" data-tall="${j.id}">📱 Create a tall version</button>` : ''}</div>
 <div class="nvp" id="tall-${j.id}" hidden><p class="bkn" style="margin:0">Turn it into a tall 9:16 video for Shorts, Reels and TikTok:</p><div class="acts"><button type="button" data-tallgo="${j.id}" data-how="tall">AI fills in the top and bottom · ${money(vfixPrice('tall', j.secs))}</button><button type="button" data-tallgo="${j.id}" data-how="tallcrop">Smart crop that follows the speaker · ${money(vfixPrice('tallcrop', j.secs))}</button></div></div>
 <div class="nvp" id="nv-${j.id}"${nvOpen[j.id] ? '' : ' hidden'}><textarea maxlength="${max}" rows="3" placeholder="What should they say? Their lips will follow your words. (up to ${max} characters)">${esc(nvOpen[j.id]?.text || '')}</textarea>
-<div class="nvr"><select aria-label="Voice">${vo}</select><select class="nvm" aria-label="Quality">${(j.secs || 5) <= 10 ? [['voice', 'Best quality'], ['voicek', 'Budget']] .map(([k, n]) => `<option value="${k}"${(nvOpen[j.id]?.model || 'voice') === k ? ' selected' : ''}>${n} · ${money(vfixPrice(k, j.secs))}</option>`).join('') : `<option value="voice">Best quality · ${money(vfixPrice('voice', j.secs))}</option>`}</select><button type="button" data-nvgo="${j.id}">Make it</button></div></div>`;
+<div class="nvr"><select aria-label="Voice">${vo}</select><select class="nvm" aria-label="Quality">${(j.secs || 5) <= 10 ? [['voice', 'Best quality'], ['voicek', 'Budget']] .map(([k, n]) => `<option value="${k}"${(nvOpen[j.id]?.model || 'voice') === k ? ' selected' : ''}>${n} · ${money(vfixPrice(k, j.secs))}</option>`).join('') : `<option value="voice">Best quality · ${money(vfixPrice('voice', j.secs))}</option>`}</select><button type="button" data-nvgo="${j.id}">Create it</button></div></div>`;
 }
 /* The last moment of a finished video, as a picture (made on this device, free). */
 function lastFrame(url) {
@@ -957,8 +957,8 @@ async function continueScene(id) {
 async function vfix(id, how) {
   const j = S.jobs.find(x => x.id === id); if (!j) return;
   const body = {id, do: how};
-  if (how === 'sharpen') { if (!confirm(`Make this video sharper (1080p)? It costs ${money(vfixPrice('sharpen', j.secs))}.`)) return; }
-  else if (how === 'tall' || how === 'tallcrop') { if (!confirm(`${how === 'tall' ? 'Make it tall, with AI filling in the top and bottom' : 'Make it tall with a smart crop that follows the speaker'}? It costs ${money(vfixPrice(how, j.secs))}.`)) return; }
+  if (how === 'sharpen') { if (!confirm(`Sharpen this video (1080p)? It costs ${money(vfixPrice('sharpen', j.secs))}.`)) return; }
+  else if (how === 'tall' || how === 'tallcrop') { if (!confirm(`${how === 'tall' ? 'Create a tall version, with AI filling in the top and bottom' : 'Create a tall version with a smart crop that follows the speaker'}? It costs ${money(vfixPrice(how, j.secs))}.`)) return; }
   else {
     const p = $('nv-' + id); body.prompt = p.querySelector('textarea').value.trim(); body.voice = p.querySelector('select').value; body.do = p.querySelector('.nvm').value;
     if (body.prompt.length < 10) return toast('Please type what they should say (a full sentence).', 1);
@@ -967,7 +967,7 @@ async function vfix(id, how) {
   if (!r.ok) { toast(r.error, 1); if (r.topup) setTimeout(() => location.hash = '#pricing', 1200); return; }
   S.credits = r.credits; S.jobs.unshift(r.job); crender(); watch(r.job.id);
   if (how === 'voice') delete nvOpen[id];
-  toast(how === 'sharpen' ? 'Making it sharper. It takes a few minutes.' : how === 'tall' || how === 'tallcrop' ? 'Making it tall. It takes a few minutes.' : 'Making the new voice and moving the lips. It takes a few minutes.');
+  toast(how === 'sharpen' ? 'Sharpening it. It takes a few minutes.' : how === 'tall' || how === 'tallcrop' ? 'Creating the tall version. It takes a few minutes.' : 'Creating the new voice and moving the lips. It takes a few minutes.');
 }
 async function joinScene(id) {
   if (!confirm('Join all the clips of this scene into one video? It costs 5 credits.')) return;
@@ -1074,7 +1074,7 @@ async function saveVoice(file, job, remove) {
 }
 async function delChar(id) {
   const c = (S.chars || []).find(x => x.id === id);
-  if (!c || !confirm(`Delete ${c.name} from your Brand Vault? Creations already made are not changed.`)) return;
+  if (!c || !confirm(`Delete ${c.name} from your Brand Vault? Existing creations are not changed.`)) return;
   const r = await api('char_del', {id});
   if (!r.ok) return toast(r.error, 1);
   S.chars = r.chars; cs.chars.delete(id); crender();
@@ -1098,7 +1098,7 @@ async function cCreate() {
     cs.busy = false;
     if (!r.ok) { if (r.signin) { S.freeLeft = 0; openSignIn(); } else toast(r.error, 1); crender(); if (window.turnstile && human.cHuman !== undefined) window.turnstile.reset(human.cHuman); return; }
     S.freeLeft = 0; S.jobs.unshift(r.job); crender(); watch(r.job.id);
-    toast('Making your free picture. It shows up below in about 10 seconds.');
+    toast('Creating your free picture. It shows up below in about 10 seconds.');
     return;
   }
   if (!S.signedIn) return openSignIn(() => cCreate());
@@ -1146,7 +1146,7 @@ function watch(id, cb) {
       crender();
       if (r.job.status === 'done' && window.installTip) setTimeout(window.installTip, 3000);
       if (r.job.status === 'running') return setTimeout(tick, r.job.kind === 'video' || r.job.kind === 'book' ? 5000 : 2500);
-      if (r.job.status === 'review') toast(r.job.pic ? 'Your opening picture is ready. Check it under Your creations before the video is made.' : 'Your story is ready to read. Check it under Your creations, then tap Make the pictures.');
+      if (r.job.status === 'review') toast(r.job.pic ? 'Your opening picture is ready. Check it under Your creations before the video is created.' : 'Your story is ready to read. Check it under Your creations, then tap Create the pictures.');
       if (r.job.status === 'failed' && r.job.tool !== 'upload') toast('That one didn\'t work. ' + (r.job.cost ? 'Your credits are back.' : ''), 1);
     } else return setTimeout(tick, 8000);
     watching.delete(id);
@@ -1238,7 +1238,7 @@ document.addEventListener('click', e => {
     case 'refOpen': case 'refOpen2': openShare(); break;
     case 'shClose': $('shareDlg').close(); break;
     case 'shCopy': { const l = $('shLink').value; (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => { $('shCopy').textContent = 'Copied ✓'; }, () => { $('shLink').select(); document.execCommand('copy'); $('shCopy').textContent = 'Copied ✓'; }); break; }
-    case 'shSend': navigator.share({title: 'Spark Studios', text: 'Make AI pictures, videos and books with Spark Studios. Join with my link and get $1 in extra credits:', url: $('shLink').value}).catch(() => {}); break;
+    case 'shSend': navigator.share({title: 'Spark Studios', text: 'Create AI pictures, videos and books with Spark Studios. Join with my link and get $1 in extra credits:', url: $('shLink').value}).catch(() => {}); break;
     case 'signout': api('logout', {}).then(() => { location.hash = '#top'; load(); }); break;
     case 'delacct': {
       const left = S.credits ? `\n\nYour ${S.credits.toLocaleString()} credits will be lost. Credits can't be refunded.` : '';

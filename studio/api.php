@@ -194,7 +194,7 @@ case 'write_about':   // (older name, Ad Pack)
   ];
   if (!isset($kinds[$kind])) st_json(['ok' => false, 'error' => 'Bad request.'], 400);
   [$rules, $max, $needsSomething] = $kinds[$kind];
-  if ($needsSomething && $text === '' && $name === '') st_json(['ok' => false, 'error' => $kind === 'about' ? 'Type the product name first.' : ($kind === 'slogan' ? 'Type the business name first.' : 'Type a few words first, and we will make them better.')], 422);
+  if ($needsSomething && $text === '' && $name === '') st_json(['ok' => false, 'error' => $kind === 'about' ? 'Type the product name first.' : ($kind === 'slogan' ? 'Type the business name first.' : 'Type a few words first, and we will improve them.')], 422);
   if ($kind === 'about' && $name === '') st_json(['ok' => false, 'error' => 'Type the product name first.'], 422);
   if (st_demo()) st_json(['ok' => true, 'text' => trim(($name !== '' ? "$name: " : '') . ($text !== '' ? $text : 'a cozy, bright scene') . ', written more clearly.')]);
   $prompt = ($name !== '' ? ($kind === 'about' ? 'Product name: ' : 'Title: ') . $name . "\n" : '') . ($extra !== '' ? "Details: $extra\n" : '') . 'What they wrote: ' . ($text !== '' ? $text : '(nothing yet)');
@@ -256,7 +256,7 @@ case 'free':
   if (mb_strlen($prompt) < 3) st_json(['ok' => false, 'error' => 'Please describe what you want.'], 422);
   if (!empty($m['maxlens'][$secs]) && mb_strlen($prompt) > $m['maxlens'][$secs]) st_json(['ok' => false, 'error' => "For $secs seconds, please keep the words under {$m['maxlens'][$secs]} characters, or pick a longer length."], 422);
   if (($m['in'] ?? '') === 'avatar' && mb_strlen($prompt) < 40) st_json(['ok' => false, 'error' => 'Please type at least one full sentence (40 characters or more) for them to say.'], 422);
-  if (!empty($m['maxlen']) && mb_strlen($prompt) > $m['maxlen']) st_json(['ok' => false, 'error' => 'Please keep a voiceover under ' . number_format($m['maxlen']) . ' characters (about a minute). Make longer ones in parts.'], 422);
+  if (!empty($m['maxlen']) && mb_strlen($prompt) > $m['maxlen']) st_json(['ok' => false, 'error' => 'Please keep a voiceover under ' . number_format($m['maxlen']) . ' characters (about a minute). Create longer ones in parts.'], 422);
   [$voice, $voiceUrl] = st_pick_voice($u ?: [], (string)($in['voice'] ?? ''));
   $speed = isset(ST_SPEEDS[$in['speed'] ?? '']) ? (string)$in['speed'] : 'normal';
   if (mb_strlen($prompt) > 1500) st_json(['ok' => false, 'error' => 'Please keep it under 1,500 characters.'], 422);
@@ -463,7 +463,7 @@ case 'join':
     $chain[$id] = $c; $id = (string)($c['after'] ?? '');
   }
   $chain = array_reverse($chain, true);
-  if (count($chain) < 2) st_json(['ok' => false, 'error' => 'Make at least two clips with "Continue this scene" first.'], 422);
+  if (count($chain) < 2) st_json(['ok' => false, 'error' => 'Create at least two clips with "Continue this scene" first.'], 422);
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
   $m = st_model('join', 'merge');
   $urls = array_map(fn($c) => (string)($c['src'] ?? '') !== '' ? $c['src'] : ST_SITE . '/media.php?id=' . $c['id'], array_values($chain));
@@ -491,12 +491,12 @@ case 'vfix':
   if (!isset(ST_VFIX[$do])) st_json(['ok' => false, 'error' => 'Unknown fix.'], 422);
   $c = st_job((string)($in['id'] ?? ''));
   if (!$c || !empty($c['deleted']) || $c['uid'] !== $u['id'] || $c['kind'] !== 'video' || $c['status'] !== 'done') st_json(['ok' => false, 'error' => 'Not found.'], 404);
-  if (($c['tool'] ?? '') === 'upload') st_json(['ok' => false, 'error' => 'Fixes work on videos made here. Your own uploads can go straight into the Episode builder.'], 422);
+  if (($c['tool'] ?? '') === 'upload') st_json(['ok' => false, 'error' => 'Fixes work on videos created here. Your own uploads can go straight into the Episode builder.'], 422);
   $secs = max(1, min(60, (int)($c['secs'] ?? 5)));
   $prompt = 'Sharpened: ' . mb_substr((string)$c['prompt'], 0, 300);
   $voice = 'evie'; $voiceUrl = ''; $speed = 'normal';
   if ($do === 'tall' || $do === 'tallcrop') {
-    $prompt = 'Made tall: ' . mb_substr((string)$c['prompt'], 0, 300);
+    $prompt = 'Tall version: ' . mb_substr((string)$c['prompt'], 0, 300);
     if (($c['shape'] ?? '') === 'tall') st_json(['ok' => false, 'error' => 'This video is already tall.'], 422);
     if ($do === 'tallcrop' && is_file($src = ST_PUB . '/' . basename((string)($c['file'] ?? ''))) && !st_ep_probe($src)['audio'])
       st_json(['ok' => false, 'error' => 'The smart crop follows whoever is talking, so it needs a video with sound. Please pick AI fill.'], 422);
@@ -519,7 +519,7 @@ case 'vfix':
     'src_url' => (string)($c['src'] ?? '') ?: ST_SITE . '/m/' . basename((string)($c['file'] ?? '')), 'from' => $c['id'],
     'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '',
     'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
-  $what = $do === 'sharpen' ? 'sharpen a video' : (in_array($do, ['tall', 'tallcrop'], true) ? 'make a video tall' : 'new voice for a video');
+  $what = $do === 'sharpen' ? 'sharpen a video' : (in_array($do, ['tall', 'tallcrop'], true) ? 'tall version of a video' : 'new voice for a video');
   if (!st_credit($u['id'], -$price, $what, 'job:' . $j['id']))
     st_json(['ok' => false, 'error' => st_need_msg((int)$price), 'topup' => true], 402);
   $j = st_submit($j);
@@ -536,7 +536,7 @@ case 'book':
   $u = need_user();
   if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
   $kind = (string)($in['kind'] ?? '');
-  if (!isset(ST_BOOK_KINDS[$kind])) st_json(['ok' => false, 'error' => 'Pick what to make.'], 422);
+  if (!isset(ST_BOOK_KINDS[$kind])) st_json(['ok' => false, 'error' => 'Pick what to create.'], 422);
   $clean = fn($k, $max) => mb_substr(trim(preg_replace('/\s+/', ' ', str_replace(['"', '“', '”'], "'", (string)($in[$k] ?? '')))), 0, $max);
   $book = ['title' => $clean('title', 120), 'author' => $clean('author', 80), 'about' => $clean('about', 800),
     'blurb' => mb_substr(trim(preg_replace("/[ \t]+/", ' ', str_replace("\r", '', (string)($in['blurb'] ?? '')))), 0, 1200),
@@ -592,7 +592,7 @@ case 'kit':
   $j = ['id' => $id, 'uid' => $u['id'], 'tool' => 'kit', 'model' => 'kit', 'kind' => 'book', 'prompt' => ($sheet['business'] ?: $sheet['name']) . ' · Business suite',
     'kit' => $sheet, 'style' => 'none', 'shape' => 'tall', 'cost' => $price, 'wholesale' => 0, 'secs' => 0, 'after' => '', 'changes' => 0,
     'status' => 'done', 'demo' => false, 'created' => date('c'), 'ip' => $ip, 'free' => false];
-  try { $j = st_kit_build($j); } catch (Throwable $e) { st_log('kit: build failed', ['err' => $e->getMessage()]); st_json(['ok' => false, 'error' => 'Something went wrong making your files. Nothing was charged. Please try again.'], 500); }
+  try { $j = st_kit_build($j); } catch (Throwable $e) { st_log('kit: build failed', ['err' => $e->getMessage()]); st_json(['ok' => false, 'error' => 'Something went wrong creating your files. Nothing was charged. Please try again.'], 500); }
   if (!st_credit($u['id'], -$price, 'business suite', 'job:' . $id)) {
     foreach (array_merge([$j['file']], array_column($j['files'], 1)) as $p) st_pub_unlink((string)$p);
     st_json(['ok' => false, 'error' => !empty($GLOBALS['st_cap_hit']) ? st_need_msg($price) : "The business suite is $price credits (\$" . number_format($price / 100, 2) . "). Top up to keep going.", 'topup' => true], 402);

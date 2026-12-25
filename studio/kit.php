@@ -286,7 +286,7 @@ function st_kit_card_status(array $j): array {
     'approved', 'delivered' => ['ready', 'Your digital card is approved. We email you its link (it also shows in your App Planet USA portal).'],
     'review', 'sent_back', 'manual', 'needs_person' => ['check', 'Your card is designed and our team is checking it. Usually within a day.'],
     'canceled' => ['stop', 'Your card order was stopped. Please use Contact us.'],
-    default => ['make', 'Our card designer is making your digital card. It usually takes 1 to 2 days; we email you when it is ready.'],
+    default => ['make', 'Our card designer is creating your digital card. It usually takes 1 to 2 days; we email you when it is ready.'],
   };
 }
 /** A change round: new details and/or a note. Rebuilds the print files and sends the note to the card job. */

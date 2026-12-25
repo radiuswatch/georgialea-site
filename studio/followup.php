@@ -27,26 +27,26 @@ if (PHP_SAPI !== 'cli') {
 
 $dry = in_array('--dry', $argv, true);
 $TIPS = [
-  1 => ['3 easy things to make first', [
+  1 => ['3 easy things to create first', [
         'Welcome to Spark Studios! Not sure where to start? Open the studio and tap <b>Start here</b>. Pick what you want and we set everything up:',
         '<b>A picture from your words</b>, from 5¢: describe a scene the way you\'d tell a friend.',
         '<b>Bring a photo to life</b>, from 70¢: add any photo and it becomes a short moving video.',
         '<b>A talking photo</b>, from $2.45: a face photo says your message out loud. Great for birthdays.',
-        'You always see the price before anything is made, and if a creation fails, your credits come back automatically.'],
+        'You always see the price before anything is created, and if a creation fails, your credits come back automatically.'],
         'Open Start here', '/#create'],
   3 => ['How to get better results', [
-        'Three quick tips that make a big difference:',
+        'Three quick tips for much better results:',
         '<b>1. Say who, where and the feeling.</b> "A golden retriever puppy in a red scarf, playing in the snow, cozy and bright" beats "a dog".',
         '<b>2. Pick the size for where you\'ll post it.</b> Tall for TikTok, Reels and Shorts. Square for Instagram and Facebook posts. Wide for YouTube.',
         '<b>3. Use Fix it.</b> Under every result, tap <b>Fix it</b> and pick what\'s wrong, like "Faces or hands look wrong". We set up a new try for you.'],
-        'Make something now', '/#create'],
-  7 => ['Ideas people love making', [
+        'Create something now', '/#create'],
+  7 => ['Ideas people love creating', [
         'Looking for your next idea? These are favorites:',
         '<b>A birthday video</b> with cake, candles and confetti, and their name in it.',
         '<b>A product photo</b> on a clean, pro background, ready for your shop or ads.',
         '<b>Your pet as a cartoon</b>: a cute 3D movie character from one photo.',
         '<b>A kids\' book or coloring book</b>, ready to print or sell on Amazon.',
-        'Your credits never expire, so make something whenever you\'re ready.'],
+        'Your credits never expire, so create something whenever you\'re ready.'],
         'See all the ideas', '/#create'],
 ];
 
@@ -58,7 +58,7 @@ function fu_send(array $u, int $day, array $t): bool {
     . '<p style="font-size:20px;font-weight:700;margin:0 0 12px">Spark Studios</p>';
   foreach ($lines as $l) $html .= '<p style="margin:0 0 12px">' . $l . '</p>';
   $html .= '<p style="margin:20px 0"><a href="' . $url . '" style="background:#2563EB;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:10px;display:inline-block">'
-    . htmlspecialchars($btn) . '</a></p><p style="color:#64748B;font-size:13px;margin-top:28px">You\'re getting this because you made a Spark Studios account. '
+    . htmlspecialchars($btn) . '</a></p><p style="color:#64748B;font-size:13px;margin-top:28px">You\'re getting this because you created a Spark Studios account. '
     . '<a href="' . $unsub . '" style="color:#64748B">Unsubscribe from tips</a></p></div>';
   $text = "Spark Studios\n\n" . implode("\n\n", array_map(fn($l) => html_entity_decode(strip_tags($l), ENT_QUOTES), $lines))
     . "\n\n$btn: $url\n\nUnsubscribe from tips: $unsub\n";
@@ -80,9 +80,9 @@ function fu_first_done(array $u): int {
 }
 $REVIEW = ['How did we do?', [
   'Thank you for trying Spark Studios! We\'re a small team and we read every reply.',
-  '<b>How was it?</b> Just hit reply and tell us in a sentence or two what you made and what you thought, good or bad.',
+  '<b>How was it?</b> Just hit reply and tell us in a sentence or two what you created and what you thought, good or bad.',
   'If you\'re happy for us to share your words on our website, add <b>"Yes, you can share it"</b> and the first name you\'d like us to use. We never share anything without your OK.'],
-  'Make something new', '/#create'];
+  'Create something new', '/#create'];
 $sent = 0; $now = time();
 $own = array_map('strtolower', (array)(st_config()['admin_emails'] ?? []));
 foreach (glob(st_dir('users') . '/*.json') ?: [] as $f) {

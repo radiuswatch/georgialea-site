@@ -158,7 +158,7 @@ function st_ep_build(string $id): void {
   $song = [];                          // where the music plays louder under a clip (a song under a scene)
 
   // 1. Title card: the first clip's opening frame, blurred and darkened, with the title on top. 4 s.
-  $step('Making the title card');
+  $step('Creating the title card');
   st_ep_sh("$ff -y -v error -ss 0.5 -i " . escapeshellarg($src($ep['clips'][0])) . " -frames:v 1 -vf \"$fit,boxblur=18:2,eq=brightness=-0.18\" " . escapeshellarg("$dir/title-bg.png"));
   st_ep_text_png("$dir/title.png", $W, $H, array_values(array_filter([[$ep['title'], $W > $H ? 84 : 76, true], $ep['sub'] !== '' ? ['', 20, false] : null, $ep['sub'] !== '' ? [$ep['sub'], $W > $H ? 44 : 42, false] : null])));
   st_ep_sh("$ff -y -v error -loop 1 -t 4 -i " . escapeshellarg("$dir/title-bg.png") . " -loop 1 -t 4 -i " . escapeshellarg("$dir/title.png") . ' ' . sprintf($sil, 4)
@@ -205,7 +205,7 @@ function st_ep_build(string $id): void {
 
   // 4. Rolling credits over a dark background, then 5. a 1 s crossfade into the end card.
   if ($ep['credits'] || $ep['end'] !== '' || $ep['endtext'] !== '') {
-    $step('Making the credits and end card');
+    $step('Creating the credits and end card');
     $segs = [];
     if ($ep['credits']) {
       $cd = max(8, min(30, (int)ceil(count(array_filter($ep['credits'])) * 1.1 + 5)));

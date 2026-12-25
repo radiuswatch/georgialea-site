@@ -1,4 +1,5 @@
-"""Add the Spark Studios end card to a finished drama episode: the same card as Maya's ads (Joseph, 2026-12-25:
+"""Joseph picked the Photo fix ad's ending (2026-12-25): render minidrama/end-drama.html (same look, drama words) and pass it
+with --card. Add the Spark Studios end card to a finished drama episode: the same card as Maya's ads (Joseph, 2026-12-25:
 "Use the same look and information as the ads"). --own draws a drama-specific card instead.
 
 Usage: python3 endcard.py EPISODE.mp4 OUT.mp4 --after SECONDS [--pic STILL.jpg] [--hold 4]
@@ -82,10 +83,13 @@ def probe(p, what):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('src'); ap.add_argument('out')
-    ap.add_argument('--after', type=float, required=True); ap.add_argument('--pic'); ap.add_argument('--hold', type=float, default=4.0); ap.add_argument('--own', action='store_true', help='drama card instead of the ad card')
+    ap.add_argument('--after', type=float, required=True); ap.add_argument('--pic'); ap.add_argument('--hold', type=float, default=4.0); ap.add_argument('--card', help='a ready 1080x1920 end card picture (e.g. end-drama.html rendered); used as is'); ap.add_argument('--own', action='store_true', help='drama card instead of the ad card')
     a = ap.parse_args()
     w, h = probe(a.src, ('v', 'stream=width,height')).split(',')[:2]
-    t = tempfile.mkdtemp(); jpg = os.path.join(t, 'end.jpg'); end_card(a.pic, jpg) if a.own else ad_end_card(jpg)
+    t = tempfile.mkdtemp(); jpg = os.path.join(t, 'end.jpg')
+    if a.card: jpg = a.card
+    elif a.own: end_card(a.pic, jpg)
+    else: ad_end_card(jpg)
     D = a.after + 0.35; X = 0.8  # keep a breath after her last word, then an 0.8 s fade
     fc = (f"[0:v]tpad=stop_mode=clone:stop_duration=3,trim=0:{D + X:.3f},setpts=PTS-STARTPTS,fps=30,format=yuv420p[mv];"
           f"[1:v]scale={w}:{h},setsar=1,fps=30,format=yuv420p[e];"

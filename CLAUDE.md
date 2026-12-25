@@ -62,6 +62,11 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    scenes. Kling Avatar and Seedance 2.5 Flash are retired (`'off'` in `studio/models.php`). Never add a cheaper talking model back.
    The voice list stays as it is (Joseph chose to keep every voice).
 
+13. **Say "Create", never "Make"** (Joseph, 2026-12-25: "everywhere on the site that has Make change it to create going
+   forward only use create"): on every site, page, button, email, ad and video we write, use create / creating / created.
+   Where "create" reads badly, reword ("Sharpen", "Mute", "Tall version"), never "make". Code names stay as they are.
+   The studio was switched on 2026-12-25 (backup: site-backups/studio-2026-12-25-before-create-wording).
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).

@@ -26,8 +26,8 @@ const ST_AD_SCENES = [
   'the product on a bright kitchen or desk counter, clean, fresh and practical',
 ];
 /* Headline shapes used when the writing AI is not available (the product name goes in {p}). */
-const ST_AD_FALLBACK = ['Meet {p}', 'Made for your day', 'You will love {p}', 'Your new favorite', 'Simple. Beautiful. {p}', 'Treat yourself',
-  'Try {p} today', 'Little things, big joy', 'See why people love it', 'Made with care', 'Ready when you are', 'Upgrade your routine'];
+const ST_AD_FALLBACK = ['Meet {p}', 'Perfect for your day', 'You will love {p}', 'Your new favorite', 'Simple. Beautiful. {p}', 'Treat yourself',
+  'Try {p} today', 'Little things, big joy', 'See why people love it', 'Crafted with care', 'Ready when you are', 'Upgrade your routine'];
 
 function st_ad_price(array $u, int $n): array {
   $m = st_model(ST_AD_TOOL, ST_AD_MODEL);
