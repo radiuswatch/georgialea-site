@@ -69,6 +69,22 @@ function oauth_redirect_ok(string $u): bool {
   if ($p['scheme'] === 'http') return in_array($p['host'] ?? '', ['localhost', '127.0.0.1', '[::1]'], true);
   return (bool)preg_match('/^[a-z][a-z0-9+.-]*\.[a-z0-9+.-]+$/', $p['scheme']);   // app links like com.example.app:/callback
 }
+/** The known app every return address belongs to ('Claude', 'ChatGPT', ...), or '' when any of them is somewhere else. */
+function mcp_verified(array $uris): string {
+  $known = ['claude.ai' => 'Claude', 'claude.com' => 'Claude', 'chatgpt.com' => 'ChatGPT', 'chat.openai.com' => 'ChatGPT',
+    'platform.openai.com' => 'ChatGPT', 'kimi.com' => 'Kimi', 'www.kimi.com' => 'Kimi'];
+  $loc = ['localhost', '127.0.0.1', '[::1]'];   // Claude Code and other apps on the person's own computer
+  $seen = '';
+  foreach ($uris as $u) {
+    $p = parse_url($u); $h = strtolower((string)($p['host'] ?? ''));
+    if (($p['scheme'] ?? '') === 'http' && in_array($h, $loc, true)) { $n = 'App on this computer'; }
+    elseif (($p['scheme'] ?? '') === 'https' && isset($known[$h])) { $n = $known[$h]; }
+    else return '';
+    if ($seen !== '' && $seen !== $n) return '';
+    $seen = $n;
+  }
+  return $seen === 'App on this computer' ? '' : $seen;
+}
 function oauth_client(string $id): array { return $id === '' ? [] : st_read(mcp_file('client', $id), []); }
 
 if ($o === 'register') {
@@ -78,7 +94,13 @@ if ($o === 'register') {
   $uris = array_values(array_filter((array)($in['redirect_uris'] ?? []), 'is_string'));
   if (!$uris || count($uris) > 10) oauth_err('invalid_redirect_uri', 'redirect_uris is required');
   foreach ($uris as $u) if (strlen($u) > 500 || !oauth_redirect_ok($u)) oauth_err('invalid_redirect_uri', 'Not allowed: ' . $u);
-  $c = ['client_id' => 'sc_' . st_id(18), 'client_name' => mb_substr(trim((string)($in['client_name'] ?? 'AI app')), 0, 60) ?: 'AI app',
+  // A name like "Claude" or "ChatGPT" is only kept when every return address really belongs to that app (review 2026-12-25:
+  // anyone could register "Claude" with their own address and trick a person into tapping Allow).
+  $name = mb_substr(trim(preg_replace('/[\x00-\x1F\x7F]+/u', ' ', (string)($in['client_name'] ?? 'AI app'))), 0, 60) ?: 'AI app';
+  $verified = mcp_verified($uris);
+  if ($verified !== '') $name = $verified;
+  elseif (preg_match('/claude|anthropic|chat\s*gpt|open\s*ai|spark\s*studio|kimi|moonshot|gemini|google|microsoft|copilot|cursor/i', $name)) $name = 'Unverified app';
+  $c = ['client_id' => 'sc_' . st_id(18), 'client_name' => $name, 'verified' => $verified,
     'redirect_uris' => $uris, 'created' => time(), 'ip' => st_ip()];
   st_write(mcp_file('client', $c['client_id']), $c);
   st_log('mcp app registered', ['client' => $c['client_name']]);
@@ -131,16 +153,23 @@ h1{font-size:22px;margin:0 0 10px}p{color:var(--mut);margin:0 0 14px}b{color:var
     st_write(mcp_file('code', $code), ['uid' => $uid, 'client' => $client['client_id'], 'redirect' => $redirect, 'challenge' => $challenge,
       'resource' => (string)($q['resource'] ?? ''), 'until' => time() + 600]);
     st_log('mcp app allowed', ['uid' => $uid, 'client' => $client['client_name']]);
+    $rh = (string)(parse_url($redirect, PHP_URL_HOST) ?: parse_url($redirect, PHP_URL_SCHEME));
+    st_mail((string)$u['email'], 'An app was connected to your Spark Studios account',
+      "\"{$client['client_name']}\" ($rh) can now create with your Spark Studios credits.\n\nIf this wasn't you, open " . ST_SITE . "/ , sign in and tap Disconnect next to the app, then reply to this email.");
     $back(['code' => $code, 'state' => $state, 'iss' => ST_SITE]);
   }
   $_SESSION['oauth_csrf'] = $csrf = st_id(16);
   $hidden = '';
   foreach (['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource'] as $k)
     if (isset($q[$k])) $hidden .= '<input type="hidden" name="' . $k . '" value="' . mcp_h($q[$k]) . '">';
-  $limit = (int)($cfg['mcp_daily_credits'] ?? 2000);
+  $limit = st_at_cost($u) ? (int)($cfg['mcp_owner_daily_credits'] ?? 20000) : (int)($cfg['mcp_daily_credits'] ?? 2000);
+  $rp = parse_url($redirect); $dest = mcp_h(($rp['scheme'] ?? '') === 'https' || ($rp['scheme'] ?? '') === 'http' ? (string)($rp['host'] ?? '') : (string)($rp['scheme'] ?? '') . ' app');
+  $warn = !empty($client['verified']) ? '<p>✓ Verified ' . mcp_h($client['verified']) . ' address.</p>'
+    : '<p style="color:#F87171"><b>This app is not verified.</b> Only tap Allow if you started connecting it yourself just now. If someone sent you this link, tap Cancel.</p>';
   $page('Connect ' . $client['client_name'] . '?', '<p><b>' . mcp_h($client['client_name']) . '</b> wants to use your Spark Studios account <b>' . mcp_h($u['email']) . '</b>.</p>'
     . '<ul><li>See your credit balance and creations</li><li>Create pictures and videos with your credits (it tells you the price first)</li><li>At most ' . number_format($limit) . ' credits a day</li></ul>'
     . '<p>You have <b>' . number_format((int)$u['credits']) . ' credits</b>. You can disconnect it any time on the studio page.</p>'
+    . '<p>After you tap Allow you go back to <b>' . $dest . '</b>.</p>' . $warn
     . '<form method="post"><input type="hidden" name="csrf" value="' . mcp_h($csrf) . '">' . $hidden
     . '<div class="row"><button class="n" name="allow" value="0">Cancel</button><button class="y" name="allow" value="1">Allow</button></div></form>');
 }
@@ -167,10 +196,10 @@ if ($o === 'token') {
   if ($grant === 'authorization_code') {
     $code = (string)($in['code'] ?? '');
     $f = mcp_file('code', $code);
-    $c = $code === '' ? [] : st_read($f, []);
-    @unlink($f);   // a code works once
-    if (!$c || $c['until'] < time()) oauth_err('invalid_grant', 'The code is not right or has run out');
-    if (($in['client_id'] ?? '') !== $c['client'] || ($in['redirect_uri'] ?? $c['redirect']) !== $c['redirect']) oauth_err('invalid_grant', 'Wrong app');
+    $c = $code === '' || !preg_match('/^[A-Za-z0-9_-]{8,80}$/', $code) ? [] : st_read($f, []);
+    if (!$c || !@unlink($f)) oauth_err('invalid_grant', 'The code is not right or has run out');   // a code works once, even when sent twice at the same moment
+    if ($c['until'] < time()) oauth_err('invalid_grant', 'The code is not right or has run out');
+    if (($in['client_id'] ?? '') !== $c['client'] || ($in['redirect_uri'] ?? '') !== $c['redirect']) oauth_err('invalid_grant', 'Wrong app');
     $v = (string)($in['code_verifier'] ?? '');
     if (!hash_equals($c['challenge'], rtrim(strtr(base64_encode(hash('sha256', $v, true)), '+/', '-_'), '='))) oauth_err('invalid_grant', 'PKCE check failed');
     $issue($c['uid'], $c['client']);
@@ -181,8 +210,8 @@ if ($o === 'token') {
     $r = $rt === '' ? [] : st_read($f, []);
     if (!$r || $r['until'] < time() || (isset($in['client_id']) && $in['client_id'] !== $r['client'])) oauth_err('invalid_grant', 'Please connect again');
     $u = st_user($r['uid']);
-    if (!isset($u['apps'][$r['client']])) { @unlink($f); oauth_err('invalid_grant', 'This app was disconnected. Please connect again'); }
-    @unlink($f);   // refresh tokens are swapped for new ones each time
+    if (!isset($u['apps'][$r['client']]) || !in_array(hash('sha256', $rt), $u['apps'][$r['client']]['tokens'] ?? [], true)) { @unlink($f); oauth_err('invalid_grant', 'This app was disconnected. Please connect again'); }
+    if (!@unlink($f)) oauth_err('invalid_grant', 'Please connect again');   // refresh tokens are swapped for new ones each time, and only once
     $issue($r['uid'], $r['client']);
   }
   oauth_err('unsupported_grant_type', 'Use authorization_code or refresh_token');
@@ -327,12 +356,14 @@ case 'tools/list':
 case 'tools/call':
   $name = (string)($params['name'] ?? '');
   $args = (array)($params['arguments'] ?? []);
-  $limit = (int)($cfg['mcp_daily_credits'] ?? 2000);
+  foreach ($args as $k => $v) if ($k !== 'characters' && !is_scalar($v) && $v !== null) unset($args[$k]);   // a list where a word belongs never crashes a paid step
+  if (isset($args['characters']) && !is_array($args['characters'])) unset($args['characters']);
+  // H3 (review 2026-12-25): the owner's at-cost account gets its own, higher daily limit on apps instead of none.
+  $limit = st_at_cost($u) ? (int)($cfg['mcp_owner_daily_credits'] ?? 20000) : (int)($cfg['mcp_daily_credits'] ?? 2000);
   switch ($name) {
   case 'get_balance':
-    $own = st_at_cost($u);   // the owner's account has no daily limit
-    $d = ['credits' => (int)$u['credits'], 'dollars' => round($u['credits'] / 100, 2), 'app_can_spend_today' => $own ? 'no limit' : max(0, $limit - mcp_spent_today($u, $client))];
-    $text(number_format($d['credits']) . ' credits ($' . number_format($d['dollars'], 2) . '). ' . ($own ? 'No daily limit on this account.' : 'This app can spend ' . number_format($d['app_can_spend_today']) . ' more today.'), false, $d);
+    $d = ['credits' => (int)$u['credits'], 'dollars' => round($u['credits'] / 100, 2), 'app_can_spend_today' => max(0, $limit - mcp_spent_today($u, $client))];
+    $text(number_format($d['credits']) . ' credits ($' . number_format($d['dollars'], 2) . '). This app can spend ' . number_format($d['app_can_spend_today']) . ' more today.', false, $d);
   case 'list_prices':
     $c = st_catalog();
     $d = ['tools' => [], 'styles' => array_keys(ST_STYLES), 'shapes' => array_keys(ST_SHAPES), 'packs' => $c['packs']];
@@ -377,10 +408,17 @@ case 'tools/call':
     if ($photo !== '' && (!preg_match('#^https://#i', $photo) || strlen($photo) > 2000 || ST_TOOLS[$tool]['photo'] === 'no')) $text('photo_url must be a public https link to a picture.', true);
     if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') $text('Please give photo_url, the photo to change.', true);
     if ($photo !== '' && empty($args['photo_permission'])) $text('Before using a photo, ask the person to confirm they own it and that anyone in it agreed to its use; then call again with photo_permission: true.', true);
-    if (($bad = st_safety($u, $prompt, [$photo], 'app:' . $tool)) !== null) $text($bad, true);
+    $cf = trim((string)($args['continue_from'] ?? ''));
+    // M1 (review 2026-12-25): the free checks (rate, balance, daily limit) come before the paid safety check.
+    $p0 = st_at_cost($u) ? max(1, $cost) : $price;   // lowest it can cost; extras are checked again below
+    if (!st_rate_ok('create:' . $u['id'] . ':mcp', 30, 600)) $text('That is a lot at once. Please wait a few minutes.', true);
+    if ((int)$u['credits'] < $p0 && !(st_at_cost($u) && !empty($u['auto_refill']))) $text("This needs $p0 credits and the person has " . number_format((int)$u['credits']) . '. Top up at ' . ST_SITE . '/#pricing', true, ['price' => $p0, 'credits' => (int)$u['credits']]);
+    if (mcp_spent_today($u, $client) + $p0 > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
     $max = (int)($args['max_credits'] ?? 0);
+    if ($max < $p0 && $cf === '' && empty($args['check_picture'])) $text("This costs $p0 credits (" . trim(preg_replace('/\s*\((most|best|better|top)[^)]*\)/i', '', $m['name'])) . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $p0.", true, ['price' => $p0]);
+    if (($bad = st_safety($u, $prompt, [$photo], 'app:' . $tool)) !== null) $text($bad, true);
     // Continue one of the person's talking clips from the video itself (Seedance extension).
-    $after = ''; $extUrl = ''; $cf = trim((string)($args['continue_from'] ?? ''));
+    $after = ''; $extUrl = '';
     if ($cf !== '' && $tool === 'video') {
       if (empty($m['ext'])) $text('continue_from works with Seedance 2.5 (seed25) only.', true);
       $prev = st_job($cf);
@@ -395,9 +433,12 @@ case 'tools/call':
     if ($check) { $price += ST_CHECK_PRICE; $cost += ST_CHECK_COST; }
     if (st_at_cost($u)) $price = max(1, $cost);
     if ($max < $price) $text("This costs $price credits (" . trim(preg_replace('/\s*\((most|best|better|top)[^)]*\)/i', '', $m['name'])) . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $price.", true, ['price' => $price]);
-    if (!st_at_cost($u) && mcp_spent_today($u, $client) + $price > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
     if ((int)$u['credits'] < $price && !(st_at_cost($u) && !empty($u['auto_refill']))) $text("This needs $price credits and the person has " . number_format((int)$u['credits']) . '. Top up at ' . ST_SITE . '/#pricing', true, ['price' => $price, 'credits' => (int)$u['credits']]);
-    if (!st_rate_ok('create:' . $u['id'] . ':mcp', 30, 600)) $text('That is a lot at once. Please wait a few minutes.', true);
+    // M2 (review 2026-12-25): check and count the app's daily spend in one step under the lock, so parallel calls can't pass it together.
+    $reserve = function (int $n) use ($u, $client) { return st_locked('credits', function () use ($u, $client, $n) {
+      $x = st_user($u['id']); if (!isset($x['apps'][$client])) return false;
+      $d = date('Y-m-d'); $s = $x['apps'][$client]['spent'] ?? []; $x['apps'][$client]['spent'] = [$d => max(0, (int)($s[$d] ?? 0) + $n)]; st_save_user($x); return true; }); };
+    if (mcp_spent_today(st_user($u['id']), $client) + $price > $limit || !$reserve($price)) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
     if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) { st_log('daily cap reached', ['spent' => st_spent_today()]); $text('The studio is very busy today. Please try again tomorrow.', true); }
     $style = isset(ST_STYLES[$args['style'] ?? '']) ? (string)$args['style'] : 'none';
     $shape = isset(ST_SHAPES[$args['shape'] ?? '']) ? (string)$args['shape'] : ($tool === 'video' ? 'wide' : 'square');
@@ -406,14 +447,14 @@ case 'tools/call':
       'style' => $style, 'shape' => $shape, 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => $after, 'ext_url' => $extUrl, 'shots' => [], 'chars' => $chars, 'check' => $check,
       'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => $speed, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => st_ip(), 'free' => false, 'via' => $appName];
     if (!st_credit($u['id'], -$price, $tool . ' with ' . $m['name'] . ($secs ? " ({$secs}s)" : '') . ' via ' . $appName, 'job:' . $j['id']))
-      $text(!empty($GLOBALS['st_cap_hit']) ? st_need_msg($price) : "This needs $price credits. Top up at " . ST_SITE . '/#pricing', true);
+      { $reserve(-$price); $text(!empty($GLOBALS['st_cap_hit']) ? st_need_msg($price) : "This needs $price credits. Top up at " . ST_SITE . '/#pricing', true); }
     $j = st_submit($j);
     if (($m['in'] ?? '') !== 'avatar' || $j['status'] !== 'running') $j['photo'] = '';   // a talking avatar keeps it until its video step starts
     if ($j['status'] === 'failed') { st_credit($u['id'], $price, 'refund: ' . $tool . ' not accepted', 'refund:' . $j['id']); $j['refunded'] = true; }
     st_save_job($j);
     st_locked('credits', function () use ($u, $j, $client, $price) {
       $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000);
-      if ($j['status'] !== 'failed' && isset($x['apps'][$client])) { $d = date('Y-m-d'); $s = $x['apps'][$client]['spent'] ?? []; $s = [$d => (int)($s[$d] ?? 0) + $price]; $x['apps'][$client]['spent'] = $s; }
+      if ($j['status'] === 'failed' && isset($x['apps'][$client])) { $d = date('Y-m-d'); $s = $x['apps'][$client]['spent'] ?? []; $x['apps'][$client]['spent'] = [$d => max(0, (int)($s[$d] ?? 0) - $price)]; }   // spend was reserved above
       st_save_user($x);
     });
     st_log('job started', ['job' => $j['id'], 'tool' => $tool, 'model' => $mid, 'via' => $appName, 'status' => $j['status']]);

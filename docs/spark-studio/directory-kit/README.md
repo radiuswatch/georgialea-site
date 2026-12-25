@@ -16,7 +16,7 @@ Preview for Joseph: https://appplanetusa.com/concepts/spark-directory-kit/
 
 ## Not ready yet
 1. ~~Studio open to the public~~ **Done 2026-12-23:** the coming-soon rule was removed from the live .htaccess (backup `site-backups/studio-htaccess-before-open`).
-2. ~~Reviewer test login~~ **Done 2026-12-22:** reviewer@sparkstudiosai.com signs in with a fixed 6-digit code (hash only in
+2. ~~Reviewer test login~~ **Done 2026-12-22:** the directory reviewers sign in with a test login (details in MASTER.md, not here; the repo is public) (hash only in
    `studio-data/review.json`; the code itself is given to Joseph in chat, never written here). 500 test credits (+10 sign-up).
    Delete review.json to switch it off after the listings are approved.
 3. **Screenshots** of Spark Studios working inside Claude and ChatGPT (take after Joseph connects it in each app).
@@ -86,7 +86,7 @@ the chat (yes: credit top-ups on the studio site).
 ### 2026-12-23: ChatGPT plugin submitted (version 1.0.1, In review)
 - Domain verified: token file at studio/.well-known/openai-apps-challenge on the server (not in git). Keep it there.
 - Scan fixes: every MCP tool states all four hints. Creation tools: openWorldHint true. approve_picture: destructiveHint true (it can cancel a video). top_up: read-only, open-world. No prices, promos or comparison words in the listing or tool text (OpenAI flags them).
-- Reviewer login: reviewer@sparkstudiosai.com, fixed code (hash in studio-data/review.json); it skips the human check. Delete review.json after approval.
+- Reviewer login: details in MASTER.md only (public repo). 10 wrong codes lock it for a day (2026-12-25). Delete studio-data/review.json after approval.
 - Demo video: YouTube Short NKKYoCRXuy0 (App Planet USA, unlisted). Reviewers may ask for a take that shows a picture being created.
 
 ## 2026-12-25: growth push (Joseph: "Build everything and let's move in that direction")
@@ -113,3 +113,22 @@ the chat (yes: credit top-ups on the studio site).
   Edit the plugin here first, then copy it there (`cp -a docs/spark-studio/claude-plugin/. <clone>/`) and push.
 - Install tested from GitHub in a clean home: `/plugin marketplace add radiuswatch/spark-studios-claude`, then
   `/plugin install spark-studios@spark-studios`. claude.html now shows these steps; the admin plugin card shows GitHub counts.
+
+## Security review and fixes (2026-12-25)
+Joseph: "I want to make sure we have all bases covered when it comes to the security of the plugin." A full review of the
+connector (studio/mcp.php), sign-in and limits found these; all fixed and tested locally, then deployed:
+- Visitors could fake their address with a CF-Connecting-IP header and get around every per-visitor limit. The site is not
+  behind Cloudflare (DNS goes straight to the host), so st_ip() now uses only the real connection address.
+- The directory reviewers' login now locks for a day after 10 wrong codes.
+- Apps can't call themselves "Claude", "ChatGPT", "Spark Studios" and the like unless every return address really belongs to
+  that app; otherwise they show as "Unverified app". The Allow page shows where the person is sent back to, warns on
+  unverified apps, and every new connection emails the account owner.
+- The owner's at-cost account has a daily app limit too (mcp_owner_daily_credits, default 20,000) instead of none.
+- The app daily limit is checked and counted in one locked step (parallel calls can't both slip under it).
+- The free checks (rate limit, balance, daily limit, price) run before the paid safety check.
+- A sign-in code or refresh token works only once even when sent twice at the same moment; redirect_uri is required at the
+  token step; a refresh token from a disconnected app no longer works.
+- Odd argument types (a list where a word belongs) no longer crash after a paid step.
+- The photo check now also refuses recognizable famous people and press photos (fake celebrity videos and endorsements).
+Still for Joseph: switch the reviewer code to a long one after the ChatGPT review, remove *.pages.dev from the App Planet
+.htaccess frame rule, and turn on branch protection + 2FA + secret scanning for radiuswatch/spark-studios-claude.

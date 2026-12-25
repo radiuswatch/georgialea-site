@@ -115,7 +115,9 @@ function st_same_origin(): bool {
   $u = parse_url($o);
   return ($u['host'] ?? '') . (isset($u['port']) ? ':' . $u['port'] : '') === $host;
 }
-function st_ip(): string { return (string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '?'); }
+// The site is not behind Cloudflare or any proxy (DNS points straight at the web host), so CF-Connecting-IP / X-Forwarded-For
+// are set by the visitor and must never be trusted: they let anyone dodge every per-IP limit (security review 2026-12-25).
+function st_ip(): string { return (string)($_SERVER['REMOTE_ADDR'] ?? '?'); }
 
 /* ---------- rate limits ---------- */
 function st_rate_ok(string $key, int $max, int $window = 900): bool {
@@ -174,7 +176,13 @@ function st_send_code(string $email): bool {
 }
 /** True if $code is right for $email (5 tries, then the code is spent). */
 function st_check_code(string $email, string $code): bool {
-  if ($r = st_reviewer($email)) return password_verify(preg_replace('/\D/', '', $code), (string)$r['hash']);
+  if ($r = st_reviewer($email)) {   // fixed directory-reviewer code: lock for a day after 10 wrong guesses (review 2026-12-25)
+    $lf = st_dir('codes') . '/reviewer-fails.json'; $x = st_read($lf, ['n' => 0, 't' => 0]);
+    if ($x['t'] < time() - 86400) $x = ['n' => 0, 't' => time()];
+    if ($x['n'] >= 10) { st_log('reviewer login locked', ['ip' => st_ip()]); return false; }
+    if (password_verify(preg_replace('/\D/', '', $code), (string)$r['hash'])) return true;
+    $x['n']++; st_write($lf, $x); return false;
+  }
   $f = st_dir('codes') . '/' . hash('sha256', $email) . '.json';
   $c = st_read($f, []);
   if (!$c || $c['until'] < time() || $c['tries'] >= 5) return false;
@@ -800,7 +808,9 @@ const ST_SAFE_PHOTO_RULES = <<<'TXT'
 You check photos uploaded to Spark Studios, an AI picture studio for families and small businesses. Normal photos of people,
 families, children, babies at the beach or in the bath, pets, products, homes and places are fine.
 BLOCK only if the photo shows: nudity or sexual content (rule "sexual"); a child in a sexual or suggestive way (rule "child");
-graphic gore (rule "violence"); or hate symbols (rule "hate").
+graphic gore (rule "violence"); hate symbols (rule "hate"); or a recognizable famous person (a celebrity, politician,
+athlete, influencer or other public figure) or a press, news or red-carpet photo of one (rule "real_person"), because
+fakes of real people are not allowed. Ordinary, unknown people are fine.
 Reply with JSON only: {"ok":true} or {"ok":false,"rule":"<rule>"}.
 TXT;
 
