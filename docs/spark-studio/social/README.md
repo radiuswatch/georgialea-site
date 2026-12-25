@@ -13,6 +13,7 @@ Joseph: "I need the spark icon and background for TikTok, facebook and instagram
 Joseph: "We will add Spark Studios as a creator in the admin card like the others".
 - portal-data/creators.json: creator `sparkstudios` (name Spark Studios, link page https://sparkstudiosai.com/, niche "AI pictures,
   videos & Mini Dramas"), photo = media `4d6b9bb87c` (the profile picture, 640px, in portal-data/creators/).
-- `ig` / `tt` are empty: fill them in Admin → Creators once the accounts exist.
+- Accounts (Joseph created and connected them in the posting service, profile `creator_sparkstudios`, 2026-12-25): TikTok
+  @sparkstudios220, Instagram @spark_studios220, YouTube @sparkstudioscreator. `ig` / `tt` saved in creators.json.
 - Mailbox sparkstudios@appplanetusa.com set up through the mail relay (standing rule for new creators).
 - Backup: site-backups/creators-2026-12-25-before-sparkstudios/creators.json.
