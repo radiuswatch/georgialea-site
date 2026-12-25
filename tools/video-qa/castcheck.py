@@ -2,7 +2,7 @@
 Mini Dramas"; people swapped out of scenes is one of the main problems with AI videos.)
 
 Usage:
-  python3 castcheck.py SHOT.mp4 [SHOT2.mp4 ...] --cast cast.json --plan plan.json [--out DIR] [--json report.json]
+  python3 castcheck.py SHOT.mp4|PICTURE.jpg [more ...] --cast cast.json --plan plan.json [--out DIR] [--json report.json]
 cast.json: {"Eli": {"look": "young Black man, short locs, gray hoodie, tan apron", "ref": "portrait url or path"}, ...}
 plan.json: {"c20": ["Marcus", "Eli"], "c21": {"cast": ["Marcus", "Eli"], "faces": ["Eli"], "extras": true}, ...}
            (key = file name without .mp4; "faces" = cast whose face is visible in the shot: each must match their saved
@@ -36,7 +36,13 @@ MATCH = 0.363   # OpenCV's recommended cosine threshold for this recognizer
 N = 12
 
 
+PICS = ('.jpg', '.jpeg', '.png', '.webp')
+
+
 def frames(v, n=N, w=540):
+    if v.lower().endswith(PICS):   # a start picture: one frame (check it before animating it)
+        im = Image.open(v).convert('RGB'); im = im.resize((w, int(im.height * w / im.width)))
+        return [(0.0, np.array(im))]
     d = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v],
                              capture_output=True, text=True).stdout or 0)
     out = []
@@ -95,9 +101,9 @@ def sheet(fr, refs):
     return s
 
 
-def look_check(img, cast, names, extras):
+def look_check(img, cast, names, extras, frames_=range(N)):
     who = '\n'.join(f'- {n}: {cast[n]["look"]}' + (f'. SIGNATURE (must match whenever visible): ' + '; '.join(cast[n]['must']) if cast[n].get('must') else '') for n in names) or '- nobody from the cast (no main characters should appear)'
-    prompt = ("The top rows are 12 frames, in time order, from one AI-generated shot of a drama. The bottom row shows the saved "
+    prompt = (("The top row is the start picture of one AI-generated shot of a drama (it will be animated next)." if len(frames_) == 1 else "The top rows are 12 frames, in time order, from one AI-generated shot of a drama.") + " The bottom row shows the saved "
               "portraits of the cast members who belong in this shot.\nCast in this shot:\n" + who + "\n\n"
               "Check every clearly visible person in every frame, INCLUDING people seen from behind, from the side or only "
               "partly (shoulder, back of the head): skin tone, hair, age, build and clothes must match one of the cast above.\n"
@@ -158,17 +164,18 @@ def main():
                 bo = max(other, key=other.get) if other else None
                 if bo and other[bo] >= 0.5 and other[bo] >= inshot + 0.15: wrong.append(f'frame #{j + 1}: face looks like {bo}, who is not in this shot')
                 else: strangers.append(f'frame #{j + 1}: unmatched face at {box[:2]}')
-        face_ok = len({x.split(':')[0] for x in wrong}) < 3
+        face_ok = len({x.split(':')[0] for x in wrong}) < min(3, len(fr))
         for n in faces_need:   # the plan says this person's face is visible in the shot: it must be recognizably them
-            if len(seen.get(n, ())) < 2: wrong.append(f'{n} should show their face in this shot, but no face matches {n} (a different person?)'); face_ok = False
+            if len(seen.get(n, ())) < min(2, len(fr)): wrong.append(f'{n} should show their face in this shot, but no face matches {n} (a different person?)'); face_ok = False
         # 2. look
         img = sheet(fr, [(n, refimg[n]) for n in names]); img.save(f'{a.out}/{key}.jpg', quality=86)
-        try: look_ok, probs, notes = look_check(img, cast, names, extras)
+        try: look_ok, probs, notes = look_check(img, cast, names, extras, fr)
         except Exception as e: look_ok, probs, notes = False, [f'could not run the look check ({str(e)[:80]}): look at {a.out}/{key}.jpg'], []
         ok = face_ok and look_ok; bad += not ok
         warns = strangers[:3] + notes[:3]
-        report[key] = {'pass': ok, 'faces': {'pass': face_ok, 'problems': wrong[:6], 'warnings': strangers[:6]},
-                       'look': {'pass': look_ok, 'problems': probs[:6], 'notes': notes[:6]}, 'seen': sorted(n for n, fs in seen.items() if len(fs) >= 2), 'sheet': f'{a.out}/{key}.jpg'}
+        rk = key if key not in report else f'{key} ({v})'
+        report[rk] = {'pass': ok, 'faces': {'pass': face_ok, 'problems': wrong[:6], 'warnings': strangers[:6]},
+                       'look': {'pass': look_ok, 'problems': probs[:6], 'notes': notes[:6]}, 'seen': sorted(n for n, fs in seen.items() if len(fs) >= min(2, len(fr))), 'sheet': f'{a.out}/{key}.jpg'}
         print(f"{'PASS' if ok else 'FAIL'} {key}: faces {'ok' if face_ok else 'FAIL'}, look {'ok' if look_ok else 'FAIL'}"
               + ('' if ok else ' | ' + '; '.join(wrong[:2] + probs[:3])) + (f"  (WARN: {'; '.join(warns)[:300]})" if warns else ''))
     if a.json: json.dump(report, open(a.json, 'w'), indent=1)
