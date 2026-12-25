@@ -6,7 +6,7 @@ scenes, normalized to -18 LUFS); silent clips get silence. Music runs underneath
 anyone talks. Title shows over the first shot. Final loudness -16 LUFS, no metadata."""
 import argparse, glob, os, subprocess, json
 ap = argparse.ArgumentParser(); ap.add_argument('dir'); ap.add_argument('out'); ap.add_argument('--title', default='')
-ap.add_argument('--music'); ap.add_argument('--sfx', nargs='*', default=[]); ap.add_argument('--font', default=os.path.join(os.path.dirname(__file__), '../../../tools/movie/fonts/LuckiestGuy.ttf'))
+ap.add_argument('--no-fade-out', action='store_true', help='skip the closing fade to black (an end card follows)'); ap.add_argument('--music'); ap.add_argument('--sfx', nargs='*', default=[]); ap.add_argument('--font', default=os.path.join(os.path.dirname(__file__), '../../../tools/movie/fonts/LuckiestGuy.ttf'))
 a = ap.parse_args()
 clips = sorted(glob.glob(os.path.join(a.dir, 'c[0-9][0-9].mp4')))
 tmp = os.path.join(os.path.dirname(os.path.abspath(a.out)), '_asm'); os.makedirs(tmp, exist_ok=True)
@@ -59,7 +59,7 @@ for s in a.sfx:
     path, shot, sec = s.split('@'); start = sum(dur(clips[j]) for j in range(int(shot) - 1)) + float(sec)
     inputs += ['-i', path]; fc.append(f'[{k}:a]adelay={int(start*1000)}|{int(start*1000)},volume=0.9[s{k}]'); mix.append(f'[s{k}]'); k += 1
 fc.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=11[aout]")
-fc.append(f"[0:v]fade=t=in:d=0.6,fade=t=out:st={total-1:.2f}:d=1[vout]")
+fc.append(f"[0:v]fade=t=in:d=0.6[vout]" if a.no_fade_out else f"[0:v]fade=t=in:d=0.6,fade=t=out:st={total-1:.2f}:d=1[vout]")
 run(['ffmpeg','-v','error','-y',*inputs,'-filter_complex',';'.join(fc),'-map','[vout]','-map','[aout]','-map_metadata','-1',
      '-c:v','libx264','-crf','20','-preset','medium','-c:a','aac','-b:a','160k','-movflags','+faststart',a.out])
 print(f'{a.out}: {total:.1f}s, {len(clips)} shots, talking at', [f'{s:.1f}' for s, _ in talk])
