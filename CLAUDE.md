@@ -48,6 +48,11 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    resting in pauses, words match, face steady). Moving clips: `--expect-motion`. It must end `QA PASS`; then also look at its
    stills.jpg (and lipsync.jpg). A FAIL is remade or left out, never posted or delivered. Details: `tools/video-qa/README.md`.
 
+12. **Best models for every finished product** (Joseph, 2026-12-25): anything delivered, posted or sold is made with the top
+   model of each Spark Studios tool: GPT Image 2 for pictures, Kling 3 Pro for moving shots, Seedance 2.5 (not Flash) for
+   talking shots. Cheaper models only for tests and drafts nobody outside sees. Quotes use the top-model prices. Keep every
+   check (rule 11 plus a frame-by-frame look): the best model still makes mistakes.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
