@@ -151,7 +151,7 @@ PAGES = [
       faq=[('How long is the novel?', '16 chapters, about 40,000 words. That is $29.50 for the whole book with its cover.'),
            ('Which genres can I pick?', 'Mystery, thriller, romance, fantasy, science fiction, adventure, historical, literary, horror, comedy, family drama and inspirational.'),
            ('Can I sell it?', 'Yes. You own what you make. When you upload to Amazon KDP, Amazon asks you to say the book was made with AI.')]),
- dict(slug='mini-dramas', goal='drama', soon=True, price='Coming soon', cta='Open the studio', title='AI Mini Drama Maker: Vertical Drama Series',
+ dict(slug='mini-dramas', goal='drama', soon=True, custom=True, price='Coming soon', cta='Open the studio', title='Mini Dramas',
       h1='Make your own mini drama series', kw='mini drama',
       lead='Short vertical dramas with real-looking actors, natural voices and lip sync. Type your story idea, meet your cast, hear their voices, and get a finished episode with music and titles.',
       meta='Coming soon to Spark Studios: turn a story idea into a vertical mini drama episode with real-looking actors, natural voices, lip sync, music and titles. Your cast keeps the same face and voice in every episode.',
@@ -249,6 +249,8 @@ footer{{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px;col
 '''
 
 for p in PAGES:
+    if p.get('custom'):   # its own hand-made page in this folder (Mini Dramas: the coming-soon look, 2026-12-25)
+        __import__('shutil').copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), p['slug'] + '.html'), os.path.join(OUT, p['slug'] + '.html')); continue
     open(os.path.join(OUT, p['slug'] + '.html'), 'w').write(page(p))
 
 # The Top up page (the studio's Top up buttons open it, 2026-12-24).
