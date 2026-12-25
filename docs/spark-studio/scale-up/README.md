@@ -1,8 +1,8 @@
 # Spark Studios scale-up kit (on standby)
 
 Joseph, 2026-12-25: "add to our todo list the registration to the larger usage companies so when I hit 15k a month that we
-are ready to go if that's something that can be built and placed on standby let's do it". He mentioned "Mimi's suggestions";
-that message was not found in the session, so ask him to paste it and merge it in here.
+are ready to go if that's something that can be built and placed on standby let's do it". Mimi's suggestion (pasted by Joseph the
+same day) is section A below.
 
 Trigger: studio sales reach about $12,000 in a month (80% of $15k) → start these, in this order.
 
@@ -14,8 +14,34 @@ Trigger: studio sales reach about $12,000 in a month (80% of $15k) → start the
 | 4 | Stripe (payments) | Card fees are the second cost. | Ask Stripe for volume pricing (usually from about $80k–100k a month, but ask at $15k with a growth chart); turn on Radar rules for fraud. |
 | 5 | Upload-Post (social posting) | More creators and posts per day hit plan limits; YouTube through it shares a limit. | The next plan up, or the business plan. |
 | 6 | Brevo (studio emails) | Sign-in codes and tips emails grow with every new account. | The plan above the free daily limit, with a dedicated sending domain check. |
-| 7 | Direct model accounts (optional) | At high volume, going direct for the most used models can cost less than through fal. | Compare per-model prices first; only switch a model when the saving is real and quality stays the same (rule 12: top models only). |
 
 Ready now (no cost): this list, plus each application's wording drafted when the trigger is near.
 Optional to build: a monthly sales alert in the studio's daily job that emails Joseph at $12k and $15k (sales are in
 studio-data/ledger.jsonl; top-ups come from Stripe through paid.php / hook.php).
+
+## A. Direct enterprise / volume agreements with the model owners (Mimi)
+Today every model runs through fal.ai. At scale, going direct to the owner of our most used models can cut the cost per second.
+The catch (Mimi): these usually need a monthly commitment (often $5k–$50k+ a month) and a sales call, so they fit at scale,
+not at launch. Start the talks at the $12k trigger; sign only when our monthly spend on that model covers the commitment.
+
+| Model owner | Route | Our use today | Notes |
+|---|---|---|---|
+| ByteDance (Seedance 2.5, OmniHuman) | BytePlus ModelArk, the enterprise API | Seedance 2.5: every talking scene (top model, rule 12). OmniHuman: talking photos. | Volume tiers lower the per-second price a lot. Biggest saving for us: talking scenes are our most expensive creations. |
+| Kuaishou (Kling 3 Pro) | Kling's official International API, commercial terms | Kling 3 Pro: every moving shot | Ask for the commercial / enterprise plan and a volume price. |
+| Google (Veo) | Vertex AI, committed-use contracts | Not used in the studio today | Only matters if we add Veo as a model; keep on the list. |
+| OpenAI (GPT Image 2) | OpenAI API, usage tiers / enterprise | GPT Image 2: every picture | Tiers rise automatically with spend; ask sales at volume. |
+
+How a switch would work (build only when a contract is close): the studio already keeps every model in one place
+(studio/models.php). A direct route is a new entry for the same model with the owner's address and key; customers see no change
+(no supplier names shown). Test each switch on owner-only drafts first and keep every QA check (rules 11 and 12).
+
+## B. Standby checklist
+1. [ ] Monthly sales alert in the studio's daily job: email Joseph at $12k and $15k (optional build, no cost).
+2. [ ] YouTube quota increase application (can be done now).
+3. [ ] fal.ai enterprise / volume plan conversation.
+4. [ ] BytePlus ModelArk (Seedance, OmniHuman) volume quote.
+5. [ ] Kling International API commercial quote.
+6. [ ] OpenAI usage tier / sales contact for GPT Image 2.
+7. [ ] Hosting move plan (VPS or Cloudflare in front).
+8. [ ] Stripe volume pricing request + Radar rules.
+9. [ ] Upload-Post and Brevo plan upgrades.
