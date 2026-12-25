@@ -45,6 +45,6 @@ cut of the real Evie (Higgsfield seed_audio preset `7a6845a2-…`, prompt "Speak
 chatting with a beginner, unhurried, with a natural pause after each phrase:"). Joseph approved the new studio sound.
 - Narration: 9 from Higgsfield (intro start edit talk voice photo chars biz card; it ran out of credits), 11 from the studio
   with the new sample, speed slow. Listening page: appplanetusa.com/concepts/help-voices/ (Joseph hears every file first).
-- Live files: `img/help/<name>-v3.mp4` + `-v3.jpg`. Next version: `-v4`.
+- Live files: `img/help/<name>-v3.mp4` + `-v3.jpg`; kit is `-v4` (social media step, 2026-12-25). help.html picks the version per video (`ver` map).
 - qa.py's word check can "hear" repeats in long calm pauses (voice, vault failed that way): re-transcribe the final audio
   with build.py's words(); both were clean.

@@ -156,6 +156,7 @@ const FLOWS = {
     ['Type your business name, your name, and your title.', async h => { await h.type('[data-kf="business"]', 'Smith Family Realty'); await h.type('[data-kf="name"]', 'Dana Smith'); await h.type('[data-kf="title"]', 'Owner and Broker'); }],
     ['Add your phone number, the email you want on your card, and your website.', async h => { await h.type('[data-kf="phone"]', '(404) 555-0123'); await h.type('[data-kf="website"]', 'smithrealty.com'); }],
     ['Add your business address. A slogan is optional.', async h => { await h.type('[data-kf="address"]', '120 Main St, Atlanta, GA'); }],
+    ['Add your social media, like Instagram, TikTok, or YouTube. Each one becomes a button on your digital card.', async h => { await h.type('[data-kf="instagram"]', '@smithrealty'); await h.type('[data-kf="tiktok"]', '@smithrealty'); await h.type('[data-kf="youtube"]', '@SmithHomes'); }],
     ['Pick your two brand colors. If you have a logo or a headshot, you can add them too.', async h => { await h.show('[data-kf="c1"]'); await h.wait(1200); await h.show('#kfLogo'); }],
     ['When everything looks right, tap the button at the bottom. You see the price first, and you confirm before anything is made.', async h => { await h.show('#kfGo'); }],
     ['Your letterhead and envelope are ready right away under Your creations. Your digital card is designed for you, checked by a real person, and emailed to you, usually in one to two days.', async h => { await h.show('#kfGo'); }],
