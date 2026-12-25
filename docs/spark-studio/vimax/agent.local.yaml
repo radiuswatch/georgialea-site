@@ -1,0 +1,13 @@
+llm:
+  model_provider: openai
+  model: openai/gpt-6.1-terra
+  max_completion_tokens: 16384
+  base_url: https://openrouter.ai/api/v1
+image:
+  model: google/gemini-nano-banana-3
+  base_url: https://openrouter.ai/api/v1
+image_selection:
+  num_candidates: 1
+video:
+  model: bytedance/seedance-2.0-fast
+  base_url: https://openrouter.ai/api/v1
