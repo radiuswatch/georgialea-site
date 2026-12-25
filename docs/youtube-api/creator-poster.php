@@ -240,7 +240,9 @@ function up_tick(int $max = 6): string {
       if ($bad = cr_check($p)) { up_set($p['id'], ['status' => 'problem', 'agent_msg' => 'Fails the rules check: ' . implode(' ', $bad)], 'approved'); $probs++; continue; }
       if (up_has_price($p)) { up_set($p['id'], ['status' => 'draft', 'no_price' => 1, 'agent_msg' => UP_NO_PRICE_MSG], 'approved'); continue; }
       if ($t < $now - 6 * 3600) { up_set($p['id'], ['status' => 'problem', 'agent_msg' => 'Its time passed more than 6 hours ago. Change the date/time, then approve again.'], 'approved'); $probs++; continue; }
-      if (in_array('yt', $p['platforms'], true)) {
+      // YouTube straight to the channel only for the Emma and Bailey channel; other creators (Spark Studios, 2026-12-25) post to
+      // the YouTube channel connected to their own Upload-Post profile, together with their other accounts, in up_send below.
+      if (in_array('yt', $p['platforms'], true) && $p['creator'] === YT_DIRECT_CREATOR) {
         if (count($p['platforms']) > 1) $p = yt_split($p);   // the YouTube copy goes on the next run
         else {
           $r = yt_direct_send($p, $D, $t, $now); $sent++;

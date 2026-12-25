@@ -18,3 +18,7 @@ Joseph: "We will add Spark Studios as a creator in the admin card like the other
   @sparkstudios220, Instagram @spark_studios220, YouTube @sparkstudioscreator. `ig` / `tt` saved in creators.json.
 - Mailbox sparkstudios@appplanetusa.com set up through the mail relay (standing rule for new creators).
 - Backup: site-backups/creators-2026-12-25-before-sparkstudios/creators.json.
+- Posting (2026-12-25, Joseph: "when we start creating content for the studio it gos directly to all its accounts only"): a Spark post
+  goes out under profile creator_sparkstudios only (TikTok, Instagram, YouTube). `creator-poster.php` now sends YouTube straight to the
+  channel only for the Emma and Bailey creator (YT_DIRECT_CREATOR); every other creator's YouTube goes through its own profile together
+  with its other accounts. Backup: site-backups/portal-2026-12-25-before-spark-youtube/creator-poster.php.
