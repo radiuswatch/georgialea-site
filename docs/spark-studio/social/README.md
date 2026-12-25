@@ -22,3 +22,17 @@ Joseph: "We will add Spark Studios as a creator in the admin card like the other
   goes out under profile creator_sparkstudios only (TikTok, Instagram, YouTube). `creator-poster.php` now sends YouTube straight to the
   channel only for the Emma and Bailey creator (YT_DIRECT_CREATOR); every other creator's YouTube goes through its own profile together
   with its other accounts. Backup: site-backups/portal-2026-12-25-before-spark-youtube/creator-poster.php.
+
+## First posts on Spark's own accounts (2026-12-25)
+Joseph: "Let's post everything that we have for the studio" and "Let's set studio ads to go straight to YouTube also".
+- 37 posts on creator `sparkstudios`, 2026-12-26 to 2027-01-04 (New York time), approved automatically (rules check passed):
+  - each day, Dec 26 to Jan 3: 09:30 Maya Business suite ad, tall (TikTok, Instagram, YouTube); 13:00 holiday studio ad video (same three);
+    16:30 a holiday ad picture (Instagram); 20:00 that day's Maya ad, wide (YouTube only)
+  - 2027-01-04 13:00 the photo-fix ad.
+  Videos reuse the stored files from the other creators' posts (same media ids).
+- Captions: the other creators' captions with the links retagged `?a=spark-…`, #christmas/#holidaygifts removed, and "make/made"
+  reworded to "create" (rule 13).
+- Left out (words on screen break the rules): holiday ad 05 ("Make professional ads"), holiday card ("Make yours today"), kids' book
+  ("Make yours", never approved), fine print ad ("Opening soon" button, "what you make"). Recreate them with new wording if wanted.
+- Still booked on the six other creators with the old "make" captions (approved before rule 13): holiday 04-08 and 10, photo fix.
+- Backup: site-backups/creators-2026-12-25-before-spark-posts/creators.json.
