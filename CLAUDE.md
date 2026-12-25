@@ -52,6 +52,11 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    model of each Spark Studios tool: GPT Image 2 for pictures, Kling 3 Pro for moving shots, Seedance 2.5 (not Flash) for
    talking shots. Cheaper models only for tests and drafts nobody outside sees. Quotes use the top-model prices. Keep every
    check (rule 11 plus a frame-by-frame look): the best model still makes mistakes.
+   **Top tools from the start, no swaps** (Joseph, 2026-12-25: "it cost more to keep coming back make it a rule we use all
+   the top tools from the start"): never trade down to a cheaper tool for any reason (not to keep voices steady, not to save
+   time). Talking shots are Seedance 2.5 with each character's natural voice saved in the Brand Vault so it stays the same;
+   never the preset `_en_zh` stock voices or the talking-photo tools for anything delivered (they sound robotic). Quote the
+   top-tool price up front.
 
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
