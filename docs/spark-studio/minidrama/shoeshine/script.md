@@ -52,3 +52,9 @@ is his long lost son". Original story and characters. Realistic, vertical 9:16, 
 - Talking clips: c04 fOhJYXi0nMZAA6FX, c05 ZokGTrJCu8TGOVGk, c09 YGnhZFjzz3z856kL (all lip sync/words PASS; quiet, normalize),
   c12 O5S60CADWKVILFA4, c11 A13rFDBXSbxJwW8Z, c14 5Tmc3kQdKwHgYQhI. Talking tool needs 40+ characters per line:
   c11 became "Wait. Stop. Where did you learn that song? Who taught you that?", c14 "Grace... Grace Coleman. That's my Grace. Where is she? Where is she now?"
+- c17 first take failed words/lip sync ("that boy been" heard as "they would be"); remade hr6wzK78lpbUQ3pE with
+  "Five years, that boy has been shining..." (speed slow): PASS. Music: c3QBTre8qrCjZ09K (120 s, crossfaded to 234 s).
+- Built: prep.py (talking clips cut to the words, QA trims, captions, metadata stripped) then vimax/assemble.py with
+  DejaVu Serif Bold title. Result 143.4 s, -16.3 LUFS, QA PASS; cut-sound warnings at 14.6/62.2/77.2/111 s are lines
+  starting on the cut (checked levels: no chime/noise). Preview: appplanetusa.com/concepts/shoeshine/ (noindex).
+- Total spent on this episode: about 2712 credits ($27) at Joseph's at-cost prices.
