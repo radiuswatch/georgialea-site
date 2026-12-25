@@ -223,8 +223,8 @@ async function tryCreate() {
 
 /* ---------- Create screen ---------- */
 const T = [['start','Start here','What do you want to create?','Tap one. We pick the right AI and set it up for you, and you always see the price before anything is created.'],['image','Image','Create an image','Photos, art, logos and characters from your words.'],['video','Video','Create a video','Describe a scene, or add a photo to bring it to life. 5, 10 or 15 seconds.'],['edit','Edit a photo','Edit a photo','Add a photo and type what to change.'],['avatar','Talking avatar','Create a talking avatar','Add a face photo, then type what it should say.'],['voice','Voice and music','Create a voiceover or song','Type the words or describe the music.'],['upscale','Sharpen','Create a sharper photo','Add a photo to get a bigger, sharper version. No words needed.'],['cutout','Remove background','Remove a background','Add a photo and get a clean cut-out with a see-through background.'],['book','Book author','Create a book','A book cover, a 20-page coloring book, a kids\' picture book or a novel, ready to upload to Amazon KDP.'],['drama','Mini Dramas','Create a Mini Drama','Vertical drama episodes with real-looking actors, natural voices and lip sync. Same cast, same voices, every episode.'],['episode','Episode builder','Build an episode','Join your clips into one episode with a title card, music, rolling credits and an end card.'],['kit','Business suite','Your Business starts here!','Your digital business card, plus a matching letterhead and envelope, created from one form.'],['ads','Ad Pack','Create a pack of ads','One product photo becomes 10, 20 or 30 ready-to-post ads: different headlines, scenes and sizes.'],['templates','Templates','Start from a template','Pick one, fill in a name, add a photo if it asks. We set up the rest.']];
-/* Beginners see four tools first; the rest sit under More tools. */
-const MAIN = ['start', 'image', 'video', 'edit', 'avatar'];
+/* The tool column shows half of its buttons; the other half sit under More tools (Joseph, 2026-12-25: "if there are 12 buttons
+   put six shown and 6 in the expanded list"). The split is worked out in crender from the full list, so it stays half and half. */
 const shapes = [['tall','Tall · TikTok, Reels, Shorts'],['square','Square · Instagram, Facebook post'],['wide','Wide · YouTube, websites']];
 /* The Emma & Bailey personalized movie has its own site and order flow; this tab sends people there. */
 const MOVIE = 'https://doglovers.space/movie/';
@@ -696,19 +696,23 @@ function crender() {
   try { sessionStorage.setItem('sparkTool', cs.tool); } catch (e) {}   // a refresh reopens the same tab (2026-12-22)
   const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', goal = cs.tool === 'start', kit = cs.tool === 'kit', ads = cs.tool === 'ads', dr = cs.tool === 'drama' && !!(S.beta && S.beta.drama), soon = !tool && !tpl && !book && !epi && !goal && !kit && !ads && !dr;
   const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' || t[0] === 'ads' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
-  if (!MAIN.includes(cs.tool)) cs.more = true;
-  $('ctools').innerHTML = T.filter(t => MAIN.includes(t[0])).map(tb).join('')
-    + (S.signedIn ? `<button type="button" id="refOpen" class="sharetab">🎁 Share &amp; earn</button>` : '')
+  const all = T.map(t => [t[0], tb(t)]).concat(
+    S.signedIn ? [['', `<button type="button" id="refOpen" class="sharetab">🎁 Share &amp; earn</button>`]] : [],
+    [['', `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`]],
+    [['', `<button type="button" id="mcpTab" class="mcptab">Available MCPs${S.apps && S.apps.length ? ` <small>(${S.apps.length} connected)</small>` : ''}</button>`]],
+    [['', '<button type="button" id="helpTab">Help Center</button>']]);
+  const half = Math.ceil(all.length / 2), shown = all.slice(0, half), extra = all.slice(half);
+  if (extra.some(x => x[0] === cs.tool)) cs.more = true;
+  $('ctools').innerHTML = shown.map(x => x[1]).join('')
     + `<button type="button" id="moreTog" class="more" aria-expanded="${!!cs.more}">${cs.more ? 'Fewer tools ▴' : 'More tools ▾'}</button>`
-    + (cs.more ? T.filter(t => !MAIN.includes(t[0])).map(tb).join('') + `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`
-      + `<button type="button" id="mcpTab" class="mcptab">Available MCPs${S.apps && S.apps.length ? ` <small>(${S.apps.length} connected)</small>` : ''}</button>` + '<button type="button" id="helpTab">Help Center</button>' : '');
+    + (cs.more ? extra.map(x => x[1]).join('') : '');
   $('cTitle').textContent = c[2]; $('cSub').textContent = c[3];
   const au = cs.tool === 'voice', av = cs.tool === 'avatar';
   $('cForm').hidden = soon || tpl || book || epi || goal || kit || ads || dr; $('dramaBox').hidden = !dr; $('kitBox').hidden = !kit; $('adBox').hidden = !ads; $('startBox').hidden = !goal; $('cSoon').hidden = !soon; if (soon) $('cSoon').innerHTML = cs.tool === 'drama' ? '<p style="margin:0"><b>Coming soon.</b> Mini Dramas is in testing now. <a href="mini-dramas.html">See what it creates</a>. Until it opens, create talking scenes in Video and join them with the Episode builder.</p>' : '<p style="margin:0"><b>Coming soon.</b> This tool is being built. Images, videos and photo edits are ready now.</p>'; $('tplBox').hidden = !tpl; $('bookBox').hidden = !book; $('epBox').hidden = !epi;
   $('bal').textContent = S.signedIn ? `$${(S.credits / 100).toFixed(2)} · ${S.credits} credits` : '';
   // #cMid holds the Top up button, centered on the second header row (Joseph, 2026-12-24); Available MCPs lives in the side tabs.
   const ps = S.pass && S.pass.plan ? `<button type="button" class="lnk" id="passMg">${S.pass.label} Pass${S.pass.ends && S.pass.until ? ` (ends ${new Date(S.pass.until * 1000).toLocaleDateString()})` : S.pass.late ? ' (update your card)' : ''}</button>` : '';
-  $('cAcct').innerHTML = (S.signedIn ? `${ps}<button type="button" class="lnk" id="signout">Sign out</button><button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
+  $('cAcct').innerHTML = (S.signedIn ? `${ps}<button type="button" class="lnk vlt" id="vaultGo">★ Brand Vault</button><button type="button" class="lnk" id="signout">Sign out</button><button type="button" class="lnk" id="delacct">Delete account</button>` : `<button type="button" class="lnk" id="signin2">Sign in</button>`);
   if (tpl) renderTpl();
   if (goal) renderGoals();
   if (book) renderBook();
@@ -1074,6 +1078,14 @@ async function saveVoice(file, job, remove) {
   S.chars = r.chars; voiceFor = ''; $('chVoice').hidden = true; crender();
   toast(remove ? `${c.name} has no voice now.` : `${c.name}'s voice is saved. Tap 🔊 to hear it.`);
 }
+/* "★ Brand Vault" in the top bar (Joseph, 2026-12-25: "Is there not supposed to be a button ... to access the users vault"):
+   opens the studio on a tool that shows the vault (Image unless the current tool already does) and brings the vault into view. */
+function openVault() {
+  if (location.hash !== '#create' || $('charBox').hidden) cs.tool = (cs.tool === 'video' && !$('charBox').hidden) ? 'video' : 'image';
+  if (location.hash !== '#create') location.hash = '#create'; else crender();
+  setTimeout(() => { const b = $('charBox'); if (b.hidden) return;
+    b.scrollIntoView({behavior: 'smooth', block: 'center'}); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 2600); }, 400);
+}
 async function delChar(id) {
   const c = (S.chars || []).find(x => x.id === id);
   if (!c || !confirm(`Delete ${c.name} from your Brand Vault? Existing creations are not changed.`)) return;
@@ -1217,6 +1229,7 @@ document.addEventListener('click', e => {
       for (const b of document.querySelectorAll('#mine [data-pick]')) { const on = picked.has(b.dataset.pick); b.setAttribute('aria-pressed', on); b.textContent = on ? '✓' : ''; b.closest('figure').classList.toggle('picked', on); }
       pickLabels(can.length); break; }
     case 'pickDel': manageMany('delete'); break;
+    case 'vaultGo': case 'vaultGo2': openVault(); break;
     case 'charAdd': addKind = 'char'; $('charFile').click(); break;
     case 'propAdd': addKind = 'prop'; $('charFile').click(); break;
     case 'prodAdd': addKind = 'product'; $('charFile').click(); break;
@@ -1420,7 +1433,7 @@ async function load() {
   const r = await api('me');
   if (r.ok) S = r;
   passButtons();
-  $('hdAcct').innerHTML = S.signedIn ? `<a href="#create" style="font-weight:600">${S.credits} credits</a>` : `<button type="button" class="lnk" id="signin1">Sign in</button>`;
+  $('hdAcct').innerHTML = S.signedIn ? `<button type="button" class="lnk vlt" id="vaultGo2">★ Brand Vault</button> <a href="#create" style="font-weight:600">${S.credits} credits</a>` : `<button type="button" class="lnk" id="signin1">Sign in</button>`;
   $('demoNote').hidden = !S.demo;
   renderTry(); crender();
   for (const j of S.jobs) if (j.status === 'running') watch(j.id);
