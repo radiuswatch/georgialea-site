@@ -37,3 +37,12 @@ is his long lost son". Original story and characters. Realistic, vertical 9:16, 
 - Preview for Joseph: appplanetusa.com/concepts/shoeshine/ (noindex). Spent so far: 75 credits of the ~3,300 approved.
 - Plan for talking shots: the studio's talking-photo tool (OmniHuman) with the SAME stock voices, so each character
   sounds the same in every shot (Seedance makes up a new voice per clip). Moving shots: Kling 3 Pro.
+- Joseph kept the twist ending (father shines his son's sneakers), 2026-12-25.
+- Shot pictures: t04 nkKpgyo9sr1VAjgx, t05 Y0BsKzVmal405rls, t09 RrUJbAdMSCRypwe1, t11 BQTGWNqBlA482sZR, t12 vcFISBaPMvYf6JXL,
+  t14 a5qCrIajbfvkVzOH, t15 8dHS4KyKiAfntryk, t16 XoLWueL6GiXB0a8d, t17 YZncNPhi3KRZ6TH1, t20 YoWJevAm7wwIdM4A,
+  m01 YX0OiP443qRgFzY0, m02 UM6VxiT8It9wk9EU, m03 NRd1ZVtEpALViW2d, m06 98B3aCz6GrCIMzpq, m07 LgAnmK7XJLdEnUWJ,
+  m08 X45HvQmgLimYRbsN, m13 ZAN3stFtL61Aq3AL, m21 5pXZYuyL6QwjoUjc.
+- Moving clips (Kling 3 Pro 5 s, 56 each): c01 KMFPnYPB8BJfqGqc, c02 IGwhygQcxsc23G7a, c03 tGCP0ZksqtElVEz3,
+  c06 Awawd3BBs1gAX5dI, c07 ZdgmX5HEjI2jVKYC, c08 HDLLUTwxItBB2yVO, c10 p2fFIsNca44VhNKE, c13 SXbP9CAsr5PWx923,
+  c18 0HrA8ivGKGQY1u1u, c19 TMjljMBiIfOy4xdM, c21 BqCPrtaxCBzHFzkw.
+- Talking test c04 (OmniHuman, magnus): CHoolVQxV1hBXOP7, 163 credits. The studio refuses more than ~6 videos at once.
