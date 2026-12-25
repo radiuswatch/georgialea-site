@@ -66,3 +66,7 @@ card, posted everywhere after his approval.
 - Build: `news_ad.py` (layout, word-lit captions, "AI-generated spokesperson · #ad" tag, end card `end-news.html` faded in after
   the last word, file labels stripped). Then tools/video-qa/qa.py `--talking --script`.
 - Darius's remake (Go 946, prompt insists eyes stay open) passed; both ads passed QA and are on the private preview page appplanetusa.com/concepts/spark-news-5b5f92/, waiting for Joseph's approval before posting.
+- Approved by Joseph ("Both are fine"). Booked on creator `sparkstudios` (TikTok, Instagram, YouTube), New York time: Maya
+  2026-12-26 11:30, Darius 2026-12-27 11:30; captions `#ad` first, links `?a=spark-news-maya` / `?a=spark-news-darius`.
+  Facebook left off: no Facebook Page is connected for Spark in Upload-Post yet (connect it, then add `fb`).
+  Backup: site-backups/creators-2026-12-25-before-spark-news/creators.json.
