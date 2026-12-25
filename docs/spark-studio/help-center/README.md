@@ -37,3 +37,14 @@ Joseph: "long enough to do the full task for that tool and not rushed through ve
 - Live files: `studio/img/help/<name>-v2.mp4` + `-v2.jpg` (the old `<name>.mp4` files are left on the server; video files
   can't be downloaded through the cPanel login, so never overwrite one without a local master). Next version: `-v3`.
 - tighten.py is no longer used.
+
+## Version 3 (2026-12-25): clean Evie voice
+Joseph: the v2 audio had "a lot of static and her tone isn't natural". Cause: the studio copies Evie from
+`studio/img/voices/evie.mp3`, and that old 14 s sample had background noise all through it. Replaced with a clean 22 s
+cut of the real Evie (Higgsfield seed_audio preset `7a6845a2-…`, prompt "Speak slowly and warmly, like a friendly woman
+chatting with a beginner, unhurried, with a natural pause after each phrase:"). Joseph approved the new studio sound.
+- Narration: 9 from Higgsfield (intro start edit talk voice photo chars biz card; it ran out of credits), 11 from the studio
+  with the new sample, speed slow. Listening page: appplanetusa.com/concepts/help-voices/ (Joseph hears every file first).
+- Live files: `img/help/<name>-v3.mp4` + `-v3.jpg`. Next version: `-v4`.
+- qa.py's word check can "hear" repeats in long calm pauses (voice, vault failed that way): re-transcribe the final audio
+  with build.py's words(); both were clean.

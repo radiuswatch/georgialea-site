@@ -119,8 +119,8 @@ fetch('contact.php',{method:'POST',headers:{'Content-Type':'application/json'},c
 .then(function(r){return r.json()}).then(function(r){if(r.ok){f.innerHTML='<p class="thanks">Thank you. We got your report and will look at it quickly.</p>';return;}bad(r.error||'Please try again.');s.disabled=false;s.textContent='Send report';})
 .catch(function(){bad('Please check your connection and try again.');s.disabled=false;s.textContent='Send report';});});})();</script><script>(function(){
 // Videos: each guide shows its video once the file exists (help/<name>.mp4 with a matching .jpg poster).
-document.querySelectorAll('.vid[data-v]').forEach(function(d){var n=d.getAttribute('data-v'),src='img/help/'+n+'-v2.mp4';
-fetch(src,{method:'HEAD'}).then(function(r){if(!r.ok)return;d.innerHTML='<video controls playsinline preload="none" poster="img/help/'+n+'-v2.jpg" src="'+src+'"></video>';d.hidden=false;}).catch(function(){});});
+document.querySelectorAll('.vid[data-v]').forEach(function(d){var n=d.getAttribute('data-v'),src='img/help/'+n+'-v3.mp4';
+fetch(src,{method:'HEAD'}).then(function(r){if(!r.ok)return;d.innerHTML='<video controls playsinline preload="none" poster="img/help/'+n+'-v3.jpg" src="'+src+'"></video>';d.hidden=false;}).catch(function(){});});
 // Guides stay closed until their tile is tapped (Joseph, 2026-12-23): one guide open at a time.
 var tiles=document.querySelectorAll('.grid a[href^="#"]');
 function openGuide(id,scroll){document.querySelectorAll('section.guide').forEach(function(g){var on=g.id===id;g.classList.toggle('open',on);
