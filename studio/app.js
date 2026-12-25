@@ -413,8 +413,12 @@ async function adsGo() {
 const KITF = [['business', 'Business name', 'For example: Smith Family Realty', 80], ['name', 'Your name', 'For example: Dana Smith', 80], ['title', 'Your title', 'For example: Owner and Broker', 80],
   ['phone', 'Phone', 'For example: (404) 555-0123', 40], ['email', 'Email for the card', 'The email you want on your card', 120], ['website', 'Website', 'For example: smithrealty.com', 120],
   ['address', 'Business address', 'For example: 120 Main St, Suite 4, Atlanta, GA 30303', 160], ['slogan', 'Slogan (optional)', 'For example: Helping families find home', 120]];
+// Social media for the card's buttons (Joseph, 2026-12-25). All optional: an @name or a link.
+const KITS = [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['x', 'X (Twitter)'], ['youtube', 'YouTube'], ['linkedin', 'LinkedIn'], ['pinterest', 'Pinterest'], ['threads', 'Threads']];
 let kitBusy = false;
 const kitFields = (p, v = {}) => `<div class="two">${KITF.map(([k, l, ph, m]) => `<label>${k === 'slogan' && p === 'kf' ? aiHead(l, 'kfSloganW') : l}<input data-${p}="${k}"${k === 'slogan' && p === 'kf' ? ' id="kfSlogan"' : ''} maxlength="${m}" placeholder="${esc(ph)}" value="${esc(v[k] || '')}"${k === 'email' ? ' type="email"' : k === 'phone' ? ' type="tel"' : ''}></label>`).join('')}</div>
+  <p class="bkn" style="margin:4px 0 0"><b style="color:var(--ink)">Your social media (optional)</b>: each one becomes a button on your digital card. Type your @name or paste the link.</p>
+  <div class="two">${KITS.map(([k, l]) => `<label>${l}<input data-${p}="${k}" maxlength="150" placeholder="@yourname or link" value="${esc(v[k] || '')}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`).join('')}</div>
   <div class="two"><label>Main color<input type="color" data-${p}="c1" value="${esc(v.c1 || '#1f3a68')}"></label><label>Accent color<input type="color" data-${p}="c2" value="${esc(v.c2 || '#c9a227')}"></label></div>`;
 function renderKit() {
   const box = $('kitBox');
@@ -424,7 +428,7 @@ function renderKit() {
       <p class="bkn" style="margin:0"><b style="color:var(--ink)">You get:</b> your digital business card (designed for you by our card designer, with a link and QR code to share, hosted for as long as you like), plus a matching letterhead (print PDF and a Word file to type your letters in) and a matching #10 envelope (print PDF). Same colors, logo and details on all three.</p>
       ${kitFields('kf')}
       <div class="two"><label>Logo (optional, JPG or PNG)<input type="file" id="kfLogo" accept="image/png,image/jpeg"></label><label>Your headshot for the card (optional)<input type="file" id="kfPhoto" accept="image/png,image/jpeg"></label></div>
-      <label>Anything else for the card? <span class="bkn">(optional: buttons you want, like Book now or Call me; social media links; a deadline)</span><textarea id="kfNotes" maxlength="1500"></textarea></label>
+      <label>Anything else for the card? <span class="bkn">(optional: buttons you want, like Book now or Call me; a deadline)</span><textarea id="kfNotes" maxlength="1500"></textarea></label>
       <label style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" id="kfNoShow" style="width:auto"> Please don't show my card in your examples</label>
       <p class="bkn" style="margin:0">Fixed price: ${(S.catalog?.kit || 10000).toLocaleString()} credits (${money(S.catalog?.kit || 10000)}), shown before anything is made. Your letterhead and envelope are ready right away; your card usually takes 1 to 2 days, and every card is checked by a person before it goes out. Includes 2 free change rounds.</p>
       <button type="button" class="btn pri" id="kfGo" style="justify-self:start"></button></div>`;

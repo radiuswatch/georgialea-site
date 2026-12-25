@@ -15,7 +15,10 @@ const ST_KIT_PRICE = 10000;          // credits ($100), fixed, shown before star
 const ST_KIT_CHANGES = 2;            // free change rounds
 const ST_KIT_PORTAL_DEFAULT = '/home1/thrypjmy/public_html/appplanetusa/portal';
 const ST_KIT_FIELDS = ['business' => 80, 'name' => 80, 'title' => 80, 'phone' => 40, 'email' => 120, 'website' => 120,
-  'address' => 160, 'slogan' => 120, 'notes' => 1500];
+  'address' => 160, 'slogan' => 120, 'notes' => 1500,
+  'instagram' => 150, 'tiktok' => 150, 'facebook' => 150, 'x' => 150, 'youtube' => 150, 'linkedin' => 150, 'pinterest' => 150, 'threads' => 150];
+const ST_KIT_SOCIAL = ['instagram' => 'Instagram', 'tiktok' => 'TikTok', 'facebook' => 'Facebook', 'x' => 'X (Twitter)', 'youtube' => 'YouTube',
+  'linkedin' => 'LinkedIn', 'pinterest' => 'Pinterest', 'threads' => 'Threads'];
 
 function st_kit_dir(string $id): string { return st_dir('kit/' . preg_replace('/[^A-Za-z0-9]/', '', $id)); }
 function st_kit_color(string $c, string $def): string { return preg_match('/^#[0-9a-fA-F]{6}$/', $c) ? strtolower($c) : $def; }
@@ -215,6 +218,7 @@ function st_kit_inputs(array $s): array {
     'Title on card' => $s['title'], 'Business' => $s['business'], 'Phone (on card)' => $s['phone'], 'Email (on card + proof)' => $s['email'],
     'Website for the card' => $s['website'], 'Address' => $s['address'], 'Slogan' => $s['slogan'],
     'Brand colors' => $s['c1'] . ' (main), ' . $s['c2'] . ' (accent). The letterhead and envelope already use these: match them.',
+    'Social media (one button each on the card)' => implode('; ', array_filter(array_map(fn($k, $l) => ($s[$k] ?? '') !== '' ? "$l: " . $s[$k] : '', array_keys(ST_KIT_SOCIAL), ST_KIT_SOCIAL))),
     'Notes (slogan, button, colors, deadline)' => $s['notes']];
   return array_filter($in, fn($v) => $v !== '');
 }
