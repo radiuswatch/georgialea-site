@@ -89,3 +89,10 @@ Joseph: "End card have Maya to thank viewers and let them know that this short d
 Maya saved in the Brand Vault with Evie voice (from maya-ads line 3, uploaded as m/mref_e7k2q9.mp3). End card c22
 qsZXKKQk9cKsCB5T (Seedance 2.5 10 s, home office photo m/cnLl0hbyxGGwfdfB.png, caption sparkstudiosai.com). Words 100%,
 lip sync PASS. Episode v4 QA PASS; preview shoeshine-boy-ep1-v4.mp4.
+
+## v6 (2026-12-25): shot 20 and the Spark Studios ending
+Joseph: shot 20 (over the shoulder of the son) still showed a different, light-skinned young man. Remade from a picture made
+with the saved Marcus + Eli (p20 xhnaY25p7OJcMGga) -> c20 qvanwXPNj9oimpAH (Seedance 2.5, Marcus voice): words 100%, lip sync
+0.84, story check PASS with the cast described. Ending: minidrama/end-drama.html (the Photo fix ad look, "Create stunning
+Mini Dramas", Try it now), faded in after Maya with endcard.py --card. Episode v6 127.7 s, QA PASS.
+Lesson: run the story check with the cast described on talking shots too, not only lip sync (now the cast check).
