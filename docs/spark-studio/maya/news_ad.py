@@ -71,6 +71,8 @@ def main():
     for k in ('talk', 'rec', 'words', 'plan', 'card', 'out'): ap.add_argument('--' + k, required=True)
     ap.add_argument('--fix', default='{}', help='JSON {misheard: right}, e.g. {"GBT.": "GPT."}')
     ap.add_argument('--hold', type=float, default=3.5)
+    ap.add_argument('--card-at', type=float, default=None, help='show the end card from this second while the voice goes on: '
+                    'for a talking shot whose mouth stops before the words do (Darius plugin ad, 2026-12-26)')
     a = ap.parse_args()
     words = json.load(open(a.words)); fix = json.loads(a.fix); plan = json.load(open(a.plan))
     words = [[s, e, fix.get(w, w)] for s, e, w in words]
@@ -110,11 +112,12 @@ def main():
 
     # 4. end card: fade in after the last word, hold, voice-free tail; strip all file labels
     last_word = words[-1][1]; fade_at = min(talk_len, last_word + 0.6)
-    run('ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/body.mp4', '-loop', '1', '-t', str(a.hold + 1), '-i', a.card, '-filter_complex',
-        f'[0:v]tpad=stop_mode=clone:stop_duration=2,trim=0:{fade_at + 0.5},setpts=PTS-STARTPTS,fps=30,settb=1/30,format=yuv420p[v0];[1:v]scale={W}:{H},fps=30,settb=1/30,setsar=1,format=yuv420p[v1];'
-        f'[v0][v1]xfade=transition=fade:duration=0.5:offset={fade_at:.2f}[v];'
-        f'[0:a]atrim=0:{fade_at + 0.5},asetpts=PTS-STARTPTS,afade=t=out:st={fade_at:.2f}:d=0.5,apad=whole_dur={fade_at + a.hold:.2f},loudnorm=I=-16:TP=-1.5:LRA=11[a]',
-        '-map', '[v]', '-map', '[a]', '-t', f'{fade_at + a.hold:.2f}', '-map_metadata', '-1', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
+    vf = a.card_at if a.card_at is not None else fade_at; total = max(vf + a.hold, fade_at + 1.2)
+    run('ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/body.mp4', '-loop', '1', '-t', str(total - vf + 1), '-i', a.card, '-filter_complex',
+        f'[0:v]tpad=stop_mode=clone:stop_duration=2,trim=0:{vf + 0.5},setpts=PTS-STARTPTS,fps=30,settb=1/30,format=yuv420p[v0];[1:v]scale={W}:{H},fps=30,settb=1/30,setsar=1,format=yuv420p[v1];'
+        f'[v0][v1]xfade=transition=fade:duration=0.5:offset={vf:.2f}[v];'
+        f'[0:a]atrim=0:{fade_at + 0.5},asetpts=PTS-STARTPTS,afade=t=out:st={fade_at:.2f}:d=0.5,apad=whole_dur={total:.2f},loudnorm=I=-16:TP=-1.5:LRA=11[a]',
+        '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-map_metadata', '-1', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
         '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', a.out)
     print('wrote', a.out)
 

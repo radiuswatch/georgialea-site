@@ -103,6 +103,16 @@ def labels(v):
         ' (re-encode with: ffmpeg -i in.mp4 -map_metadata -1 -c:v libx264 -c:a aac out.mp4)') if hits else 'none')
 
 
+_SPANS = {}
+def word_spans(v):
+    """(start, end) of every spoken word, from the transcript (cached per file)."""
+    if v not in _SPANS:
+        from faster_whisper import WhisperModel
+        segs, _ = WhisperModel('small', compute_type='int8').transcribe(audio(v), language='en', word_timestamps=True)
+        _SPANS[v] = [(float(w.start), float(w.end)) for s_ in segs for w in (s_.words or [])]
+    return _SPANS[v]
+
+
 def words(v, script):
     from faster_whisper import WhisperModel
     m = WhisperModel('small', compute_type='int8')
@@ -245,11 +255,26 @@ def lipsync(v, d, w, h, out):
     # judge only the stretch where the speaker is on screen: an end card or title after the talking
     # waters the match down until the weaker frame-change reading takes over (Darius plugin ad, 2026-12-26)
     on = [i for i, b in enumerate(boxes) if b]; i0, i1 = on[0], on[-1] + 1
+    op = np.asarray(mouth_open(fr, boxes, sw, sh), float)
     m2, e2, best, lag = sync(mot[i0:i1], env[i0:i1])
-    _, _, best_o, lag_o = sync(mouth_open(fr, boxes, sw, sh)[i0:i1], env[i0:i1])
+    _, _, best_o, lag_o = sync(op[i0:i1], env[i0:i1])
+    # voice with a still mouth: the talking tool sometimes closes the mouth (a smile) while the words go on. Joseph, 2026-12-26:
+    # "Darius's mouth didn't move for his last lines" ("Search Spark Studios for Claude" over a closed smile).
+    win = int(0.8 * fps); talk = np.zeros(len(fr), bool)   # talking = inside a spoken word (loudness alone counts pauses)
+    for ws, we in word_spans(v): talk[int(ws * fps):int(np.ceil(we * fps))] = True
+    spread = np.nanstd(op[i0:i1][talk[i0:i1]]) if talk[i0:i1].any() else 0
+    still = []
+    for i in range(i0, i1 - win):
+        seg = slice(i, i + win)
+        if talk[seg].mean() >= 0.7 and all(boxes[k] for k in range(i, i + win)) and np.nanstd(op[seg]) < 0.06 * spread:
+            if still and i <= still[-1][1] + 1: still[-1][1] = i + win
+            else: still.append([i, i + win])
+    if still:
+        say('FAIL', 'mouth still', 'the voice talks but the mouth hardly moves at ' + ', '.join(f'{a_ / fps:.1f}-{b_ / fps:.1f}s' for a_, b_ in still[:5])
+            + ' (look at the clip: remake it, or cut away from the face there)')
     print(f'      mouth opening: {"after" if lag_o > 0 else "before"} the voice by {abs(lag_o) / fps:.2f} s, match {best_o:.2f};'
           f' frame change: {"after" if lag > 0 else "before"} by {abs(lag) / fps:.2f} s, match {best:.2f}')
-    if best_o < 0.15 and best_o >= 0.08 and abs(lag - lag_o) / fps > 0.15:
+    if best_o < 0.15 and best_o >= 0.05 and abs(lag - lag_o) / fps > 0.15:
         # weak opening reading that disagrees with frame change: frame change has been wrong before, so neither may decide
         say('WARN', 'lip sync', f'the two readings disagree (opening {lag_o / fps:+.2f} s, frame change {lag / fps:+.2f} s):'
             ' judge it by eye at the words with p, b or m (lips must close ON the sound) in lipsync.jpg and the clip')
