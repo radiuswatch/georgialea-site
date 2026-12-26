@@ -365,10 +365,10 @@ function useTpl(id, card) {
 }
 /* ---------- Ad Pack (adpack.php, 2026-12-23): one product → 10, 20 or 30 ad pictures, each a normal picture ---------- */
 let adBusy = false, adFile = null;
-function adPrice() { return (+($('adN') ? $('adN').value : 10)) * (S.catalog.ad || 12); }
+function adPrice() { return (+($('adN') ? $('adN').value : 10)) * (S.catalog.ad || 12) + ($('adVid') && $('adVid').value ? (S.catalog.advideo || 0) : 0); }
 function renderAds() {
-  const box = $('adBox'), vault = (S.chars || []), prods = vault.filter(c => c.kind === 'product'), logos = vault.filter(c => c.kind === 'logo');
-  const keep = box.dataset.built ? {prod: $('adProd').value, logo: $('adLogo').value} : {};
+  const box = $('adBox'), vault = (S.chars || []), prods = vault.filter(c => c.kind === 'product'), logos = vault.filter(c => c.kind === 'logo'), people = vault.filter(c => c.kind === 'char'), vidOn = !!(S.beta && S.beta.advideo);
+  const keep = box.dataset.built ? {prod: $('adProd').value, logo: $('adLogo').value, vid: $('adVid') ? $('adVid').value : ''} : {};
   box.innerHTML = `<div class="bk">
     <p class="bkn" style="margin:0"><b style="color:var(--ink)">You get:</b> ready-to-post ad pictures of your product, each with its own headline and scene, in the sizes you pick. Your product stays exactly as in its photo. Each ad lands in Your creations, where you can download it, fix it or bring it to life as a video.</p>
     <label${prods.length ? '' : ' hidden'}>Use a saved product, or add a new one <span class="bkn">(your products from the Brand Vault)</span><select id="adProd" style="width:100%;display:block">${prods.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}<option value="">+ Add a new product photo</option></select></label>
@@ -380,15 +380,17 @@ function renderAds() {
     <div class="two"><label>Logo <span class="bkn">(from your Brand Vault)</span><select id="adLogo" style="width:100%;display:block"><option value="">No logo</option>${logos.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select><button type="button" class="lnk" data-vadd="logo" style="margin-top:4px">+ Add my logo (JPG or PNG)</button></label>
       <label>Sizes<select id="adSizes" style="width:100%;display:block"><option value="mix">A mix of all three</option><option value="tall">Tall · TikTok, Reels, Stories</option><option value="square">Square · feeds</option><option value="wide">Wide · Facebook, YouTube</option></select></label></div>
     <label>How many ads<select id="adN" style="width:100%;display:block">${[10, 20, 30].map(n => `<option value="${n}">${n} ads · ${money(n * (S.catalog.ad || 12))}</option>`).join('')}</select></label>
+    ${vidOn ? `<label>Talking video <span class="bkn">(private preview: a 15-second phone-style video of a saved person holding your product and talking about it)</span><select id="adVid" style="width:100%;display:block"><option value="">No video</option>${people.map(c => `<option value="${c.id}">${esc(c.name)} presents it · ${money(S.catalog.advideo || 0)}</option>`).join('')}</select>${people.length ? '' : '<span class="bkn">Save a person in your Brand Vault first.</span>'}</label>` : ''}
     <p class="bkn" style="margin:0">${S.brand && S.brand.colors && S.brand.colors.length ? 'Your brand colors are used for the headlines.' : 'Tip: save your brand colors in the Brand Vault (Image tool) and the headlines use them.'} Prices are fixed and shown before anything is created. If an ad fails, its credits come back.</p>
     <button type="button" class="btn pri" id="adGo" style="justify-self:start"></button></div>`;
   box.dataset.built = 1;
   if (keep.prod !== undefined && [...$('adProd').options].some(o => o.value === keep.prod)) $('adProd').value = keep.prod;
   if (keep.logo && [...$('adLogo').options].some(o => o.value === keep.logo)) $('adLogo').value = keep.logo;
+  if (keep.vid && $('adVid') && [...$('adVid').options].some(o => o.value === keep.vid)) $('adVid').value = keep.vid;
   const sync = () => { const nw = $('adProd').value === ''; $('adNew').hidden = !nw; $('adOkL').hidden = !(nw && $('adPhoto').files[0]);
     const p = prods.find(c => c.id === $('adProd').value); if (p && !$('adName').value) $('adName').value = p.name;
-    $('adGo').disabled = adBusy; $('adGo').textContent = adBusy ? 'Creating your ads…' : S.signedIn ? `Create ${$('adN').value} ads · ${money(adPrice())}` : 'Sign in to create ads'; };
-  $('adProd').onchange = sync; $('adPhoto').onchange = sync; $('adN').onchange = sync; sync();
+    $('adGo').disabled = adBusy; $('adGo').textContent = adBusy ? 'Creating your ads…' : S.signedIn ? `Create ${$('adN').value} ads${$('adVid') && $('adVid').value ? ' + video' : ''} · ${money(adPrice())}` : 'Sign in to create ads'; };
+  $('adProd').onchange = sync; $('adPhoto').onchange = sync; $('adN').onchange = sync; if ($('adVid')) $('adVid').onchange = sync; sync();
 }
 async function adsGo() {
   if (!S.signedIn) return openSignIn();
@@ -398,9 +400,10 @@ async function adsGo() {
   if ($('adName').value.trim().length < 2) return toast('Type the product name.', 1);
   if ($('adAbout').value.trim().length < 5) return toast('Add one line about the product.', 1);
   if ((S.credits || 0) < price) { toast(`This pack is ${money(price)}. Top up to keep going.`, 1); setTimeout(() => location.hash = '#pricing', 1200); return; }
-  if (!confirm(`Create ${$('adN').value} ads for ${money(price)} (${price.toLocaleString()} credits)?`)) return;
+  if (!confirm(`Create ${$('adN').value} ads${$('adVid') && $('adVid').value ? ' and a talking video' : ''} for ${money(price)} (${price.toLocaleString()} credits)?`)) return;
   for (const [k, id] of [['name', 'adName'], ['about', 'adAbout'], ['offer', 'adOffer'], ['logo', 'adLogo'], ['sizes', 'adSizes'], ['count', 'adN']]) f.append(k, $(id).value.trim());
   if (nw) { f.append('photo', $('adPhoto').files[0]); f.append('consent', '1'); } else f.append('product', $('adProd').value);
+  if ($('adVid') && $('adVid').value) f.append('video', $('adVid').value);
   adBusy = true; renderAds(); toast('Writing headlines and starting your ads…');
   const r = await api('adpack', f, true);
   adBusy = false;

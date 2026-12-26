@@ -52,11 +52,12 @@ case 'me':
     $u = st_user($u['id']);
   }
   st_json(['ok' => true, 'signedIn' => (bool)$u, 'email' => $u['email'] ?? '', 'credits' => (int)($u['credits'] ?? 0), 'jobs' => $jobs,
-    'jobsMore' => $u ? count($u['jobs'] ?? []) > 60 : false,   // older creations: the page asks for them with jobs_older 'chars' => $u ? st_char_list($u) : [], 'brand' => $u ? st_brand($u) : ['name' => '', 'colors' => []],
+    'jobsMore' => $u ? count($u['jobs'] ?? []) > 60 : false,   // older creations: the page asks for them with jobs_older
+    'chars' => $u ? st_char_list($u) : [], 'brand' => $u ? st_brand($u) : ['name' => '', 'colors' => []],
     'pass' => $u ? st_pass_public($u) : [], 'ref' => $u ? st_ref_public($u) : [], 'passes' => ST_PASSES,
-    'catalog' => st_catalog(st_at_cost($u)) + ['kit' => st_kit_price($u), 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price']], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
+    'catalog' => st_catalog(st_at_cost($u)) + ['kit' => st_kit_price($u), 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price'], 'advideo' => $u ? st_adv_price($u)[0] : st_price(st_model(ST_ADV_TOOL, ST_ADV_MODEL), ST_ADV_SECS)[0]], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
     'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
-    'beta' => ['drama' => $u ? st_beta($u, 'drama') : false],   // private builds this account may open
+    'beta' => ['drama' => $u ? st_beta($u, 'drama') : false, 'advideo' => $u ? st_beta($u, 'advideo') : false],   // private builds this account may open
     'apps' => $u ? array_values(array_map(fn($k, $a) => ['id' => $k, 'name' => $a['name'], 'since' => $a['since'], 'last' => $a['last'] ?? ''], array_keys($u['apps'] ?? []), $u['apps'] ?? [])) : []]);
 
 case 'send_code':
@@ -643,18 +644,36 @@ case 'adpack':
   if ($lid !== '' && isset($mine[$lid]) && is_file(ST_PUB . '/' . $mine[$lid]['file'])) $refs[] = st_char_ref($mine[$lid]) + ['kind' => 'logo'];
   if (empty($checked) && ($bad = st_safety($u, "$name. $about. $offer", [], 'adpack')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
   [$price, $cost] = st_ad_price($u, $n);
+  // Optional UGC talking video (adpack.php st_adv_*; private build until Joseph's OK): a saved person presents the product.
+  $vp = (string)($in['video'] ?? ''); $vprice = 0; $vcost = 0;
+  if ($vp !== '') {
+    if (!st_beta($u, 'advideo')) st_json(['ok' => false, 'error' => 'The talking video is not open yet.'], 403);
+    if (!isset($mine[$vp]) || st_vault_kind((string)($mine[$vp]['kind'] ?? '')) !== 'char' || !is_file(ST_PUB . '/' . $mine[$vp]['file']))
+      st_json(['ok' => false, 'error' => 'Pick a saved person from your Brand Vault to present the video.'], 422);
+    [$vprice, $vcost] = st_adv_price($u); $price += $vprice; $cost += $vcost;
+  }
   if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
   $pid = st_id(9);
-  if (!st_credit($u['id'], -$price, "Ad Pack ($n ads)", 'pack:' . $pid)) st_json(['ok' => false, 'error' => st_need_msg($price), 'topup' => true], 402);
+  if (!st_credit($u['id'], -$price, "Ad Pack ($n ads" . ($vp !== '' ? ' + talking video' : '') . ")", 'pack:' . $pid)) st_json(['ok' => false, 'error' => st_need_msg($price), 'topup' => true], 402);
   @set_time_limit(240);
   $brand = st_brand($u); $hooks = st_ad_hooks($name, $about, $offer, $n);
-  $each = intdiv($price, $n); $extra = $price - $each * $n; $out = []; $back = 0;
+  $each = intdiv($price - $vprice, $n); $extra = $price - $vprice - $each * $n; $out = []; $back = 0;
   foreach ($hooks as $i => $h) {
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => ST_AD_TOOL, 'model' => ST_AD_MODEL, 'kind' => 'image',
       'prompt' => st_ad_prompt($name, $h, $offer, $brand, ST_AD_SCENES[$i % count(ST_AD_SCENES)], count($refs) > 1),
       'label' => "Ad " . ($i + 1) . "/$n: $h", 'pack' => $pid, 'style' => 'none', 'shape' => $sizes[$i % count($sizes)], 'photo' => '',
       'cost' => $each + ($i === 0 ? $extra : 0), 'wholesale' => intdiv($cost, $n), 'secs' => 0, 'after' => '', 'shots' => [], 'chars' => $refs, 'endpic' => '', 'ext_url' => '', 'check' => false,
       'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+    $j = st_submit($j);
+    if ($j['status'] === 'failed') { $back += $j['cost']; $j['refunded'] = true; }
+    st_save_job($j); $out[] = $j;
+  }
+  if ($vp !== '') {
+    $who = (string)$mine[$vp]['name']; $script = st_adv_script($name, $about, $offer);
+    $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => ST_ADV_TOOL, 'model' => ST_ADV_MODEL, 'kind' => 'video',
+      'prompt' => st_adv_prompt($who, $name, $script), 'label' => "Talking video: $name", 'adpack' => $pid, 'style' => 'photo', 'shape' => 'tall', 'photo' => '',
+      'cost' => $vprice, 'wholesale' => $vcost, 'secs' => ST_ADV_SECS, 'after' => '', 'shots' => [], 'chars' => [st_char_ref($mine[$vp]), $refs[0]], 'endpic' => '', 'ext_url' => '', 'check' => false,
+      'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false, 'script' => $script];
     $j = st_submit($j);
     if ($j['status'] === 'failed') { $back += $j['cost']; $j['refunded'] = true; }
     st_save_job($j); $out[] = $j;

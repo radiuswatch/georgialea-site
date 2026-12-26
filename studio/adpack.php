@@ -61,3 +61,43 @@ function st_ad_prompt(string $name, string $headline, string $offer, array $bran
     . ($logo ? ' Put the logo small in one corner.' : '')
     . "$cols Leave space around the text, keep all words inside the picture, no other words, no watermark, professional advertising design.";
 }
+
+/* ---------- UGC video add-on (Joseph, 2026-12-26: "I still want to use the ad tool that creates all variations"; "do both"):
+ * one 15-second tall talking video in the casual phone-selfie style, made with the top talking tool (Seedance 2.5) from a
+ * saved person in the Brand Vault (their saved natural voice is kept) holding the product. The presenter speaks for the
+ * brand and never claims to be a customer (no fake reviews). Private build: st_beta($u, 'advideo') until Joseph's OK. */
+const ST_ADV_TOOL = 'video';
+const ST_ADV_MODEL = 'seed25';
+const ST_ADV_SECS = 15;
+function st_adv_price(array $u): array {
+  [$p, $c] = st_price(st_model(ST_ADV_TOOL, ST_ADV_MODEL), ST_ADV_SECS);
+  return [st_at_cost($u) ? max(1, (int)$c) : (int)$p, (int)$c];
+}
+/** About 35 spoken words (15 seconds) from only what the person wrote. */
+function st_adv_script(string $name, string $about, string $offer): string {
+  if (!st_demo()) {
+    $rules = 'You write the spoken words for a 15-second casual social media video ad, filmed selfie-style by the brand\'s presenter. '
+      . 'Reply with JSON only: {"s":"..."}. 28 to 38 words, warm, upbeat and natural, like telling a friend a quick tip; start with a short hook, '
+      . 'say what the product is and who it is for, end with a simple invitation to try it. The presenter speaks for the brand: never say they bought, '
+      . 'used or reviewed it as a customer, no testimonials. Use only facts the person gave. Never invent prices, discounts, ratings, reviews, awards, '
+      . 'health claims or numbers; mention the offer only if one is given, copied exactly. Never use the word "make"; say "create" instead. No hashtags, no emoji.';
+    $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => 'google/gemini-2.5-flash', 'system_prompt' => $rules,
+      'prompt' => "Product: $name\nAbout it: $about\nOffer: " . ($offer !== '' ? $offer : '(none)')]);
+    $txt = (string)($r['body']['output'] ?? '');
+    if ($r['code'] === 200 && preg_match('/\{.*\}/s', $txt, $mm) && is_array($v = json_decode($mm[0], true))) {
+      $s = trim(preg_replace('/["\x{201C}\x{201D}#]/u', '', (string)($v['s'] ?? '')));
+      $w = str_word_count($s);
+      if ($w >= 15 && $w <= 45) return $s;
+    }
+  }
+  return "Okay, quick one. If you've been looking for something like this, meet $name. " . rtrim($about, '. ') . '.'
+    . ($offer !== '' ? " $offer." : '') . ' Take a look today.';
+}
+/** The talking-video prompt: the person holds the phone and the product, says the words, then smiles and holds still. */
+function st_adv_prompt(string $who, string $name, string $script): string {
+  return "$who films a casual selfie video for social media at home in a bright, cozy room with soft daylight, holding the phone at arm's length "
+    . "with one hand and the product $name in the other hand, showing it to the camera for a moment while talking. Slightly high angle, close, head and "
+    . "upper body, tiny natural handheld movement. The product looks exactly like its picture. Eyes fully open, looking into the lens, quick natural "
+    . "blinks. Nobody else is in the scene; only $who speaks, warm, upbeat and genuine, at a relaxed natural pace: \"$script\" "
+    . 'After the last word, a warm closed-mouth smile and holding still. No music, no text, no camera cuts.';
+}

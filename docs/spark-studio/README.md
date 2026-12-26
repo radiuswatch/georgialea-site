@@ -389,3 +389,12 @@ Kimi can use the same connector (/mcp). Tested with Kimi Code 2.11.0 sign-in ste
 
 ## Brand Vault and Ad Pack (2026-12-23)
 From Kimi's review (Phase 1). **Brand Vault:** the saved characters list now also holds products and logos (kinds char, product, logo, prop; up to 40), plus a brand name and up to 4 colors (`brand_set`, user field `brand`). Products and logos get their own "keep it exactly the same" rules in the picture and video prompts (models.php st_char_pics, st_seed_refs). **Ad Pack** (adpack.php, api `adpack`): product from the vault or a new photo (saved to the vault), name, one line, optional offer, logo, sizes, 10/20/30 ads. Headlines are written by the writing AI from only what the customer typed (fallback headlines if it is down). Each ad is a normal GPT Image 2 picture job with the product (and logo) as reference pictures, priced like a normal picture (12 credits each), refunded one by one if it fails. Phase 2 (fixed-price kits, Studio Assist, business accounts, export) waits for Joseph's decisions.
+
+## 2026-12-26: Brand Vault load fix + Ad Pack talking video (private)
+- Bug fixed: since the read-through cleanup (5db06c1) a `//` comment in api.php `me` swallowed the `chars` and `brand`
+  fields, so the page loaded without the person's Brand Vault and brand colors until they added something. Fixed and live.
+- Ad Pack can add one 15-second tall UGC-style talking video (Seedance 2.5, a saved Brand Vault person holding the product,
+  script written from the person's own words, presenter speaks for the brand, never as a customer). Private: only accounts
+  where `st_beta($u, 'advideo')` is true (the owner's at-cost accounts, or config `beta.advideo`) see or can order it.
+  Price = the normal 15 s talking-video price (1,070 credits; at cost 710). Not open to customers until Joseph's OK.
+- Open gap: the studio server has no ffmpeg, so customer videos get no automatic lip-sync / label check (see chat 2026-12-26).
