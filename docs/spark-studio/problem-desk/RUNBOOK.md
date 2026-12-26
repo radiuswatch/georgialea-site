@@ -44,3 +44,8 @@ Notes:
   customer's file (Joseph, 2026-12-26: labeling their content is their responsibility); re-encoding drops the AI service's
   own signed label as a side effect.
 - Remakes cost the customer nothing; the studio's daily spending cap still applies.
+
+## Free picture redo is live (2026-12-26)
+Deployed as spark-123 (backup: site-backups/studio-2026-12-26-before-pic-redo). Tested locally first: a Free redo button on
+every finished picture, 3 redos worked and were free, the 4th that day refused ("That's your 3 free picture redos for today"),
+a second redo of the same picture refused. Demo pictures and pictures from Upscale, Cut-out and Join never get a free redo.
