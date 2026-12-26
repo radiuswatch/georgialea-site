@@ -70,3 +70,10 @@ card, posted everywhere after his approval.
   2026-12-26 11:30, Darius 2026-12-27 11:30; captions `#ad` first, links `?a=spark-news-maya` / `?a=spark-news-darius`.
   Facebook left off: no Facebook Page is connected for Spark in Upload-Post yet (connect it, then add `fb`).
   Backup: site-backups/creators-2026-12-25-before-spark-news/creators.json.
+
+## UGC sample ad (2026-12-26, Go 1082)
+Maya at her kitchen table, phone-selfie style, promoting Ad Pack (15 s Seedance 2.5 talking shot, her saved voice; kitchen
+picture 1OqngjcsFrBrzTmd, now her Brand Vault picture). Raw clip: voice 0.36 s behind the lips, fixed by moving the sound
+earlier, then QA PASS. Built with `ugc_ad.py` (full-screen video, captions, AI spokesperson #ad tag, Spark end card), QA PASS.
+Preview: appplanetusa.com/concepts/maya-ugc/ . Not posted: waiting for Joseph's approval.
+Spent: 6 (picture) + 710 (talking shot, at cost) = 716 credits of the 1082 approved.
