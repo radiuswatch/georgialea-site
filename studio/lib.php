@@ -645,6 +645,7 @@ function st_advance(string $id): array {
     $j['finished'] = date('c');
     st_save_job($j);
     st_log('job ' . $j['status'], ['job' => $j['id'], 'tool' => $j['tool'], 'model' => $j['model'], 'error' => $j['error'] ?? '']);
+    if ($j['status'] === 'done') st_after_done($j);   // desk.php: talking videos go on the problem desk for the automatic check
     return $j;
   });
 }
@@ -759,6 +760,7 @@ function st_public_job(array $j): array {
         'labels' => $j['status'] === 'review' && $j['model'] === 'novel' ? array_map(fn($c, $i) => 'Chapter ' . ($i + 1) . ': ' . $c['title'], $j['plan']['story'], array_keys($j['plan']['story'])) : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : [])
     + (!empty($j['check']) && $j['status'] === 'review' ? ['pic' => 'm/' . basename((string)($j['frame'] ?? '')), 'picRedos' => ST_CHECK_REDOS - (int)($j['pics'] ?? 0)] : [])
     + (!empty($j['speech']) && $j['status'] === 'done' ? ['speech' => $j['speech']] : [])
+    + ($j['status'] === 'done' && ($j['kind'] ?? '') === 'video' ? ['help' => true, 'remake' => st_remake_ok($j), 'remade' => (string)($j['remade'] ?? '')] : [])   // desk.php
     + (($j['tool'] ?? '') === 'kit' ? ['files' => $j['files'] ?? [], 'kindName' => 'Business suite', 'card' => st_kit_card_status($j), 'changesLeft' => max(0, ST_KIT_CHANGES - (int)($j['changes'] ?? 0)),
         'sheet' => array_diff_key($j['kit'] ?? [], ['logo' => 1, 'photo' => 1, 'notes' => 1]) + ['hasLogo' => ($j['kit']['logo'] ?? '') !== '']] : [])
     + (in_array($j['tool'] ?? '', ['episode', 'upload'], true) ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);
@@ -1018,3 +1020,4 @@ function st_offload(float $days = 3, int $max = 300, int $budget = 600): array {
   }
   return ['moved' => $moved, 'freed_mb' => round($freed / 1e6), 'failed' => $failed, 'in_cloud' => count($idx), 'cloud_gb' => round(array_sum(array_column($idx, 'size')) / 1e9, 2)];
 }
+require_once __DIR__ . '/desk.php';   // problem desk + free remakes (2026-12-26)

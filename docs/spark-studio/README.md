@@ -398,3 +398,15 @@ From Kimi's review (Phase 1). **Brand Vault:** the saved characters list now als
   where `st_beta($u, 'advideo')` is true (the owner's at-cost accounts, or config `beta.advideo`) see or can order it.
   Price = the normal 15 s talking-video price (1,070 credits; at cost 710). Not open to customers until Joseph's OK.
 - Open gap: the studio server has no ffmpeg, so customer videos get no automatic lip-sync / label check (see chat 2026-12-26).
+
+## 2026-12-26: Problem desk + free remake (live)
+- Every finished video card has "🛟 Something's wrong?" (lips, face, words, looks, other): it goes on the desk
+  (studio-data/desk.json) and emails the owner. Talking videos (saved people on the top talking model) also get
+  "🔁 Free remake": once per video, within 7 days, 3 a day per account; the studio pays, the daily spend cap applies.
+- Every finished talking video is put on the desk automatically. Admin page: "Problem desk" card.
+- Hourly scheduled run (trigger trig_01So5J6risK9amCwyLgjtFRg, :24 past each hour) follows
+  docs/spark-studio/problem-desk/RUNBOOK.md with tools/studio/desk.py: QA check, fix sound timing, or remake (up to 1,100
+  credits real cost each, Joseph's standing OK), then the fixed file goes on the customer's creation (old one kept).
+- No name stripping: the only AI maker name in delivered videos is inside the signed C2PA "AI-generated" content label;
+  untouched videos keep it. A timing-fixed file loses it on re-encode, so it carries a plain "AI-generated video" tag.
+- Tested end to end on Maya's UGC video (0.36 s slip found, fixed, QA PASS, file swapped on the live creation).

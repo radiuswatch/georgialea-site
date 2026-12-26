@@ -177,6 +177,13 @@ Studio: <?= $cfg['open'] ? '<span class="yes">open</span>' : '<span class="no">c
 <form method="post" style="margin-top:12px"><input type="hidden" name="csrf" value="<?= $csrf ?>"><div class="row"><div><label>Take down a creation (paste its link)</label><input name="link" required></div></div>
 <button name="do" value="takedown">Take down</button> <button name="do" value="restore" class="ghost">Put back</button></form></div>
 
+<?php $desk = st_desk_read(); $dopen = array_filter($desk, fn($e) => in_array($e['status'], ['open', 'fixing'], true));
+  $dshow = array_slice(array_reverse($desk, true), 0, 40, true); ?>
+<div class="card"><h2>Problem desk (<?= count($dopen) ?> open)</h2><p class="mut">Every finished talking video is checked automatically, and anything a customer reports with "Something's wrong?" lands here (you also get an email). The hourly check fixes the sound timing or remakes the video (up to 1,100 credits each) and puts the fixed one back on the customer's creation. Steps: docs/spark-studio/problem-desk/RUNBOOK.md.</p>
+<?php if ($dshow): ?><div class="tbl"><table><tr><th>When</th><th>From</th><th>Problem</th><th>Creation</th><th>Status</th><th>Last step</th></tr>
+<?php foreach ($dshow as $e): $dj = st_job((string)$e['id']); ?><tr><td><?= $h(substr((string)($e['reported'] ?? $e['created']), 5, 11)) ?></td><td><?= $h($e['by'] ?? 'auto') ?></td><td><?= $h(isset($e['why']) ? (ST_DESK_WHY[$e['why']] ?? $e['why']) . ($e['note'] ?? '' ? ': ' . $e['note'] : '') : 'automatic check') ?></td><td><?php if ($dj && !empty($dj['file'])): ?><a href="<?= $h(ST_SITE . '/m/' . basename((string)$dj['file'])) ?>" target="_blank"><?= $h(mb_substr((string)$e['label'], 0, 60)) ?></a><?php else: ?><?= $h(mb_substr((string)$e['label'], 0, 60)) ?><?php endif; ?></td><td><?= $h($e['status']) ?></td><td><?= $h(mb_substr((string)end($e['log']), 20, 140)) ?></td></tr>
+<?php endforeach; ?></table></div><?php endif; ?></div>
+
 <div class="card"><h2>Give or take credits</h2>
 <form method="post"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="do" value="gift"><div class="row">
 <div><label>Their email</label><input name="email" type="email" required></div><div><label>Credits (use minus to take off)</label><input name="credits" type="number" required></div>
