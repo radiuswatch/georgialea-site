@@ -85,3 +85,9 @@ sideways scroll). Backups: site-backups/creator-store.php-2026-12-17-before-dog-
   date was still the 21st). Media 7baa0a6c82 / 38a585c979 / 96c9a94214 / a8ce4f3b3f ("The-Listing.pdf" + epub). Cover
   item-<id>.jpg (900x1200), previews prev-<id>-1..5.jpg = PDF pages 1-5. Not in Dog Lovers or Cat Lovers.
   Backups: site-backups/creator-store.json- and creators.json-2026-12-22-before-listing. Server stamp test: 320 pages OK.
+
+## Prices (Joseph, 2026-12-26: "Update all to $3.69 coloring books and posters")
+Dog Lovers and Cat Lovers site downloads: every coloring book (23) and every poster (10) is $3.69 (books were $9.99,
+posters $3.69; a short step through $3.99 the same day). Unchanged: The Lighthouse Key novel $16.99, Personalized
+Coloring Book $9.99, Runaway Kite picture book $3.69. Amazon prices untouched. The 30% off for 3+ items still applies.
+Prices live per item in portal-data/creator-store.json (`price`); backup site-backups/creator-store-json-2026-12-26-before-coloring-399.json.
