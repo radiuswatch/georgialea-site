@@ -24,12 +24,12 @@ const ST_TOOLS = [
     'fluxpro'   => ['name' => 'FLUX Pro', 'fal' => 'fal-ai/flux-pro/v1.1', 'price' => 10, 'cost' => 4, 'in' => 'flux'],
     'nano'      => ['name' => 'Nano Banana', 'fal' => 'fal-ai/nano-banana', 'price' => 10, 'cost' => 4, 'in' => 'nano'],
     /* GPT Image 2 (medium quality, ~4-6¢): the Emma & Bailey look. With characters it draws from their pictures (the edit endpoint). */
-    'gptimg'    => ['name' => 'GPT Image 2', 'fal' => 'openai/gpt-image-2', 'fal_chars' => 'openai/gpt-image-2/edit', 'price' => 12, 'cost' => 6, 'in' => 'gptimg', 'chars' => true],
+    'gptimg'    => ['name' => 'GPT Image 2', 'fal' => 'openai/gpt-image-2', 'fal_chars' => 'openai/gpt-image-2/edit', 'price' => 15, 'cost' => 6, 'in' => 'gptimg', 'chars' => true],
   ]],
   'edit' => ['kind' => 'image', 'photo' => 'required', 'models' => [
     'nanoedit'  => ['name' => 'Nano Banana', 'fal' => 'fal-ai/nano-banana/edit', 'price' => 10, 'cost' => 4, 'in' => 'urls'],
     'kontext'   => ['name' => 'FLUX Kontext', 'fal' => 'fal-ai/flux-pro/kontext', 'price' => 10, 'cost' => 4, 'in' => 'url'],
-    'gptedit'   => ['name' => 'GPT Image 2', 'fal' => 'openai/gpt-image-2/edit', 'price' => 12, 'cost' => 6, 'in' => 'urls'],
+    'gptedit'   => ['name' => 'GPT Image 2', 'fal' => 'openai/gpt-image-2/edit', 'price' => 15, 'cost' => 6, 'in' => 'urls'],
     'seedream'  => ['name' => 'Seedream', 'fal' => 'fal-ai/bytedance/seedream/v4/edit', 'price' => 8, 'cost' => 3, 'in' => 'urls'],
   ]],
   /* Photo tools that need no words: 'noprompt' (the creation is labelled with the tool's name). */
