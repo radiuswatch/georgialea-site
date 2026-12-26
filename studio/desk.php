@@ -6,16 +6,16 @@
  * 1. No name stripping: checked 2026-12-26, the only place the AI maker's name appears in a delivered video is its signed
  *    C2PA "content credentials" label (the uuid box), which tells TikTok, Instagram and others the video is AI-generated.
  *    Changing it would break that label and remove the AI disclosure, so customer videos keep it untouched.
- * 2. Free remake: a finished talking video (saved people, top talking model) can be created again once, free, within 7 days,
- *    at most ST_REMAKE_DAY a day per account. The studio pays the AI price; the daily spending cap still applies.
+ * 2. Free redo only when the checking tool registers a problem (Joseph, 2026-12-26: "only honor a redo if the system flags
+ *    that something with the video is off ... if not redo is rejected with the note why"). There is no customer remake
+ *    button: the person taps "Something's wrong?", the hourly check runs tools/video-qa/qa.py, and only a FAIL leads to a
+ *    fix or a free remake; a PASS closes it as 'rejected' with a note on the creation saying what was checked.
  * 3. The desk (studio-data/desk.json): every finished talking video is added for an automatic check ('auto'), and anything a
  *    person reports with "Something's wrong?" is added as 'customer' (the owner gets an email). A scheduled Claude run
  *    (docs/spark-studio/problem-desk/RUNBOOK.md) checks each one with tools/video-qa/qa.py, fixes what it can (sound timing,
  *    captions), or remakes it, then puts the fixed file back on the person's creation and closes the entry. */
 declare(strict_types=1);
 
-const ST_REMAKE_DAYS = 7;
-const ST_REMAKE_DAY = 3;
 const ST_DESK_WHY = ['lips' => 'Lips don\'t match the voice', 'face' => 'Face or body changed', 'words' => 'Wrong or missing words',
   'look' => 'Looks wrong (hands, room, glitches)', 'other' => 'Something else'];
 
@@ -24,10 +24,6 @@ function st_is_talking(array $j): bool {
   if (($j['kind'] ?? '') !== 'video' || empty($j['chars'])) return false;
   $m = st_model((string)($j['tool'] ?? ''), (string)($j['model'] ?? ''));
   return ($m['in'] ?? '') === 'seedref';
-}
-function st_remake_ok(array $j): bool {
-  return st_is_talking($j) && ($j['status'] ?? '') === 'done' && empty($j['remade']) && empty($j['remake_of']) && empty($j['free'])
-    && empty($j['ext_url']) && strtotime((string)($j['finished'] ?? $j['created'])) > time() - ST_REMAKE_DAYS * 86400;
 }
 
 /* ---------- the desk ---------- */
@@ -56,17 +52,13 @@ function st_desk_set(string $id, string $status, string $line): bool {
   });
 }
 
-/** Create a finished talking video again, free for the person (the studio pays the AI price). $by: 'customer' (the button,
- *  limited) or 'desk' (the fixer run, within the owner's per-fix limit). Returns ['ok' => true, 'job' => new job] or an error. */
+/** Create a finished talking video again, free for the person (the studio pays the AI price). Only $by 'desk': the fixer run,
+ *  after qa.py registered a problem, within the owner's per-fix limit. Returns ['ok' => true, 'job' => new job] or an error. */
 function st_remake(array $u, string $id, string $by): array {
   $orig = st_job($id);
   if (!$orig || $orig['uid'] !== $u['id']) return ['ok' => false, 'error' => 'Not found.'];
-  if ($by === 'customer' && !st_remake_ok($orig)) return ['ok' => false, 'error' => 'This one can\'t be remade for free (one free remake per talking video, within 7 days).'];
-  if ($by === 'desk' && !st_is_talking($orig)) return ['ok' => false, 'error' => 'Not a talking video.'];
-  if ($by === 'customer') {
-    $today = array_filter((array)($u['remakes'] ?? []), fn($t) => $t > time() - 86400);
-    if (count($today) >= ST_REMAKE_DAY) return ['ok' => false, 'error' => 'That\'s the most free remakes for today. Please use "Something\'s wrong?" and we\'ll fix it for you.'];
-  }
+  if ($by !== 'desk') return ['ok' => false, 'error' => 'Free redos happen only after our check finds a problem.'];
+  if (!st_is_talking($orig)) return ['ok' => false, 'error' => 'Not a talking video.'];
   $m = st_model($orig['tool'], $orig['model']);
   [, $cost] = st_price($m, (int)($orig['secs'] ?? 0) ?: (int)array_key_first($m['secs'] ?? [5 => 0]));
   if (!st_demo() && st_spent_today() + $cost > (int)st_config()['daily_spend_cap_cents']) return ['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow, or use "Something\'s wrong?".'];
@@ -78,9 +70,7 @@ function st_remake(array $u, string $id, string $by): array {
   st_save_job($j);
   if ($j['status'] === 'failed') return ['ok' => false, 'error' => 'The remake could not start. Please try again in a little while.'];
   st_locked('job-' . $orig['id'], function () use ($orig, $j) { $o = st_job($orig['id']); if ($o) { $o['remade'] = $j['id']; st_save_job($o); } });
-  st_locked('credits', function () use ($u, $j, $by) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000);
-    if ($by === 'customer') { $x['remakes'] = array_values(array_filter((array)($x['remakes'] ?? []), fn($t) => $t > time() - 86400)); $x['remakes'][] = time(); }
-    st_save_user($x); });
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('free remake', ['job' => $j['id'], 'of' => $orig['id'], 'by' => $by]);
   return ['ok' => true, 'job' => $j];
 }
@@ -90,6 +80,13 @@ function st_after_done(array $j): void {
   if (st_is_talking($j) && empty($j['demo'])) st_desk_add($j, 'auto');
 }
 
+/** Close a desk entry and leave the person a short note on their creation (shown under the video). */
+function st_desk_close(string $id, string $status, string $line, string $note): bool {
+  if (!st_desk_set($id, $status, $line)) return false;
+  st_locked('job-' . $id, function () use ($id, $status, $note) { $j = st_job($id); if (!$j) return;
+    $j['desk_note'] = mb_substr($note, 0, 400); $j['desk_status'] = $status; st_save_job($j); });
+  return true;
+}
 /** "Something's wrong?" from the person who created it. */
 function st_desk_report(array $u, string $id, string $why, string $note): array {
   $j = st_job($id);

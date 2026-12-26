@@ -57,3 +57,10 @@ light-skinned stranger, and then a different young man, in place of Eli). `castc
   build, signature features). Other clothes changes are notes only.
 - A FAIL means the shot is remade before anyone sees it. The studio tool will do that once automatically, for free.
 - Costs about 1 to 2 cents per shot (OpenRouter key). The face model (38 MB) downloads on first use.
+
+## Known mistakes (2026-12-26)
+Every picture check also looks for each mistake listed in `known-mistakes.md` (Joseph: "make sure that the checker tool has
+all the knowledge of the mistakes that we run into"). New options: `--look` (picture check without a description),
+`--ref "Name=picture"` (the character or product the video must match; catches strangers and look-alikes), `--shape
+tall|wide|square`. The problem desk passes all of these for customer videos. Add a line to known-mistakes.md whenever a
+new kind of mistake slips through.

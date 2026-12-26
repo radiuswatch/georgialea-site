@@ -683,16 +683,6 @@ case 'adpack':
   st_log('ad pack started', ['pack' => $pid, 'n' => $n, 'failed' => $back ? 1 : 0]);
   st_json(['ok' => true, 'jobs' => array_map('st_public_job', $out), 'credits' => st_user($u['id'])['credits'], 'chars' => st_char_list(st_user($u['id'])), 'back' => $back]);
 
-case 'remake':
-  // Free remake of a finished talking video (desk.php): once per video, within 7 days, a few a day per account.
-  if (!$post) st_json(['ok' => false], 405);
-  $u = need_user();
-  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
-  if (!st_rate_ok('remake:' . $u['id'] . ':' . $ip, 10, 3600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a little while.'], 429);
-  $res = st_remake($u, (string)($in['id'] ?? ''), 'customer');
-  if (!$res['ok']) st_json($res, 422);
-  st_json(['ok' => true, 'job' => st_public_job($res['job']), 'credits' => st_user($u['id'])['credits']]);
-
 case 'issue':
   // "Something's wrong?" on a finished video: goes on the problem desk and emails the owner (desk.php).
   if (!$post) st_json(['ok' => false], 405);

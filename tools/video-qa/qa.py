@@ -4,6 +4,7 @@ Joseph, 2026-12-24: "Make sure we are using every safeguard that we have to chec
 movement and the big one lip sync."
 
   python3 -I tools/video-qa/qa.py VIDEO [--script "exact words"] [--talking] [--out DIR] [--expect-motion] [--expect "..."]
+        [--look] [--ref "Name=picture.jpg" ...] [--shape tall|wide|square]
 
 Checks (each prints PASS, WARN or FAIL; the last line is QA PASS / QA FAIL):
   1. Basics: it plays, has sound when it should, size, length, loudness, no clipping.
@@ -24,6 +25,11 @@ Checks (each prints PASS, WARN or FAIL; the last line is QA PASS / QA FAIL):
      About a cent per clip on the OpenRouter key (network secret on openrouter.ai). Model: QA_VISION_MODEL env.
   8. Cut sound (finished videos with several shots): the sound level just before and just after every cut. A sudden
      jump (a noise, chime or loud room sound starting on the cut) is flagged.
+  9. Known mistakes: every picture check also looks for each mistake we've run into, listed in known-mistakes.md next to this
+     file (closed eyes, a stranger or look-alike, a character twice, garbled text, rooms that change...). --look runs the
+     picture check even without --expect. --ref attaches the character or product pictures it must match. Add a line to
+     known-mistakes.md whenever a new kind of mistake slips through.
+ 10. Shape (--shape): FAIL if a tall order came back wide or the other way round.
 Automatic checks catch most problems, not all: ALWAYS also look at stills.jpg (and lipsync.jpg for talking clips).
 Needs ffmpeg, numpy, Pillow, OpenCV; faster-whisper for --script.
 """
@@ -298,7 +304,16 @@ def cut_sound(v, cuts):
         (f'no sudden sound jumps at the {len(cuts)} cuts' if cuts else 'no cuts'))
 
 
-def story(v, d, w, h, expect, out):
+def known_mistakes():
+    """The picture-check lines of known-mistakes.md, without the bracketed notes on where we saw them."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'known-mistakes.md')
+    try: txt = open(p).read()
+    except OSError: return []
+    sec = txt.split('## What the picture check looks for', 1)[-1].split('\n## ', 1)[0]
+    return [re.sub(r'\s*\([^()]*\)\s*$', '', l[2:]).strip() for l in sec.splitlines() if l.startswith('- ')]
+
+
+def story(v, d, w, h, expect, out, refs=()):
     """Frames + the shot description to a vision model: wrong props, reversed movement, changing looks, warped bodies."""
     import base64, urllib.request
     n = 9; tw = 300; th = int(h * tw / w) // 2 * 2
@@ -311,14 +326,25 @@ def story(v, d, w, h, expect, out):
         ImageDraw.Draw(sheet).text((x + 4, y + th + 4), f'#{j + 1}  {i / len(fr) * d:.1f}s', fill='black')
     sheet.save(f'{out}/story.jpg', quality=88)
     import io; buf = io.BytesIO(); sheet.save(buf, 'JPEG', quality=88)
-    prompt = (f"These {n} frames come from one AI-generated video shot, in time order (numbered, left to right, then down). "
-              f"The shot MUST show: {expect}\n\nCheck strictly, as a viewer would:\n"
+    ref_parts = []
+    for nm, pth in [(nm, pth) for nm, pth in refs if os.path.isfile(pth)][:4]:
+        im = Image.open(pth).convert('RGB'); im.thumbnail((512, 512)); rb = io.BytesIO(); im.save(rb, 'JPEG', quality=85)
+        ref_parts.append({'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,' + base64.b64encode(rb.getvalue()).decode()}})
+    km = known_mistakes()
+    refs = [(nm, pth) for nm, pth in refs if os.path.isfile(pth)]
+    prompt = (f"The first image holds {n} frames from one AI-generated video shot, in time order (numbered, left to right, then down). "
+              + (f"After it come reference pictures, in this order: {', '.join(nm for nm, _ in refs)}. Each character or product in the "
+                 "video must clearly be the one in its reference picture (same face, skin tone, hair, age, build; same product shape, "
+                 "color and label), never a stranger or a look-alike. " if refs else '')
+              + f"The shot MUST show: {expect or 'nothing in particular was described; judge it against the known mistakes below'}\n\nCheck strictly, as a viewer would:\n"
               "1. Every frame matches the description: right characters, clothes, colors and props, and anything the "
               "description says is NOT there is really absent.\n"
               "2. Movement goes the way the description says and stays consistent: nobody reverses, walks or runs "
               "backwards, slides, or comes toward the camera when they should move away (compare positions frame to frame).\n"
               "3. Each character looks the same in every frame (face, hair, clothes, size).\n"
               "4. No warped or extra hands, fingers, limbs or faces, and no objects appearing or vanishing in the middle of the picture.\n"
+              + ("5. None of these mistakes we have seen before (each one is a problem if it happens):\n" + "\n".join("   - " + m for m in km) + "\n" if km else "")
+              +
               "Normal, NOT problems: someone walking or running into or out of the picture at its edge; turning the head or "
               "glancing back while still moving the right way; small natural steps once someone has arrived (stepping back to pull "
               "a door open, shifting weight); small camera moves; frame #1 still settling. Judge the overall direction "
@@ -327,7 +353,7 @@ def story(v, d, w, h, expect, out):
               "pass is false if any problem would be noticed by a viewer.")
     body = json.dumps({'model': os.environ.get('QA_VISION_MODEL', 'anthropic/claude-sonnet-5.6'), 'temperature': 0,
                        'messages': [{'role': 'user', 'content': [{'type': 'text', 'text': prompt}, {'type': 'image_url',
-                       'image_url': {'url': 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()}}]}]}).encode()
+                       'image_url': {'url': 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()}}] + ref_parts}]}).encode()
     try:
         req = urllib.request.Request('https://openrouter.ai/api/v1/chat/completions', body, {'Content-Type': 'application/json',
               'Authorization': 'Bearer ' + os.environ.get('OPENROUTER_API_KEY', 'proxy-injected')})   # the proxy injects the real key
@@ -345,6 +371,9 @@ def main():
     ap.add_argument('video'); ap.add_argument('--script', default=''); ap.add_argument('--talking', action='store_true')
     ap.add_argument('--expect-motion', action='store_true'); ap.add_argument('--out', default='')
     ap.add_argument('--expect', default='', help='what the shot must show (story check)')
+    ap.add_argument('--look', action='store_true', help='run the picture check (known mistakes) even without --expect')
+    ap.add_argument('--ref', action='append', default=[], help='"Name=picture" the video must match (repeatable)')
+    ap.add_argument('--shape', default='', choices=['', 'tall', 'wide', 'square'])
     o = ap.parse_args()
     out = o.out or os.path.splitext(o.video)[0] + '-qa'; os.makedirs(out, exist_ok=True)
     print('QA', o.video)
@@ -356,7 +385,11 @@ def main():
     if o.talking: lipsync(o.video, d, w, h, out)
     cuts = movement(o.video, d, w, h, out, o.expect_motion) or []
     if has_a and cuts: cut_sound(o.video, cuts)
-    if o.expect: story(o.video, d, w, h, o.expect, out)
+    if o.expect or o.look or o.ref:
+        story(o.video, d, w, h, o.expect, out, [tuple(x.split('=', 1)) for x in o.ref if '=' in x])
+    if o.shape:
+        got = 'square' if abs(w - h) <= 0.08 * max(w, h) else ('tall' if h > w else 'wide')
+        say('PASS' if got == o.shape else 'FAIL', 'shape', f'{o.shape} ordered, {w}x{h} is {got}')
     ok = 'FAIL' not in results
     print('QA PASS' + (' (with warnings: look at them)' if 'WARN' in results else '') if ok else 'QA FAIL')
     sys.exit(0 if ok else 1)

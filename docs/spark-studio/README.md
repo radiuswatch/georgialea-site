@@ -411,3 +411,6 @@ From Kimi's review (Phase 1). **Brand Vault:** the saved characters list now als
   untouched videos keep it. A timing-fixed file loses it on re-encode. We add no labels of our own to customers' files
   (Joseph, 2026-12-26: "that's their responsibility").
 - Tested end to end on Maya's UGC video (0.36 s slip found, fixed, QA PASS, file swapped on the live creation).
+
+- Change (Joseph, 2026-12-26): no customer "Free remake" button. A fix or free redo only happens when qa.py registers a
+  FAIL; a report whose check passes is closed as rejected with a note under the video saying what passed.

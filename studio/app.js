@@ -899,22 +899,16 @@ function useFix(id, fx) {
   const t = $('cIdea'); t.focus(); t.setSelectionRange(t.value.length, t.value.length);
   toast(open ? 'Finish the last line with what you want, check the price, then tap Create.' : 'Fix added to your words. Check the price, then tap Create.');
 }
-/* Problem desk (desk.php, 2026-12-26): a free remake for talking videos, and "Something's wrong?" on every finished video. */
+/* Problem desk (desk.php, 2026-12-26): "Something's wrong?" on every finished video. Our check looks at it; a free fix or
+   redo happens only when the check finds a problem, otherwise the note under the video says what was checked. */
 const WHY = [['lips', "Lips don't match the voice"], ['face', 'Face or body changed'], ['words', 'Wrong or missing words'], ['look', 'Looks wrong (hands, room, glitches)'], ['other', 'Something else']];
-const helpBtns = j => !j.help ? '' : (j.remake ? `<button type="button" data-remake="${j.id}">🔁 Free remake</button>` : '') + `<button type="button" data-issue="${j.id}">🛟 Something's wrong?</button>`;
-async function remakeGo(id) {
-  if (!confirm('Create this talking video again, free? You keep this one too. (One free remake per talking video.)')) return;
-  const r = await api('remake', {id});
-  if (!r.ok) return toast(r.error, 1);
-  const o = S.jobs.find(x => x.id === id); if (o) o.remake = false;
-  S.jobs.unshift(r.job); crender(); renderMine && renderMine(); watch(r.job.id);
-  toast('Creating it again, free. It shows up first in Your creations.');
-}
+const helpBtns = j => !j.help || j.deskStatus ? '' : `<button type="button" data-issue="${j.id}">🛟 Something's wrong?</button>`;
+const deskNote = j => j.deskNote ? `<p class="note" style="margin:8px 0 0"><b>${j.deskStatus === 'rejected' ? 'Our check:' : 'Fixed:'}</b> ${esc(j.deskNote)}</p>` : '';
 function issuePanel(btn) {
   const old = document.querySelector('.fixp'); if (old) { const same = old.dataset.id === btn.dataset.issue; old.remove(); if (same) return; }
   const p = document.createElement('div'); p.className = 'fixp'; p.dataset.id = btn.dataset.issue;
   p.innerHTML = "<b>What's wrong with it?</b><div class=\"chips\">" + WHY.map(w => `<button type="button" class="chip" data-why="${w[0]}">${w[1]}</button>`).join('') + '</div>'
-    + '<p class="note">Our team checks it and fixes it for you, usually within the hour. You\'ll see the fixed video in Your creations.</p>';
+    + '<p class="note">Our system checks it within the hour (lip sync, face, words, glitches). If the check finds a problem, we fix it or create it again free. If it finds nothing wrong, you\'ll see a note here saying what was checked.</p>';
   btn.closest('.acts').after(p);
 }
 async function issueGo(id, why) {
@@ -922,7 +916,7 @@ async function issueGo(id, why) {
   if (note === null) return;
   document.querySelector('.fixp')?.remove();
   const r = await api('issue', {id, why, note: note || ''});
-  toast(r.ok ? "Thanks! We're on it. The fixed video will show up in Your creations." : r.error, !r.ok);
+  toast(r.ok ? "Thanks! Our system checks it within the hour. You'll see the result under the video." : r.error, !r.ok);
 }
 /* "Fix this ad" (Ad Pack): same product, logo, size and scene; a new headline and/or a short note. */
 async function adFix(id) {
@@ -950,7 +944,7 @@ function acts(j) {
   const sp = j.speech, miss = sp ? sp.lines.filter(l => !l.ok) : [];
   const words = !sp ? '' : sp.ok ? `<p class="soft" style="margin:4px 0">✓ Words check: every line was heard.</p>`
     : `<p style="margin:4px 0;color:#b91c1c"><b>⚠ Words check:</b> ${sp.label ? 'the clip says a picture label out loud. ' : ''}${miss.length ? `We didn't clearly hear ${miss.map(l => '"' + esc(l.said) + '"').join(', ')}. ` : ''}<span class="soft">Heard: "${esc(sp.heard)}"</span></p>`;
-  return `${words}<div class="acts">${helpBtns(j)}${fixBtn(j)}${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button>${j.shape !== 'tall' ? `<button type="button" data-tall="${j.id}">📱 Create a tall version</button>` : ''}</div>
+  return `${words}${deskNote(j)}<div class="acts">${helpBtns(j)}${fixBtn(j)}${scene}<button type="button" data-sharp="${j.id}">✨ Sharpen · ${money(vfixPrice('sharpen', j.secs))}</button><button type="button" data-nv="${j.id}">🎤 New voice</button>${j.shape !== 'tall' ? `<button type="button" data-tall="${j.id}">📱 Create a tall version</button>` : ''}</div>
 <div class="nvp" id="tall-${j.id}" hidden><p class="bkn" style="margin:0">Turn it into a tall 9:16 video for Shorts, Reels and TikTok:</p><div class="acts"><button type="button" data-tallgo="${j.id}" data-how="tall">AI fills in the top and bottom · ${money(vfixPrice('tall', j.secs))}</button><button type="button" data-tallgo="${j.id}" data-how="tallcrop">Smart crop that follows the speaker · ${money(vfixPrice('tallcrop', j.secs))}</button></div></div>
 <div class="nvp" id="nv-${j.id}"${nvOpen[j.id] ? '' : ' hidden'}><textarea maxlength="${max}" rows="3" placeholder="What should they say? Their lips will follow your words. (up to ${max} characters)">${esc(nvOpen[j.id]?.text || '')}</textarea>
 <div class="nvr"><select aria-label="Voice">${vo}</select><select class="nvm" aria-label="Quality">${(j.secs || 5) <= 10 ? [['voice', 'Best quality'], ['voicek', 'Budget']] .map(([k, n]) => `<option value="${k}"${(nvOpen[j.id]?.model || 'voice') === k ? ' selected' : ''}>${n} · ${money(vfixPrice(k, j.secs))}</option>`).join('') : `<option value="voice">Best quality · ${money(vfixPrice('voice', j.secs))}</option>`}</select><button type="button" data-nvgo="${j.id}">Create it</button></div></div>`;
@@ -1211,7 +1205,6 @@ document.addEventListener('click', e => {
   else if (d.s) { st.style = d.s; renderTry(); }
   else if (d.vadd) { if (!S.signedIn) return openSignIn(); addKind = d.vadd; $('charFile').click(); }
   else if (d.adfix) adFix(d.adfix);
-  else if (d.remake) remakeGo(d.remake);
   else if (d.issue) issuePanel(t);
   else if (d.why) issueGo(t.closest('.fixp').dataset.id, d.why);
   else if (d.cheap) { cs.mode = 'pro'; cs.model = d.cheap; crender(); }

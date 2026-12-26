@@ -4,25 +4,33 @@ Joseph, 2026-12-26: "a live terminal that these customer roadblocks can come thr
 the fly". Approved: free remake button, problem desk, **remakes up to 1,100 credits each (our real cost)**, and automatic
 checks on every talking video.
 
+**The rule (Joseph, 2026-12-26):** "only honor a redo if the system flags that something with the video is off ... if not
+redo is rejected with the note why". A fix or a free redo happens ONLY when `qa.py` itself registers a FAIL (the "hidden
+labels" line doesn't count). Your own opinion of the stills is never grounds for a free redo. desk.py enforces this.
+
 How entries arrive (studio/desk.php):
 - `auto`: every finished talking video (saved people on the top talking model) is added for a check.
 - `customer`: the person tapped "Something's wrong?" on a video (Joseph also gets an email). These come first.
-- Customers can also tap "Free remake" themselves (one per talking video, 7 days, 3 a day). That remake lands on the desk
-  as a new `auto` entry when it finishes.
+  There is no customer remake button.
+
+What `check` looks at: lip sync, words, mouth at rest, face, glitches, flashes, sound, the shape they ordered, and a picture
+check of 9 frames against their request, their Brand Vault pictures (right person, right product) and every mistake we've
+run into (`tools/video-qa/known-mistakes.md`). A new kind of mistake that slipped through → add one line to that file.
 
 ## Each run
 1. `python3 tools/studio/desk.py list`. If it prints "(desk is empty)", reply only "Desk clear." and stop.
-2. For each entry, customer reports first:
-   - `python3 tools/studio/desk.py check ID`. Look at the stills.jpg and lipsync.jpg it names (rule 11: the tool plus your eyes).
-   - QA PASS and the pictures look right → `desk.py set ID ok "QA PASS, looked fine"`.
-     A customer report that passes still gets a look at what they said (their note); if you can't see a problem,
-     `set ID ok "checked: <what you looked at>"`.
-   - Only "lip sync: mouth before the voice by X s" fails → `desk.py fixsync ID X` (it re-checks; uploads only on PASS).
-   - Anything else fails (face changed, wrong words, warped hands, glitches), or fixsync still fails → `desk.py remake ID`.
-     It refuses on its own when the real cost is over 1,100 credits: then tell Joseph the creation and the cost and wait for "Go N".
+2. For each entry, customer reports first: `python3 tools/studio/desk.py check ID`, then:
+   - Only "lip sync: mouth before the voice by X s" fails → `desk.py fixsync ID X` (re-checks; uploads only on PASS; the
+     customer sees "We fixed the timing"). If it still fails → `desk.py remake ID`.
+   - Any other FAIL (face changed, words, jumps, flashes, silent mouth, story/picture check, wrong shape...) → `desk.py remake ID`. It refuses on its own
+     when the real cost is over 1,100 credits: then tell Joseph the creation and the cost and wait for "Go N".
+   - Check PASSES:
+     - customer report → `desk.py reject ID` (closes it; the customer sees a note listing what passed and that a free redo
+       is only given when the check finds a problem; they can use Fix it to create a new version at the normal price).
+     - auto entry → `desk.py set ID ok "QA PASS"` (no note: the customer didn't ask).
    - Job missing or not a video → `set ID wont "<why>"`.
-3. Report one short line per entry (what it was, what you did). Never print customer emails; never show AI tool names to
-   customers; never email customers (the fixed video simply appears in their creations, and the remake shows up first).
+3. Report one short line per entry (what it was, what the check found, what you did). Never print customer emails; never
+   show AI tool names to customers; never email customers.
 
 Notes:
 - The "hidden labels" line in QA is ignored here: the only maker name in a delivered video is inside its signed AI content
