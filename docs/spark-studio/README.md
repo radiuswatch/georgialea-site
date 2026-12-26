@@ -414,3 +414,4 @@ From Kimi's review (Phase 1). **Brand Vault:** the saved characters list now als
 
 - Change (Joseph, 2026-12-26): no customer "Free remake" button. A fix or free redo only happens when qa.py registers a
   FAIL; a report whose check passes is closed as rejected with a note under the video saying what passed.
+- One free redo per item (Joseph, 2026-12-26): a redo, or an item already fixed/redone/turned down, gets no more; changes after that are paid (Fix it).

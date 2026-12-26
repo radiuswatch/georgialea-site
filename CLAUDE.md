@@ -67,6 +67,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    Where "create" reads badly, reword ("Sharpen", "Mute", "Tall version"), never "make". Code names stay as they are.
    The studio was switched on 2026-12-25 (backup: site-backups/studio-2026-12-25-before-create-wording).
 
+14. **Always show Joseph every new ad** (Joseph, 2026-12-26: "Let me see the new ad always"): each new ad gets a preview page
+   on App Planet (`appplanetusa.com/concepts/<name>/`, noindex) and its link in its own copy box, before it is posted and again
+   in the message that says it was posted.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).

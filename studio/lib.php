@@ -760,7 +760,7 @@ function st_public_job(array $j): array {
         'labels' => $j['status'] === 'review' && $j['model'] === 'novel' ? array_map(fn($c, $i) => 'Chapter ' . ($i + 1) . ': ' . $c['title'], $j['plan']['story'], array_keys($j['plan']['story'])) : [], 'redos' => 3 - (int)($j['redos'] ?? 0)] : [])
     + (!empty($j['check']) && $j['status'] === 'review' ? ['pic' => 'm/' . basename((string)($j['frame'] ?? '')), 'picRedos' => ST_CHECK_REDOS - (int)($j['pics'] ?? 0)] : [])
     + (!empty($j['speech']) && $j['status'] === 'done' ? ['speech' => $j['speech']] : [])
-    + ($j['status'] === 'done' && ($j['kind'] ?? '') === 'video' ? ['help' => true, 'remade' => (string)($j['remade'] ?? ''), 'deskNote' => (string)($j['desk_note'] ?? ''), 'deskStatus' => (string)($j['desk_status'] ?? '')] : [])   // desk.php
+    + ($j['status'] === 'done' && ($j['kind'] ?? '') === 'video' ? ['help' => !st_redo_used($j), 'redo' => !empty($j['remake_of']), 'remade' => (string)($j['remade'] ?? ''), 'deskNote' => (string)($j['desk_note'] ?? ''), 'deskStatus' => (string)($j['desk_status'] ?? '')] : [])   // desk.php
     + (($j['tool'] ?? '') === 'kit' ? ['files' => $j['files'] ?? [], 'kindName' => 'Business suite', 'card' => st_kit_card_status($j), 'changesLeft' => max(0, ST_KIT_CHANGES - (int)($j['changes'] ?? 0)),
         'sheet' => array_diff_key($j['kit'] ?? [], ['logo' => 1, 'photo' => 1, 'notes' => 1]) + ['hasLogo' => ($j['kit']['logo'] ?? '') !== '']] : [])
     + (in_array($j['tool'] ?? '', ['episode', 'upload'], true) ? ['progress' => $j['status'] === 'running' ? (string)($j['progress'] ?? 'Starting') : ''] : []);

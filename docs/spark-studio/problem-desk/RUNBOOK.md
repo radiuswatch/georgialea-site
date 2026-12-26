@@ -17,6 +17,11 @@ What `check` looks at: lip sync, words, mouth at rest, face, glitches, flashes, 
 check of 9 frames against their request, their Brand Vault pictures (right person, right product) and every mistake we've
 run into (`tools/video-qa/known-mistakes.md`). A new kind of mistake that slipped through → add one line to that file.
 
+**One redo per item (Joseph, 2026-12-26):** "There is only one redo per item if the redo comes back not to their liking they
+have to pay for it again". An item that was fixed, redone or turned down, or is itself a redo, gets no more free redos: the
+studio hides the report button on it, redos get no automatic check, and desk.py refuses `fixsync`/`remake` and `reject`
+closes it with the "already had its one free redo" note.
+
 ## Each run
 1. `python3 tools/studio/desk.py list`. If it prints "(desk is empty)", reply only "Desk clear." and stop.
 2. For each entry, customer reports first: `python3 tools/studio/desk.py check ID`, then:

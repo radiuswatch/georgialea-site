@@ -902,13 +902,14 @@ function useFix(id, fx) {
 /* Problem desk (desk.php, 2026-12-26): "Something's wrong?" on every finished video. Our check looks at it; a free fix or
    redo happens only when the check finds a problem, otherwise the note under the video says what was checked. */
 const WHY = [['lips', "Lips don't match the voice"], ['face', 'Face or body changed'], ['words', 'Wrong or missing words'], ['look', 'Looks wrong (hands, room, glitches)'], ['other', 'Something else']];
-const helpBtns = j => !j.help || j.deskStatus ? '' : `<button type="button" data-issue="${j.id}">🛟 Something's wrong?</button>`;
-const deskNote = j => j.deskNote ? `<p class="note" style="margin:8px 0 0"><b>${j.deskStatus === 'rejected' ? 'Our check:' : 'Fixed:'}</b> ${esc(j.deskNote)}</p>` : '';
+const helpBtns = j => !j.help ? '' : `<button type="button" data-issue="${j.id}">🛟 Something's wrong?</button>`;
+const deskNote = j => j.deskNote ? `<p class="note" style="margin:8px 0 0"><b>${j.deskStatus === 'rejected' ? 'Our check:' : 'Fixed:'}</b> ${esc(j.deskNote)}</p>`
+  : j.redo ? '<p class="note" style="margin:8px 0 0">This is your free redo. Each creation gets one; to change this one, use Fix it to create a new version.</p>' : '';
 function issuePanel(btn) {
   const old = document.querySelector('.fixp'); if (old) { const same = old.dataset.id === btn.dataset.issue; old.remove(); if (same) return; }
   const p = document.createElement('div'); p.className = 'fixp'; p.dataset.id = btn.dataset.issue;
   p.innerHTML = "<b>What's wrong with it?</b><div class=\"chips\">" + WHY.map(w => `<button type="button" class="chip" data-why="${w[0]}">${w[1]}</button>`).join('') + '</div>'
-    + '<p class="note">Our system checks it within the hour (lip sync, face, words, glitches). If the check finds a problem, we fix it or create it again free. If it finds nothing wrong, you\'ll see a note here saying what was checked.</p>';
+    + '<p class="note">Our system checks it within the hour (lip sync, face, words, glitches). If the check finds a problem, we fix it or create it again free, once per creation. If it finds nothing wrong, you\'ll see a note here saying what was checked.</p>';
   btn.closest('.acts').after(p);
 }
 async function issueGo(id, why) {

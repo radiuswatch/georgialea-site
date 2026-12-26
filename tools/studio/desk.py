@@ -37,7 +37,7 @@ def entry(jid):
     out = php("$d = st_desk_read(); $e = $d[%s] ?? null; $j = st_job(%s);\n"
               "echo json_encode($e && $j ? ['desk' => $e, 'file' => (string)($j['file'] ?? ''), 'prompt' => (string)$j['prompt'], 'script' => (string)($j['script'] ?? ''),"
               " 'secs' => (int)($j['secs'] ?? 0), 'status' => $j['status'], 'model' => $j['model'], 'remade' => (string)($j['remade'] ?? ''),"
-              " 'shape' => (string)($j['shape'] ?? ''), 'chars' => array_values(array_map(fn($c) => ['name' => (string)($c['name'] ?? ''), 'url' => (string)($c['url'] ?? '')], (array)($j['chars'] ?? [])))] : null);"
+              " 'shape' => (string)($j['shape'] ?? ''), 'used' => st_redo_used($j), 'chars' => array_values(array_map(fn($c) => ['name' => (string)($c['name'] ?? ''), 'url' => (string)($c['url'] ?? '')], (array)($j['chars'] ?? [])))] : null);"
               % (json.dumps(jid), json.dumps(jid)))
     try: return json.loads(out.strip().splitlines()[-1])
     except Exception: sys.exit('could not read entry: ' + out[-300:])
@@ -107,6 +107,7 @@ def main():
         rf = os.path.join(WORK, f'{jid}.result.json')
         if not os.path.exists(rf) or not any('lip sync' in f for f in json.load(open(rf))['fails']): sys.exit('run `check` first: fixsync needs a lip sync FAIL')
         e = entry(jid)
+        if e.get('used'): sys.exit('this item already had its one free redo (fixed, redone, turned down, or it is a redo): use `reject`')
         src = os.path.join(WORK, f'{jid}.mp4')
         if not os.path.exists(src): src = download(e, jid)
         n = 1 + len([f for f in os.listdir(WORK) if f.startswith(f'{jid}_f') and f.endswith('.mp4')])
@@ -133,6 +134,7 @@ def main():
         res = json.load(open(rf))
         if not res['fails']: sys.exit('the check found nothing wrong: no redo (use `reject`)')
         why = '; '.join(f.split(':', 1)[1].strip() for f in res['fails'])[:200]
+        if entry(jid).get('used'): sys.exit('this item already had its one free redo: use `reject`')
         print(php("$id = %s; $j = st_job($id); if (!$j) { echo \"missing\\n\"; exit; }\n"
                   "$m = st_model($j['tool'], $j['model']); [, $cost] = st_price($m, (int)($j['secs'] ?? 0));\n"
                   "if ($cost > %d) { echo \"over the limit: costs $cost, limit %d; ask Joseph\\n\"; exit; }\n"
@@ -146,11 +148,13 @@ def main():
         rf = os.path.join(WORK, f'{jid}.result.json')
         if not os.path.exists(rf): sys.exit('run `check` first')
         res = json.load(open(rf))
-        if res['fails']: sys.exit('the check registered a problem: fix or remake it instead')
+        used = entry(jid).get('used')
+        if res['fails'] and not used: sys.exit('the check registered a problem: fix or remake it instead')
         names = {'lip sync': 'lip sync', 'silent mouth': 'mouth at rest in pauses', 'words': 'spoken words', 'face steady': 'face stays the same',
                  'jumps': 'no glitches or jumps', 'flashes': 'no flashes', 'basics': 'picture and sound', 'clipping': 'clear sound'}
         ok = [names[p] for p in res['passed'] if p in names]
-        note = ('We checked this video and it passed: ' + ', '.join(ok) + '. A free redo is only given when our check finds a problem. '
+        note = ('This creation already had its one free redo. To change it, use Fix it to create a new version.' if used else
+                'We checked this video and it passed: ' + ', '.join(ok) + '. A free redo is only given when our check finds a problem. '
                 'To change the look or the words, use Fix it to create a new version.')
         print(php("echo st_desk_close(%s, 'rejected', %s, %s) ? \"rejected with note\\n\" : \"not found\\n\";"
                   % (json.dumps(jid), json.dumps('check passed, no redo: ' + ', '.join(res['passed'])), json.dumps(note))).strip())

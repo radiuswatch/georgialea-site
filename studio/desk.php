@@ -54,11 +54,19 @@ function st_desk_set(string $id, string $status, string $line): bool {
 
 /** Create a finished talking video again, free for the person (the studio pays the AI price). Only $by 'desk': the fixer run,
  *  after qa.py registered a problem, within the owner's per-fix limit. Returns ['ok' => true, 'job' => new job] or an error. */
+/** One free redo per item (Joseph, 2026-12-26: "There is only one redo per item if the redo comes back not to their liking
+ *  they have to pay for it again"). Used up once the item was fixed, redone or checked and turned down, and a redo never
+ *  gets another one. */
+function st_redo_used(array $j): bool {
+  return !empty($j['remake_of']) || !empty($j['remade']) || !empty($j['fixed']) || !empty($j['desk_status']);
+}
+const ST_REDO_USED_NOTE = 'This creation already had its one free redo. To change it, use Fix it to create a new version.';
 function st_remake(array $u, string $id, string $by): array {
   $orig = st_job($id);
   if (!$orig || $orig['uid'] !== $u['id']) return ['ok' => false, 'error' => 'Not found.'];
   if ($by !== 'desk') return ['ok' => false, 'error' => 'Free redos happen only after our check finds a problem.'];
   if (!st_is_talking($orig)) return ['ok' => false, 'error' => 'Not a talking video.'];
+  if (st_redo_used($orig)) return ['ok' => false, 'error' => ST_REDO_USED_NOTE];
   $m = st_model($orig['tool'], $orig['model']);
   [, $cost] = st_price($m, (int)($orig['secs'] ?? 0) ?: (int)array_key_first($m['secs'] ?? [5 => 0]));
   if (!st_demo() && st_spent_today() + $cost > (int)st_config()['daily_spend_cap_cents']) return ['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow, or use "Something\'s wrong?".'];
@@ -77,7 +85,7 @@ function st_remake(array $u, string $id, string $by): array {
 
 /** A finished job: talking videos go on the desk for the automatic check. */
 function st_after_done(array $j): void {
-  if (st_is_talking($j) && empty($j['demo'])) st_desk_add($j, 'auto');
+  if (st_is_talking($j) && empty($j['demo']) && empty($j['remake_of'])) st_desk_add($j, 'auto');   // a redo gets no second free redo
 }
 
 /** Close a desk entry and leave the person a short note on their creation (shown under the video). */
@@ -91,6 +99,7 @@ function st_desk_close(string $id, string $status, string $line, string $note): 
 function st_desk_report(array $u, string $id, string $why, string $note): array {
   $j = st_job($id);
   if (!$j || $j['uid'] !== $u['id'] || $j['status'] !== 'done') return ['ok' => false, 'error' => 'Not found.'];
+  if (st_redo_used($j)) return ['ok' => false, 'error' => ST_REDO_USED_NOTE];
   if (!isset(ST_DESK_WHY[$why])) $why = 'other';
   $note = trim(mb_substr(preg_replace('/\s+/u', ' ', strip_tags($note)), 0, 400));
   st_desk_add($j, 'customer', $why, $note);
