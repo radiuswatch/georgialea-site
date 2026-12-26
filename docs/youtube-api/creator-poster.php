@@ -74,7 +74,7 @@ function up_send(array $cfg, array $p, array $D, bool $now): array {
   $cap = (string)$p['caption']; $first = trim(strtok($cap, "\n")) ?: $cap;
   $f = [['user', up_profile($cfg, $p['creator'])]];
   if (in_array('yt', $p['platforms'], true) && !$video) return ['ok' => false, 'msg' => 'YouTube takes videos only: add a video or untick YouTube.'];
-  foreach ($p['platforms'] as $pl) $f[] = ['platform[]', ['ig' => 'instagram', 'tt' => 'tiktok', 'yt' => 'youtube', 'fb' => 'facebook'][$pl] ?? $pl];
+  foreach ($p['platforms'] as $pl) $f[] = ['platform[]', ['ig' => 'instagram', 'tt' => 'tiktok', 'yt' => 'youtube', 'fb' => 'facebook', 'x' => 'x'][$pl] ?? $pl];
   if (in_array('fb', $p['platforms'], true)) {   // Facebook Page (Joseph, 2026-12-07: "add facebook to the creators connections")
     $pg = up_fb_page($cfg, $p['creator']); if ($pg === '') return ['ok' => false, 'msg' => 'Facebook: no Page is connected for this creator in Upload-Post. Use Connect Accounts, or untick Facebook.'];
     $f[] = ['facebook_page_id', $pg];   // photos: the full caption goes out as the post text (title)
@@ -82,6 +82,18 @@ function up_send(array $cfg, array $p, array $D, bool $now): array {
       $f[] = ['facebook_title', up_tt_title(trim(preg_replace('/#\S+/u', '', $first)) ?: $first, 100)]; $f[] = ['facebook_description', cut($cap, 5000)]; }
   }
   $f[] = ['title', $cap]; $f[] = ['external_id', 'apu-creator-' . $p['id']];
+  if (in_array('x', $p['platforms'], true)) {   // X (Spark Studios, 2026-12-26): one post up to 280 characters. Upload-Post strips links on X
+    // (and bills a post with a link at about 13x), so links are taken out here; the X profile carries the website. Long text would
+    // otherwise become a thread, so the text is cut to fit one post: the first paragraph, then hashtags while they fit.
+    $plain = trim(preg_replace(['~https?://\S+~u', '~\bwww\.\S+~u', '~\b[a-z0-9-]+\.(com|vip|ai|net|org|io|co)(/\S*)?~iu', '/[ \t]+/u'], ['', '', '', ' '], $cap));
+    $paras = array_values(array_filter(array_map('trim', preg_split('/\n\s*\n/u', $plain)), fn($x) => $x !== ''));
+    $tags = []; preg_match_all('/#[\p{L}\p{N}_]+/u', $plain, $m); foreach ($m[0] as $t) $tags[strtolower($t)] = $t;
+    $body = trim(preg_replace('/(\s*#[\p{L}\p{N}_]+)+\s*$/u', '', $paras[0] ?? $plain));
+    if (!preg_match('/^#ad\b/i', $body) && isset($tags['#ad'])) $body = '#ad ' . $body;   // the ad label stays first
+    if (mb_strlen($body) > 270) $body = rtrim(mb_substr($body, 0, 268)) . '…';
+    foreach ($tags as $k => $t) { if ($k === '#ad' && preg_match('/^#ad\b/i', $body)) continue; if (mb_strlen($body . ' ' . $t) <= 270) $body .= ' ' . $t; }
+    $f[] = ['x_title', $body]; $f[] = ['x_long_text_as_post', 'true'];
+  }
   if (empty($p['yt_no_ai'])) $f[] = ['is_ai_generated', 'true'];   // yt_no_ai: animated kids' Shorts, no AI label (Joseph 2026-12-10). AI label on Instagram ("AI info") and TikTok ("AI-generated")
   if (in_array($p['type'], ['clipnow', 'product'], true)) { $f[] = ['brand_organic_toggle', 'true']; }   // promoting our own business (ClipNow / own product)
   if (in_array('tt', $p['platforms'], true)) {   // TikTok (2026-12-04, 15 posts restricted): its own AI label, and "Disclose post content" on for every ad
@@ -311,7 +323,7 @@ function up_profiles(string $key): array {
   [$st, $j] = up_http('GET', '/uploadposts/users', $key);
   if ($st !== 200 || !is_array($j)) return ['ok' => false, 'msg' => $st === 401 ? 'Upload-Post says the API key is not valid.' : 'Could not reach Upload-Post (' . $st . ').'];
   $out = []; foreach (($j['profiles'] ?? []) as $p) {
-    $acc = []; foreach (($p['social_accounts'] ?? []) as $pl => $a) if (in_array($pl, ['instagram', 'tiktok', 'youtube', 'facebook'], true)) $acc[$pl] = is_array($a) ? (($a['handle'] ?? $a['display_name'] ?? 'connected') . (!empty($a['reauth_required']) ? ' (reconnect needed)' : '')) : '';
+    $acc = []; foreach (($p['social_accounts'] ?? []) as $pl => $a) if (in_array($pl, ['instagram', 'tiktok', 'youtube', 'facebook', 'x'], true)) $acc[$pl] = is_array($a) ? (($a['handle'] ?? $a['display_name'] ?? 'connected') . (!empty($a['reauth_required']) ? ' (reconnect needed)' : '')) : '';
     $out[$p['username']] = $acc; }
   return ['ok' => true, 'plan' => (string)($j['plan'] ?? ''), 'limit' => (int)($j['limit'] ?? 0), 'used' => count($j['profiles'] ?? []), 'profiles' => $out];
 }
