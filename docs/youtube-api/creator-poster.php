@@ -280,9 +280,16 @@ function up_tick(int $max = 6): string {
 }
 
 /** The creator's Facebook Page id at Upload-Post (first connected Page), or '' if none. */
+// One Facebook login manages several Pages (Spark Studios, Dog Lovers, Zuri Vale), and every creator's Upload-Post profile sees
+// all of them, so pick the Page whose name matches the creator's name (2026-12-26: taking the first Page sent everyone's posts
+// to the newest Page). With no name match, only a profile with exactly one Page uses it; otherwise the post waits with a message.
 function up_fb_page(array $cfg, string $cid): string {
   [$st, $j] = up_http('GET', '/uploadposts/facebook/pages?profile=' . rawurlencode(up_profile($cfg, $cid)), $cfg['key']);
-  return $st === 200 && is_array($j) ? (string)($j['pages'][0]['id'] ?? '') : '';
+  $pages = $st === 200 && is_array($j) ? (array)($j['pages'] ?? []) : [];
+  $D = store_read('creators'); $want = strtolower(trim((string)($D['creators'][$cid]['name'] ?? '')));
+  $norm = fn($x) => preg_replace('/[^a-z0-9]/', '', strtolower((string)$x));
+  foreach ($pages as $pg) if ($want !== '' && $norm($pg['name'] ?? '') === $norm($want)) return (string)$pg['id'];
+  return count($pages) === 1 ? (string)($pages[0]['id'] ?? '') : '';
 }
 
 /** Make sure the creator's profile exists, then return Upload-Post's page for connecting Instagram, TikTok, YouTube and Facebook to it. */

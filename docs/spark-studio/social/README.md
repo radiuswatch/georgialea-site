@@ -47,3 +47,12 @@ Joseph: "Post all spark studio ads to all of our creators social media accounts 
   pictures Instagram. Not on the Emma and Bailey YouTube channel: it uploads with our own Google quota (about 6 uploads a day
   for all channels) and is set as made for kids.
 - The posts reuse the Spark media files (no copies, saves about 280 MB). Links carry ?a=<ad>-<creator> for tracking.
+
+## Facebook Page (2026-12-26)
+Joseph created the Spark Studios Facebook Page (managed from the same Facebook login as Dog Lovers and Zuri Vale) and connected it
+in Upload-Post. All three creator profiles see all three Pages, so creator-poster.php `up_fb_page` now picks the Page whose name
+matches the creator's name (before, it took the first Page, which would have sent Dog Lovers and Zuri posts to the new Spark Page).
+Checked: sparkstudios → Spark Studios, doglovers → Dog Lovers, zuri → Zuri Vale. When connecting a new Page, tick ALL the Pages
+again on Facebook's list: the list replaces the old one, and an unticked Page stops posting.
+The 41 Spark ads were already sent for TikTok/Instagram/YouTube, so a Facebook-only copy of each was booked at the same time
+(Dec 26 → Jan 4, notes end "(Facebook copy)").
