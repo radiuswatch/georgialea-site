@@ -68,6 +68,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) { flash('Your session expired. Please try again.', false); back(); }
   $do = $_POST['do'] ?? '';
 
+  $resent = false;
+  if ($do === 'resend_code' && !empty($_SESSION['code_email'])) { $_POST['email'] = $_SESSION['code_email']; $do = 'send_code'; $resent = true; }   // Joseph, 2026-12-26: one tap to send the code again
   if ($do === 'send_code') {
     $em = strtolower(trim((string)($_POST['email'] ?? '')));
     if (!filter_var($em, FILTER_VALIDATE_EMAIL)) { flash('Enter a valid email address.', false); back(); }
@@ -82,6 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       foreach ($emRole === 'owner' ? cn_admin_emails() : [$em] as $to) cn_send_mail($to, 'ClipNow admin sign-in code: ' . $code, $body, 'Open ClipNow');   // only owners share codes
     }
     $_SESSION['code_email'] = $em;   // same screen either way, so this can't be used to find admin emails
+    if ($resent) flash('A new code is on its way. Use the newest email: the earlier code no longer works.');
     back();
   }
   if ($do === 'reset_code') { unset($_SESSION['code_email']); back(); }
@@ -516,8 +519,11 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
       <input id="cd" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required autofocus>
       <p style="margin:14px 0 0"><button class="btn go" style="width:100%">Sign In</button></p>
     </form>
-    <form method="post" style="margin-top:10px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="do" value="reset_code">
-      <button class="btn" style="width:100%;background:none">Use a different email or send a new code</button></form>
+    <form method="post" style="margin-top:10px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="do" value="resend_code">
+      <button class="btn" style="width:100%">Didn't get it? Send the code again</button></form>
+    <form method="post" style="margin-top:8px"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><input type="hidden" name="do" value="reset_code">
+      <button class="btn" style="width:100%;background:none">Use a different email</button></form>
+    <p style="margin:10px 0 0;font-size:12px;opacity:.8">Codes can take a minute. Check your spam or junk folder too.</p>
     <?php endif; ?>
   </div>
 <?php else: ?>
@@ -534,6 +540,7 @@ if ($authed && $view === 'site' && isset($_GET['export'])) {
       <a href="?view=traffic" class="<?= $view === 'traffic' ? 'on' : '' ?>">Traffic</a>
       <a href="?view=site" class="<?= $view === 'site' ? 'on' : '' ?>">Site status</a>
       <a href="?view=log" class="<?= $view === 'log' ? 'on' : '' ?>">Notice log</a>
+      <a href="/studio" target="_blank" rel="noopener" title="Open the ClipNow Studio in a new tab">ClipNow Studio ↗</a>
       <?php if (!$viewer): ?><a href="?view=settings" class="<?= $view === 'settings' ? 'on' : '' ?>">Settings</a><?php endif; ?>
       <form method="post" class="inline keep"><input type="hidden" name="csrf" value="<?= e($csrf) ?>"><button class="btn" name="do" value="logout">Sign out</button></form>
     </nav>
