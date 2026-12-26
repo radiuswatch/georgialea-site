@@ -24,7 +24,9 @@ PROBES = ["/.git/HEAD", "/.env", "/config.json", "/error_log", "/.htaccess", "/p
           "/server-status", "/.user.ini", "/php.ini", "/portal-data/", "/clipnow-data/"]
 # Cron jobs we put there ourselves (command text, partial match). Anything else is reported.
 KNOWN_CRONS = ["mitchell/deadline-alerts.php", "admin/cron.php", "admin/views-cron.php", "portal/stripe-sync.php",
-               "church-push-tick.sh", "portal/creator-poster.php", "portal/creator-replies.php", "security-watch"]
+               "church-push-tick.sh", "portal/creator-poster.php", "portal/creator-replies.php", "security-watch",
+               "studio/followup.php", "portal/design-alarm.php", "backup-jobs/nightly-backup.php", "studio/watch.php",
+               "backup-jobs/nightly-cleanup.php"]
 KNOWN_FTP = {"thrypjmy", "thrypjmy_logs", "ftp", "anonymous"}
 # Private folders: must exist outside public_html.
 PRIVATE = ["portal-data", "clipnow-data", "family-videos", "site-backups", "security-watch", "card-studio",

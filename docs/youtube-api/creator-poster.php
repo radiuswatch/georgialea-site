@@ -64,11 +64,20 @@ function up_tt_title(string $s, int $max): string {
   return rtrim(($cut !== '' ? $cut : $out), " ,.;:-") . '…';
 }
 
+/** A library file the nightly cleanup moved to the private archive is brought back when a post needs it again. */
+function cr_unarchive(string $path): bool {
+  $lib = '/home1/thrypjmy/backup-jobs/archive-lib.php';
+  $idx = json_decode((string)@file_get_contents('/home1/thrypjmy/portal-data/archived.json'), true) ?: [];
+  $f = basename($path); if (!isset($idx[$f]) || !is_file($lib)) return false;
+  require_once $lib;
+  return ar_restore($idx[$f]['key'], $path);
+}
+
 /** Send one approved post. Returns ['ok' => bool, 'job' => ..., 'req' => ..., 'msg' => ...]. */
 function up_send(array $cfg, array $p, array $D, bool $now): array {
   $files = []; $video = null;
   foreach ($p['media'] ?? [] as $mid) { $m = $D['media'][$mid] ?? null; if (!$m) continue;
-    $path = cr_dir() . '/' . basename($m['stored']); if (!is_file($path)) continue;
+    $path = cr_dir() . '/' . basename($m['stored']); if (!is_file($path) && !cr_unarchive($path)) continue;
     if ($m['kind'] === 'video' && !$video) $video = $path; elseif ($m['kind'] === 'image') $files[] = $path; }
   if (!$video && !$files) return ['ok' => false, 'msg' => 'No photo or video file found for this post.'];
   $cap = (string)$p['caption']; $first = trim(strtok($cap, "\n")) ?: $cap;
@@ -198,7 +207,7 @@ function yt_direct_send(array $p, array $D, int $t, int $now): array {
   if ($p['creator'] !== YT_DIRECT_CREATOR) return ['ok' => false, 'msg' => 'YouTube posts go straight to the channel now, and only the Emma and Bailey channel is connected (Admin → YouTube). Untick YouTube for this creator.'];
   if (!yt_ready()) return ['ok' => false, 'msg' => 'YouTube direct is not connected (Admin → YouTube → Connect).'];
   $video = null;
-  foreach ($p['media'] ?? [] as $mid) { $m = $D['media'][$mid] ?? null; if ($m && $m['kind'] === 'video') { $path = cr_dir() . '/' . basename($m['stored']); if (is_file($path)) { $video = $path; break; } } }
+  foreach ($p['media'] ?? [] as $mid) { $m = $D['media'][$mid] ?? null; if ($m && $m['kind'] === 'video') { $path = cr_dir() . '/' . basename($m['stored']); if (is_file($path) || cr_unarchive($path)) { $video = $path; break; } } }
   if (!$video) return ['ok' => false, 'msg' => 'YouTube takes videos only: add a video or untick YouTube.'];
   $cap = (string)$p['caption']; $first = trim(strtok($cap, "\n")) ?: $cap;
   $meta = ['title' => up_tt_title(trim(preg_replace('/#\S+/u', '', $first)) ?: $first, 100), 'description' => cut($cap, 4900),
