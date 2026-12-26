@@ -49,8 +49,9 @@ function yss_run(bool $force = false, bool $dry = false): string {
 
 // Upload queue (Joseph, 2026-12-25: "Add all of the how to videos and all other finished creations in the correct category to
 // sparks YouTube channel"): yt-spark-queue.json lists server files with title, description and playlists. Uploads straight to
-// the Spark channel with our own Google quota, so it only runs late in YouTube's day (8 pm Pacific or later, when the day's
-// Emma and Bailey uploads are done; unused quota is lost at midnight Pacific) and at most YSS_PER_DAY a day. Stops on a quota error.
+// the Spark channel with our own Google quota (10,000 units a day, reset at midnight Pacific; an upload is 1,600): at most
+// YSS_PER_DAY a day, which leaves room for Emma and Bailey's 2 a day. Stops on a quota error and tries again next run.
+// (Until 2026-12-26 it waited for 8 pm Pacific; Joseph asked why nothing had uploaded, so it now starts as each day begins.)
 const YSS_PER_DAY = 4;
 function yss_queue(bool $force = false): string {
   $Q = json_decode((string)@file_get_contents(__DIR__ . '/yt-spark-queue.json'), true) ?: [];
@@ -58,7 +59,6 @@ function yss_queue(bool $force = false): string {
   $left = array_filter($Q, fn($q) => !isset($U['done'][$q['key']])); if (!$left) return 'Spark uploads: queue empty.';
   $pt = new DateTime('now', new DateTimeZone('America/Los_Angeles')); $day = $pt->format('Y-m-d');
   if ($U['day'] !== $day) { $U['day'] = $day; $U['n'] = 0; }
-  if (!$force && (int)$pt->format('G') < 20) return 'Spark uploads: ' . count($left) . ' waiting (uploads start 8 pm Pacific).';
   if ($U['n'] >= YSS_PER_DAY) return 'Spark uploads: ' . count($left) . ' waiting (today\'s ' . YSS_PER_DAY . ' are done).';
   $key = null; foreach (yt_channels() as $k => $ch) { yt_use((string)$k); [$s, $c] = yt_api('GET', 'channels', ['part' => 'id', 'mine' => 'true']);
     if (($c['items'][0]['id'] ?? '') === YSS_CHANNEL) { $key = (string)$k; break; } }
