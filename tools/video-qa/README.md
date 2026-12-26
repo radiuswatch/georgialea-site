@@ -64,3 +64,10 @@ all the knowledge of the mistakes that we run into"). New options: `--look` (pic
 `--ref "Name=picture"` (the character or product the video must match; catches strangers and look-alikes), `--shape
 tall|wide|square`. The problem desk passes all of these for customer videos. Add a line to known-mistakes.md whenever a
 new kind of mistake slips through.
+
+## SyncNet: the most accurate lip sync judge (2026-12-26)
+Joseph: "I want the best most accurate one". `--talking` now also runs SyncNet (Joon Son Chung, Oxford VGG; MIT licence),
+a model trained to measure lip sync. It reads the offset in 25 fps frames: within ±1 frame (0.04 s) PASS, 2 WARN, 3 or more
+FAIL (weak confidence under 1.5 is only a WARN; then the eyes decide). Tested: the in-sync Maya and Darius ads read -1..0,
+the versions with the sound moved 0.32/0.36 s read +8/+9. One-time setup in a new session (about 250 MB):
+`sh tools/video-qa/syncnet/setup.sh`. Without it the check prints "not installed" and you judge by eye.

@@ -218,6 +218,22 @@ def sync(mot, env):
     return m2, e2, best, lag
 
 
+def syncnet(v):
+    """SyncNet's reading (trained lip sync model, the most accurate judge we have): offset in 25 fps frames, + = voice first.
+    Needs syncnet/setup.sh run once; skipped with a note when it isn't installed."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    if not os.path.isfile(os.path.join(here, 'syncnet', 'data', 'syncnet_v2.model')):
+        print('      syncnet: not installed (run tools/video-qa/syncnet/setup.sh once): judge lip sync by eye'); return
+    r = run([sys.executable, os.path.join(here, 'syncnet', 'run.py'), v])
+    m = re.search(rb'offset (-?\d+) confidence ([\d.]+)', r.stdout or b'')
+    if not m: say('WARN', 'syncnet', 'could not read the face: judge lip sync by eye'); return
+    off, conf = int(m.group(1)), float(m.group(2)); sec = off * 0.04
+    side = 'voice before the mouth' if off > 0 else 'mouth before the voice'
+    lvl = 'PASS' if abs(off) <= 1 else 'WARN' if abs(off) == 2 else 'FAIL'
+    if conf < 1.5 and lvl == 'FAIL': lvl = 'WARN'   # weak reading: the eyes decide
+    say(lvl, 'syncnet', f'{side} by {abs(sec):.2f} s ({off:+d} frames), confidence {conf:.1f}' + (' (weak)' if conf < 1.5 else ''))
+
+
 def lipsync(v, d, w, h, out):
     fps = 25
     sw = 480; sh = int(h * sw / w) // 2 * 2
@@ -443,7 +459,7 @@ def main():
     d, w, h, has_a = b
     labels(o.video)
     if o.script and has_a: words(o.video, o.script)
-    if o.talking: lipsync(o.video, d, w, h, out)
+    if o.talking: lipsync(o.video, d, w, h, out); syncnet(o.video)
     cuts = movement(o.video, d, w, h, out, o.expect_motion) or []
     if has_a and cuts: cut_sound(o.video, cuts)
     if o.expect or o.look or o.ref:
