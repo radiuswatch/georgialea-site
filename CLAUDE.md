@@ -76,6 +76,12 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    "Try it" button when there is one. Video ads end on an end card with the address. Older pictures without it:
    `docs/spark-studio/ads/add_web_address.py` puts it under the button (pictures and zooming videos).
 
+16. **Talking ads: one short clip per line** (Joseph, 2026-12-26, "this is going to be the biggest issue with ads we have to
+   find a way to truly minimize this"): create each spoken line as its own 3-6 s talking shot, never one long take (long takes
+   freeze or drift the mouth). The last line (the call to action) is spoken over the end card (`news_ad.py --card-at`).
+   Cut away from the face during long sentences. Never move a clip's sound to fix sync: remake the line. Every ad passes
+   qa.py (lip sync, mouth still, silent mouth) and a by-eye lip check at p/b/m words before Joseph sees it.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
