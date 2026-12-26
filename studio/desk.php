@@ -109,3 +109,41 @@ function st_desk_report(array $u, string $id, string $why, string $note): array 
   st_log('desk report', ['job' => $id, 'why' => $why]);
   return ['ok' => true];
 }
+
+/* ---- Free picture redo (Joseph, 2026-12-26: "you can add one free redo on photos 3 per day per account") ----
+ * A button on finished pictures: the same picture created again (same request, settings, photos and saved pictures), free
+ * for the person; the studio pays the AI price and the daily spending cap applies. One per picture (a redo gets none),
+ * at most ST_PIC_REDO_DAY a day per account. Videos stay check-first (st_remake above). */
+const ST_PIC_REDO_DAY = 3;
+function st_pic_redo_ok(array $j): bool {
+  return ($j['kind'] ?? '') === 'image' && ($j['status'] ?? '') === 'done' && trim((string)($j['prompt'] ?? '')) !== ''
+    && !in_array($j['tool'] ?? '', ['upscale', 'cutout', 'join'], true) && empty($j['free']) && empty($j['demo']) && empty($j['deleted'])
+    && empty($j['ext_url']) && empty($j['remade']) && empty($j['remake_of']);
+}
+function st_pic_redos_today(array $u): int {
+  return count(array_filter((array)($u['pic_redos'] ?? []), fn($t) => $t > time() - 86400));
+}
+function st_pic_redo(array $u, string $id): array {
+  $orig = st_job($id);
+  if (!$orig || $orig['uid'] !== $u['id']) return ['ok' => false, 'error' => 'Not found.'];
+  if (!empty($orig['remake_of']) || !empty($orig['remade'])) return ['ok' => false, 'error' => 'This picture already had its one free redo. To change it, use Fix it to create a new version.'];
+  if (!st_pic_redo_ok($orig)) return ['ok' => false, 'error' => 'This picture can\'t be redone for free.'];
+  if (st_pic_redos_today($u) >= ST_PIC_REDO_DAY) return ['ok' => false, 'error' => 'That\'s your ' . ST_PIC_REDO_DAY . ' free picture redos for today. Try again tomorrow, or use Fix it.'];
+  $m = st_model($orig['tool'], $orig['model']);
+  [, $cost] = st_price($m, 0);
+  if (!empty($orig['pack'])) [, $cost] = st_ad_price($u, 1);
+  if (!st_demo() && st_spent_today() + $cost > (int)st_config()['daily_spend_cap_cents']) return ['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'];
+  $keep = ['tool', 'model', 'kind', 'prompt', 'style', 'shape', 'photo', 'chars', 'pack'];
+  $j = array_intersect_key($orig, array_flip($keep)) + ['id' => st_id(12), 'uid' => $u['id'], 'label' => 'Redo: ' . mb_substr((string)($orig['label'] ?? $orig['prompt']), 0, 100),
+    'secs' => 0, 'shots' => [], 'after' => '', 'endpic' => '', 'ext_url' => '', 'check' => false, 'cost' => 0, 'wholesale' => $cost, 'status' => 'new', 'demo' => st_demo(),
+    'created' => date('c'), 'ip' => (string)($_SERVER['REMOTE_ADDR'] ?? ''), 'free' => false, 'remake_of' => $orig['id'], 'remake_by' => 'customer'];
+  $j = st_submit($j);
+  st_save_job($j);
+  if ($j['status'] === 'failed') return ['ok' => false, 'error' => 'The redo could not start. Please try again in a little while.'];
+  st_locked('job-' . $id, function () use ($id, $j) { $o = st_job($id); $o['remade'] = $j['id']; st_save_job($o); });
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000);
+    $x['pic_redos'] = array_values(array_filter((array)($x['pic_redos'] ?? []), fn($t) => $t > time() - 86400)); $x['pic_redos'][] = time(); st_save_user($x); });
+  st_log('picture redo', ['job' => $id, 'new' => $j['id'], 'cost' => $cost]);
+  return ['ok' => true, 'job' => st_public_job($j), 'left' => ST_PIC_REDO_DAY - st_pic_redos_today(st_user($u['id']))];
+}
+

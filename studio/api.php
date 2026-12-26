@@ -691,6 +691,15 @@ case 'issue':
   $res = st_desk_report($u, (string)($in['id'] ?? ''), (string)($in['why'] ?? ''), (string)($in['note'] ?? ''));
   st_json($res, $res['ok'] ? 200 : 422);
 
+case 'pic_redo':
+  // "Free redo" on a finished picture: once per picture, 3 a day per account, the studio pays (desk.php).
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  if (!st_rate_ok('picredo:' . $u['id'] . ':' . $ip, 10, 3600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a little while.'], 429);
+  $res = st_pic_redo($u, (string)($in['id'] ?? ''));
+  st_json($res, $res['ok'] ? 200 : 422);
+
 case 'ad_redo':
   // "Fix this ad": the same ad made again with the same product and logo pictures, the same size and scene, with a new headline
   // and/or a short note. (The general Fix it would send it to the plain picture tool, which has no product picture.) Normal ad price.

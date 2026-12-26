@@ -902,6 +902,14 @@ function useFix(id, fx) {
 /* Problem desk (desk.php, 2026-12-26): "Something's wrong?" on every finished video. Our check looks at it; a free fix or
    redo happens only when the check finds a problem, otherwise the note under the video says what was checked. */
 const WHY = [['lips', "Lips don't match the voice"], ['face', 'Face or body changed'], ['words', 'Wrong or missing words'], ['look', 'Looks wrong (hands, room, glitches)'], ['other', 'Something else']];
+async function picRedoGo(id) {
+  if (!confirm('Create this picture again, free? You keep this one too. (One free redo per picture, 3 a day.)')) return;
+  const r = await api('pic_redo', {id});
+  if (!r.ok) return toast(r.error, 1);
+  const o = S.jobs.find(x => x.id === id); if (o) o.picRedo = false;
+  S.jobs.unshift(r.job); crender(); renderMine && renderMine(); watch(r.job.id);
+  toast(`Creating it again, free. ${r.left} free redo${r.left === 1 ? '' : 's'} left today.`);
+}
 const helpBtns = j => !j.help ? '' : `<button type="button" data-issue="${j.id}">🛟 Something's wrong?</button>`;
 const deskNote = j => j.deskNote ? `<p class="note" style="margin:8px 0 0"><b>${j.deskStatus === 'rejected' ? 'Our check:' : 'Fixed:'}</b> ${esc(j.deskNote)}</p>`
   : j.redo ? '<p class="note" style="margin:8px 0 0">This is your free redo. Each creation gets one; to change this one, use Fix it to create a new version.</p>' : '';
@@ -937,7 +945,7 @@ async function adFix(id) {
 function acts(j) {
   if (!S.signedIn) return `<div class="acts"><button type="button" id="signin3">Keep it and create more: sign in free</button></div>`;
   if (j.tool === 'upload') return `<div class="acts"><button type="button" data-t="episode">🎬 Use it in the Episode builder</button></div>`;   // the person's own file: no paid AI fixes
-  if (j.kind === 'image') return `<div class="acts">${fixBtn(j)}<button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save to Brand Vault</button></div>`;
+  if (j.kind === 'image') return `${j.redo ? '<p class="note" style="margin:8px 0 0">This is your free redo. Each picture gets one; to change this one, use Fix it.</p>' : ''}<div class="acts">${j.picRedo ? `<button type="button" data-picredo="${j.id}">🔁 Free redo</button>` : ''}${fixBtn(j)}<button type="button" data-life="${j.id}">▶ Bring this to life</button><button type="button" data-savech="${j.id}">★ Save to Brand Vault</button></div>`;
   if (j.kind !== 'video') return '';
   const scene = j.tool === 'avatar' || j.tool === 'vfix' ? '' : `<button type="button" data-next="${j.id}">➜ Continue this scene</button>${j.after && j.tool !== 'join' ? `<button type="button" data-join="${j.id}">Join scene into one video · 5¢</button>` : ''}`;
   const max = Math.max(1, j.secs || 5) * 16, vo = voiceOptions(nvOpen[j.id]?.voice);
@@ -1207,6 +1215,7 @@ document.addEventListener('click', e => {
   else if (d.vadd) { if (!S.signedIn) return openSignIn(); addKind = d.vadd; $('charFile').click(); }
   else if (d.adfix) adFix(d.adfix);
   else if (d.issue) issuePanel(t);
+  else if (d.picredo) picRedoGo(d.picredo);
   else if (d.why) issueGo(t.closest('.fixp').dataset.id, d.why);
   else if (d.cheap) { cs.mode = 'pro'; cs.model = d.cheap; crender(); }
   else if (d.t === 'drama' && !(S.beta && S.beta.drama)) { location.href = 'mini-dramas.html'; }   // coming soon: the Mini Dramas page (the private build opens the tool)
