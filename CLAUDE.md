@@ -71,6 +71,11 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    on App Planet (`appplanetusa.com/concepts/<name>/`, noindex) and its link in its own copy box, before it is posted and again
    in the message that says it was posted.
 
+15. **The web address goes on every ad** (Joseph, 2026-12-26: "The website should go out on every ad going forward"): every
+   ad picture and video shows the site's address (Spark Studios: sparkstudiosai.com) where people can read it, under the
+   "Try it" button when there is one. Video ads end on an end card with the address. Older pictures without it:
+   `docs/spark-studio/ads/add_web_address.py` puts it under the button (pictures and zooming videos).
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).

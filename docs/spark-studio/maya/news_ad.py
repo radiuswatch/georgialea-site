@@ -111,7 +111,7 @@ def main():
     # 4. end card: fade in after the last word, hold, voice-free tail; strip all file labels
     last_word = words[-1][1]; fade_at = min(talk_len, last_word + 0.6)
     run('ffmpeg', '-v', 'error', '-y', '-i', f'{tmp}/body.mp4', '-loop', '1', '-t', str(a.hold + 1), '-i', a.card, '-filter_complex',
-        f'[0:v]trim=0:{fade_at + 0.5},setpts=PTS-STARTPTS,fps=30,settb=1/30,format=yuv420p[v0];[1:v]scale={W}:{H},fps=30,settb=1/30,setsar=1,format=yuv420p[v1];'
+        f'[0:v]tpad=stop_mode=clone:stop_duration=2,trim=0:{fade_at + 0.5},setpts=PTS-STARTPTS,fps=30,settb=1/30,format=yuv420p[v0];[1:v]scale={W}:{H},fps=30,settb=1/30,setsar=1,format=yuv420p[v1];'
         f'[v0][v1]xfade=transition=fade:duration=0.5:offset={fade_at:.2f}[v];'
         f'[0:a]atrim=0:{fade_at + 0.5},asetpts=PTS-STARTPTS,afade=t=out:st={fade_at:.2f}:d=0.5,apad=whole_dur={fade_at + a.hold:.2f},loudnorm=I=-16:TP=-1.5:LRA=11[a]',
         '-map', '[v]', '-map', '[a]', '-t', f'{fade_at + a.hold:.2f}', '-map_metadata', '-1', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',

@@ -76,6 +76,10 @@ def basics(v, talking):
     w, h = int(vs['width']), int(vs['height'])
     say('PASS' if d > 0.5 else 'FAIL', 'basics', f'{w}x{h}, {d:.1f} s, {"with" if has_a else "NO"} sound')
     if talking and not has_a: say('FAIL', 'basics', 'a talking clip with no sound')
+    if has_a:   # the picture stopping before the sound (a frozen last frame, a missing end card: Darius plugin ad, 2026-12-26)
+        sd = [float(x.get('duration') or 0) for x in j.get('streams', []) if x['codec_type'] in ('video', 'audio')]
+        vd = float(vs.get('duration') or 0)
+        if vd and max(sd) - vd > 0.3: say('FAIL', 'basics', f'the picture stops at {vd:.1f} s but the sound runs to {max(sd):.1f} s (frozen ending or missing end card)')
     if has_a:
         e = run(['ffmpeg', '-v', 'info', '-i', v, '-af', 'ebur128', '-f', 'null', '-']).stderr.decode(errors='ignore')
         m = re.findall(r'I:\s+(-?[\d.]+) LUFS', e)
@@ -177,6 +181,22 @@ def mouth_motion(fr, boxes, sw, sh):
     return mot
 
 
+def mouth_open(fr, boxes, sw, sh):
+    """How open the mouth is in each frame: the share of the lip area that is dark mouth inside or bright teeth. Head, hand and
+    camera movement hardly change it, unlike the frame-to-frame change (mouth_motion). Joseph, 2026-12-26: "The checker didn't
+    work on mayas video her lip sync is off" (the frame-change measure read a 0.36 s slip on a clip that was in sync; the
+    "fix" then pushed the voice 0.3 s early and the same measure passed it). This is now the main lip sync measure."""
+    o = np.full(len(fr), np.nan)
+    for i, b in enumerate(boxes):
+        if not b: continue
+        mx, my, mw = b[4], b[5], b[6]
+        y0, y1, x0, x1 = max(0, my - int(mw * 0.25)), min(sh, my + int(mw * 0.35)), max(0, mx - int(mw * 0.45)), min(sw, mx + int(mw * 0.45))
+        g = fr[i, y0:y1, x0:x1].astype(np.float32).mean(2)
+        if g.size < 20: continue
+        med = np.median(g); o[i] = ((g < med * 0.55) | (g > med * 1.6)).mean()
+    return np.where(np.isnan(o), np.nanmean(o) if np.isfinite(o).any() else 0, o)
+
+
 def sync(mot, env):
     m2 = np.convolve(mot, np.ones(3) / 3, 'same'); e2 = np.convolve(env, np.ones(3) / 3, 'same')
     zm = (m2 - m2.mean()) / (m2.std() + 1e-9); ze = (e2 - e2.mean()) / (e2.std() + 1e-9)
@@ -208,6 +228,10 @@ def lipsync(v, d, w, h, out):
     else:
         boxes = tracks[0]
     found = [b for b in boxes if b]
+    if len(found) > 10:   # drop stray "faces" far from the speaker's size or place (an end card or logo read as a face: Darius plugin ad)
+        mw_ = np.median([b[2] for b in found]); mx_ = np.median([b[4] for b in found]); my_ = np.median([b[5] for b in found])
+        boxes = [b if b and 0.6 * mw_ < b[2] < 1.6 * mw_ and abs(b[4] - mx_) < mw_ and abs(b[5] - my_) < mw_ else None for b in boxes]
+        found = [b for b in boxes if b]
     share = len(found) / max(1, len(boxes))
     if share < 0.6:
         say('FAIL' if share < 0.2 else 'WARN', 'lip sync', f'the face was found in only {share:.0%} of frames (turned away, covered, or not a face)')
@@ -218,7 +242,19 @@ def lipsync(v, d, w, h, out):
     sizes = np.array([b[2] if b else np.nan for b in boxes])
     jumps = [i / fps for i in range(1, len(sizes)) if not np.isnan(sizes[i]) and not np.isnan(sizes[i - 1]) and abs(sizes[i] - sizes[i - 1]) > 0.25 * sizes[i - 1]]
     say('WARN' if jumps else 'PASS', 'face steady', ('face changes size suddenly at ' + ', '.join(f'{t:.1f}s' for t in jumps[:6])) if jumps else 'no sudden face changes')
-    m2, e2, best, lag = sync(mot, env)
+    # judge only the stretch where the speaker is on screen: an end card or title after the talking
+    # waters the match down until the weaker frame-change reading takes over (Darius plugin ad, 2026-12-26)
+    on = [i for i, b in enumerate(boxes) if b]; i0, i1 = on[0], on[-1] + 1
+    m2, e2, best, lag = sync(mot[i0:i1], env[i0:i1])
+    _, _, best_o, lag_o = sync(mouth_open(fr, boxes, sw, sh)[i0:i1], env[i0:i1])
+    print(f'      mouth opening: {"after" if lag_o > 0 else "before"} the voice by {abs(lag_o) / fps:.2f} s, match {best_o:.2f};'
+          f' frame change: {"after" if lag > 0 else "before"} by {abs(lag) / fps:.2f} s, match {best:.2f}')
+    if best_o < 0.15 and best_o >= 0.08 and abs(lag - lag_o) / fps > 0.15:
+        # weak opening reading that disagrees with frame change: frame change has been wrong before, so neither may decide
+        say('WARN', 'lip sync', f'the two readings disagree (opening {lag_o / fps:+.2f} s, frame change {lag / fps:+.2f} s):'
+            ' judge it by eye at the words with p, b or m (lips must close ON the sound) in lipsync.jpg and the clip')
+        return
+    if best_o >= 0.15: best, lag = best_o, lag_o   # mouth opening is the judge; frame change only when the opening can't be read
     off = lag / fps
     # A real mouth moves ~0.05-0.1 s before its sound. Voice ahead of the mouth (off > 0) is noticed sooner than voice behind it.
     lvl = 'FAIL' if off > 0.1 or off < -0.2 or best < 0.15 else 'WARN' if off > 0.04 or off < -0.16 or best < 0.3 else 'PASS'

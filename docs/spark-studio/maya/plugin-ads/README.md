@@ -29,3 +29,13 @@ Posted (Joseph, 2026-12-25: "Yes post the plugin ads to TikTok and instagram"): 
 only, 11:30 ET (the free slot after the news ads): Maya 2026-12-28, Darius 2026-12-29. Captions start with #ad, AI label on,
 links sparkstudiosai.com/claude.html?a=spark-plugin-maya / ?a=spark-plugin-darius. Booked with addplug.php (same as the
 news ads' addnews.php) through tools/marketing/ck.sh; both passed cr_check and are "approved" for the poster.
+
+## Fix (2026-12-26): lip sync and end card
+Step 4 above was wrong. The old lip sync measure (frame change) read a false 0.36 s slip, and moving the sound 0.36 s earlier
+put Darius's voice about 0.3-0.4 s ahead of his lips. Joseph caught the same mistake on Maya's UGC ad. The Darius ad was also
+missing its end card: the video track stopped at 18.8 s while the sound ran to 22.3 s (news_ad.py now holds the last frame).
+Rebuilt from the unshifted raw clip, trimmed at 1.3 s (past his head turn), words re-timed (darius-words-fixed2.json, kept in
+the scratchpad only). Checked by eye: his lips close on the b in "between" and "Brand" and the p in "product". The checker now
+judges lip sync by mouth opening, only while the face is on screen, and catches a picture shorter than its sound.
+Held as draft with the fixed file (stored spark-plugin-darius-v4.mp4) until Joseph's OK. Preview:
+appplanetusa.com/concepts/spark-ads-fixed/

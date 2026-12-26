@@ -77,3 +77,7 @@ picture 1OqngjcsFrBrzTmd, now her Brand Vault picture). Raw clip: voice 0.36 s b
 earlier, then QA PASS. Built with `ugc_ad.py` (full-screen video, captions, AI spokesperson #ad tag, Spark end card), QA PASS.
 Preview: appplanetusa.com/concepts/maya-ugc/ . Not posted: waiting for Joseph's approval.
 Spent: 6 (picture) + 710 (talking shot, at cost) = 716 credits of the 1082 approved.
+
+UGC ad fix (2026-12-26): the posted version had the voice ~0.3 s ahead of her lips (a wrong "fix" from the old lip sync
+measure). Rebuilt from her raw talking shot (maya-ugc-adpack-v2), QA PASS; the 5 held posts now use stored
+spark-ugc-maya-v2.mp4 and stay draft until Joseph's OK.

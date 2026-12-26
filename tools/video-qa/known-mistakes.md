@@ -25,6 +25,10 @@ saw it in brackets. The bracket part is for us; it is cut before the line goes t
 - Captions, subtitles, watermarks or a logo burned into the video that nobody asked for.
 
 ## Checked by code, not the picture check (for reference)
+- Picture stops before the sound: frozen last frame, missing end card (basics; Darius plugin ad, 2026-12-26).
+- Lip sync judged by how open the mouth is, not by frame change: head, hand and camera movement fooled the old measure into a
+  false 0.36 s slip, and the "fix" pushed the voice 0.3 s early on Maya's UGC ad and the Darius plugin ad (Joseph caught it).
+  Never move a clip's sound unless the mouth-opening reading AND a look at the lip-closing words (p, b, m) both agree.
 - Wrong shape: a wide video when tall was ordered (`--shape`; remake 07 came back 1280x720).
 - Voice out of time with the lips, or drifting further off clip by clip (lip sync; Maya UGC 0.36 s, Aunt Eva).
 - Words dropped, repeated or changed by the talking tool (words, with `--script`).
