@@ -122,6 +122,17 @@ def youtube_banner(path, w=2560, h=1440):
     d.text((cx, y + 196), 'Easy for beginners. Powerful for pros.  ·  sparkstudiosai.com', font=font(F_SB, 36), fill=(203, 213, 225), anchor='ma')
     img.convert('RGB').save(path, quality=92)
 
+def x_header(path, w=1500, h=500):
+    """X header (1500x500). The profile picture covers the bottom-left corner and phones trim the top and bottom a little,
+    so the words sit in the middle band, moved right of the picture."""
+    img = glow_bg(w, h, [(0.12, 0.2, 0.45, BLUE, 0.6), (0.88, 0.6, 0.5, PURPLE, 0.55), (0.55, 1.2, 0.35, TEAL, 0.4)])
+    d = ImageDraw.Draw(img); cx = int(w * 0.58)
+    y = brand(img, cx, 78, 44)
+    d.text((cx, y + 22), 'Create stunning', font=font(F_XB, 62), fill='white', anchor='ma')
+    grad_text(img, (cx, y + 92), 'pictures, videos & Mini Dramas', font(F_XB, 50), anchor='ma')
+    d.text((cx, y + 168), 'Easy for beginners. Powerful for pros.', font=font(F_SB, 28), fill=(203, 213, 225), anchor='ma')
+    img.convert('RGB').save(path, quality=92)
+
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     profile(os.path.join(out, 'spark-profile-1080.png'))
