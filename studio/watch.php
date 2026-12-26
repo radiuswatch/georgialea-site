@@ -140,6 +140,38 @@ if ($lim > 0) {
     . "When it is full, new creations, orders and emails can't be saved. Old creations and old backups are the usual things to clear.");
 }
 
+// 4b. Sales goal (Joseph, 2026-12-26: "Make the sales reach $5k"): paid studio sales this month (credit packs and Studio Pass,
+// live payments only, less refunds). One email at $4,000 (get ready) and one at $5,000 (time to start the scale-up kit,
+// docs/spark-studio/scale-up). Read from the ledger; amounts in cents.
+$month = date('Y-m'); $sales = 0; $paid = 0;
+$packC = []; foreach (ST_PACKS as $p) $packC['top-up ' . $p['label'] . ' (live)'] = $p['cents'];
+$passC = []; foreach (ST_PASSES as $p) $passC['Studio Pass ' . $p['label'] . ' (live)'] = $p['cents'];
+if ($fh = @fopen(ST_DATA . '/ledger.jsonl', 'r')) {
+  while (($ln = fgets($fh)) !== false) {
+    if (strpos($ln, '"t":"' . $month) === false) continue;
+    $r = json_decode($ln, true); if (!$r) continue;
+    $why = (string)($r['why'] ?? ''); $ref = (string)($r['ref'] ?? '');
+    if (str_starts_with($ref, 'stripe:') && isset($packC[$why])) { $sales += $packC[$why]; $paid++; }
+    elseif (str_starts_with($ref, 'stripe-inv:') && isset($passC[$why])) { $sales += $passC[$why]; $paid++; }
+    elseif (str_starts_with($ref, 'stripe-refund:')) $sales += (int)$r['delta'];   // credits taken back, about 1 cent each
+  }
+  fclose($fh);
+}
+$out[] = 'sales ' . $month . ': $' . number_format($sales / 100, 2) . " ($paid payments)";
+foreach ([400000 => 'get ready', 500000 => 'goal'] as $lvl => $kind) {
+  if ($sales < $lvl || !empty($state['sales'][$month][$lvl])) continue;
+  $amt = '$' . number_format($sales / 100, 2);
+  if ($kind === 'goal') $mail('', "Spark Studios reached \$5,000 in sales this month ($amt)",
+    "Studio sales this month: $amt from $paid payments (credit packs and Studio Pass).\n\n"
+    . "This is the point we set to start the scale-up kit: apply for the bigger accounts with the picture, video and voice "
+    . "companies, ask YouTube for more uploads a day, and check hosting. The list and steps are in docs/spark-studio/scale-up. "
+    . "Ask Claude to start the scale-up kit.");
+  else $mail('', "Spark Studios is close to \$5,000 in sales this month ($amt)",
+    "Studio sales this month: $amt from $paid payments. At \$5,000 you'll get another email to start the scale-up kit.");
+  if (!$dry) $state['sales'][$month][$lvl] = time();
+}
+if (isset($state['sales'])) $state['sales'] = array_filter($state['sales'], fn($k) => $k >= date('Y-m', strtotime('-2 months')), ARRAY_FILTER_USE_KEY);
+
 // 5. Cloud storage: creations older than 3 days move to Cloudflare R2 (off until the keys are saved in the admin).
 if (empty($dry)) { $r = st_offload(); $out[] = !empty($r['off']) ? 'cloud: off' : "cloud: moved {$r['moved']} ({$r['freed_mb']} MB), {$r['failed']} failed, {$r['in_cloud']} files / {$r['cloud_gb']} GB there"; }
 

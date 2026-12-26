@@ -4,25 +4,26 @@ Joseph, 2026-12-25: "add to our todo list the registration to the larger usage c
 are ready to go if that's something that can be built and placed on standby let's do it". Mimi's suggestion (pasted by Joseph the
 same day) is section A below.
 
-Trigger: studio sales reach about $12,000 in a month (80% of $15k) → start these, in this order.
+Trigger (Joseph, 2026-12-26: "Make the sales reach $5k"): studio sales reach $5,000 in a month → start these, in this order.
+The hourly watch (studio/watch.php, part 4b) emails Joseph at $4,000 (get ready) and at $5,000 (start), once each month.
 
-| # | Service (what it does for us) | Why it matters at $15k/month | What to apply for |
+| # | Service (what it does for us) | Why it matters at $5k+/month | What to apply for |
 |---|---|---|---|
 | 1 | fal.ai (every picture, video and voice) | The biggest cost (most of each sale). Busy times hit its default limit on jobs running at once. | Enterprise / volume plan: higher concurrency, volume discount, invoice billing, a support contact. |
 | 2 | Google YouTube Data API (our own uploads to Emma and Bailey, App Planet USA, Spark) | 10,000 units a day is about 6 uploads for all channels together. | Quota increase through Google's audit form (needs the privacy policy and a short screen recording of the admin). Can be done early. |
 | 3 | Hosting (Bluehost shared) | Shared hosting throttles busy sites and its firewall blocks some requests (the 406 pages). | Move the studio to a VPS or a managed PHP host, or Cloudflare in front for caching and attack protection. |
-| 4 | Stripe (payments) | Card fees are the second cost. | Ask Stripe for volume pricing (usually from about $80k–100k a month, but ask at $15k with a growth chart); turn on Radar rules for fraud. |
+| 4 | Stripe (payments) | Card fees are the second cost. | Ask Stripe for volume pricing (usually from about $80k–100k a month, but ask at $5k with a growth chart); turn on Radar rules for fraud. |
 | 5 | Upload-Post (social posting) | More creators and posts per day hit plan limits; YouTube through it shares a limit. | The next plan up, or the business plan. |
 | 6 | Brevo (studio emails) | Sign-in codes and tips emails grow with every new account. | The plan above the free daily limit, with a dedicated sending domain check. |
 
 Ready now (no cost): this list, plus each application's wording drafted when the trigger is near.
-Optional to build: a monthly sales alert in the studio's daily job that emails Joseph at $12k and $15k (sales are in
+Built 2026-12-26: the monthly sales alert (see the trigger line above). Sales are counted from the studio ledger:
 studio-data/ledger.jsonl; top-ups come from Stripe through paid.php / hook.php).
 
 ## A. Direct enterprise / volume agreements with the model owners (Mimi)
 Today every model runs through fal.ai. At scale, going direct to the owner of our most used models can cut the cost per second.
 The catch (Mimi): these usually need a monthly commitment (often $5k–$50k+ a month) and a sales call, so they fit at scale,
-not at launch. Start the talks at the $12k trigger; sign only when our monthly spend on that model covers the commitment.
+not at launch. Start the talks at the $5k trigger; sign only when our monthly spend on that model covers the commitment.
 
 | Model owner | Route | Our use today | Notes |
 |---|---|---|---|
@@ -36,7 +37,7 @@ How a switch would work (build only when a contract is close): the studio alread
 (no supplier names shown). Test each switch on owner-only drafts first and keep every QA check (rules 11 and 12).
 
 ## B. Standby checklist
-1. [ ] Monthly sales alert in the studio's daily job: email Joseph at $12k and $15k (optional build, no cost).
+1. [x] Monthly sales alert: emails Joseph at $4,000 and $5,000 (built 2026-12-26, studio/watch.php part 4b).
 2. [ ] YouTube quota increase application (can be done now).
 3. [ ] fal.ai enterprise / volume plan conversation.
 4. [ ] BytePlus ModelArk (Seedance, OmniHuman) volume quote.
