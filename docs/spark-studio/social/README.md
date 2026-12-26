@@ -56,3 +56,10 @@ Checked: sparkstudios → Spark Studios, doglovers → Dog Lovers, zuri → Zuri
 again on Facebook's list: the list replaces the old one, and an unticked Page stops posting.
 The 41 Spark ads were already sent for TikTok/Instagram/YouTube, so a Facebook-only copy of each was booked at the same time
 (Dec 26 → Jan 4, notes end "(Facebook copy)").
+
+## X (2026-12-26)
+Joseph: "Yes set up X for Spark Studios". Account @Sparkstudios220, connected in Upload-Post (profile creator_sparkstudios).
+creator-poster.php now sends platform 'x': one post (x_long_text_as_post), text = the caption's first paragraph with #ad first,
+then hashtags while under 270 characters, all links removed (Upload-Post strips links on X and bills a post with a link about 13x).
+41 X-only copies of the Spark ads booked at the same times, Dec 26 → Jan 4 (notes end "(X copy)"). X stays Spark only:
+App Planet's buyers are on Facebook/Instagram, and Dog Lovers is a kids' brand.
