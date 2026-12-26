@@ -91,3 +91,8 @@ Dog Lovers and Cat Lovers site downloads: every coloring book (23) and every pos
 posters $3.69; a short step through $3.99 the same day). Unchanged: The Lighthouse Key novel $16.99, Personalized
 Coloring Book $9.99, Runaway Kite picture book $3.69. Amazon prices untouched. The 30% off for 3+ items still applies.
 Prices live per item in portal-data/creator-store.json (`price`); backup site-backups/creator-store-json-2026-12-26-before-coloring-399.json.
+- Discount (Joseph, 2026-12-26: "30% off on any order over $50.00", "Update the banner also"): Dog/Cat cart is now 30% off any
+  cart of $50.00+ at full prices (was 3+ items). portal/creator-store.php (live only): ST_BUNDLE_MIN_CENTS 5000, st_bundle_on(),
+  cart bar says "Add $X more for 30% off", scrolling banner "30% OFF any order of $50 or more". creator-shop.php: new Stripe
+  coupon BUNDLE30OVER50 ("30% off orders $50+"); carts started before ST_BUNDLE_SWITCH under the old 3+ rule still deliver.
+  Tested: 13 items $47.97 no discount; 15 items $55.35 -> $38.74 at Stripe. Backups: site-backups/portal-creator-{store,shop}.php-2026-12-26-before-50-discount.
