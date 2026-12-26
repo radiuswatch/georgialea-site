@@ -16,3 +16,5 @@ Render: `node shot.js <folder>` -> banner.png, watermark.png, cover-*.png. Uploa
 - Horizontal Episode 1 for the Premiere (2026-12-10): final cut v4 (media 8eebbfbb) centered on a blurred, slightly darkened
   copy of itself, 1920x1080, 30 fps, sound copied unchanged, 2:40. ffmpeg: scale+crop to 1920x1080, boxblur=40:2,
   eq=brightness=-0.08, overlay the 1080-high original in the middle. Local review copy only (68 MB, not in git).
+- 2026-12-26: `banner-newyear` LIVE (same method; Higgsfield media b14720f2; profile `doglovers` = We love Dogs channel;
+  up_http's 4th argument must be `[]`, not null). Next: `banner-countdown` on Jan 3.
