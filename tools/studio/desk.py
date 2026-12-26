@@ -80,10 +80,9 @@ def main():
         if not os.path.exists(src): src = download(e, jid)
         n = 1 + len([f for f in os.listdir(WORK) if f.startswith(f'{jid}_f') and f.endswith('.mp4')])
         out = os.path.join(WORK, f'{jid}_f{n}.mp4')
-        # Video re-encoded, sound moved earlier. Re-encoding drops the AI service's signed content label (C2PA) and we can't
-        # re-sign it, so the fixed file says plainly that it is AI-generated in its own tags.
+        # Video re-encoded, sound moved earlier. We add no labels of our own to customers' files (Joseph, 2026-12-26: labeling
+        # their content is the customer's responsibility). Re-encoding drops the AI service's own signed label as a side effect.
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, '-ss', str(sec), '-i', src, '-map', '0:v', '-map', '1:a', '-map_metadata', '-1',
-                        '-metadata', 'comment=AI-generated video, created with Spark Studios', '-metadata', 'description=AI-generated video',
                         '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], check=True)
         lines, fails = qa(out, spoken(e), f'{jid}_f{n}')
         print('\n'.join(lines))

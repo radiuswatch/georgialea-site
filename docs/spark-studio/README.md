@@ -408,5 +408,6 @@ From Kimi's review (Phase 1). **Brand Vault:** the saved characters list now als
   docs/spark-studio/problem-desk/RUNBOOK.md with tools/studio/desk.py: QA check, fix sound timing, or remake (up to 1,100
   credits real cost each, Joseph's standing OK), then the fixed file goes on the customer's creation (old one kept).
 - No name stripping: the only AI maker name in delivered videos is inside the signed C2PA "AI-generated" content label;
-  untouched videos keep it. A timing-fixed file loses it on re-encode, so it carries a plain "AI-generated video" tag.
+  untouched videos keep it. A timing-fixed file loses it on re-encode. We add no labels of our own to customers' files
+  (Joseph, 2026-12-26: "that's their responsibility").
 - Tested end to end on Maya's UGC video (0.36 s slip found, fixed, QA PASS, file swapped on the live creation).

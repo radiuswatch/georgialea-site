@@ -27,6 +27,7 @@ How entries arrive (studio/desk.php):
 Notes:
 - The "hidden labels" line in QA is ignored here: the only maker name in a delivered video is inside its signed AI content
   label (C2PA), which tells platforms the video is AI-generated. Customer videos keep it untouched.
-- fixsync keeps the old file (`file_prev`) and points the creation at the fixed one. Re-encoding drops the signed AI
-  label (we can't re-sign it), so the fixed file carries a plain "AI-generated video" tag instead.
+- fixsync keeps the old file (`file_prev`) and points the creation at the fixed one. We never add labels of our own to a
+  customer's file (Joseph, 2026-12-26: labeling their content is their responsibility); re-encoding drops the AI service's
+  own signed label as a side effect.
 - Remakes cost the customer nothing; the studio's daily spending cap still applies.
