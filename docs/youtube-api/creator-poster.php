@@ -304,14 +304,14 @@ function up_fb_page(array $cfg, string $cid): string {
   return count($pages) === 1 ? (string)($pages[0]['id'] ?? '') : '';
 }
 
-/** Make sure the creator's profile exists, then return Upload-Post's page for connecting Instagram, TikTok, YouTube and Facebook to it. */
+/** Make sure the creator's profile exists, then return Upload-Post's page for connecting Instagram, TikTok, YouTube, Facebook and X to it. */
 function up_connect_url(array $cfg, string $cid, string $name): array {
   $u = up_profile($cfg, $cid);
   [$st, $j] = up_http('GET', '/uploadposts/users', $cfg['key']);
   $have = false; foreach ((is_array($j) ? ($j['profiles'] ?? []) : []) as $p) if (($p['username'] ?? '') === $u) $have = true;
   if (!$have) { [$st, $j] = up_http('POST', '/uploadposts/users', $cfg['key'], [], [], ['username' => $u]);
     if ($st < 200 || $st >= 300) return ['', 'Could not create the Upload-Post profile "' . $u . '" (' . $st . (is_array($j) && !empty($j['message']) ? ': ' . cut((string)$j['message'], 160) : '') . '). The plan may be out of profiles.']; }
-  [$st, $j] = up_http('POST', '/uploadposts/users/generate-jwt', $cfg['key'], [], [], ['username' => $u, 'platforms' => ['instagram', 'tiktok', 'youtube', 'facebook'], 'show_calendar' => false,
+  [$st, $j] = up_http('POST', '/uploadposts/users/generate-jwt', $cfg['key'], [], [], ['username' => $u, 'platforms' => ['instagram', 'tiktok', 'youtube', 'facebook', 'x'], 'show_calendar' => false,
     'redirect_url' => 'https://appplanetusa.com/portal/admin.php?tab=creators&v=agent&check=1', 'redirect_button_text' => 'Back to App Planet Admin',
     'connect_title' => "Connect $name's accounts", 'connect_description' => "Tap Instagram, sign in to $name's account and allow access. Then do the same for TikTok, YouTube (pick the We love Dogs channel) and Facebook (pick $name's Facebook Page). Then tap Back to App Planet Admin."]);
   $url = is_array($j) ? (string)($j['access_url'] ?? '') : '';

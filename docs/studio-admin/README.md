@@ -15,3 +15,6 @@ installs (AI apps that registered with the connector, `studio-data/oauth/client-
 Claude Code plugin's public repository (set `SSA_PLUGIN_REPO` = 'owner/repo' once it exists; cached 6 hours). GitHub download
 (clone) counts need a GitHub token and are not shown. Backup: site-backups/plugin-tracking-2026-12-25.
 - 2026-12-25 18:58 UTC: counts zeroed (Joseph: "Can you zero the counts out"). `SSA_PLUGIN_FRESH` = start time, `SSA_PLUGIN_BASE` = test visits already on that day. Nothing deleted; set SSA_PLUGIN_FRESH to an old date to see everything again.
+
+2026-12-26: the Waitlist box was removed from the Studio tab (Joseph: "The waitlist is still showing on my dashboard you can
+remove it site is open now"); the list stays in studio-data/waitlist.json. The header no longer says "test version".

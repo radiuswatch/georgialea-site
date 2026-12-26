@@ -143,16 +143,10 @@ function ssa_admin_view(): void {
   $cfg = ssa_json('config.json');
   $users = array_values(array_filter(ssa_all('users'), fn($x) => empty($x['deleted']))); $jobs = ssa_all('jobs'); $led = ssa_ledger();
   $emails = array_column($users, 'email', 'id');
-  echo '<h1>Spark <span>Studio</span></h1><p class="hint">The AI studio at <a href="' . h(SSA_SITE . '/') . '" target="_blank" rel="noopener">appplanetusa.com/studio</a> (test version, hidden from Google). '
+  echo '<h1>Spark <span>Studio</span></h1><p class="hint">The AI studio at <a href="' . h(SSA_SITE . '/') . '" target="_blank" rel="noopener">appplanetusa.com/studio</a> (open to everyone). '
     . 'Keys, limits and giving credits are on the studio\'s own admin page.</p><p style="margin:14px 0 18px"><a class="pill" href="' . h(SSA_SITE . '/admin/') . '" target="_blank" rel="noopener">Studio settings →</a> <a class="pill" href="https://fal.ai/dashboard/usage-billing/credits" target="_blank" rel="noopener" style="margin-left:8px">Top up fal.ai →</a></p>';
-  // Waitlist from the coming-soon page, at the top (Joseph, 2026-12-23)
-  $wait = array_reverse(ssa_json('waitlist.json'));
-  echo '<section class="q lv-green" id="waitlist" style="border:2px solid #2563EB"><h3>Waitlist (' . count($wait) . ')</h3><p class="hint">People who left their email on the coming-soon page. Email them when the studio opens.</p>';
-  if (!$wait) echo '<p class="hint">No one yet.</p>';
-  else { echo '<table class="lv-t"><tr><th>Email</th><th>Joined</th><th>Came from</th></tr>';
-    foreach ($wait as $w) echo '<tr><td>' . h($w['email'] ?? '') . '</td><td>' . h(ssa_et($w['t'] ?? '', 'M j, Y')) . '</td><td>' . h(($w['s'] ?? '') ?: '-') . '</td></tr>';
-    echo '</table>'; }
-  echo '</section>';
+  // The waitlist box was removed 2026-12-26 (Joseph: "The waitlist is still showing on my dashboard you can remove it site is open now").
+  // The list itself is kept in studio-data/waitlist.json.
   // Status
   $mode = empty($cfg['stripe_key']) ? '' : (strpos($cfg['stripe_key'], '_live_') !== false ? 'live' : 'test');
   $ok = fn($b, $y, $n) => $b ? '<b style="color:#15803d">' . $y . '</b>' : '<b style="color:#b91c1c">' . $n . '</b>';

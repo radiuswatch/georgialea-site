@@ -63,3 +63,8 @@ creator-poster.php now sends platform 'x': one post (x_long_text_as_post), text 
 then hashtags while under 270 characters, all links removed (Upload-Post strips links on X and bills a post with a link about 13x).
 41 X-only copies of the Spark ads booked at the same times, Dec 26 → Jan 4 (notes end "(X copy)"). X stays Spark only:
 App Planet's buyers are on Facebook/Instagram, and Dog Lovers is a kids' brand.
+
+## App Planet USA creator card (2026-12-26)
+Joseph: "Add app planet up a creators card in the admin with connection for TikTok YouTube and x". Creator id `appplanet`
+(Upload-Post profile creator_appplanet), added to creators.json; connect link made for TikTok, YouTube and X. The admin's
+Connect Accounts button now offers X for every creator. Not on Instagram/Facebook here (Joseph asked for these three).
