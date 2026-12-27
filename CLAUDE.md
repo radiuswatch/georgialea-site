@@ -82,6 +82,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    Cut away from the face during long sentences. Never move a clip's sound to fix sync: remake the line. Every ad passes
    qa.py (lip sync, mouth still, silent mouth) and a by-eye lip check at p/b/m words before Joseph sees it.
 
+17. **Every credit amount also shows the dollar amount** (Joseph, 2026-12-27: "when you show me the credit amount add the
+   dollar amount also"): write it as "2,400 credits ($24.00)". 1 Spark Studios credit = 1¢. Applies to quotes, Go requests,
+   balances and reports.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
