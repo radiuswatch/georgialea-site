@@ -1,0 +1,23 @@
+--- creator-store.php	2026-12-27 13:11:12.360528052 +0000
++++ creator-store.php	2026-12-27 13:11:12.381873498 +0000
+@@ -756,6 +756,9 @@
+   else $u = 'https://appplanetusa.com/';
+   // 30% off banner (2026-12-07; $50+ since 2026-12-26), moved under the Home and Sign in buttons with the affiliate banner under it (Joseph, 2026-12-08).
+   $bt = preg_match('~^/(' . implode('|', ST_BUNDLE) . ')/store/?$~', $p, $sm) ? st_bundle_ticker() . (function () use ($sm) { require_once __DIR__ . '/affiliate-lib.php'; return af_banner($sm[1]); })() : '';
++  if ($bt && is_file(__DIR__ . '/creator-free.php')) { require_once __DIR__ . '/creator-free.php';   // free download of the month (Joseph, 2026-12-27)
++    if (($fx = cf_active($sm[1])) && ($fit = st_data()['items'][$fx['item']] ?? null))
++      $bt .= '<a class="fotm" href="/' . h($sm[1]) . '/free/?src=store" style="display:block;margin:8px auto 0;max-width:520px;padding:12px 16px;border-radius:14px;background:linear-gradient(180deg,#ff7a7a,#e53935);color:#fff;font-weight:800;text-align:center;text-decoration:none">🎁 Free download of the month: ' . h($fit['name']) . ' <span style="font-weight:600;opacity:.9">· until ' . h(date('M j', strtotime($fx['until']))) . ' ›</span></a>'; }
+   return '<div class="homerow' . ($bt ? ' hasbt' : '') . '"><a class="homebtn" href="' . h($u) . '">🏠 Home</a></div>' . ($bt ? '<div class="btrow">' . $bt . '</div>' : '');
+ }
+ /** "Built by App Planet USA" banner at the bottom of every creator store page, linking to appplanetusa.com
+--- creator-shop.php	2026-12-27 13:11:12.360582870 +0000
++++ creator-shop.php	2026-12-27 13:11:12.380846466 +0000
+@@ -578,7 +578,7 @@
+ <?= $photo ? '<img class="av" src="/creator-photo/' . h($cid) . '.jpg" alt="' . h($c['name']) . '" width="116" height="116">' : '<div class="mono" aria-hidden="true">' . h($c['name'][0]) . '</div>' ?>
+ <h1><?= h($c['name']) ?></h1><p class="usp"><?= h($c['usp']) ?></p><p class="bio"><?= h($L['bio']) ?></p><span class="ai">AI-generated digital creator</span>
+ <?php require_once __DIR__ . '/creator-store.php'; if (st_items($cid)): ?><a class="storebtn" href="/<?= h($cid) ?>/store/">🛍️ Visit my store</a><?php endif; /* store button up top, centered, green (Joseph, 2026-12-02) */ ?>
+-<?php require_once __DIR__ . '/creator-free.php'; if ($fx = cf_active($cid)): ?><a class="storebtn" href="/<?= h($cid) ?>/free/?src=links" style="background:linear-gradient(180deg,#ff7a7a,#e53935);color:#fff">🎁 Free Christmas book until <?= h(date('M j', strtotime($fx['until']))) ?></a><?php endif; /* free-code offer (Joseph, 2026-12-13) */ ?>
++<?php require_once __DIR__ . '/creator-free.php'; if ($fx = cf_active($cid)): ?><a class="storebtn" href="/<?= h($cid) ?>/free/?src=links" style="background:linear-gradient(180deg,#ff7a7a,#e53935);color:#fff">🎁 <?= !empty($fx['month']) ? 'Free book of the month' : 'Free Christmas book' ?> until <?= h(date('M j', strtotime($fx['until']))) ?></a><?php endif; /* free-code offer (Joseph, 2026-12-13) */ ?>
+ <?php if (!empty($L['shop'])): ?><section class="card"><h2><?= h($L['shop']['title']) ?></h2><p class="bio" style="margin:0 0 14px"><?= h($L['shop']['text']) ?></p><a class="btn" href="<?= h($L['shop']['url']) ?>" rel="noopener"><?= h($L['shop']['btn']) ?></a></section><?php endif; ?>
+ <?php require_once __DIR__ . '/creator-store.php'; $mine = st_items($cid); $more = array_filter(st_items(), fn($it) => $it['creator'] !== $cid);
+ if ($mine): ?><section class="card"><h2>My store</h2><?php foreach (array_slice($mine, 0, 4, true) as $it): ?>
