@@ -22,7 +22,7 @@ F_XB = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
 F_SB = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
 LINES = json.load(open(os.path.join(D, 'lines.json')))
 COVER_AT = {4: 'simply', 5: 'beginners', 6: 'pros'}
-FIX = {'Townel': 'Townsel', 'Taunel': 'Townsel', 'Town-sell': 'Townsel', 'Townsell': 'Townsel'}
+FIX = {'AAI': 'AI', 'A.I.': 'AI', 'Townel': 'Townsel', 'Taunel': 'Townsel', 'Town-sell': 'Townsel', 'Townsell': 'Townsel'}
 
 
 def run(*a): subprocess.run(a, check=True)

@@ -11,3 +11,10 @@ like to find out more about AI and how to create anything that their minds can t
 - `python3 build.py CLIPDIR OUT.mp4`: square 1080, captions, each cover beside Maya as she names it, last line over the end card
   (sparkstudiosai.com/books). Final: QA PASS (warnings checked by eye: a soft "one" at 7.6 s, the end-card fade at 32.3 s).
 - On the site: studio/img/books/maya-ai-books.mp4 (900 px web copy). Preview: appplanetusa.com/concepts/ai-books-video/
+
+## v2 (2026-12-27, Go 474)
+Joseph: "Her line said aai not AI" and "Don't use my name say Spark Studios created the books ... Leave end card by Joseph Townsel".
+- Line 3 is now "Spark Studios created three books to show you how." (zhrIS3veGBFrkDBj).
+- Line 8 remade with "A.I." spelled out in the prompt; now heard as "AI" (VFHrmdNSTWd4rsBM). The old take said "AAI": the
+  listening check had flagged it and it was wrongly passed as a transcription slip. A word the listener mishears is a remake.
+- End card unchanged ("by Joseph Townsel"). Final QA PASS (same two warnings, checked by eye). Total spend now 2,613 credits ($26.13).

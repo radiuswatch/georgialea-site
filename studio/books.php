@@ -92,7 +92,7 @@ $sale = []; $wait = false;
 if (isset($_GET['sid'])) { $sale = eb_settle((string)$_GET['sid']); $wait = !$sale; }
 $sid = $sale ? (string)$_GET['sid'] : '';
 header('Cache-Control: ' . ($sid || $wait ? 'private, no-store' : 'public, max-age=300'));
-$v = 1;   // bump when the video or covers change
+$v = 2;   // bump when the video or covers change
 ?><!doctype html><html lang="en"><head><meta charset="utf-8"><script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("spark-theme")||"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Books by Joseph Townsel · Spark Studios</title>

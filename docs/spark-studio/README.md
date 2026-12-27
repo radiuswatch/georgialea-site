@@ -427,6 +427,6 @@ label reads "optional", sw VERSION spark-124, app.js?v=101. Backup: site-backups
   Files live outside the web folder in studio-data/ebooks/<slug>.pdf|.epub (built by docs/ai-books/build/build.py).
   Tested: live checkout opened at $6.99 and was expired; paid / unpaid / repeat-visit flow tested locally with a fake Stripe.
   Refunds don't remove access automatically (watch.php ignores non-credit payments); set "refunded": true on the sale by hand.
-- Menu: "AI Books" is the last item of the tools list (app.js). sw spark-125, app.js?v=102.
+- Menu: "AI Books" sits right under Examples (Joseph, 2026-12-27), above Help Center (app.js). sw spark-126, app.js?v=103.
   Backup: site-backups/studio-2026-12-27-before-ai-books.
 - Maya's video: docs/ai-books/maya-video/ (QA PASS). KDP files: Drive KDP Ready Books / "AI Books by Joseph Townsel (3 books)".
