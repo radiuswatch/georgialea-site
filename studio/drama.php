@@ -121,7 +121,7 @@ function st_drama_write(string $idea, int $minutes, string $tone, array $vault, 
   $prompt = "Story idea: $idea\nTone: " . ($tone !== '' ? $tone : 'heartfelt drama') . ($vault ? "\nThe creator asked for these saved characters: keep their names exactly: " . implode('; ', $vault) : '')
     . ($avoid ? "\nEvery other character gets a new name, never one of these: " . implode(', ', $avoid) : '');
   foreach ([ST_DRAMA_LLM, ST_DRAMA_LLM_FAST] as $model) {
-    $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => $model, 'system_prompt' => $rules, 'prompt' => $prompt]);
+    $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => $model, 'system_prompt' => $rules, 'prompt' => $prompt] + ($model === ST_DRAMA_LLM ? ['reasoning' => true] : []));   // the main model refuses reasoning=false (422)
     $out = (string)($r['body']['output'] ?? '');
     if ($r['code'] === 200 && preg_match('/\{.*\}/s', $out, $m) && is_array($j = json_decode($m[0], true))) {
       $d = st_drama_clean($j);
@@ -215,7 +215,7 @@ function st_drama_cast_check(array $u, array $d, int $i): ?array {
       . 'in the cast list (people far in the background are fine). NOTES (still pass): small clothing differences, a person turned away. '
       . 'Someone seen only from behind passes if hair, build and clothes match.';
     $prompt = "Who should be in this shot: " . implode(' | ', $who) . "\nWhat happens: " . $s['action'] . ($s['line'] !== '' ? "\n{$s['speaker']} says: {$s['line']}" : '');
-    $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm/vision', ['model' => ST_DRAMA_LLM, 'system_prompt' => $rules, 'prompt' => $prompt, 'image_urls' => $urls]);
+    $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm/vision', ['model' => ST_DRAMA_LLM, 'system_prompt' => $rules, 'prompt' => $prompt, 'image_urls' => $urls, 'reasoning' => true]);   // required by this model (422 without it)
     $out = (string)($r['body']['output'] ?? '');
     if ($r['code'] !== 200 || !preg_match('/\{.*\}/s', $out, $mm) || !is_array($v = json_decode($mm[0], true)) || !isset($v['pass'])) {
       st_log('drama cast check unavailable', ['code' => $r['code']]);
