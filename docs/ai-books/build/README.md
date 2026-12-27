@@ -42,3 +42,9 @@ code samples use the system's JetBrains Mono.
 
 Book order (from each `outline.md`): Simply: note, chapters 1-12, letter, glossary, safety checklist.
 Beginners: how to use, chapters 1-15, glossary, checklist. Pros: preface, chapters 1-16, appendix, glossary.
+
+## Where the book text is
+The Markdown manuscripts are NOT in this public repo (they are sold). Get the zip from Drive: KDP Ready Books >
+"AI Books by Joseph Townsel (3 books)" > "AI Books - manuscript sources (Markdown, 2026-12-27).zip", unzip it into
+docs/ai-books/ (it creates simply/, beginners/, pros/; they are git-ignored), then run the build. After editing a book,
+upload a new zip to the same Drive folder.
