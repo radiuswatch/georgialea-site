@@ -1,6 +1,6 @@
 # AI for Pros
 
-## Building, Automating and Selling Real Work With Artificial Intelligence
+## Agents, Automation and Quality at Scale
 
 *A field guide for builders, creators and business owners who run real operations on AI*
 

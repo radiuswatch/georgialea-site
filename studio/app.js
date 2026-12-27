@@ -708,7 +708,8 @@ function crender() {
     [['', '<a class="sblink" href="#business">For business</a>']],   // moved here from the home header (Joseph, 2026-12-25)
     [['', '<a class="sblink" href="#tools">What you can create</a>']],
     [['', '<a class="sblink" href="#gallery">Examples</a>']],
-    [['', '<button type="button" id="helpTab">Help Center</button>']]));
+    [['', '<button type="button" id="helpTab">Help Center</button>']],
+    [['', '<a class="sblink" href="books.php">AI Books</a>']]));   // last tab (Joseph, 2026-12-27)
   const half = Math.ceil(all.length / 2), shown = all.slice(0, half), extra = all.slice(half);
   if (extra.some(x => x[0] === cs.tool)) cs.more = true;
   $('ctools').innerHTML = shown.map(x => x[1]).join('')

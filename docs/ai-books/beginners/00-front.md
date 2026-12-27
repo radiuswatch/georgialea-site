@@ -1,6 +1,6 @@
 # AI for Beginners
 
-## A Hands-On Guide to Writing, Picturing and Building with Artificial Intelligence
+## Your Step-by-Step Start with AI Tools
 
 *From your first conversation to your first finished project, one clear step at a time*
 
