@@ -68,3 +68,10 @@ App Planet's buyers are on Facebook/Instagram, and Dog Lovers is a kids' brand.
 Joseph: "Add app planet up a creators card in the admin with connection for TikTok YouTube and x". Creator id `appplanet`
 (Upload-Post profile creator_appplanet), added to creators.json; connect link made for TikTok, YouTube and X. The admin's
 Connect Accounts button now offers X for every creator. Not on Instagram/Facebook here (Joseph asked for these three).
+
+## Instagram account fix (2026-12-27)
+Spark Studios' Upload-Post profile was connected to the wrong Instagram, **spark_studios220** (with an underscore).
+The real account is **sparkstudios220** (no underscore; it has the bio and site link). Joseph reconnected it on 2026-12-27;
+the API now reports handle `sparkstudios220`. Three one-time ads were reposted there that day (Maya kitchen 10:30,
+Maya news 14:30, Darius plugin 19:00 ET). The underscore account can be deleted later. Check a handle with
+`up_http('GET', '/uploadposts/users/<profile>')` → `social_accounts.instagram.handle`.
