@@ -65,3 +65,14 @@ Joseph: "don't correct anything lets see how it does on it's own". Idea in, scri
   the shot (seen from behind) in the script and the plan.
 - Too lenient: shots 2, 4 and 6 passed with a blonde woman seen from behind standing in for dark-haired Sarah.
 - The episode could not be built (the tool needs every shot to pass), which is the intended safety.
+
+### Fixes after the test (2026-12-27, Joseph: "build both fixes")
+- **Listener in the shot**: a talking shot whose line is said to someone puts that person in `who` (cast name in the words or action,
+  else the only other actor, else the last other speaker), saved as `listener`; the shot prompt says they are seen over the shoulder
+  and do not speak. The script writer is told the same. Only for shots not created yet.
+- **Stricter cast check**: a person seen from behind passes only if hair color, hairstyle, build and clothes all match; the checker
+  also gets the rest of the cast's portraits marked "NOT in this shot", and any listed-nowhere person is a problem (never guessed).
+  Dry run on the test shots: 2, 4, 6 now fail (blonde back for dark-haired Sarah), 3, 7, 9 still pass.
+- **Cast step first** (Joseph: "create all characters first and name them so there is no guessing before they can move to the
+  production step"): no shot can be planned or created until every actor has a saved character (server: `st_drama_shot_plan`;
+  screen: shots and "Create all" locked with a note). "★ Save as <name>" saves the portrait under the actor's own name and casts it.

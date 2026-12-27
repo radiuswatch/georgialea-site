@@ -63,7 +63,7 @@ function drRenderDrama(box) {
       <p style="margin:0"><button type="button" class="lnk" id="drBack">← All Mini Dramas</button> <span class="soft">· Private preview</span></p>
       <label><b>Title</b><input id="drTitle" maxlength="80" value="${esc(d.title)}"></label>
       <p class="bkn" style="margin:0">${esc(d.logline || '')}</p>
-      <div><b>2. Your cast</b> <span class="bkn">(each actor is a saved Brand Vault character, so the face and the voice stay the same in every shot)</span><div id="drCast" style="display:grid;gap:10px;margin-top:8px"></div></div>
+      <div><b>2. Your cast</b> <span class="bkn">(each actor is a saved Brand Vault character, so the face and the voice stay the same in every shot)</span><div id="drCast" style="display:grid;gap:10px;margin-top:8px"></div><p class="bkn" id="drCastNote" style="margin:8px 0 0"></p></div>
       <div><b>Places</b> <span class="bkn">(optional: save a place picture as "place or thing" in your Brand Vault to keep the same set)</span><div id="drPlaces" style="display:grid;gap:8px;margin-top:8px"></div></div>
       <div><b>3. Shots</b> <span class="bkn">(edit any words, then Save. Each shot is checked: the opening picture waits for your OK, the words are checked, and the cast is checked face by face. A shot that fails the cast check is created again once at no charge.)</span>
         <div id="drShots" style="display:grid;gap:10px;margin-top:8px"></div></div>
@@ -72,9 +72,11 @@ function drRenderDrama(box) {
       <div><b>4. Your episode</b><p class="bkn" id="drEpNote" style="margin:4px 0"></p><button type="button" class="btn pri" id="drEp">Build the episode</button></div></div>`;
   }
   drRenderCast(); drRenderShots(keep);
+  const missing = drCastMissing();
+  $('drCastNote').innerHTML = missing.length ? `<b style="color:#e0353b">Step 2 first:</b> create and save ${missing.map(esc).join(', ')}. Shots unlock when every actor has a saved picture, so nobody in your episode is guessed.` : '<span style="color:#1a9e55">✓ Your whole cast is saved. Shots are unlocked.</span>';
   const todo = d.shots.filter(s => !(s.check && s.check.pass) && !drBusyShot(s)).length;
-  $('drAll').textContent = todo ? `Create all ${todo} remaining shots · ${drMoney(d.quote)}` : 'All shots are created';
-  $('drAll').disabled = !todo || !!DR.busy;
+  $('drAll').textContent = missing.length ? 'Create your cast first (step 2)' : todo ? `Create all ${todo} remaining shots · ${drMoney(d.quote)}` : 'All shots are created';
+  $('drAll').disabled = !todo || !!DR.busy || missing.length > 0;
   const ready = d.shots.every(s => s.check && s.check.pass);
   $('drEp').disabled = !ready;
   $('drEpNote').textContent = ready ? 'Every shot passed. The Episode builder opens with your shots in order; add music, titles and "To be continued", then create it.'
@@ -91,7 +93,7 @@ function drRenderCast() {
         <p class="bkn" style="margin:2px 0">Voice: ${esc(c.voice)}</p>
         <label class="bkn">Saved character <select data-drcast="${i}"><option value="">Pick one…</option>${chars.map(x => `<option value="${x.id}"${x.id === c.char ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
         ${pick && !pick.voice ? `<p class="bkn" style="margin:4px 0;color:#e0353b">${esc(pick.name)} has no saved voice yet. Add one in your Brand Vault so they always sound the same (talking shots need it).</p>` : ''}
-        ${!pick ? (pj ? (pj.status === 'done' ? `<p class="bkn" style="margin:4px 0"><img src="${pj.url}" alt="" style="width:64px;height:84px;object-fit:cover;border-radius:8px;vertical-align:middle"> <button type="button" class="chip" data-drsave="${pj.id}">★ Save as ${esc(c.name)}</button></p>`
+        ${!pick ? (pj ? (pj.status === 'done' ? `<p class="bkn" style="margin:4px 0"><img src="${pj.url}" alt="" style="width:64px;height:84px;object-fit:cover;border-radius:8px;vertical-align:middle"> <button type="button" class="chip" data-drsave="${pj.id}" data-drname="${i}">★ Save as ${esc(c.name)}</button></p>`
           : `<p class="bkn" style="margin:4px 0">Creating ${esc(c.name)}'s picture…</p>`) : `<button type="button" class="chip" data-drportrait="${i}">Create ${esc(c.name)} · ${drMoney(drImgPrice())}</button>`) : ''}
       </div></div>`;
   }).join('');
@@ -136,9 +138,11 @@ function drRenderShots(keep) {
     const b = card.querySelector('.drgo'), passed = s.check && s.check.pass;
     b.hidden = busy || passed || (j && j.status === 'done' && !s.check);
     b.textContent = s.job ? `Create again · ${drMoney(drShotPrice(s))}` : `Create · ${drMoney(drShotPrice(s))}`;
-    b.disabled = !!DR.busy;
+    b.disabled = !!DR.busy || drCastMissing().length > 0;
   });
 }
+/* Actors without a saved character (the cast step must be finished before any shot is created). */
+function drCastMissing() { const ids = new Set(drVault('char').map(c => c.id)); return DR.cur.cast.filter(c => !c.char || !ids.has(c.char)).map(c => c.name); }
 
 /** Reads the edited words from the page into the script. */
 function drCollect() {
@@ -247,7 +251,16 @@ document.addEventListener('click', async e => {
     if (!r.ok) return toast(r.error || 'That did not work.', 1);
     A.S.credits = r.credits; A.S.jobs.unshift(r.job); DR.portrait[c.name] = r.job.id; watch(r.job.id); window.renderDrama();
   }
-  else if (d.drsave) saveChar(d.drsave, null, 'char');
+  else if (d.drsave) {   // saved under the actor's own name and given to that role at once: no naming, no picking
+    const c = DR.cur.cast[+d.drname], f = new FormData();
+    f.append('name', c.name); f.append('kind', 'char'); f.append('job', d.drsave);
+    const r = await api('char_add', f, true);
+    if (!r.ok) return toast(r.error || 'That did not work.', 1);
+    A.S.chars = r.chars;
+    const added = [...r.chars].reverse().find(x => x.name === c.name);
+    if (added) { const s = drCollect(); s.cast[+d.drname].char = added.id; await drCall({do: 'save', id: DR.cur.id, script: JSON.stringify(s)}); }
+    toast(`${c.name} is saved in your Brand Vault and cast in this episode.`); window.renderDrama();
+  }
 });
 
 document.addEventListener('change', async e => {

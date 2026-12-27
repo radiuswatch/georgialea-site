@@ -81,11 +81,19 @@ function st_drama_clean(array $s): array|string {
     $speaker = $names[mb_strtolower(trim((string)($x['speaker'] ?? '')))] ?? '';
     $kind = $line !== '' && $speaker !== '' ? 'talk' : 'move';
     if ($kind === 'talk' && !in_array($speaker, $who, true)) array_unshift($who, $speaker);
+    $listener = '';
+    if ($kind === 'talk' && count($who) === 1 && count($d['cast']) >= 2 && !isset($x['job'])) {
+      // Whoever the line is said to: a cast name in the words or action, else the only other actor, else the last other speaker.
+      foreach ($d['cast'] as $c) if ($c['name'] !== $speaker && preg_match('/(?<![\p{L}])' . preg_quote($c['name'], '/') . '(?![\p{L}])/iu', $line . ' ' . ($x['action'] ?? ''))) { $listener = $c['name']; break; }
+      if ($listener === '' && count($d['cast']) === 2) $listener = $d['cast'][0]['name'] === $speaker ? $d['cast'][1]['name'] : $d['cast'][0]['name'];
+      if ($listener === '') for ($k = count($d['shots']) - 1; $k >= 0; $k--) if (($d['shots'][$k]['speaker'] ?? '') !== '' && $d['shots'][$k]['speaker'] !== $speaker) { $listener = $d['shots'][$k]['speaker']; break; }
+      if ($listener !== '') $who[] = $listener;
+    } elseif ($kind === 'talk' && isset($x['listener']) && in_array($x['listener'], $who, true)) $listener = (string)$x['listener'];
     $who = array_slice($who, 0, ST_MAX_CHARS);
     $place = st_drama_line($x['place'] ?? '', 60);
     $shot = ['kind' => $kind, 'who' => $who, 'place' => in_array($place, $placeNames, true) ? $place : ($placeNames[0] ?? ''),
       'action' => st_drama_line($x['action'] ?? '', 300), 'line' => $kind === 'talk' ? $line : '', 'speaker' => $kind === 'talk' ? $speaker : '',
-      'secs' => $kind === 'talk' && mb_strlen($line) > 90 ? 10 : 5];
+      'secs' => $kind === 'talk' && mb_strlen($line) > 90 ? 10 : 5] + ($listener !== '' ? ['listener' => $listener] : []);
     // Keep what the person already created for this shot when they edit the script.
     foreach (['job', 'check', 'redos', 'tries'] as $k) if (isset($x[$k])) $shot[$k] = $x[$k];
     if ($shot['action'] === '' && $shot['line'] === '') continue;
@@ -114,7 +122,7 @@ function st_drama_write(string $idea, int $minutes, string $tone, array $vault, 
     . "- Each shot: who is in it (1 to 3 of the characters), place, action (what the camera sees, in one sentence), and either one spoken line"
     . " (speaker + line, at most 14 words, natural and easy to say) or no line (a silent, moving shot).\n"
     . "- Hook in the first shot, a twist near the end, end on a cliffhanger. Family-friendly: no violence, no gore, no sexual content.\n"
-    . "- Only the characters who are in a shot appear in it.\n"
+    . "- Only the characters who are in a shot appear in it. When someone speaks to another character, put that character in 'who' too (they can be seen from behind).\n"
     . "Reply with JSON only, no other text, exactly this shape:\n"
     . '{"title":"","logline":"","cast":[{"name":"","role":"","look":"","voice":""}],"places":[{"name":"","look":""}],'
     . '"shots":[{"who":[""],"place":"","action":"","speaker":"","line":""}]}';
@@ -138,6 +146,8 @@ function st_drama_shot_plan(array $u, array $d, int $i): array|string {
   if (!$s) return 'That shot is not in the script.';
   $byName = array_column($d['cast'], null, 'name');
   $mine = array_column($u['chars'] ?? [], null, 'id');
+  $missing = array_values(array_map(fn($c) => $c['name'], array_filter($d['cast'], fn($c) => $c['char'] === '' || !isset($mine[$c['char']]))));
+  if ($missing) return 'Create and save your whole cast first (step 2): ' . implode(', ', $missing) . '.';
   $chars = [];
   foreach ($s['who'] as $n) {
     $cid = $byName[$n]['char'] ?? '';
@@ -153,6 +163,7 @@ function st_drama_shot_plan(array $u, array $d, int $i): array|string {
     $voice = $byName[$s['speaker']]['voice'] ?? '';
     $prompt = 'Realistic vertical drama scene, static camera. ' . ($where !== '' ? "Setting: $where. " : '') . $s['action'] . ' '
       . $s['speaker'] . ' says' . ($voice !== '' ? ", in the voice of $voice" : '') . ': "' . $s['line'] . '" '
+      . (($s['listener'] ?? '') !== '' ? $s['listener'] . ' is in the shot too, listening, seen over the shoulder or from behind, and does not speak. ' : '')
       . ST_LOOK_RULE . ' ' . $looks . ' Only these people are in the shot. Natural room sound, no music.';
     return ['tool' => 'video', 'model' => ST_DRAMA_TALK, 'prompt' => mb_substr($prompt, 0, 1400), 'chars' => implode(',', $chars), 'secs' => $s['secs'], 'shape' => 'tall', 'check' => 1, 'voice' => ''];
   }
@@ -208,13 +219,24 @@ function st_drama_cast_check(array $u, array $d, int $i): ?array {
       $urls[] = ST_SITE . '/m/' . $c['file'];
       $who[] = 'Picture ' . count($urls) . " is $n: " . ($byName[$n]['look'] ?? '');
     }
+    // The rest of the cast too, marked as NOT in this shot, so a look-alike or a back view is compared, not guessed (test 2026-12-27).
+    $others = [];
+    foreach ($d['cast'] as $c) {
+      if (in_array($c['name'], $s['who'], true) || !isset($mine[$c['char']]) || count($urls) >= 6) continue;
+      $urls[] = ST_SITE . '/m/' . $mine[$c['char']]['file'];
+      $others[] = 'Picture ' . count($urls) . ' is ' . $c['name'] . ' (NOT in this shot): ' . $c['look'];
+    }
     $rules = 'You check one shot of an AI-made drama for casting mistakes. Picture 1 is 6 frames of the shot in order. '
       . 'The other pictures are the saved portraits of the people who should be in it. Reply with JSON only: '
       . '{"pass":true or false,"problems":["..."],"notes":["..."]}. PROBLEMS (pass false): a person who is clearly a different person '
       . 'from their portrait (face, skin tone, age, hair), a missing signature feature of their look, or an extra prominent person who is not '
       . 'in the cast list (people far in the background are fine). NOTES (still pass): small clothing differences, a person turned away. '
-      . 'Someone seen only from behind passes if hair, build and clothes match.';
-    $prompt = "Who should be in this shot: " . implode(' | ', $who) . "\nWhat happens: " . $s['action'] . ($s['line'] !== '' ? "\n{$s['speaker']} says: {$s['line']}" : '');
+      . 'Someone seen only from behind or from the side passes ONLY if their hair color, hairstyle, build and clothes all clearly match '
+      . 'their portrait; a different hair color or hairstyle (for example blonde instead of dark hair, loose hair instead of a ponytail) '
+      . 'means a different person: that is a PROBLEM. Check every visible person, including anyone in the foreground or at the edge. '
+      . 'Any clearly visible person who is not listed for this shot is a PROBLEM, even seen from behind, even if they might be another '
+      . 'cast member: never assume who they are.';
+    $prompt = "Who should be in this shot: " . implode(' | ', $who) . ($others ? "\nOther cast, who must NOT appear in this shot: " . implode(' | ', $others) : '') . "\nWhat happens: " . $s['action'] . ($s['line'] !== '' ? "\n{$s['speaker']} says: {$s['line']}" : '');
     $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm/vision', ['model' => ST_DRAMA_LLM, 'system_prompt' => $rules, 'prompt' => $prompt, 'image_urls' => $urls, 'reasoning' => true]);   // required by this model (422 without it)
     $out = (string)($r['body']['output'] ?? '');
     if ($r['code'] !== 200 || !preg_match('/\{.*\}/s', $out, $mm) || !is_array($v = json_decode($mm[0], true)) || !isset($v['pass'])) {
