@@ -18,3 +18,8 @@ Joseph: "Her line said aai not AI" and "Don't use my name say Spark Studios crea
 - Line 8 remade with "A.I." spelled out in the prompt; now heard as "AI" (VFHrmdNSTWd4rsBM). The old take said "AAI": the
   listening check had flagged it and it was wrongly passed as a transcription slip. A word the listener mishears is a remake.
 - End card unchanged ("by Joseph Townsel"). Final QA PASS (same two warnings, checked by eye). Total spend now 2,613 credits ($26.13).
+- Posted (Joseph, 2026-12-27: "post it to site and all creators social media accts"): the 1080 video (creators media ba7b85ec8a.mp4)
+  booked 2026-12-27 12:20-13:40 ET on Spark Studios (TikTok, Instagram, YouTube, Facebook, X), Zuri (TT, IG, FB), Darius, Elena,
+  Solomon, Cat Lovers (TT, IG) and Dog Lovers (TT, IG, FB; not its made-for-kids YouTube). App Planet USA has no connected accounts.
+  Caption links sparkstudiosai.com/books?a=<account>-ai-books. Posts: 8f362e5d96 6635a12da2 e8dd0e6860 9d7bb9ed02 e501a406c8
+  184e6f983e 7ae2c505da 2e30183400 2caec094f3.
