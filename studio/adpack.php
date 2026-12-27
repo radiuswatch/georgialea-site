@@ -65,7 +65,7 @@ function st_ad_prompt(string $name, string $headline, string $offer, array $bran
 /* ---------- UGC video add-on (Joseph, 2026-12-26: "I still want to use the ad tool that creates all variations"; "do both"):
  * one 15-second tall talking video in the casual phone-selfie style, made with the top talking tool (Seedance 2.5) from a
  * saved person in the Brand Vault (their saved natural voice is kept) holding the product. The presenter speaks for the
- * brand and never claims to be a customer (no fake reviews). Private build: st_beta($u, 'advideo') until Joseph's OK. */
+ * brand and never claims to be a customer (no fake reviews). Open to every signed-in account since 2026-12-27 (Joseph: "ad pack ok"). */
 const ST_ADV_TOOL = 'video';
 const ST_ADV_MODEL = 'seed25';
 const ST_ADV_SECS = 15;

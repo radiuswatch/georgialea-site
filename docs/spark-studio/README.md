@@ -415,3 +415,7 @@ From Kimi's review (Phase 1). **Brand Vault:** the saved characters list now als
 - Change (Joseph, 2026-12-26): no customer "Free remake" button. A fix or free redo only happens when qa.py registers a
   FAIL; a report whose check passes is closed as rejected with a note under the video saying what passed.
 - One free redo per item (Joseph, 2026-12-26): a redo, or an item already fixed/redone/turned down, gets no more; changes after that are paid (Fix it).
+
+## 2026-12-27: Ad Pack talking video open to everyone
+Joseph: "ad pack ok". `st_beta($u, 'advideo')` now returns true for every signed-in account (drama.php), the "private preview"
+label reads "optional", sw VERSION spark-124, app.js?v=101. Backup: site-backups/studio-2026-12-27-before-adpack-video-open.

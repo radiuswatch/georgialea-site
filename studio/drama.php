@@ -27,6 +27,7 @@ const ST_DRAMA_LLM_FAST = 'google/gemini-2.5-flash';
 /** Private-build switch: may this person use a feature that is not open to everyone yet? */
 function st_beta(array $u, string $feature): bool {
   if (st_is_admin() || st_at_cost($u)) return true;   // the owner's own accounts (studio-data/at-cost.json)
+  if ($feature === 'advideo') return !empty($u['id']);   // Ad Pack talking video: open to every signed-in account (Joseph, 2026-12-27: "ad pack ok")
   $ids = (array)((st_config()['beta'] ?? [])[$feature] ?? []);
   return !empty($u['id']) && in_array($u['id'], $ids, true);
 }

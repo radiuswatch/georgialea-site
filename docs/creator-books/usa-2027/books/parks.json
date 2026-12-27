@@ -1,0 +1,223 @@
+{
+ "title": "Emma & Bailey's USA 2027",
+ "sub": "National Parks Adventure",
+ "short": "National Parks Adventure",
+ "cover": "go hiking with backpacks on a trail with a giant waterfall, tall mountains, pine trees, a geyser, a bison and a bear cub in a beautiful national park.",
+ "end": [
+  "My Park Adventure",
+  "Draw the national park you would like to explore!"
+ ],
+ "pages": [
+  {
+   "n": 1,
+   "title": "Yellowstone",
+   "caption": "Wyoming, Montana and Idaho. In 1872, Yellowstone became the first national park in the world. Its geyser Old Faithful erupts many times a day.",
+   "scene": "watch a tall geyser shoot water high into the air, a bison standing nearby.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, watch a tall geyser shoot water high into the air, a bison standing nearby. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 2,
+   "title": "Grand Canyon",
+   "caption": "Arizona. The Colorado River carved this giant canyon, which is more than a mile deep.",
+   "scene": "stand at the rim of a huge layered canyon with a river far below and a condor soaring.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand at the rim of a huge layered canyon with a river far below and a condor soaring. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 3,
+   "title": "Yosemite",
+   "caption": "California. Yosemite has giant granite cliffs and some of the tallest waterfalls in North America.",
+   "scene": "look up at a huge granite cliff and a tall waterfall from a meadow with a deer.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look up at a huge granite cliff and a tall waterfall from a meadow with a deer. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 4,
+   "title": "Great Smoky Mountains",
+   "caption": "Tennessee and North Carolina. This is the most visited national park in the United States. Misty clouds make the mountains look smoky.",
+   "scene": "hike on a forest trail with misty mountains behind them and a black bear cub peeking from a tree.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, hike on a forest trail with misty mountains behind them and a black bear cub peeking from a tree. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 5,
+   "title": "Zion",
+   "caption": "Utah. Hikers can walk right through the Virgin River in a narrow canyon called The Narrows.",
+   "scene": "wade through a shallow river between very tall canyon walls.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, wade through a shallow river between very tall canyon walls. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 6,
+   "title": "Rocky Mountain",
+   "caption": "Colorado. Elk roam here, and Trail Ridge Road is one of the highest paved roads in America.",
+   "scene": "watch a big elk with antlers in a mountain meadow with snowy peaks behind them.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, watch a big elk with antlers in a mountain meadow with snowy peaks behind them. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 7,
+   "title": "Acadia",
+   "caption": "Maine. For part of the year, Cadillac Mountain is one of the first places in the U.S. to see the sunrise.",
+   "scene": "watch the sun rise over the ocean from a rocky mountain top, a lighthouse below.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, watch the sun rise over the ocean from a rocky mountain top, a lighthouse below. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 8,
+   "title": "Everglades",
+   "caption": "Florida. It is the only place in the world where alligators and crocodiles live side by side.",
+   "scene": "ride a small boat through tall grass in a swamp, an alligator and a heron nearby.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, ride a small boat through tall grass in a swamp, an alligator and a heron nearby. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 9,
+   "title": "Glacier",
+   "caption": "Montana. Mountain goats climb the steep cliffs of this park's jagged mountains.",
+   "scene": "watch a mountain goat on a cliff above a clear lake with jagged mountains.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, watch a mountain goat on a cliff above a clear lake with jagged mountains. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 10,
+   "title": "Grand Teton",
+   "caption": "Wyoming. The jagged Teton Range rises high above lakes and meadows full of wildlife.",
+   "scene": "watch a moose wading in a lake with sharp, pointy mountain peaks behind it.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, watch a moose wading in a lake with sharp, pointy mountain peaks behind it. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 11,
+   "title": "Olympic",
+   "caption": "Washington. This park has a rainforest, wild ocean beaches and snowy mountains all in one place.",
+   "scene": "walk through a mossy rainforest with giant ferns and trees covered in moss.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, walk through a mossy rainforest with giant ferns and trees covered in moss. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 12,
+   "title": "Mount Rainier",
+   "caption": "Washington. Mount Rainier is a volcano covered in glaciers, with meadows full of wildflowers.",
+   "scene": "walk on a path through a wildflower meadow with a giant snowy volcano mountain behind them.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, walk on a path through a wildflower meadow with a giant snowy volcano mountain behind them. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 13,
+   "title": "Denali",
+   "caption": "Alaska. Denali is the tallest mountain in North America, 20,310 feet high.",
+   "scene": "watch a grizzly bear and caribou on the tundra with a giant snowy mountain behind them.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, watch a grizzly bear and caribou on the tundra with a giant snowy mountain behind them. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 14,
+   "title": "Joshua Tree",
+   "caption": "California. Two deserts meet here, and the park is named for its spiky Joshua trees.",
+   "scene": "explore among funny-shaped spiky Joshua trees and big round boulders under a starry sky.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, explore among funny-shaped spiky Joshua trees and big round boulders under a starry sky. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 15,
+   "title": "Death Valley",
+   "caption": "California and Nevada. This is the hottest, driest and lowest national park in the country.",
+   "scene": "look at wavy sand dunes in a desert valley, wearing sun hats and carrying water bottles.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at wavy sand dunes in a desert valley, wearing sun hats and carrying water bottles. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 16,
+   "title": "Sequoia",
+   "caption": "California. The General Sherman Tree here is the largest tree on Earth by volume.",
+   "scene": "hug the bottom of a gigantic sequoia tree trunk, looking tiny next to it.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, hug the bottom of a gigantic sequoia tree trunk, looking tiny next to it. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 17,
+   "title": "Bryce Canyon",
+   "caption": "Utah. This park is famous for hoodoos, tall spires of rock shaped by wind, water and ice.",
+   "scene": "look out over a canyon full of tall, skinny rock spires from a wooden lookout.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look out over a canyon full of tall, skinny rock spires from a wooden lookout. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 18,
+   "title": "Arches",
+   "caption": "Utah. There are more than 2,000 natural stone arches in this park.",
+   "scene": "stand under a giant natural red rock arch with blue sky through it.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand under a giant natural red rock arch with blue sky through it. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 19,
+   "title": "Crater Lake",
+   "caption": "Oregon. Crater Lake formed inside an old volcano and is the deepest lake in the United States.",
+   "scene": "look at a round blue lake inside a volcano crater with a small island in it.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at a round blue lake inside a volcano crater with a small island in it. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 20,
+   "title": "Mammoth Cave",
+   "caption": "Kentucky. Mammoth Cave is the longest known cave system in the world.",
+   "scene": "explore an underground cave with a lantern, big rock columns all around them.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, explore an underground cave with a lantern, big rock columns all around them. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 21,
+   "title": "Carlsbad Caverns",
+   "caption": "New Mexico. On summer evenings, thousands of bats fly out of the cave to find food.",
+   "scene": "watch a big swirl of friendly cartoon bats fly out of a cave entrance at sunset.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, watch a big swirl of friendly cartoon bats fly out of a cave entrance at sunset. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 22,
+   "title": "Badlands",
+   "caption": "South Dakota. Fossils of ancient animals have been found in these striped rocky hills.",
+   "scene": "look at a dinosaur-like fossil in striped rocky hills, a bighorn sheep standing on a ridge.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at a dinosaur-like fossil in striped rocky hills, a bighorn sheep standing on a ridge. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 23,
+   "title": "Shenandoah",
+   "caption": "Virginia. Skyline Drive winds along the top of the Blue Ridge Mountains.",
+   "scene": "sit on a stone wall at a scenic overlook with rolling mountain ridges and a winding road.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, sit on a stone wall at a scenic overlook with rolling mountain ridges and a winding road. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 24,
+   "title": "Big Bend",
+   "caption": "Texas. The Rio Grande river makes a big bend here, and the night skies are full of stars.",
+   "scene": "stargaze from a tent by a river canyon under a sky full of stars and the Milky Way.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stargaze from a tent by a river canyon under a sky full of stars and the Milky Way. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 25,
+   "title": "Hot Springs",
+   "caption": "Arkansas. Water comes out of the ground here at about 143 degrees!",
+   "scene": "look at steam rising from warm spring water in a stone pool in the woods.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at steam rising from warm spring water in a stone pool in the woods. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 26,
+   "title": "White Sands",
+   "caption": "New Mexico. These are the largest gypsum sand dunes in the world, and visitors can sled down them.",
+   "scene": "slide down a big white sand dune on a round sled, laughing.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, slide down a big white sand dune on a round sled, laughing. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 27,
+   "title": "Great Sand Dunes",
+   "caption": "Colorado. The tallest sand dunes in North America are found here, below snowy mountains.",
+   "scene": "climb a tall sand dune with snowy mountains behind them and a creek at the bottom.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, climb a tall sand dune with snowy mountains behind them and a creek at the bottom. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 28,
+   "title": "Mesa Verde",
+   "caption": "Colorado. Long ago, Ancestral Puebloan people built homes right into these cliffs.",
+   "scene": "look at stone cliff houses built under a big rock overhang in a canyon wall.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at stone cliff houses built under a big rock overhang in a canyon wall. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 29,
+   "title": "Kenai Fjords",
+   "caption": "Alaska. Glaciers flow down to the sea here, where whales and puffins live.",
+   "scene": "watch a whale jump near a glacier from a boat, puffins flying by.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, watch a whale jump near a glacier from a boat, puffins flying by. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 30,
+   "title": "Indiana Dunes",
+   "caption": "Indiana. This park has sand dunes and beaches along the shore of Lake Michigan.",
+   "scene": "run down a sand dune toward a lake beach with beach grass and gentle waves.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, run down a sand dune toward a lake beach with beach grass and gentle waves. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  }
+ ],
+ "cover_prompt": "Bright, cheerful full-color children's coloring book cover illustration, soft clean cartoon style. The little girl Emma and her small fluffy dog Bailey go hiking with backpacks on a trail with a giant waterfall, tall mountains, pine trees, a geyser, a bison and a bear cub in a beautiful national park. Leave the top third of the picture as open sky for a title. No text, no letters, no words, no numbers, no logos."
+}

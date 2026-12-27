@@ -644,7 +644,7 @@ case 'adpack':
   if ($lid !== '' && isset($mine[$lid]) && is_file(ST_PUB . '/' . $mine[$lid]['file'])) $refs[] = st_char_ref($mine[$lid]) + ['kind' => 'logo'];
   if (empty($checked) && ($bad = st_safety($u, "$name. $about. $offer", [], 'adpack')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
   [$price, $cost] = st_ad_price($u, $n);
-  // Optional UGC talking video (adpack.php st_adv_*; private build until Joseph's OK): a saved person presents the product.
+  // Optional UGC talking video (adpack.php st_adv_*; open to all since 2026-12-27): a saved person presents the product.
   $vp = (string)($in['video'] ?? ''); $vprice = 0; $vcost = 0;
   if ($vp !== '') {
     if (!st_beta($u, 'advideo')) st_json(['ok' => false, 'error' => 'The talking video is not open yet.'], 403);

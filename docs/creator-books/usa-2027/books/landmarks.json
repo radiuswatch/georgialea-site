@@ -1,0 +1,223 @@
+{
+ "title": "Emma & Bailey's USA 2027",
+ "sub": "American Landmarks",
+ "short": "American Landmarks",
+ "cover": "stand on a hill waving at famous American landmarks all together: a giant green statue holding a torch, a red suspension bridge, a tall steel arch and a big white domed building, with flags and fireworks in the sky.",
+ "end": [
+  "My Landmark",
+  "Draw a famous place you would like to visit!"
+ ],
+ "pages": [
+  {
+   "n": 1,
+   "title": "Statue of Liberty",
+   "caption": "New York. This statue was a gift from France in 1886. It stands 305 feet tall from the ground to the torch.",
+   "scene": null,
+   "prompt": null
+  },
+  {
+   "n": 2,
+   "title": "Golden Gate Bridge",
+   "caption": "California. This famous bridge opened in 1937. Its color is called International Orange.",
+   "scene": "look at a big suspension bridge over the bay with fog rolling in and a sailboat below.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at a big suspension bridge over the bay with fog rolling in and a sailboat below. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 3,
+   "title": "Gateway Arch",
+   "caption": "Missouri. At 630 feet, it is the tallest arch in the world.",
+   "scene": "stand in a grassy park in front of a giant shiny steel arch by a river.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand in a grassy park in front of a giant shiny steel arch by a river. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 4,
+   "title": "Liberty Bell",
+   "caption": "Pennsylvania. This famous bell with a big crack is a symbol of freedom.",
+   "scene": "look at a large old bell with a crack in it, hanging from a wooden beam.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at a large old bell with a crack in it, hanging from a wooden beam. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 5,
+   "title": "U.S. Capitol",
+   "caption": "Washington, D.C.. Congress meets here to make the laws of the United States.",
+   "scene": "stand on the lawn in front of a big white domed government building with columns.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand on the lawn in front of a big white domed government building with columns. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 6,
+   "title": "The White House",
+   "caption": "Washington, D.C.. Every president since John Adams in 1800 has lived here.",
+   "scene": "look through a fence at a big white house with columns, a fountain and a garden in front.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look through a fence at a big white house with columns, a fountain and a garden in front. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 7,
+   "title": "Washington Monument",
+   "caption": "Washington, D.C.. When it was finished in 1884, it was the tallest building in the world.",
+   "scene": "fly a kite on a grassy field near a very tall stone obelisk with flags around its base.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, fly a kite on a grassy field near a very tall stone obelisk with flags around its base. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 8,
+   "title": "Brooklyn Bridge",
+   "caption": "New York. This bridge opened in 1883 and was one of the first steel-wire suspension bridges.",
+   "scene": "walk on a wooden walkway of an old stone bridge with pointed arches and many cables.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, walk on a wooden walkway of an old stone bridge with pointed arches and many cables. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 9,
+   "title": "Hoover Dam",
+   "caption": "Nevada and Arizona. This giant dam holds back the Colorado River and makes electricity.",
+   "scene": "look over a railing at a huge curved concrete dam in a rocky canyon with a lake behind it.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look over a railing at a huge curved concrete dam in a rocky canyon with a lake behind it. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 10,
+   "title": "The Alamo",
+   "caption": "Texas. This old Spanish mission in San Antonio is a famous part of Texas history.",
+   "scene": "stand in front of an old stone mission church with a curved top and trees around it.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand in front of an old stone mission church with a curved top and trees around it. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 11,
+   "title": "Independence Hall",
+   "caption": "Pennsylvania. The Declaration of Independence and the Constitution were both signed here.",
+   "scene": "stand in front of a red brick building with a tall white clock tower.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand in front of a red brick building with a tall white clock tower. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 12,
+   "title": "Plymouth Rock",
+   "caption": "Massachusetts. It marks where the Pilgrims are said to have landed in 1620.",
+   "scene": "look at a big rock under a stone shelter by the sea, an old sailing ship on the water.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at a big rock under a stone shelter by the sea, an old sailing ship on the water. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 13,
+   "title": "Cape Hatteras Lighthouse",
+   "caption": "North Carolina. It is the tallest brick lighthouse in the United States.",
+   "scene": "stand on a beach by a very tall lighthouse with spiral stripes, waves rolling in.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand on a beach by a very tall lighthouse with spiral stripes, waves rolling in. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 14,
+   "title": "Old North Church",
+   "caption": "Massachusetts. In 1775, lanterns hung in its steeple warned that British soldiers were coming.",
+   "scene": "look up at a tall white church steeple with two glowing lanterns at night.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look up at a tall white church steeple with two glowing lanterns at night. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 15,
+   "title": "Monticello",
+   "caption": "Virginia. Thomas Jefferson's home is pictured on the back of the nickel.",
+   "scene": "walk in a garden toward a brick house with a round dome and white columns.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, walk in a garden toward a brick house with a round dome and white columns. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 16,
+   "title": "Mackinac Bridge",
+   "caption": "Michigan. This bridge, about 5 miles long, connects Michigan's two peninsulas.",
+   "scene": "watch a very long suspension bridge over the water from a beach with a ferry boat.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, watch a very long suspension bridge over the water from a beach with a ferry boat. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 17,
+   "title": "Devils Tower",
+   "caption": "Wyoming. In 1906, it became the first national monument in the United States.",
+   "scene": "look up at a giant flat-topped rock tower with tall columns rising above a pine forest.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look up at a giant flat-topped rock tower with tall columns rising above a pine forest. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 18,
+   "title": "Chimney Rock",
+   "caption": "Nebraska. Pioneers on the Oregon Trail used this tall rock as a landmark.",
+   "scene": "look at a tall chimney-shaped rock on the prairie with a covered wagon passing by.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at a tall chimney-shaped rock on the prairie with a covered wagon passing by. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 19,
+   "title": "Four Corners",
+   "caption": "Arizona, Colorado, New Mexico and Utah. It is the only place where four states meet at one point.",
+   "scene": "stand with each foot and paw in a different square of a big cross-shaped stone marker in the desert.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand with each foot and paw in a different square of a big cross-shaped stone marker in the desert. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 20,
+   "title": "Ellis Island",
+   "caption": "New York. From 1892 to 1954, about 12 million immigrants arrived in America here.",
+   "scene": "arrive by ferry at a big brick building with domed towers on an island.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, arrive by ferry at a big brick building with domed towers on an island. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 21,
+   "title": "Fort McHenry",
+   "caption": "Maryland. In 1814, its flag inspired the words of the Star-Spangled Banner.",
+   "scene": "look at a giant flag waving over a star-shaped brick fort by the water.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at a giant flag waving over a star-shaped brick fort by the water. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 22,
+   "title": "Smithsonian Castle",
+   "caption": "Washington, D.C.. This red sandstone castle, finished in 1855, was the first Smithsonian building.",
+   "scene": "walk in a garden in front of a castle with many towers and pointed roofs.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, walk in a garden in front of a castle with many towers and pointed roofs. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 23,
+   "title": "Route 66",
+   "caption": "From Illinois to California. This famous old highway ran about 2,400 miles from Chicago to Santa Monica.",
+   "scene": "ride in an old-fashioned car on a long desert road past a retro diner and a gas pump.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, ride in an old-fashioned car on a long desert road past a retro diner and a gas pump. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 24,
+   "title": "Pikes Peak",
+   "caption": "Colorado. The view from the top inspired the song America the Beautiful.",
+   "scene": "stand at a mountain top with a view of purple mountains and wide plains, Emma singing.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand at a mountain top with a view of purple mountains and wide plains, Emma singing. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 25,
+   "title": "Castillo de San Marcos",
+   "caption": "Florida. It is the oldest stone fort in the continental United States.",
+   "scene": "walk on top of an old stone fort wall with cannons, looking out at the ocean.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, walk on top of an old stone fort wall with cannons, looking out at the ocean. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 26,
+   "title": "Taos Pueblo",
+   "caption": "New Mexico. Pueblo people have lived in these adobe homes for more than 1,000 years.",
+   "scene": "look at stacked adobe houses with wooden ladders and round outdoor ovens, mountains behind them.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, look at stacked adobe houses with wooden ladders and round outdoor ovens, mountains behind them. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 27,
+   "title": "Portland Head Light",
+   "caption": "Maine. First lit in 1791, it is the oldest lighthouse in Maine.",
+   "scene": "sit on rocks by the sea in front of a white lighthouse and a keeper's house.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, sit on rocks by the sea in front of a white lighthouse and a keeper's house. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 28,
+   "title": "Mount Washington Cog Railway",
+   "caption": "New Hampshire. Built in 1869, it was the world's first mountain-climbing cog railway.",
+   "scene": "ride a little steam train climbing a steep track up a rocky mountain.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, ride a little steam train climbing a steep track up a rocky mountain. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 29,
+   "title": "Corn Palace",
+   "caption": "South Dakota. This building is covered in new pictures made from corn every year.",
+   "scene": "stand in front of a fancy building with onion-shaped domes covered in corn patterns.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, stand in front of a fancy building with onion-shaped domes covered in corn patterns. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  },
+  {
+   "n": 30,
+   "title": "Cherry Blossoms",
+   "caption": "Washington, D.C.. Japan gave these cherry trees to the United States as a gift in 1912.",
+   "scene": "walk under blooming cherry trees beside a pond with a round domed memorial building across the water.",
+   "prompt": "Black and white coloring book page for kids: clean bold uniform black outlines on pure white, no shading, no gray, no color, no fill, no hatching, large simple shapes kids can color, white margin around the scene. The little girl Emma and her small fluffy dog Bailey, drawn as simple line art, walk under blooming cherry trees beside a pond with a round domed memorial building across the water. Any other people are friendly simple cartoon kids or grown-ups, never real or famous people. Joyful, kind, kid-friendly. No text, no letters, no words, no numbers, no logos, no brand names."
+  }
+ ],
+ "cover_prompt": "Bright, cheerful full-color children's coloring book cover illustration, soft clean cartoon style. The little girl Emma and her small fluffy dog Bailey stand on a hill waving at famous American landmarks all together: a giant green statue holding a torch, a red suspension bridge, a tall steel arch and a big white domed building, with flags and fireworks in the sky. Leave the top third of the picture as open sky for a title. No text, no letters, no words, no numbers, no logos."
+}
