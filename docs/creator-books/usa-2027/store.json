@@ -1,0 +1,90 @@
+{
+ "released": "2026-12-27",
+ "added": "2026-12-27T14:40:00+00:00",
+ "books": [
+  {
+   "item": "usa2027states",
+   "creator": "doglovers",
+   "pdf": "/tmp/claude-0/s/845978482072/scratchpad/usa/out/states/digital.pdf",
+   "name": "Emma & Bailey's USA 2027: 50 States Road Trip",
+   "sub": "A USA 2027 coloring book",
+   "price": "$3.69",
+   "bullets": [
+    "A road trip through all 50 states with every state's capital, nickname and a fun fact",
+    "Emma and Bailey in every picture",
+    "A short, kid-friendly caption on every page",
+    "Big, simple lines for ages 4 to 8",
+    "Print at home on letter paper",
+    "54-page PDF, instant download"
+   ],
+   "cats": [
+    "coloring",
+    "creative"
+   ],
+   "libname": "doglovers-emma-bailey-usa-2027-states.pdf"
+  },
+  {
+   "item": "usa2027holidays",
+   "creator": "doglovers",
+   "pdf": "/tmp/claude-0/s/845978482072/scratchpad/usa/out/holidays/digital.pdf",
+   "name": "Emma & Bailey's USA 2027: Holidays & Celebrations",
+   "sub": "A USA 2027 coloring book",
+   "price": "$3.69",
+   "bullets": [
+    "30 holidays and special days of 2027, with the real 2027 dates",
+    "Emma and Bailey in every picture",
+    "A short, kid-friendly caption on every page",
+    "Big, simple lines for ages 4 to 8",
+    "Print at home on letter paper",
+    "34-page PDF, instant download"
+   ],
+   "cats": [
+    "coloring",
+    "creative"
+   ],
+   "libname": "doglovers-emma-bailey-usa-2027-holidays.pdf"
+  },
+  {
+   "item": "usa2027parks",
+   "creator": "doglovers",
+   "pdf": "/tmp/claude-0/s/845978482072/scratchpad/usa/out/parks/digital.pdf",
+   "name": "Emma & Bailey's USA 2027: National Parks Adventure",
+   "sub": "A USA 2027 coloring book",
+   "price": "$3.69",
+   "bullets": [
+    "30 national parks with where each one is and a fun fact",
+    "Emma and Bailey in every picture",
+    "A short, kid-friendly caption on every page",
+    "Big, simple lines for ages 4 to 8",
+    "Print at home on letter paper",
+    "34-page PDF, instant download"
+   ],
+   "cats": [
+    "coloring",
+    "creative"
+   ],
+   "libname": "doglovers-emma-bailey-usa-2027-parks.pdf"
+  },
+  {
+   "item": "usa2027landmarks",
+   "creator": "doglovers",
+   "pdf": "/tmp/claude-0/s/845978482072/scratchpad/usa/out/landmarks/digital.pdf",
+   "name": "Emma & Bailey's USA 2027: American Landmarks",
+   "sub": "A USA 2027 coloring book",
+   "price": "$3.69",
+   "bullets": [
+    "30 famous American landmarks with where each one is and a fun fact",
+    "Emma and Bailey in every picture",
+    "A short, kid-friendly caption on every page",
+    "Big, simple lines for ages 4 to 8",
+    "Print at home on letter paper",
+    "34-page PDF, instant download"
+   ],
+   "cats": [
+    "coloring",
+    "creative"
+   ],
+   "libname": "doglovers-emma-bailey-usa-2027-landmarks.pdf"
+  }
+ ]
+}

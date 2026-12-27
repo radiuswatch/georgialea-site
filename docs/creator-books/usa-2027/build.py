@@ -105,7 +105,7 @@ def cover():
     im = Image.open(f'{WORK}/raw/covers/{SLUG}.jpg').convert('RGB')
     s = max(W / im.width, H / im.height)
     im = im.resize((math.ceil(im.width * s), math.ceil(im.height * s)), Image.LANCZOS)
-    im = im.crop(((im.width - W) // 2, 0, (im.width - W) // 2 + W, H))   # keep the top (title sky), trim the sides
+    im = im.crop(((im.width - W) // 2, im.height - H, (im.width - W) // 2 + W, im.height))   # keep the bottom (Emma and Bailey); the title sits on the sky
     d = ImageDraw.Draw(im)
     red, ink, white = (214, 40, 58), (16, 34, 96), (255, 255, 255)
     center(d, 140, "Emma & Bailey's", fb(150), fill=white, stroke_width=9, stroke_fill=ink)
