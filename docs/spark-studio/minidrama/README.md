@@ -76,3 +76,12 @@ Joseph: "don't correct anything lets see how it does on it's own". Idea in, scri
 - **Cast step first** (Joseph: "create all characters first and name them so there is no guessing before they can move to the
   production step"): no shot can be planned or created until every actor has a saved character (server: `st_drama_shot_plan`;
   screen: shots and "Create all" locked with a note). "★ Save as <name>" saves the portrait under the actor's own name and casts it.
+
+### Re-test after the fixes (2026-12-27, Go 2187, drama m14dgs7kYEKa)
+Same script, hands-off. 2,187 credits ($21.87). Every talking shot now had its listener in frame (seen from behind).
+- Cast check: **9 of 9 passed on the first try**, no refunds or retries; all back views are the right person.
+- qa.py on the 9 raw clips: words matched on 7 (shot 4 heard "ask" for "asked", shot 7 dropped the stutter "I... I").
+  Lip-sync flags on most clips; by eye most are the checker following a turning or second face (shot 1 is fine), but shot 9
+  looks real: Arthur's mouth barely moves while he speaks. The tool has no lip-sync check yet: worth adding next to the cast check.
+- Every raw studio video carries the supplier's name in its file details (qa.py "hidden labels"). The preview copy was cleaned.
+- Preview: appplanetusa.com/concepts/mini-drama-retest/
