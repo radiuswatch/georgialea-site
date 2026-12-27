@@ -53,3 +53,15 @@ Joseph: "Why we can't go ahead and build mini drama while it's in coming soon ju
 - Tested end to end in test mode (local copy, no AI key, nothing charged). Not yet tried with real creations: needs Joseph's Go with a price.
 - Backup of the files it replaced: site-backups/studio-2026-12-25-before-drama-private.
 - Still to build: the vault "Clips" section (above).
+
+## First real test through the tool (2026-12-27, "The Midnight Tenant", Go 2220)
+Joseph: "don't correct anything lets see how it does on it's own". Idea in, script/cast/shots/checks by the tool. Net cost 1,956 credits
+($19.56): 2 portraits, 11 shots (9 + 2 free retries), 3 refunds. Test reel: appplanetusa.com/concepts/mini-drama-test/
+- Fixed before the test: saved characters were reused on a bare name match (the cartoon Emma became a 30s office cleaner).
+  Now only characters the idea names are reused (drama.php, `$named`).
+- Fixed during the test: the cast check never ran (422: the main model needs `reasoning: true`). Same for the script writer.
+- Result: 6 of 9 shots passed. Shots 1, 5 and 8 failed (both tries for 1 and 8): a solo talking shot whose line is said TO the other
+  character gets an extra listener drawn in, who is not in the cast. Fix to build: when a line is said to someone, put that person in
+  the shot (seen from behind) in the script and the plan.
+- Too lenient: shots 2, 4 and 6 passed with a blonde woman seen from behind standing in for dark-haired Sarah.
+- The episode could not be built (the tool needs every shot to pass), which is the intended safety.
