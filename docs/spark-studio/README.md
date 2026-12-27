@@ -430,3 +430,8 @@ label reads "optional", sw VERSION spark-124, app.js?v=101. Backup: site-backups
 - Menu: "AI Books" sits right under Examples (Joseph, 2026-12-27), above Help Center (app.js). sw spark-126, app.js?v=103.
   Backup: site-backups/studio-2026-12-27-before-ai-books.
 - Maya's video: docs/ai-books/maya-video/ (QA PASS). KDP files: Drive KDP Ready Books / "AI Books by Joseph Townsel (3 books)".
+
+## Claude plugin paused (2026-12-27)
+Joseph made the GitHub repo radiuswatch/spark-studios-claude private ("deactivate the plugin for now"): `/plugin marketplace add`
+no longer works for anyone. The connector itself (sparkstudiosai.com/mcp) still works. To turn the plugin back on, make the repo
+public again in GitHub Settings → Danger Zone → Change visibility (this session's GitHub access cannot change repo settings).
