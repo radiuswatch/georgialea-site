@@ -419,3 +419,14 @@ From Kimi's review (Phase 1). **Brand Vault:** the saved characters list now als
 ## 2026-12-27: Ad Pack talking video open to everyone
 Joseph: "ad pack ok". `st_beta($u, 'advideo')` now returns true for every signed-in account (drama.php), the "private preview"
 label reads "optional", sw VERSION spark-124, app.js?v=101. Backup: site-backups/studio-2026-12-27-before-adpack-video-open.
+
+## AI Books page (2026-12-27, Joseph: last tab, 3 books on top, Maya's video under them; $6.99 each)
+- `studio/books.php` (sparkstudiosai.com/books.php, also /books/): the 3 books by Joseph Townsel, Buy → Stripe checkout
+  (price_data $6.99, tax code txcd_10302000, metadata ebook=<slug>, no account needed). After paying: books.php?sid=… records
+  the sale once in studio-data/ebook-sales.json (server only), emails the buyer the link, shows PDF + Kindle (EPUB) buttons.
+  Files live outside the web folder in studio-data/ebooks/<slug>.pdf|.epub (built by docs/ai-books/build/build.py).
+  Tested: live checkout opened at $6.99 and was expired; paid / unpaid / repeat-visit flow tested locally with a fake Stripe.
+  Refunds don't remove access automatically (watch.php ignores non-credit payments); set "refunded": true on the sale by hand.
+- Menu: "AI Books" is the last item of the tools list (app.js). sw spark-125, app.js?v=102.
+  Backup: site-backups/studio-2026-12-27-before-ai-books.
+- Maya's video: docs/ai-books/maya-video/ (QA PASS). KDP files: Drive KDP Ready Books / "AI Books by Joseph Townsel (3 books)".

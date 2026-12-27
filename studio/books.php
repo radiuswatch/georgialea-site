@@ -114,7 +114,7 @@ h1{font-size:clamp(30px,5.5vw,46px);margin:34px 0 6px;text-align:center}.lead{te
 .g{background:linear-gradient(100deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
 .books{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
 .bk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.bk img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.bk img{width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .tag{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--acc2)}
 .bk h2{font-size:23px;margin:0}.bk .sub{color:var(--mut);margin:0;font-size:15px}.bk p.ab{margin:0;font-size:15.5px;flex:1}
 .buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}.price{font:700 22px 'Space Grotesk',Inter,sans-serif}
