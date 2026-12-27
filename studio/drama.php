@@ -96,7 +96,7 @@ function st_drama_clean(array $s): array|string {
 }
 
 /** Asks the AI for a script. Returns the cleaned script or an error message. */
-function st_drama_write(string $idea, int $minutes, string $tone, array $vault): array|string {
+function st_drama_write(string $idea, int $minutes, string $tone, array $vault, array $avoid = []): array|string {
   if (st_demo()) return st_drama_clean([   // test mode (no AI service): a fixed sample script
     'title' => 'The Shoeshine Boy', 'logline' => 'A billionaire learns the young man who shines his shoes is his long-lost son.',
     'cast' => [['name' => 'Marcus', 'role' => 'billionaire, 60s', 'look' => 'Black man, 62, silver beard, navy three-piece suit', 'voice' => 'deep, calm Atlanta voice'],
@@ -118,7 +118,8 @@ function st_drama_write(string $idea, int $minutes, string $tone, array $vault):
     . "Reply with JSON only, no other text, exactly this shape:\n"
     . '{"title":"","logline":"","cast":[{"name":"","role":"","look":"","voice":""}],"places":[{"name":"","look":""}],'
     . '"shots":[{"who":[""],"place":"","action":"","speaker":"","line":""}]}';
-  $prompt = "Story idea: $idea\nTone: " . ($tone !== '' ? $tone : 'heartfelt drama') . ($vault ? "\nThe creator already has these saved characters you may use (keep their names and looks): " . implode('; ', $vault) : '');
+  $prompt = "Story idea: $idea\nTone: " . ($tone !== '' ? $tone : 'heartfelt drama') . ($vault ? "\nThe creator asked for these saved characters: keep their names exactly: " . implode('; ', $vault) : '')
+    . ($avoid ? "\nEvery other character gets a new name, never one of these: " . implode(', ', $avoid) : '');
   foreach ([ST_DRAMA_LLM, ST_DRAMA_LLM_FAST] as $model) {
     $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => $model, 'system_prompt' => $rules, 'prompt' => $prompt]);
     $out = (string)($r['body']['output'] ?? '');
@@ -254,12 +255,16 @@ function st_drama_api(array $u, array $in): array {
     if (mb_strlen($idea) < 10) return ['ok' => false, 'error' => 'Tell us the story idea in a sentence or two.', 'code' => 422];
     if (($bad = st_safety($u, $idea, [], 'drama')) !== null) return ['ok' => false, 'error' => $bad, 'code' => 422];
     if (count(st_drama_list($u)) >= ST_DRAMA_MAX) return ['ok' => false, 'error' => 'You have ' . ST_DRAMA_MAX . ' Mini Dramas. Delete one first.', 'code' => 422];
-    $vault = array_map(fn($c) => $c['name'], array_filter($u['chars'] ?? [], fn($c) => st_vault_kind((string)($c['kind'] ?? '')) === 'char'));
-    $d = st_drama_write($idea, (int)($in['minutes'] ?? 1) >= 2 ? 2 : 1, st_drama_line($in['tone'] ?? '', 60), array_slice($vault, 0, 12));
+    // Saved characters are reused only when the idea names them (Joseph, 2026-12-27: a name match alone put the
+    // cartoon Emma in as a grown-up office cleaner). Every other role gets a new name, so it gets its own portrait.
+    $all = array_values(array_unique(array_map(fn($c) => (string)$c['name'], array_filter($u['chars'] ?? [], fn($c) => st_vault_kind((string)($c['kind'] ?? '')) === 'char' && trim((string)$c['name']) !== ''))));
+    $named = array_values(array_filter($all, fn($n) => preg_match('/(?<![\p{L}\p{N}])' . preg_quote($n, '/') . '(?![\p{L}\p{N}])/iu', $idea)));
+    $avoid = array_values(array_diff($all, $named));
+    $d = st_drama_write($idea, (int)($in['minutes'] ?? 1) >= 2 ? 2 : 1, st_drama_line($in['tone'] ?? '', 60), array_slice($named, 0, 6), array_slice($avoid, 0, 40));
     if (is_string($d)) return ['ok' => false, 'error' => $d, 'code' => 502];
     // Roles whose name matches a saved character use that character.
     $vaultIds = [];
-    foreach ($u['chars'] ?? [] as $c) $vaultIds[mb_strtolower($c['name'])] = $c['id'];
+    foreach ($u['chars'] ?? [] as $c) if (in_array($c['name'], $named, true) || st_vault_kind((string)($c['kind'] ?? '')) !== 'char') $vaultIds[mb_strtolower($c['name'])] = $c['id'];
     foreach ($d['cast'] as $k => $c) $d['cast'][$k]['char'] = $vaultIds[mb_strtolower($c['name'])] ?? '';
     foreach ($d['places'] as $k => $p) $d['places'][$k]['char'] = $vaultIds[mb_strtolower($p['name'])] ?? '';
     $d = ['id' => st_id(9), 'idea' => $idea, 'created' => date('c')] + $d;
