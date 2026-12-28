@@ -229,7 +229,7 @@ def outro(art='adv-dinosaur.jpg'):
     y = 120 + card.height + 40
     y = center(d, y, 'See a FREE preview', font('title', 84), WHITE)
     y = center(d, y, 'before you pay', font('title', 84), WHITE)
-    y = center(d, y + 20, '5-minute movie · $39.99 · Cartoon or Real movie', font('SemiBold', 36), MIST)
+    y = center(d, y + 20, '3-minute movie · $39.99 · Cartoon or Real movie', font('SemiBold', 36), MIST)
     y = center(d, y + 10, '+ FREE 20-page coloring book', font('Bold', 42), GOLD)
     y = center(d, y, '+ FREE poster with their name', font('Bold', 42), GOLD)
     y = button(d, y + 40, 'Give the Gift of a Movie  →', size=50)

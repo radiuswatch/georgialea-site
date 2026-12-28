@@ -300,3 +300,12 @@ by mistake (the rule since 2026-12-18 is YouTube direct only).
 - Approve only marks it `approved` (step 2 will post it and add it as a Shop Now ad). Redo saves his note; the daily task remakes it
   with `ad-agent.sh spec SPEC.json OLD_ID`. Skip = `skipped`. `ad-agent.sh list redo` shows what's waiting.
 - The admin key is read from the server through tools/cpanel when MOVIE_ADMIN_KEY isn't set. Nothing is posted or spent in step 1.
+
+## Paid order Shopify #1004 (2026-12-28): Real style, Lost Baby Dinosaur, 5 minutes
+- Advertised as 5 minutes at purchase, so delivered at 5:00; Shopify now says 3 minutes for new orders.
+- Spark Studios at cost: 53 + 28 remade pictures (GPT Image 2, 486), 53 + 3 clips (Kling 3 Pro 5 s, 3,136), Evie in 3 takes
+  cut into 15 lines (57). Total 3,679 credits ($36.79). Built with `tools/movie/build-dino-real.py`.
+- Problems found and fixed: unnamed scenes got strangers in the pictures (dino_spec.py now lists who is in each scene and
+  says "no people" for empty scenes); Kling added strangers to 17 clips (fixed by trimming or a slow push on the picture;
+  `cast_check.py` now catches this); music beds have 1-2 s of silence at their ends (the build trims and crossfades them).
+- Sent for owner approval with the free poster gift; the customer gets it only after Joseph approves.

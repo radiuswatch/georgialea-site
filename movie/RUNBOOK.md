@@ -50,3 +50,13 @@ The clips have no sound of their own. Lay the first 5 s of `docs/emma-bailey/mus
 
 ## Cost (2026-12-28, first automatic order)
 2 pictures at 6 + 2 Kling 3 Pro 5 s clips at 56 = 124 credits ($1.24) per order at cost.
+
+## Cast check on every clip (Joseph, 2026-12-28: "there is really no margin for error")
+The video tool sometimes adds strangers (kids, adults, extra dogs) who were never in the scene picture, or changes a face
+partway through. qa.py cannot see that. Before a movie is put together:
+1. Every clip prompt says nobody else may appear (`tools/movie/dino_spec.py clips` does this).
+2. Run `python3 tools/movie/cast_check.py FOLDER LABELS.json` on every clip (the Mini Dramas cast check: 6 frames vs the
+   approved scene picture). It must end `CAST CHECK PASS`.
+3. A FAIL is looked at by eye (about 1 in 4 flags are false alarms). A real one is remade, or trimmed to its clean opening
+   and slowed to 5 s, or replaced by a slow push on the approved picture (no extra credits).
+4. Then the whole-movie contact sheet (one frame every 2.5 s) by eye, then qa.py, then owner approval.
