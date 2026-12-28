@@ -1,0 +1,93 @@
+--- creator-shop.php.before
++++ creator-shop.php
+@@ -114,12 +114,14 @@
+   $po = !empty($it['pers']) ? (cs_pers_orders()[$oid] ?? null) : null;
+   if (!empty($it['pers']) && (!$po || $po['creator'] !== $cid || $po['status'] !== 'new')) throw new RuntimeException('personalized order missing');
+   $pname = $it ? $it['name'] : $c['product_name']; $cents = $it ? st_cents($it['price']) : cs_price_cents($c);
++  $frp = $it ? cs_fr_priced($cid) : null; $frm = [];   // fundraiser price: every $3.69 item sells at the group's one price, no promo codes
++  if ($frp && fr_item_ok($it)) { $cents = fr_price_c($frp); $frm = ['fr_c' => (string)$cents]; }
+   if ($po) $pname = 'Personalized ' . ucfirst(cs_pet($cid)) . ' Coloring Book for ' . $po['name'];
+   if ($po || !$it) $gift = [];   // gifts: regular store books only (2026-12-06)
+   $gm = $gift ? ['gift' => '1', 'g_to' => $gift['to'], 'g_name' => $gift['name'], 'g_from' => $gift['from'], 'g_msg' => $gift['msg'], 'g_on' => $gift['on']] : [];
+   $ref = 'CRP-' . $cid . '-' . strtoupper(new_id(4));
+   $s = cs_stripe('POST', '/v1/checkout/sessions', [
+-    'mode' => 'payment', 'allow_promotion_codes' => 'true', 'client_reference_id' => $ref, 'metadata' => ['creator' => $cid, 'kind' => 'creator_product'] + ($it ? ['item' => $it['id']] : []) + ($po ? ['pers' => $oid] : []) + $gm + cs_fr_meta($cid),
++    'mode' => 'payment', 'allow_promotion_codes' => $frm ? 'false' : 'true', 'client_reference_id' => $ref, 'metadata' => ['creator' => $cid, 'kind' => 'creator_product'] + ($it ? ['item' => $it['id']] : []) + ($po ? ['pers' => $oid] : []) + $gm + cs_fr_meta($cid) + $frm,
+     'line_items' => [['quantity' => 1, 'price_data' => ['currency' => 'usd', 'unit_amount' => $cents,
+       'product_data' => ['name' => ($gift ? 'Gift for ' . $gift['name'] . ': ' : '') . $pname . ' (PDF)', 'description' => $po ? 'Made from your photos by ' . $c['name'] . ' and emailed to you as a PDF within ' . CS_PERS_HOURS . ' hours.' : 'Digital download by ' . $c['name'] . ', an AI-generated creator. Instant access after payment.',
+         'tax_code' => 'txcd_10302000']]]],   // Digital Books - downloaded - permanent rights (needed: the account uses Stripe Managed Payments)
+@@ -141,6 +143,15 @@
+   foreach (array_unique($ids) as $iid) { $it = $all[$iid] ?? null;
+     if (!$it || $it['creator'] !== $cid || !st_sellable($it) || !empty($it['pers']) || ($it['type'] ?? 'pdf') === 'link') continue; $its[] = $it; }
+   $its = array_slice($its, 0, ST_CART_MAX); $n = count($its); if (!$n) throw new RuntimeException('empty cart'); $on = st_bundle_on($its);
++  // Fundraiser price (2026-12-28): each $3.69 item at the group's price, other items at their own price, no bundle discount.
++  $frp = cs_fr_priced($cid); $frm = $frp ? ['fr_c' => (string)fr_price_c($frp)] : [];
++  if ($frp) { $l = []; foreach ($its as $it) $l[] = ['quantity' => 1, 'price_data' => ['currency' => 'usd', 'unit_amount' => fr_unit_c($frp, $it), 'product_data' => ['name' => $it['name'] . ' (PDF)',
++      'description' => 'Supports ' . $frp['org'] . '. Digital download by ' . $c['name'] . ', an AI-generated creator. Instant access after payment.', 'tax_code' => 'txcd_10302000']]];
++    $s = cs_stripe('POST', '/v1/checkout/sessions', ['mode' => 'payment', 'client_reference_id' => 'CRP-' . $cid . '-' . strtoupper(new_id(4)),
++      'metadata' => ['creator' => $cid, 'kind' => 'creator_product', 'items' => implode(',', array_column($its, 'id'))] + cs_fr_meta($cid) + $frm, 'line_items' => $l,
++      'success_url' => CS_SITE . '/portal/creator-download.php?s={CHECKOUT_SESSION_ID}', 'cancel_url' => CS_SITE . '/' . $cid . '/store/',
++      'payment_intent_data' => ['description' => $n . ' items (' . $c['name'] . '), fundraiser ' . $frp['code']]] + cs_code_field($cid));
++    return (string)($s['url'] ?? ''); }
+   // Savings at checkout: full prices plus the BUNDLE30 coupon, so Stripe shows the subtotal, "30% off orders $50+ −$X" and the total.
+   // (custom_text is refused with Managed Payments, 2026-12-07.) If the coupon can't be used, each line is charged at the bundle price
+   // and says "30% off (was $X)" instead.
+@@ -169,6 +180,8 @@
+ }
+ 
+ /** Fundraiser code for checkout (2026-12-03): set when the buyer came through a running school/team fundraiser link. */
++/** Sponsor price (Joseph, 2026-12-28): the running fundraiser this visitor came from, when it has its own book price. */
++function cs_fr_priced(string $cid): ?array { if (!in_array($cid, ['doglovers', 'catlovers'], true)) return null; require_once __DIR__ . '/fundraiser-lib.php'; $f = fr_current($cid); return $f && fr_price_c($f) > 0 ? $f : null; }
+ function cs_fr_meta(string $cid): array { if (!in_array($cid, ['doglovers', 'catlovers'], true)) return []; require_once __DIR__ . '/fundraiser-lib.php'; $f = fr_current($cid); if ($f) return ['fr' => $f['code']];
+   require_once __DIR__ . '/affiliate-lib.php'; $a = af_current($cid); return $a ? ['af' => $a['code']] : []; }   // store affiliate (2026-12-08): one code per sale
+ 
+@@ -218,7 +231,7 @@
+     if (!isset($d['sales'][$sid])) $d['sales'][$sid] = ['id' => $sid, 'ref' => $ref, 'creator' => $m[1], 'product' => $c['product_name'], 'file' => $c['product_file'],
+       'amount' => round(((int)($s['amount_total'] ?? 0)) / 100, 2), 'email' => $buyer, 'date' => date('c', (int)($s['created'] ?? time())),
+       'item' => (string)($s['metadata']['item'] ?? ''), 'token' => bin2hex(random_bytes(16)),
+-      ] + (preg_match('/^[A-Z0-9]{4,16}$/', (string)($s['metadata']['fr'] ?? '')) ? ['fr' => $s['metadata']['fr'], 'fr_amt' => round(((int)($s['amount_total'] ?? 0)) / 200, 2)] : []) + $afm + [   // fundraiser: 50% to the group (2026-12-03)
++      ] + (preg_match('/^[A-Z0-9]{4,16}$/', (string)($s['metadata']['fr'] ?? '')) ? ['fr' => $s['metadata']['fr'], 'fr_amt' => cs_fr_amt($s['metadata'], (int)($s['amount_total'] ?? 0), 1)] : []) + $afm + [   // fundraiser: 50% to the group (2026-12-03)
+       'expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false] + ($oid !== '' ? ['pers' => $oid, 'pfile' => ''] : [])
+       + ($gift ? ['payer' => $payer, 'gift' => ['name' => $gift['name'], 'from' => $gift['from'], 'msg' => $gift['msg'], 'on' => $gift['on']], 'payer_emailed' => false] : []);
+     return $d['sales'][$sid];
+@@ -236,6 +249,14 @@
+   return $sale;
+ }
+ 
++/** The fundraiser's share of one sale (2026-12-28). Paid at the group's price (fr_c): the price minus $3.69. Code typed on the Stripe
++ *  page for a priced fundraiser (the buyer paid the normal price): nothing. Old 50% fundraisers: half of what was paid. */
++function cs_fr_amt(array $md, int $paid_c, int $n): float {
++  $frc = (int)($md['fr_c'] ?? 0); if ($frc > 0) return round($n * max(0, $frc - 369) / 100, 2);
++  require_once __DIR__ . '/fundraiser-lib.php'; $f = fr_get((string)($md['fr'] ?? ''));
++  return $f && fr_price_c($f) > 0 ? 0.0 : round($paid_c / 200, 2);
++}
++
+ /** A paid cart (2026-12-07): one sale per item, each with its own one-time link and its own row in My orders. The first sale is
+  *  stored under the session id (so the success page and the sweep find it); the others under <session id>n2, n3 … The buyer gets
+  *  one email with every link. Never delivers when the total paid is below the bundle price. */
+@@ -245,19 +266,21 @@
+   foreach (explode(',', (string)$s['metadata']['items']) as $iid) { $it = $all[$iid] ?? null; if (!$it || $it['creator'] !== $cid || empty($it['file'])) return null; $its[] = $it; }
+   $n = count($its); if (!$n) return null; $sid = (string)$s['id']; $ref = (string)$s['client_reference_id'];
+   $on = st_bundle_on($its) || ($n >= ST_BUNDLE_OLD_MIN && (int)($s['created'] ?? time()) < ST_BUNDLE_SWITCH);   // old 3+ carts started before the switch
+-  $need = array_sum(array_map(fn($it) => st_bundle_cents(st_cents($it['price']), $on), $its));
++  $frc = (int)($s['metadata']['fr_c'] ?? 0); if ($frc > 0) { require_once __DIR__ . '/fundraiser-lib.php'; $on = false; }   // fundraiser price (2026-12-28)
++  $unit = fn($it) => $frc > 0 && fr_item_ok($it) ? $frc : st_bundle_cents(st_cents($it['price']), $on);
++  $need = array_sum(array_map($unit, $its));
+   if ((int)($s['amount_subtotal'] ?? $s['amount_total'] ?? 0) + $n < $need) {   // price before discounts (2026-12-24)
+   @mail(PORTAL_NOTIFY, 'Check a creator cart payment: ' . $ref, 'A cart was paid for less than its price, so it was not delivered. Session: ' . $sid); return null; }
+   $buyer = norm_email((string)($s['customer_details']['email'] ?? '')); $md = (array)($s['metadata'] ?? []);
+   $keys = []; foreach ($its as $k => $it) $keys[] = $k ? $sid . 'n' . ($k + 1) : $sid;   // letters/digits only: admin and My orders accept these ids
+   if (($md['af'] ?? '') !== '') require_once __DIR__ . '/affiliate-lib.php';   // store affiliate: 50% of each item (2026-12-08)
+-  store_update('creator-sales', function (&$d) use ($sid, $ref, $cid, $s, $buyer, $its, $on, $keys, $md) {
++  store_update('creator-sales', function (&$d) use ($sid, $ref, $cid, $s, $buyer, $its, $on, $keys, $md, $unit, $frc) {
+     $d['sales'] = $d['sales'] ?? [];
+-    foreach ($its as $k => $it) { $key = $keys[$k]; if (isset($d['sales'][$key])) continue; $amt = round(st_bundle_cents(st_cents($it['price']), $on) / 100, 2);
++    foreach ($its as $k => $it) { $key = $keys[$k]; if (isset($d['sales'][$key])) continue; $amt = round($unit($it) / 100, 2);
+       $d['sales'][$key] = ['id' => $key, 'ref' => $ref, 'creator' => $cid, 'product' => $it['name'], 'file' => $it['file'], 'amount' => $amt, 'email' => $buyer,
+         'date' => date('c', (int)($s['created'] ?? time())), 'item' => $it['id'], 'token' => bin2hex(random_bytes(16)), 'cart' => $keys, 'session' => $sid]
+         + ($on ? ['bundle' => ST_BUNDLE_PCT] : [])
+-        + (preg_match('/^[A-Z0-9]{4,16}$/', (string)($md['fr'] ?? '')) ? ['fr' => $md['fr'], 'fr_amt' => round($amt / 2, 2)] : [])
++        + (preg_match('/^[A-Z0-9]{4,16}$/', (string)($md['fr'] ?? '')) ? ['fr' => $md['fr'], 'fr_amt' => $frc > 0 ? (fr_item_ok($it) ? round(($frc - 369) / 100, 2) : 0.0) : cs_fr_amt($md, (int)round($amt * 100), 1)] : [])
+         + (($md['af'] ?? '') !== '' ? af_sale_fields($md, $buyer, $amt) : [])
+         + ['expires' => time() + CS_LINK_DAYS * 86400, 'downloads' => 0, 'first_dl' => 0, 'dl_who' => '', 'emailed' => false]; }
+   });

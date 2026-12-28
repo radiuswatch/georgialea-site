@@ -31,3 +31,26 @@ The wide 1920x1080 Bailey ad sits under the personalized banner on the Dog Lover
 
 ## Backups
 In `site-backups`: `creator-shop` and `creator-store` `-2026-12-03-before-fundraisers.php`, and `creator-poster-2026-12-03-before-move-to.php`.
+
+## Sponsor sets the price (2026-12-28)
+
+Joseph: "the sponsor sets the price of each coloring book everything over $3.69 is their profit to keep no more 50-50" and
+"Each fundraiser only can have one price set for that fundraiser". It covers books and posters (his answer: "Books and posters").
+
+- Sign-up form has **Book price for your fundraiser** ($4.69 to $25.00, default $8.00), saved as `price_c` (cents). The page
+  shows "your group keeps $X a book" as they type. Admin and the approval email show the price and the profit per book.
+- Visitors who came through the link pay that one price for every $3.69 item on Dog Lovers and Cat Lovers (coloring books, posters,
+  picture books, the personalized book). Novels ($6.99) and Amazon links keep their own price and earn the group nothing.
+- Store cards, the cart and the personalized page show the fundraiser price to those visitors. Fundraiser checkouts take no promo
+  codes and no 30% bundle discount (so the group's profit is exact). Metadata `fr_c` holds the price.
+- Each sale's `fr_amt` = price − $3.69 (`cs_fr_amt` in creator-shop.php). A code typed on the Stripe page for a priced fundraiser
+  (the buyer paid $3.69) records $0. Fundraisers without `price_c` keep the old 50% (there were none when this went live).
+- Wording: no more "50%" anywhere; banners say "$4.31 of every book supports …" / "You set the price, and your group keeps
+  everything over $3.69".
+- Files: `fundraiser-lib.php` here (now from the live copy, which also has the ?src= tracking), diffs
+  `creator-shop-fundraiser-price.diff`, `creator-store-fundraiser-price.diff`. Backups on the server:
+  `site-backups/*-2026-12-28-before-fundraiser-price`. Tested with a fake fundraiser in a private copy (no Stripe, no data).
+
+Same day: the Personalized Coloring Book is $3.69 on Dog Lovers and Cat Lovers (was $9.99; Joseph: "All coloring books, all
+posters, $3.69 on the dog and cat store"). Backup: `site-backups/creator-store.json.bak-2026-12-28-pers-369`. The movie site's
+free-gift line still calls it a "$9.99 value" (doglovers-space/movie/lib.php), not changed.
