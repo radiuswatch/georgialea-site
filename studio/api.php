@@ -696,6 +696,7 @@ case 'rocket':
   $name = $clean('name', 60); $about = $clean('about', 240); $offer = $clean('offer', 40); $endtext = $clean('endtext', 50); $style = $clean('style', 400);
   $n = (int)($in['count'] ?? 10); if (!in_array($n, ST_RK_COUNTS, true)) $n = 10;
   $type = in_array($in['type'] ?? '', ST_RK_TYPES, true) ? $in['type'] : 'vo';
+  $size = isset(ST_RK_SIZES[$in['size'] ?? '']) ? (string)$in['size'] : 'tiktok'; [$where, , , $shape, $orient] = ST_RK_SIZES[$size];
   $mood = (string)($in['music'] ?? ''); $music = isset(ST_RK_MOODS[$mood]);
   if ($name === '') st_json(['ok' => false, 'error' => 'Type the product name.'], 422);
   if ($about === '') st_json(['ok' => false, 'error' => 'Add one line about the product: what it is and who it is for.'], 422);
@@ -743,12 +744,12 @@ case 'rocket':
     $s = $sc[$i]; $spec = [];
     if ($k === 'ugc') {
       $spec['talk'] = ['tool' => 'video', 'model' => 'seed25', 'kind' => 'video', 'secs' => ST_RK_UGC_SECS, 'style' => 'photo', 'script' => $s['s'],
-        'prompt' => st_rk_ugc_prompt((string)$who['name'], $name, $s['s'], ST_RK_PLACES[intdiv($i, 2) % count(ST_RK_PLACES)]), 'chars' => [st_char_ref($who), $pref],
+        'shape' => $shape, 'prompt' => st_rk_ugc_prompt((string)$who['name'], $name, $s['s'], ST_RK_PLACES[intdiv($i, 2) % count(ST_RK_PLACES)]), 'chars' => [st_char_ref($who), $pref],
         'wholesale' => st_price(st_model('video', 'seed25'), ST_RK_UGC_SECS)[1]];
     } else {
-      $spec['pic'] = ['tool' => 'image', 'model' => 'gptimg', 'kind' => 'image', 'prompt' => st_rk_pic_prompt($name, $brand, ST_AD_SCENES[$i % count(ST_AD_SCENES)], $style),
+      $spec['pic'] = ['tool' => 'image', 'model' => 'gptimg', 'kind' => 'image', 'shape' => $shape, 'prompt' => st_rk_pic_prompt($name, $brand, ST_AD_SCENES[$i % count(ST_AD_SCENES)], $style, $orient),
         'chars' => $refs, 'wholesale' => (int)st_model('image', 'gptimg')['cost']];
-      $spec['vid'] = ['tool' => 'video', 'model' => 'kling3pro', 'kind' => 'video', 'secs' => ST_RK_VO_SECS, 'style' => 'photo',
+      $spec['vid'] = ['tool' => 'video', 'model' => 'kling3pro', 'kind' => 'video', 'secs' => ST_RK_VO_SECS, 'style' => 'photo', 'shape' => $shape,
         'prompt' => "Slow, smooth cinematic camera move toward the product $name, gentle natural movement in the scene, soft light shifting. The product stays exactly the same, sharp and centered. No text, no people talking.",
         'wholesale' => st_price(st_model('video', 'kling3pro'), ST_RK_VO_SECS)[1]];
       $spec['voice'] = ['tool' => 'voice', 'model' => 'speech', 'kind' => 'audio', 'prompt' => $s['s'], 'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => 'normal',
@@ -757,14 +758,14 @@ case 'rocket':
     if ($music) $spec['music'] = ['tool' => 'voice', 'model' => 'music', 'kind' => 'audio', 'secs' => ST_RK_MUSIC_SECS,
       'prompt' => "Instrumental background music for a short social media ad: $moodTxt. No vocals, no singing, steady beat from the first second.", 'wholesale' => st_price(st_model('voice', 'music'), ST_RK_MUSIC_SECS)[1]];
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'rocket', 'model' => $k, 'kind' => 'video', 'prompt' => $s['s'],
-      'label' => 'Rocket ad ' . ($i + 1) . "/$n (" . ($k === 'ugc' ? 'UGC' : 'voiceover') . "): {$s['h']}", 'rocket' => $rid, 'headline' => $s['h'], 'endtext' => $endtext,
+      'label' => 'Rocket ad ' . ($i + 1) . "/$n (" . ($k === 'ugc' ? 'UGC' : 'voiceover') . ", $where): {$s['h']}", 'rocket' => $rid, 'size' => $size, 'headline' => $s['h'], 'endtext' => $endtext,
       'cost' => $each[$i][0], 'wholesale' => $each[$i][1], 'secs' => $k === 'ugc' ? ST_RK_UGC_SECS : ST_RK_VO_SECS, 'chars' => [], 'spec' => $spec, 'parts' => [],
       'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
     $j = st_rk_start($j);
     st_save_job($j); $out[] = $j;
   }
   st_locked('credits', function () use ($u, $out) { $x = st_user($u['id']); foreach ($out as $j) $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
-  st_log('rocket ads started', ['run' => $rid, 'n' => $n, 'type' => $type, 'music' => $music ? 1 : 0]);
+  st_log('rocket ads started', ['run' => $rid, 'n' => $n, 'type' => $type, 'size' => $size, 'music' => $music ? 1 : 0]);
   st_json(['ok' => true, 'jobs' => array_map('st_public_job', $out), 'credits' => st_user($u['id'])['credits'], 'chars' => st_char_list(st_user($u['id']))]);
 
 case 'issue':

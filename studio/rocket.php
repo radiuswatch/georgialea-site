@@ -16,6 +16,18 @@
 declare(strict_types=1);
 
 const ST_RK_COUNTS = [10, 20, 30];
+/* Where the ads will be posted (Joseph, 2026-12-28: "Allow them to choose what platform it's for so the size is correct for posting there").
+ * id => [label, final width, final height, shape the parts are created in, word for the picture prompt]. The parts are created in the
+ * closest shape the tools offer and the builder fits them to the exact size (4:5 comes from square: only the sides are trimmed). */
+const ST_RK_SIZES = [
+  'tiktok'  => ['TikTok', 1080, 1920, 'tall', 'vertical'],
+  'reels'   => ['Instagram or Facebook Reels', 1080, 1920, 'tall', 'vertical'],
+  'shorts'  => ['YouTube Shorts', 1080, 1920, 'tall', 'vertical'],
+  'stories' => ['Instagram or Facebook Stories', 1080, 1920, 'tall', 'vertical'],
+  'feed'    => ['Instagram or Facebook feed post', 1080, 1350, 'square', 'square'],
+  'square'  => ['Square post (Facebook, LinkedIn, X)', 1080, 1080, 'square', 'square'],
+  'youtube' => ['YouTube video or website', 1920, 1080, 'wide', 'wide'],
+];
 const ST_RK_TYPES = ['ugc', 'vo', 'mix'];
 const ST_RK_VO_SECS = 10;
 const ST_RK_UGC_SECS = 15;
@@ -85,10 +97,10 @@ function st_rk_ugc_prompt(string $who, string $name, string $script, string $pla
     . "speaks, warm, upbeat and genuine, at a relaxed natural pace: \"$script\" After the last word, a warm closed-mouth smile and holding still. "
     . 'No music, no text, no camera cuts.';
 }
-function st_rk_pic_prompt(string $name, array $brand, string $scene, string $style = ''): string {
+function st_rk_pic_prompt(string $name, array $brand, string $scene, string $style = '', string $orient = 'vertical'): string {
   $cols = $brand['colors'] ? ' Accents in the brand colors ' . implode(', ', $brand['colors']) . '.' : '';
   if ($style !== '') $scene .= '. The owner\'s wishes for the look: ' . mb_substr($style, 0, 300);
-  return "A premium vertical advertising photo of $name. Scene: $scene. The product $name is the hero, large and sharp, exactly like its picture.$cols "
+  return "A premium $orient advertising photo of $name. Scene: $scene. The product $name is the hero, large and sharp, exactly like its picture.$cols "
     . 'Leave calm empty space in the top fifth of the picture. No words, no letters, no logos, no watermark anywhere.';
 }
 
@@ -164,7 +176,8 @@ function st_rk_mix_poll(array $j): array {
 function st_rk_build(string $id): void {
   $j = st_job($id);
   if (!$j || ($j['tool'] ?? '') !== 'rocket') throw new RuntimeException('Job not found.');
-  $dir = st_dir('rk/' . $id); $F = $j['files']; $W = 1080; $H = 1920; $ff = escapeshellarg(st_ffmpeg());
+  $sz = ST_RK_SIZES[$j['size'] ?? 'tiktok'] ?? ST_RK_SIZES['tiktok'];
+  $dir = st_dir('rk/' . $id); $F = $j['files']; $W = $sz[1]; $H = $sz[2]; $ff = escapeshellarg(st_ffmpeg());
   $pub = fn($k) => ST_PUB . '/' . basename((string)$F[$k]);
   $st = fn($step) => st_write("$dir/status.json", ['state' => 'running', 'step' => $step, 't' => time()]);
   $st('Putting your ad together');
@@ -177,11 +190,11 @@ function st_rk_build(string $id): void {
   $base = "[0:v]scale=$W:$H:force_original_aspect_ratio=increase,crop=$W:$H,fps=30,tpad=stop_mode=clone:stop_duration=8,trim=duration=$D,setpts=PTS-STARTPTS[v0]";
   $cur = 'v0';
   if ($j['model'] === 'vo' && ($j['headline'] ?? '') !== '') {
-    st_ep_text_png("$dir/head.png", $W, $H, [[(string)$j['headline'], 84, true]], 0.13);
+    st_ep_text_png("$dir/head.png", $W, $H, [[(string)$j['headline'], $H < $W ? 72 : 84, true]], $H > $W * 1.5 ? 0.13 : 0.1);
     $ins[] = '-loop 1 -t ' . $D . ' -i ' . escapeshellarg("$dir/head.png"); $over .= ";[$cur][$n:v]overlay=0:0[v$n]"; $cur = "v$n"; $n++;
   }
   if (($j['endtext'] ?? '') !== '') {
-    st_ep_text_png("$dir/end.png", $W, $H, [[(string)$j['endtext'], 70, true]], 0.84);
+    st_ep_text_png("$dir/end.png", $W, $H, [[(string)$j['endtext'], $H < $W ? 60 : 70, true]], $H > $W * 1.5 ? 0.84 : 0.86);
     $from = max(0, $D - 3);
     $ins[] = '-loop 1 -t ' . $D . ' -i ' . escapeshellarg("$dir/end.png"); $over .= ";[$cur][$n:v]overlay=0:0:enable='gte(t,$from)'[v$n]"; $cur = "v$n"; $n++;
   }

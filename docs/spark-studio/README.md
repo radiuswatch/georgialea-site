@@ -442,7 +442,7 @@ pricing as studio"; "Name it (Rocket Ads) this is the tab for the studio sidebar
 "It should have the text box that they can give a description of what they how they want the ad to be and the let AI help you write it button".
 - Page: `studio/rocket.html` (sparkstudiosai.com/rocket.html), its own home-screen app (`rocket.webmanifest`, `img/rocket-*.png`).
   Same sign-in and credits as the studio (sign-in goes through `./?signin=rocket` and comes back). Sidebar tab "🚀 Rocket Ads" (app.js).
-- Form: product (Brand Vault or new photo), name, one line about it (✨ AI write), "How you want your ads" (✨ AI write, kind `adstyle`),
+- Form: where it will be posted (TikTok, Reels, Shorts, Stories → 1080x1920; feed post → 1080x1350, created square; square post → 1080x1080; YouTube/website → 1920x1080, created wide), product (Brand Vault or new photo), name, one line about it (✨ AI write), "How you want your ads" (✨ AI write, kind `adstyle`),
   offer, last line on screen, kind (UGC / Voiceover / Mix), presenter (saved person, their voice) or voiceover voice, logo, music
   (none/upbeat/chill/inspiring/fun), how many (10/20/30). Price on the button in credits and dollars.
 - Prices = studio prices of the parts: voiceover ad 275 credits ($2.75) = GPT Image 2 + Kling 3 Pro 10 s + voiceover; UGC ad 1,070 ($10.70)
