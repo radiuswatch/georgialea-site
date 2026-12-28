@@ -12,6 +12,8 @@ $advs = ADVENTURES;
 <meta property="og:description" content="One photo. A free preview. A movie they'll watch again and again.">
 <meta property="og:image" content="<?= SITE_URL ?>/img/og.jpg">
 <link rel="icon" href="img/icon-512.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Emma and Bailey">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="movie.css?v=<?= filemtime(__DIR__ . '/movie.css') ?>">
