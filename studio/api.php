@@ -766,7 +766,7 @@ case 'rocket':
       $spec['pic'] = ['tool' => 'image', 'model' => 'gptimg', 'kind' => 'image', 'shape' => $shape, 'prompt' => st_rk_pic_prompt($name, $brand, ST_AD_SCENES[$i % count(ST_AD_SCENES)], $style, $orient),
         'chars' => $refs, 'wholesale' => (int)st_model('image', 'gptimg')['cost']];
       $spec['vid'] = ['tool' => 'video', 'model' => 'kling3pro', 'kind' => 'video', 'secs' => ST_RK_VO_SECS, 'style' => 'photo', 'shape' => $shape,
-        'prompt' => "Slow, smooth cinematic camera move toward the product $name, gentle natural movement in the scene, soft light shifting. The product stays exactly the same, sharp and centered. No text, no people talking.",
+        'prompt' => "Almost still shot: a very slight, slow sideways camera drift, no zoom in, the product $name stays the same size in the frame. Gentle natural movement in the background, soft light shifting. The product, its label and any screen stay exactly the same, sharp and unchanged. No text, no people talking.",   // check 3: zooming in garbles screens and labels
         'wholesale' => st_price(st_model('video', 'kling3pro'), ST_RK_VO_SECS)[1]];
       $spec['voice'] = ['tool' => 'voice', 'model' => 'speech', 'kind' => 'audio', 'prompt' => $s['s'], 'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => 'normal',
         'wholesale' => (int)st_model('voice', 'speech')['cost']];

@@ -74,7 +74,9 @@ function st_rk_scripts(string $name, string $about, string $offer, array $kinds,
       . 'Start with the hook, say what it is and who it is for, end with a short invitation to try it. The presenter speaks for the brand: never say they '
       . 'bought, used or reviewed it as a customer; no testimonials. Use only facts the person gave. Never invent prices, discounts, ratings, reviews, awards, '
       . 'health claims or numbers; mention the offer only if one is given, copied exactly. Never use the word "make"; say "create" instead. '
-      . 'Plain everyday words, no hashtags, no emoji, no quotation marks.';
+      . 'Plain everyday words, no hashtags, no emoji, no quotation marks. Kind U lines are spoken by an AI presenter that mispronounces hard words, so in '
+      . 'kind U never use: other brand or app names, website addresses, hyphenated words, abbreviations or letters read one by one, or numbers written '
+      . 'as digits (write them as words). The product name itself is fine.';
     $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => 'google/gemini-2.5-flash', 'system_prompt' => $rules,
       'prompt' => "Product: $name\nAbout it: $about\nOffer: " . ($offer !== '' ? $offer : '(none)')
         . ($style !== '' ? "\nHow the owner wants the ads (follow it, but the rules above always come first): $style" : '')]);
@@ -88,12 +90,53 @@ function st_rk_scripts(string $name, string $about, string $offer, array $kinds,
         $out[$i] = $h !== '' && mb_strlen($h) <= 60 && $w >= $lo && $w <= $hi ? ['h' => $h, 's' => $s] : null;
       }
   }
+  // Check 1 (Joseph, 2026-12-28: "add them"): spoken lines with words the talking tool says wrong are written again once, then softened.
+  $bad = [];
+  foreach ($out as $i => $a) if ($a && $kinds[$i] === 'ugc' && st_rk_hard_words($a['s'], $name)) $bad[$i] = $a['s'];
+  if ($bad && !st_demo()) {
+    $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => 'google/gemini-2.5-flash', 'system_prompt' => 'Rewrite each line so an AI presenter can '
+      . 'say it clearly: same meaning and about the same length, plain everyday words. Remove other brand or app names (say "your chat", "your favorite '
+      . 'apps"), website addresses, hyphens, abbreviations and digits (write numbers as words). Keep the product name "' . $name . '" as it is. Never use the '
+      . 'word "make". Reply with JSON only: {"lines":["...", ...]} in the same order.', 'prompt' => json_encode(array_values($bad))]);
+    $txt = (string)($r['body']['output'] ?? '');
+    if ($r['code'] === 200 && preg_match('/\{.*\}/s', $txt, $mm) && is_array($v = json_decode($mm[0], true)) && is_array($v['lines'] ?? null)) {
+      $new = array_values($v['lines']);
+      foreach (array_keys($bad) as $k => $i) { $t = trim(preg_replace('/["\x{201C}\x{201D}#]/u', '', (string)($new[$k] ?? '')));
+        $t = preg_replace('/\bmak(e|es|ing)\b/i', 'creat$1', $t);
+        if ($t !== '' && str_word_count($t) >= 15 && str_word_count($t) <= 45 && count(st_rk_hard_words($t, $name)) < count(st_rk_hard_words($out[$i]['s'], $name))) $out[$i]['s'] = $t; }
+    }
+  }
+  foreach ($out as $i => $a) if ($a && $kinds[$i] === 'ugc') $out[$i]['s'] = st_rk_soften($a['s'], $name);
   $a = rtrim($about, '. ') . '.';
   for ($i = 0; $i < $n; $i++) if (empty($out[$i])) {
     $s = str_replace(['{p}', '{a}'], [$name, $a], ST_RK_FALLBACK[$i % count(ST_RK_FALLBACK)]) . ($offer !== '' ? " $offer." : '') . ' Take a look today.';
     $out[$i] = ['h' => str_replace('{p}', $name, ST_AD_FALLBACK[$i % count(ST_AD_FALLBACK)]), 's' => $s];
   }
   ksort($out); return array_values($out);
+}
+/** Words an AI presenter tends to say wrong ("ChatGPTE", "voice posts"); words of the product name are allowed. */
+function st_rk_hard_words(string $s, string $name): array {
+  $ok = array_map('mb_strtolower', preg_split('/[^\p{L}\p{N}.\-]+/u', $name) ?: []);
+  preg_match_all('/\b[\w.]+\.(?:com|net|org|ai|io|co|app|vip|shop|store)\b|\b\w+(?:-\w+)+\b|\b[a-z]*[A-Z][a-z]+[A-Z]\w*\b|\b[a-z]+[A-Z]\w*\b|\b[A-Z]{2,}s?\b|\S*\d\S*|[&%$\/+@]/u', $s, $m);
+  return array_values(array_unique(array_filter($m[0], fn($w) => !in_array(mb_strtolower($w), $ok, true))));
+}
+/** Last safety net for spoken lines: web addresses become "our website", hyphens become spaces. */
+function st_rk_soften(string $s, string $name): string {
+  $s = preg_replace('/\b[\w.]+\.(?:com|net|org|ai|io|co|app|vip|shop|store)\b/i', 'our website', $s);
+  return preg_replace_callback('/\b\w+(?:-\w+)+\b/u', fn($m) => mb_stripos($name, $m[0]) !== false ? $m[0] : str_replace('-', ' ', $m[0]), $s);
+}
+/** Check 2: look at the ad picture before paying for the moving shot. Returns '' when it looks right (or the check is unavailable), else why not. */
+function st_rk_pic_problem(string $name, string $file, string $url = ''): string {
+  if (st_demo() || st_config()['fal_key'] === '') return '';
+  $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm/vision', ['model' => 'google/gemini-2.5-flash', 'image_urls' => [$url !== '' ? $url : ST_SITE . '/m/' . $file],
+    'system_prompt' => 'You check advertising photos before they are animated. Fail the photo if any of these is true: the product appears more than once '
+      . '(for an app or phone screen: more than one phone or screen); there is a large body mistake anyone would see at a glance (three or more hands, a hand melted into the product, a twisted face); never count fingers and never fail normal-looking hands; there are large letters, words or logos '
+      . 'anywhere except on the product itself; large, easy-to-read words on the product are clearly misspelled or nonsense; the product is cut off or '
+      . 'hard to see. Small text on a screen or label that is too small to read when the photo is shown on a phone is normal: never fail a photo for that. Reply with JSON only: {"ok":true} or {"ok":false,"why":"short reason"}.',
+    'prompt' => "The product is: $name"]);
+  $out = (string)($r['body']['output'] ?? '');
+  if ($r['code'] !== 200 || !preg_match('/\{.*\}/s', $out, $m) || !is_array($v = json_decode($m[0], true)) || !isset($v['ok'])) { st_log('rocket picture check unavailable', ['code' => $r['code']]); return ''; }
+  return $v['ok'] ? '' : mb_substr((string)($v['why'] ?? 'looks wrong'), 0, 120);
 }
 function st_rk_ugc_prompt(string $who, string $name, string $script, string $place): string {
   return "$who films a casual selfie video for social media $place, holding the phone at arm's length with one hand and the product $name in the "
@@ -149,6 +192,13 @@ function st_rk_step(array $j): array {
     else $files[$k] = (string)$c['file'];
   }
   if (isset($j['parts']['vid']) && $j['parts']['vid']['id'] === '' && isset($files['pic'])) {
+    if ((int)($j['pic_redos'] ?? 0) < 2 && ($why = st_rk_pic_problem((string)($j['form']['name'] ?? ''), $files['pic'])) !== '') {
+      st_log('rocket picture redone', ['job' => $j['id'], 'why' => $why]);   // a new picture costs us 6 credits; the moving shot about 140
+      @unlink(ST_PUB . '/' . basename($files['pic']));
+      $j['pic_redos'] = (int)($j['pic_redos'] ?? 0) + 1;
+      $c = st_rk_child($j, 'pic'); $j['parts']['pic'] = ['id' => $c['id'], 'tries' => 1]; $j['progress'] = 'Creating a better picture';
+      return $j;
+    }
     $j['pic_file'] = $files['pic'];
     $c = st_rk_child($j, 'vid'); $j['parts']['vid'] = ['id' => $c['id'], 'tries' => 1]; $j['progress'] = 'Bringing the picture to life';
     return $j;

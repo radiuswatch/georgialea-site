@@ -82,6 +82,12 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    Cut away from the face during long sentences. Never move a clip's sound to fix sync: remake the line. Every ad passes
    qa.py (lip sync, mouth still, silent mouth) and a by-eye lip check at p/b/m words before Joseph sees it.
 
+   **Four checks on every talking ad** (Joseph, 2026-12-28: "Yes add them"): (1) before creating, run each spoken line through
+   `tools/video-qa/words.py` (no other brand names, web addresses, hyphens, abbreviations or digits; reword, or make that line a
+   voiceover); (2) check the picture before paying for any video (one product, no garbled big text, no body mistakes); (3) no zoom
+   on phone screens or labels (almost still camera); (4) qa.py after, and a failed clip is remade free. Rocket Ads does 1-3 by
+   itself (studio/rocket.php) and the desk does 4.
+
 17. **Every credit amount also shows the dollar amount** (Joseph, 2026-12-27: "when you show me the credit amount add the
    dollar amount also"): write it as "2,400 credits ($24.00)". 1 Spark Studios credit = 1¢. Applies to quotes, Go requests,
    balances and reports.
