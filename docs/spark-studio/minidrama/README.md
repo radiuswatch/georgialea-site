@@ -101,3 +101,12 @@ fail (first one refunded and created again). Re-test results: 7 pass, shots 8 an
 Shots 8 and 9 remade (2026-12-28, Joseph: "remake shots 8 and 9"): the tool's own check failed both on lip sync and refunded them
 (486 credits); remade free with the same words (AYmVCghC6CNLF9R3, ZBOw7e1np7SbBWed; shot 9's picture redone once so Arthur faces
 the camera). Both pass the lip check (corr 0.54 / 0.56) and qa.py lip sync, words 100%, silent mouth; checked by eye. Preview updated.
+
+### Sound drifting ahead of the lips in finished episodes (fixed 2026-12-28)
+Joseph saw shot 9 go wrong "when the old man starts speaking his last lines". The clip itself was in sync; the episode join was
+not: each clip's sound is a few hundredths of a second shorter/longer than its picture (AAC blocks vs 30 fps), and joining the
+compressed parts let it add up, about 40-60 ms per clip, half a second by shot 9. Fixed in studio/episode.php (step 6): pictures
+are joined as they are, each part's sound is cut/padded to exactly its picture's length as plain audio, then joined and encoded
+once. Tested on the 9 re-test clips: 0 ms at every shot (was -309 ms by shot 9). The re-test preview was rebuilt the same way.
+lipcheck.py now also reports the final phrase (move_end, open_end, end_from/end_to) and quiet stretches per face, for a planned
+automatic "cut to the listener" on weak last words. Mini Dramas does not use them yet.

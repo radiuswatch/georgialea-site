@@ -98,6 +98,25 @@ def check(path, model):
         talk = gi[speech]; quiet = gi[~speech] if (~speech).any() else np.array([gi.min()])
         res = {'corr': round(float(corr), 2), 'lag_s': round(lag / FPS, 2), 'open_speech': round(float(np.percentile(talk, 90)), 3),
                'move_speech': round(float(talk.std()), 3), 'open_quiet': round(float(np.median(quiet)), 3), 'seen': round(float((seen & speech).sum() / speech.sum()), 2)}
+        # the last words on their own: the final 1.2 s of speech (a good start must not hide a weak finish)
+        # the final phrase: the last run of speech (gaps under 0.3 s joined), at least 0.4 s
+        sp = np.where(speech)[0]; k = len(sp) - 1
+        while k > 0 and sp[k] - sp[k - 1] <= int(FPS * 0.3): k -= 1
+        last = np.arange(sp[k], sp[-1] + 1)
+        if len(last) < FPS * 0.4: last = np.arange(max(0, sp[-1] - int(FPS * 0.4)), sp[-1] + 1)
+        res['move_end'] = round(float(gi[last].std()), 3)
+        res['open_end'] = round(float(np.percentile(gi[last], 90)), 3)
+        res['end_from'] = round(float(last[0] / FPS), 2); res['end_to'] = round(float((last[-1] + 1) / FPS), 2)
+        res['open_end_ratio'] = round(float(res['open_end'] / max(res['open_speech'], 1e-3)), 2)
+        # quiet stretches where this face is seen with the mouth resting: usable as a silent reaction shot
+        rest = (~speech) & seen & (np.nan_to_num(g, nan=1.0) < max(res['open_quiet'] * 2.5, 0.03))
+        wins, st = [], None
+        for i, r in enumerate(list(rest) + [False]):
+            if r and st is None: st = i
+            if not r and st is not None:
+                if i - st >= FPS * 0.8: wins.append([round(st / FPS, 2), round(i / FPS, 2)])
+                st = None
+        res['quiet'] = wins
         if best is None or res['corr'] > best['corr']: best = res
     if best is None:
         return {'verdict': 'fail', 'why': "the speaker's mouth is not visible while they talk"}

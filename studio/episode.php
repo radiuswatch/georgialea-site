@@ -191,10 +191,10 @@ function st_ep_build(string $id): void {
       $own = $lead ? '0.3' : '1';
       $vol = $quiet ? sprintf(",volume='if(%s,0,%s)':eval=frame", implode('+', array_map(fn($r) => sprintf('between(t,%.2f,%.2f)', $r[0], $r[1]), $quiet)), $own) : ($lead ? ',volume=0.3' : '');
       $base = ($p['audio'] ? '[0:a:0]' : '[1:a]') . "aresample=48000,aformat=channel_layouts=stereo$vol" . '[base]';
-      $graph = "[0:v]$vf" . "[vout];$base$mix;$labels" . 'amix=inputs=' . (count($sd['adds']) + 1) . ':duration=first:normalize=0,alimiter=limit=0.95[aout]';
+      $graph = "[0:v]$vf" . "[vout];$base$mix;$labels" . 'amix=inputs=' . (count($sd['adds']) + 1) . ':duration=first:normalize=0,alimiter=limit=0.95,apad[aout]';   // apad: sound as long as the picture, so it never drifts ahead at the joins
       st_ep_sh("$ff -y -v error$ins -filter_complex \"$graph\" -map \"[vout]\" -map \"[aout]\" -t $d $enc " . escapeshellarg($out));
     } else {
-      st_ep_sh("$ff -y -v error -i " . escapeshellarg($src($f)) . ($p['audio'] ? '' : ' ' . sprintf($sil, $d)) . " -vf \"$vf\" -map 0:v " . ($p['audio'] ? '-map 0:a:0 -af aresample=48000' : '-map 1:a') . " -t $d $enc " . escapeshellarg($out));
+      st_ep_sh("$ff -y -v error -i " . escapeshellarg($src($f)) . ($p['audio'] ? '' : ' ' . sprintf($sil, $d)) . " -vf \"$vf\" -map 0:v " . ($p['audio'] ? '-map 0:a:0 -af aresample=48000,apad' : '-map 1:a') . " -t $d $enc " . escapeshellarg($out));
     }
     if ($what === 'intro' || ($sd['music'] ?? '') === 'off') $mute[] = [$t, $t + $d];
     if (($sd['music'] ?? '') === 'song') $song[] = [$t, $t + $d];
@@ -236,7 +236,21 @@ function st_ep_build(string $id): void {
   // 6. Join the parts (all the same format, so no re-encoding).
   $step('Joining it all together');
   file_put_contents("$dir/list.txt", implode("\n", array_map(fn($p) => "file '" . str_replace("'", "'\\''", $p) . "'", $parts)) . "\n");
-  st_ep_sh("$ff -y -v error -f concat -safe 0 -i " . escapeshellarg("$dir/list.txt") . ' -c copy ' . escapeshellarg("$dir/joined.mp4"));
+  // Pictures are joined as they are; each part's sound is cut or padded to exactly its picture's length (to the sample)
+  // and joined as plain audio. Joining the compressed sound directly let it slip about 40 ms per clip, which showed
+  // as lips out of step with the voice by the end of an episode.
+  $fp = st_ffprobe(); $wl = [];
+  foreach ($parts as $k => $p) {
+    $nf = (int)trim((string)shell_exec(escapeshellarg($fp) . ' -v error -select_streams v -count_packets -show_entries stream=nb_read_packets -of csv=p=0 ' . escapeshellarg($p)));
+    $smp = max(1, (int)round($nf / 30 * 48000));
+    st_ep_sh("$ff -y -v error -i " . escapeshellarg($p) . " -vn -af \"aresample=48000,aformat=channel_layouts=stereo,apad,atrim=end_sample=$smp\" -c:a pcm_s16le " . escapeshellarg("$dir/a$k.wav"));
+    $wl[] = "file '" . str_replace("'", "'\\''", "$dir/a$k.wav") . "'";
+  }
+  file_put_contents("$dir/alist.txt", implode("\n", $wl) . "\n");
+  st_ep_sh("$ff -y -v error -f concat -safe 0 -i " . escapeshellarg("$dir/list.txt") . ' -an -c copy ' . escapeshellarg("$dir/vjoin.mp4"));
+  st_ep_sh("$ff -y -v error -f concat -safe 0 -i " . escapeshellarg("$dir/alist.txt") . ' -c copy ' . escapeshellarg("$dir/ajoin.wav"));
+  st_ep_sh("$ff -y -v error -i " . escapeshellarg("$dir/vjoin.mp4") . ' -i ' . escapeshellarg("$dir/ajoin.wav") . ' -map 0:v -map 1:a -c:v copy -c:a aac -b:a 160k -ar 48000 -ac 2 ' . escapeshellarg("$dir/joined.mp4"));
+  foreach (glob("$dir/a*.wav") as $w) @unlink($w); @unlink("$dir/vjoin.mp4");
   $total = st_ep_probe("$dir/joined.mp4")['dur'] ?: $t;
 
   // 7. Music: looped to the full length, full on the title, credits and end card, quiet under the clips, off under the opening.
