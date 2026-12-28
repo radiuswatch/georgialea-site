@@ -7,7 +7,7 @@
 - `portal-data`, `clipnow-data` and `design-uploads` keep their records (JSON, settings, orders, posts)
   and skip media and files over 5 MB (creator videos and pictures can be made again).
 - Zips go to `/home1/thrypjmy/site-backups/nightly/backup-YYYY-MM-DD.zip` (outside public_html, mode 600);
-  the newest 14 are kept.
+  the newest 3 are kept (Joseph, 2026-12-28: "Keep the last 3 nightly backups on the server").
 - After each run it checks the studio credit ledger is inside; if anything fails, the studio admins get an email.
 
 First run 2026-12-22: 105 MB, 1,757 files; restore test passed (all 443 JSON records readable,
@@ -21,7 +21,7 @@ after downloading the live copy first (golden rule 1). Never overwrite live data
 Every Sunday a scheduled task in the owner's session copies the newest backup's records to the private Drive folder
 "Server backups (private - do not share)" (folder id 1dyLWXdjvtYuxVQTA-WwjMS6bPiODMyMe). The Drive connector only takes
 files up to about 7 MB, so the copy holds the records (accounts, credit ledger, orders, posts, settings: about 1.5 MB),
-not pictures, videos, books or fonts, which stay in the 14 nightly server backups.
+not pictures, videos, books or fonts, which stay in the 3 nightly server backups.
 
 Steps (the scheduled task follows these):
 1. `tools/backups/fetch-latest.sh <scratchpad>/bk` downloads and checks the newest nightly zip.

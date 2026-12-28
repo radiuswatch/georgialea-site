@@ -1,12 +1,12 @@
 <?php
 /* Nightly backup of the server's data folders (runs from cPanel cron, lives outside public_html).
    studio-data is copied whole; the other folders keep their records (orders, accounts, posts, settings)
-   and skip big media files that can be made again. Keeps the last 14 nights in site-backups/nightly/.
+   and skip big media files that can be made again. Keeps the last 3 nights in site-backups/nightly/.
    Emails the studio admins if a backup fails or looks wrong. Source: tools/backups/ in the repo. */
 declare(strict_types=1);
 const H = '/home1/thrypjmy';
 const OUT = H . '/site-backups/nightly';
-const KEEP = 14;
+const KEEP = 3;
 // folder => [copy everything?, skip files bigger than (bytes)]
 const SETS = [
   'studio-data'    => [true, 0],
