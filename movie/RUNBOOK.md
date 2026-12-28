@@ -43,5 +43,10 @@ If Joseph wants changes, remake and run `review` again (the old page is replaced
 Studio clips carry the supplier name in their file data (qa.py "hidden labels" FAIL). Re-encode before review:
 `ffmpeg -i in.mp4 -map_metadata -1 -c:v libx264 -crf 20 -pix_fmt yuv420p -movflags +faststart out.mp4`.
 
+## Music under every preview clip (Joseph, 2026-12-28: "Yes add the music to both clips")
+The clips have no sound of their own. Lay the first 5 s of `docs/emma-bailey/music/5-magic-book-reveal.mp3` under each:
+`ffmpeg -i clip.mp4 -i MUSIC -filter_complex "[1:a]atrim=0:5,asetpts=N/SR/TB,afade=t=in:st=0:d=0.4,afade=t=out:st=3.8:d=1.2,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 160k -map_metadata -1 -shortest -movflags +faststart out.mp4`
+(do the label strip first). qa.py must show "with sound" and about -16 LUFS.
+
 ## Cost (2026-12-28, first automatic order)
 2 pictures at 6 + 2 Kling 3 Pro 5 s clips at 56 = 124 credits ($1.24) per order at cost.
