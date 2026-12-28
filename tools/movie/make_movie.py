@@ -7,7 +7,7 @@ for error".) Docs: movie/RUNBOOK.md, "Paid orders".
         Reads the order (never the email), puts the child's photo in the Brand Vault, describes the child, writes the plan
         and prints it: story, style, cost, and the message card exactly as it will read. Look at the message: fix only an
         obvious typo (run plan again with --message) and tell Joseph what you changed.
-    make_movie.py run KEY [--cap 2500] [--accept s07,s19]
+    make_movie.py run KEY [--cap 3000] [--accept s07,s19]
         (--accept: pictures you looked at yourself after the check failed them twice and found fine, e.g. a raised leg
         the checker took for an extra one. Never accept a stranger, missing character, text or a broken body.)
         Does everything, checking at every step, and stops at "LOOK" with contact sheets of the finished movie:
@@ -35,6 +35,10 @@ import stories as ST  # noqa: E402
 
 STUDIO = '/home1/thrypjmy/public_html/appplanetusa/studio'
 TMP = '/home1/thrypjmy/studio-data/tmp'
+# Crew's book (2026-12-28): one page put the boy in Emma's cardigan and plaid skirt, the cover had letters on his shirt.
+DRESS = {'boy': 'The boy wears a plain t-shirt with nothing printed on it, long jeans and sneakers: no skirt, no dress, no cardigan. '
+                'Only Emma wears the cardigan and plaid skirt.',
+         'girl': 'The girl wears plain play clothes with nothing printed on them, different from Emma\'s cardigan and plaid skirt.'}
 WORK = os.path.expanduser('~/movie-work')
 COST = {'image': 6, 'video': 56, 'voice': 19, 'upscale': 1}
 MU = R + '/docs/emma-bailey/music/'
@@ -220,7 +224,7 @@ def plan(key, args):
     say(f'Message card: "{st["message"]}" / {st["sign"] or "(no sign-off)"}   (customer typed: "{o["message"]}")')
     if typos(st['message']):
         say(f'CHECK the message: possible typo {typos(st["message"])}. Fix with --message and tell Joseph what changed.')
-    say(f'Planned cost at cost: {n} credits (${n / 100:.2f}); default cap 2500 credits ($25.00).')
+    say(f'Planned cost at cost: {n} credits (${n / 100:.2f}); default cap 3000 credits ($30.00).')
 
 
 # ---------- prompts ----------
@@ -551,7 +555,7 @@ def run(key, cap, accept=()):
     scenes = ['HERO, Emma and Bailey waving happily under a berry tree'] + cbm.PAGES[st['adventure']]
     extra = ['Pip'] if st['adventure'] == 'dinosaur' else []
     pg = run_jobs(st, 'coloring', [{'label': f'p{i:02d}', 'tool': 'image', 'model': 'gptimg', 'shape': 'tall', 'chars': [vault(st), 'Emma and Bailey'] + extra,
-                                    'prompt': cbm.PAGE_PROMPT.format(scene=sc.replace('HERO', 'the ' + st['hero_kid']).capitalize() + '.')} for i, sc in enumerate(scenes)], cap)
+                                    'prompt': cbm.PAGE_PROMPT.format(scene=(lambda x: x[0].upper() + x[1:])(sc.replace('HERO', 'the ' + st['hero_kid'])) + '. ' + DRESS[st['hero_kid']])} for i, sc in enumerate(scenes)], cap)
     pages = []
     for i in range(len(scenes)):
         j = pg[f'p{i:02d}']
@@ -629,6 +633,6 @@ if __name__ == '__main__':
     if cmd == 'plan':
         plan(key, opts)
     elif cmd == 'run':
-        run(key, int(opts.get('cap', 2500)), [x for x in opts.get('accept', '').split(',') if re.fullmatch(r's\d\d', x)])
+        run(key, int(opts.get('cap', 3000)), [x for x in opts.get('accept', '').split(',') if re.fullmatch(r's\d\d', x)])
     else:
         deliver(key)
