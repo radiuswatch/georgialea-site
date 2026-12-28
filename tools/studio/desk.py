@@ -35,9 +35,9 @@ def php(body):
 
 def entry(jid):
     out = php("$d = st_desk_read(); $e = $d[%s] ?? null; $j = st_job(%s);\n"
-              "echo json_encode($e && $j ? ['desk' => $e, 'file' => (string)($j['file'] ?? ''), 'prompt' => (string)$j['prompt'], 'script' => ($j['tool'] ?? '') === 'rocket' ? (string)$j['prompt'] : (string)($j['script'] ?? ''), 'tool' => (string)($j['tool'] ?? ''),"
+              "echo json_encode($e && $j ? ['desk' => $e, 'file' => (string)($j['file'] ?? ''), 'prompt' => (string)$j['prompt'], 'script' => ($j['tool'] ?? '') === 'rocket' ? (string)$j['prompt'] : (string)($j['script'] ?? ''), 'tool' => (string)($j['tool'] ?? ''), 'endtext' => (string)($j['endtext'] ?? ''), 'headline' => (string)($j['headline'] ?? ''),"
               " 'secs' => (int)($j['secs'] ?? 0), 'status' => $j['status'], 'model' => $j['model'], 'remade' => (string)($j['remade'] ?? ''),"
-              " 'shape' => (string)($j['shape'] ?? ''), 'used' => st_redo_used($j), 'chars' => array_values(array_map(fn($c) => ['name' => (string)($c['name'] ?? ''), 'url' => (string)($c['url'] ?? '')], (array)($j['chars'] ?? [])))] : null);"
+              " 'shape' => ($j['tool'] ?? '') === 'rocket' ? ST_RK_SIZES[$j['size'] ?? 'tall'][3] : (string)($j['shape'] ?? ''), 'used' => st_redo_used($j), 'chars' => array_values(array_map(fn($c) => ['name' => (string)($c['name'] ?? ''), 'url' => (string)($c['url'] ?? '')], (array)($j['chars'] ?? [])))] : null);"
               % (json.dumps(jid), json.dumps(jid)))
     try: return json.loads(out.strip().splitlines()[-1])
     except Exception: sys.exit('could not read entry: ' + out[-300:])
@@ -78,7 +78,11 @@ def qa(path, words, tag, e=None, jid=''):
     cmd = ['python3', os.path.join(R, 'tools/video-qa/qa.py'), path, '--out', os.path.join(WORK, tag), '--look']
     if words: cmd += ['--talking', '--script', words]
     if e:
-        if e.get('prompt'): cmd += ['--expect', e['prompt'][:1200]]
+        if e.get('tool') == 'rocket':   # a Rocket ad: the person says the words, and the ad ends on the person's own end text
+            exp = 'A short selfie-style video ad: one person talks to the camera and says: "' + e['prompt'][:900] + '"'
+            if e.get('endtext'): exp += ' For the last 3 seconds the text "' + e['endtext'] + '" is written on screen (the ad\'s end text, wanted).'
+            cmd += ['--expect', exp]
+        elif e.get('prompt'): cmd += ['--expect', e['prompt'][:1200]]
         if e.get('shape') in ('tall', 'wide', 'square'): cmd += ['--shape', e['shape']]
         for x in refs(e, jid): cmd += ['--ref', x]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
