@@ -98,3 +98,6 @@ video as AI-made: not removed, pending Joseph's decision.
 Replaced the vision-model version with a measured check (tools/lipcheck/, MediaPipe face landmarks) running on the existing
 host: no new server or monthly cost. Every talking shot that passes the cast check is then lip-checked; a fail is a normal shot
 fail (first one refunded and created again). Re-test results: 7 pass, shots 8 and 9 fail, both confirmed by eye.
+Shots 8 and 9 remade (2026-12-28, Joseph: "remake shots 8 and 9"): the tool's own check failed both on lip sync and refunded them
+(486 credits); remade free with the same words (AYmVCghC6CNLF9R3, ZBOw7e1np7SbBWed; shot 9's picture redone once so Arthur faces
+the camera). Both pass the lip check (corr 0.54 / 0.56) and qa.py lip sync, words 100%, silent mouth; checked by eye. Preview updated.
