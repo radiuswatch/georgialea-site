@@ -97,7 +97,8 @@ function st_rk_scripts(string $name, string $about, string $offer, array $kinds,
 function st_rk_ugc_prompt(string $who, string $name, string $script, string $place): string {
   return "$who films a casual selfie video for social media $place, holding the phone at arm's length with one hand and the product $name in the "
     . "other hand, showing it to the camera for a moment while talking. Slightly high angle, close, head and upper body, tiny natural handheld movement. "
-    . "The product looks exactly like its picture. Eyes fully open, looking into the lens, quick natural blinks. Nobody else is in the scene; only $who "
+    . "The product looks exactly like its picture and appears only once: exactly one of it, in one hand (if the product is an app or a phone screen, "
+    . "that is the only phone you see; the filming phone is never in the shot). Eyes fully open, looking into the lens, quick natural blinks. Nobody else is in the scene; only $who "
     . "speaks, warm, upbeat and genuine, at a relaxed natural pace: \"$script\" After the last word, a warm closed-mouth smile and holding still. "
     . 'No music, no text, no camera cuts.';
 }
