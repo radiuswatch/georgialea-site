@@ -35,7 +35,7 @@ def php(body):
 
 def entry(jid):
     out = php("$d = st_desk_read(); $e = $d[%s] ?? null; $j = st_job(%s);\n"
-              "echo json_encode($e && $j ? ['desk' => $e, 'file' => (string)($j['file'] ?? ''), 'prompt' => (string)$j['prompt'], 'script' => (string)($j['script'] ?? ''),"
+              "echo json_encode($e && $j ? ['desk' => $e, 'file' => (string)($j['file'] ?? ''), 'prompt' => (string)$j['prompt'], 'script' => ($j['tool'] ?? '') === 'rocket' ? (string)$j['prompt'] : (string)($j['script'] ?? ''), 'tool' => (string)($j['tool'] ?? ''),"
               " 'secs' => (int)($j['secs'] ?? 0), 'status' => $j['status'], 'model' => $j['model'], 'remade' => (string)($j['remade'] ?? ''),"
               " 'shape' => (string)($j['shape'] ?? ''), 'used' => st_redo_used($j), 'chars' => array_values(array_map(fn($c) => ['name' => (string)($c['name'] ?? ''), 'url' => (string)($c['url'] ?? '')], (array)($j['chars'] ?? [])))] : null);"
               % (json.dumps(jid), json.dumps(jid)))
@@ -136,7 +136,7 @@ def main():
         why = '; '.join(f.split(':', 1)[1].strip() for f in res['fails'])[:200]
         if entry(jid).get('used'): sys.exit('this item already had its one free redo: use `reject`')
         print(php("$id = %s; $j = st_job($id); if (!$j) { echo \"missing\\n\"; exit; }\n"
-                  "$m = st_model($j['tool'], $j['model']); [, $cost] = st_price($m, (int)($j['secs'] ?? 0));\n"
+                  "if ($j['tool'] === 'rocket') $cost = st_rk_remake_cost($j); else { $m = st_model($j['tool'], $j['model']); [, $cost] = st_price($m, (int)($j['secs'] ?? 0)); }\n"
                   "if ($cost > %d) { echo \"over the limit: costs $cost, limit %d; ask Joseph\\n\"; exit; }\n"
                   "if (!empty($j['remade'])) { echo 'already remade as ' . $j['remade'] . \"\\n\"; exit; }\n"
                   "$res = st_remake(st_user($j['uid']), $id, 'desk');\n"

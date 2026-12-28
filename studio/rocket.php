@@ -211,7 +211,8 @@ function st_rk_build(string $id): void {
     $fo = max(0, $D - 1.5);
     $ins[] = '-i ' . escapeshellarg($pub('music')); $aud[] = "[$n:a]aresample=48000,volume=0.16,afade=t=in:d=0.4,afade=t=out:st=$fo:d=1.5[a$n]"; $al[] = "[a$n]"; $n++;
   }
-  $mix = count($al) > 1 ? implode('', $al) . 'amix=inputs=' . count($al) . ':duration=first:normalize=0,alimiter=limit=0.95[aout]' : $al[0] . 'anull[aout]';
+  $mix = count($al) > 1 ? implode('', $al) . 'amix=inputs=' . count($al) . ':duration=first:normalize=0,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[aout]'
+    : $al[0] . 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[aout]';   // about -16 LUFS, the level social apps expect
   $graph = $base . $over . ';' . implode(';', $aud) . ';' . $mix;
   $out = ST_PUB . "/$id.mp4";
   st_ep_sh("$ff -y -v error " . implode(' ', $ins) . ' -filter_complex ' . escapeshellarg($graph) . " -map '[$cur]' -map '[aout]' -t $D " . st_ep_enc() . ' -movflags +faststart ' . escapeshellarg("$dir/out.mp4"));

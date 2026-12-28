@@ -21,6 +21,9 @@ const ST_DESK_WHY = ['lips' => 'Lips don\'t match the voice', 'face' => 'Face or
 
 /** A talking video the studio can check and remake: saved people (their voices) on a reference-to-video talking model. */
 function st_is_talking(array $j): bool {
+  // Rocket Ads UGC ads (Joseph, 2026-12-28: "Make it a rule to do the same for a customer if this happens"): checked like any
+  // talking video, and one that fails the check is created again free.
+  if (($j['tool'] ?? '') === 'rocket') return ($j['kind'] ?? '') === 'video' && ($j['model'] ?? '') === 'ugc' && !empty($j['spec']['talk']);
   if (($j['kind'] ?? '') !== 'video' || empty($j['chars'])) return false;
   $m = st_model((string)($j['tool'] ?? ''), (string)($j['model'] ?? ''));
   return ($m['in'] ?? '') === 'seedref';
@@ -67,6 +70,7 @@ function st_remake(array $u, string $id, string $by): array {
   if ($by !== 'desk') return ['ok' => false, 'error' => 'Free redos happen only after our check finds a problem.'];
   if (!st_is_talking($orig)) return ['ok' => false, 'error' => 'Not a talking video.'];
   if (st_redo_used($orig)) return ['ok' => false, 'error' => ST_REDO_USED_NOTE];
+  if (($orig['tool'] ?? '') === 'rocket') return st_rk_remake($u, $orig, $by);
   $m = st_model($orig['tool'], $orig['model']);
   [, $cost] = st_price($m, (int)($orig['secs'] ?? 0) ?: (int)array_key_first($m['secs'] ?? [5 => 0]));
   if (!st_demo() && st_spent_today() + $cost > (int)st_config()['daily_spend_cap_cents']) return ['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow, or use "Something\'s wrong?".'];
@@ -80,6 +84,33 @@ function st_remake(array $u, string $id, string $by): array {
   st_locked('job-' . $orig['id'], function () use ($orig, $j) { $o = st_job($orig['id']); if ($o) { $o['remade'] = $j['id']; st_save_job($o); } });
   st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('free remake', ['job' => $j['id'], 'of' => $orig['id'], 'by' => $by]);
+  return ['ok' => true, 'job' => $j];
+}
+
+/** Our real cost to create a Rocket ad again: its talking shot plus its music (a later platform set reused the first set's music). */
+function st_rk_remake_spec(array $orig): array {
+  $spec = ['talk' => $orig['spec']['talk']];
+  $music = (string)($orig['form']['music'] ?? '');
+  if ($music !== '' && isset(ST_RK_MOODS[$music])) $spec['music'] = $orig['spec']['music'] ?? ['tool' => 'voice', 'model' => 'music', 'kind' => 'audio', 'secs' => ST_RK_MUSIC_SECS,
+    'prompt' => 'Instrumental background music for a short social media ad: ' . ST_RK_MOODS[$music] . '. No vocals, no singing, steady beat from the first second.',
+    'wholesale' => st_price(st_model('voice', 'music'), ST_RK_MUSIC_SECS)[1]];
+  return $spec;
+}
+function st_rk_remake_cost(array $orig): int { return array_sum(array_map(fn($p) => (int)($p['wholesale'] ?? 0), st_rk_remake_spec($orig))); }
+function st_rk_remake(array $u, array $orig, string $by): array {
+  $spec = st_rk_remake_spec($orig); $cost = st_rk_remake_cost($orig);
+  if (!st_demo() && st_spent_today() + $cost > (int)st_config()['daily_spend_cap_cents']) return ['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'];
+  $j = array_diff_key($orig, array_flip(['file', 'finished', 'refunded', 'shared', 'progress', 'error', 'remade', 'desk_note', 'desk_status', 'fixed', 'archived', 'files', 'pic_file', 'checked', 'stage']))
+    + [];
+  $j = array_merge($j, ['id' => st_id(12), 'label' => 'Remake: ' . mb_substr((string)($orig['label'] ?? $orig['prompt']), 0, 100), 'spec' => $spec, 'parts' => [],
+    'cost' => 0, 'wholesale' => $cost, 'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => (string)($_SERVER['REMOTE_ADDR'] ?? ''),
+    'free' => false, 'remake_of' => $orig['id'], 'remake_by' => $by, 'secs' => ST_RK_UGC_SECS]);
+  $j = st_rk_start($j);
+  st_save_job($j);
+  if ($j['status'] === 'failed') return ['ok' => false, 'error' => 'The remake could not start. Please try again in a little while.'];
+  st_locked('job-' . $orig['id'], function () use ($orig, $j) { $o = st_job($orig['id']); if ($o) { $o['remade'] = $j['id']; st_save_job($o); } });
+  st_locked('credits', function () use ($u, $j) { $x = st_user($u['id']); $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('free remake', ['job' => $j['id'], 'of' => $orig['id'], 'by' => $by, 'tool' => 'rocket']);
   return ['ok' => true, 'job' => $j];
 }
 

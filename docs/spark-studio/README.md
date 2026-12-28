@@ -464,3 +464,7 @@ pricing as studio"; "Name it (Rocket Ads) this is the tab for the studio sidebar
   Create / Vault tabs (rocket.html#vault). api.php `rocket_vault` lists every finished Rocket ad (newest 500) grouped by run, with a
   size filter, Save, Share, copy words, and "Create more like these" (refills the form from the run's saved `form`; nothing is
   created until Create is tapped).
+- Free remake rule (Joseph, 2026-12-28: "Make it a rule to do the same for a customer if this happens"): finished Rocket UGC ads go
+  on the problem desk like every talking video (desk.php st_is_talking). `desk.py check` uses the ad's words; a FAIL is created again
+  free with `desk.py remake` (st_rk_remake: same words, person, product, size, end text, music; our cost = talk + music, 740 at cost).
+- Loudness: the builder now normalizes every ad to about -16 LUFS (voiceover ads were about -24).
