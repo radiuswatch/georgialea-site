@@ -108,6 +108,6 @@ can't change channel settings); it needs Admin → YouTube → Connect another c
 
 ## Custom Drawings playlist (Joseph, 2026-12-28)
 "Add it to Spark Studios YouTube channel playlist name it Custom Drawings". New public playlist "Custom Drawings"
-(PLTEe5ezeYbFA) on Spark Studios Creator. First video: "369 Estates: 3D Walkthrough" (llRuBLKAnLU), the 13 clips from the
-Drive folder "369 Estates walkthrough" joined in order (8:52, no sound), uploaded direct. The hourly Spark sorter will also
+(PLTEe5ezeYbFA) on Spark Studios Creator. First video: "369 Estates: 3D Walkthrough" (f2gZrrg1geU, with the clips' own music; the first upload llRuBLKAnLU had the sound stripped by mistake and was deleted), the 13 clips from the
+Drive folder "369 Estates walkthrough" joined in order (8:52), uploaded direct. The hourly Spark sorter will also
 put it in "Created with Spark Studios".
