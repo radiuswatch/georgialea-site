@@ -468,3 +468,4 @@ pricing as studio"; "Name it (Rocket Ads) this is the tab for the studio sidebar
   on the problem desk like every talking video (desk.php st_is_talking). `desk.py check` uses the ad's words; a FAIL is created again
   free with `desk.py remake` (st_rk_remake: same words, person, product, size, end text, music; our cost = talk + music, 740 at cost).
 - Loudness: the builder now normalizes every ad to about -16 LUFS (voiceover ads were about -24).
+- End text on a dark rounded band (st_rk_end_png) so the address reads on white pictures. First real test (Go 4941, 9 ads): preview appplanetusa.com/concepts/rocket-ads-test/.

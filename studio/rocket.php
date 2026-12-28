@@ -199,7 +199,7 @@ function st_rk_build(string $id): void {
     $ins[] = '-loop 1 -t ' . $D . ' -i ' . escapeshellarg("$dir/head.png"); $over .= ";[$cur][$n:v]overlay=0:0[v$n]"; $cur = "v$n"; $n++;
   }
   if (($j['endtext'] ?? '') !== '') {
-    st_ep_text_png("$dir/end.png", $W, $H, [[(string)$j['endtext'], $H < $W ? 60 : 70, true]], $H > $W * 1.5 ? 0.84 : 0.86);
+    st_rk_end_png("$dir/end.png", $W, $H, (string)$j['endtext'], $H < $W ? 60 : 70, $H > $W * 1.5 ? 0.84 : 0.86);
     $from = max(0, $D - 3);
     $ins[] = '-loop 1 -t ' . $D . ' -i ' . escapeshellarg("$dir/end.png"); $over .= ";[$cur][$n:v]overlay=0:0:enable='gte(t,$from)'[v$n]"; $cur = "v$n"; $n++;
   }
@@ -219,3 +219,19 @@ function st_rk_build(string $id): void {
   if (!@rename("$dir/out.mp4", $out)) throw new RuntimeException('Could not save the ad.');
   st_write("$dir/status.json", ['state' => 'done', 'step' => 'Done', 'secs' => (int)round($D), 't' => time()]);
 }
+
+/** The end text on a dark rounded band, so the web address stays readable on any picture (rule 15), even a white phone screen. */
+function st_rk_end_png(string $path, int $w, int $h, string $text, int $size, float $y0): void {
+  $im = new Imagick(); $im->newImage($w, $h, new ImagickPixel('transparent')); $im->setImageFormat('png');
+  $d = new ImagickDraw(); $d->setFont(ST_EP_FONT); $d->setFontSize($size);
+  while ($size > 30 && $im->queryFontMetrics($d, $text)['textWidth'] > $w * 0.8) { $size -= 4; $d->setFontSize($size); }
+  $tw = $im->queryFontMetrics($d, $text)['textWidth']; $cy = $h * $y0;
+  $px = $size * 0.6; $py = $size * 0.45;
+  $b = new ImagickDraw(); $b->setFillColor(new ImagickPixel('rgba(0,0,0,0.62)'));
+  $b->roundRectangle($w / 2 - $tw / 2 - $px, $cy - $size * 0.62 - $py, $w / 2 + $tw / 2 + $px, $cy + $size * 0.38 + $py, $size * 0.5, $size * 0.5);
+  $im->drawImage($b);
+  $d->setFillColor(new ImagickPixel('#ffffff')); $d->setTextAlignment(Imagick::ALIGN_CENTER);
+  $im->annotateImage($d, $w / 2, $cy + $size * 0.12, 0, $text);
+  $im->writeImage($path); $im->clear();
+}
+
