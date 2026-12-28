@@ -214,7 +214,7 @@ function st_rk_build(string $id): void {
   $base = "[0:v]scale=$W:$H:force_original_aspect_ratio=increase,crop=$W:$H,fps=30,tpad=stop_mode=clone:stop_duration=8,trim=duration=$D,setpts=PTS-STARTPTS[v0]";
   $cur = 'v0';
   if ($j['model'] === 'vo' && ($j['headline'] ?? '') !== '') {
-    st_ep_text_png("$dir/head.png", $W, $H, [[(string)$j['headline'], $H < $W ? 72 : 84, true]], $H > $W * 1.5 ? 0.13 : 0.1);
+    st_rk_head_png("$dir/head.png", $W, $H, (string)$j['headline'], $H < $W ? 72 : 84, $H > $W * 1.5 ? 0.13 : 0.1);   // dark band: readable on bright scenes
     // Single still pictures: overlay keeps showing the last frame (a looped input ran ahead of the video and the host killed ffmpeg for memory).
     $ins[] = '-i ' . escapeshellarg("$dir/head.png"); $over .= ";[$cur][$n:v]overlay=0:0[v$n]"; $cur = "v$n"; $n++;
   }
@@ -241,6 +241,28 @@ function st_rk_build(string $id): void {
 }
 
 /** The end text on a dark rounded band, so the web address stays readable on any picture (rule 15), even a white phone screen. */
+/** The headline on a dark rounded band (one or two lines), so it reads on any background (Joseph's ads, 2026-12-28). */
+function st_rk_head_png(string $path, int $w, int $h, string $text, int $size, float $y0): void {
+  // Same wrapping and line places as the earlier plain headline (st_ep_text_png), now on a dark rounded band.
+  $im = new Imagick(); $im->newImage($w, $h, new ImagickPixel('transparent')); $im->setImageFormat('png');
+  $d = new ImagickDraw(); $d->setFont(ST_EP_FONT);
+  $wrap = function (int $sz) use ($im, $d, $text, $w): array {
+    $d->setFontSize($sz); $lines = []; $cur = '';
+    foreach (preg_split('/\s+/', trim($text)) as $word) { $try = $cur === '' ? $word : "$cur $word";
+      if ($cur !== '' && $im->queryFontMetrics($d, $try)['textWidth'] > $w * 0.86) { $lines[] = $cur; $cur = $word; } else $cur = $try; }
+    if ($cur !== '') $lines[] = $cur; return $lines; };
+  $lines = $wrap($size);
+  while ($size > 40 && count($lines) > 2) { $size -= 4; $lines = $wrap($size); }
+  $d->setFontSize($size); $tw = max(array_map(fn($l) => $im->queryFontMetrics($d, $l)['textWidth'], $lines));
+  $lh = $size * 1.3; $n = count($lines); $base = fn($i) => $h * $y0 - $n * $lh / 2 + ($i + 1) * $lh - $size * 0.25;
+  $px = $size * 0.6; $py = $size * 0.35;
+  $b = new ImagickDraw(); $b->setFillColor(new ImagickPixel('rgba(0,0,0,0.62)'));
+  $b->roundRectangle($w / 2 - $tw / 2 - $px, $base(0) - $size * 0.8 - $py, $w / 2 + $tw / 2 + $px, $base($n - 1) + $size * 0.25 + $py, $size * 0.5, $size * 0.5);
+  $im->drawImage($b);
+  $d->setFillColor(new ImagickPixel('#ffffff')); $d->setTextAlignment(Imagick::ALIGN_CENTER);
+  foreach ($lines as $k => $l) $im->annotateImage($d, $w / 2, $base($k), 0, $l);
+  $im->writeImage($path); $im->clear();
+}
 function st_rk_end_png(string $path, int $w, int $h, string $text, int $size, float $y0): void {
   $im = new Imagick(); $im->newImage($w, $h, new ImagickPixel('transparent')); $im->setImageFormat('png');
   $d = new ImagickDraw(); $d->setFont(ST_EP_FONT); $d->setFontSize($size);
