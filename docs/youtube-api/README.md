@@ -105,3 +105,9 @@ can't change channel settings); it needs Admin → YouTube → Connect another c
   plus any playlist whose keyword rule matches (YSS_RULES: Claude/ChatGPT/plugin, Mini Drama, how-to, small business /
   Brand Vault, Start Here). Handled videos kept in portal-data/yt-spark-sorted.json; failed adds retry next hour.
   By hand: `php yt-spark-sort.php --now --dry`. Backup: site-backups/portal-creator-poster-2026-12-25-before-spark-playlists.
+
+## Custom Drawings playlist (Joseph, 2026-12-28)
+"Add it to Spark Studios YouTube channel playlist name it Custom Drawings". New public playlist "Custom Drawings"
+(PLTEe5ezeYbFA) on Spark Studios Creator. First video: "369 Estates: 3D Walkthrough" (llRuBLKAnLU), the 13 clips from the
+Drive folder "369 Estates walkthrough" joined in order (8:52, no sound), uploaded direct. The hourly Spark sorter will also
+put it in "Created with Spark Studios".
