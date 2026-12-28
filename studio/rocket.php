@@ -215,7 +215,8 @@ function st_rk_build(string $id): void {
   $cur = 'v0';
   if ($j['model'] === 'vo' && ($j['headline'] ?? '') !== '') {
     st_ep_text_png("$dir/head.png", $W, $H, [[(string)$j['headline'], $H < $W ? 72 : 84, true]], $H > $W * 1.5 ? 0.13 : 0.1);
-    $ins[] = '-i ' . escapeshellarg("$dir/head.png");   // a single still: overlay keeps showing it (a looped input ran ahead of the video and the host killed ffmpeg for memory) $over .= ";[$cur][$n:v]overlay=0:0[v$n]"; $cur = "v$n"; $n++;
+    // Single still pictures: overlay keeps showing the last frame (a looped input ran ahead of the video and the host killed ffmpeg for memory).
+    $ins[] = '-i ' . escapeshellarg("$dir/head.png"); $over .= ";[$cur][$n:v]overlay=0:0[v$n]"; $cur = "v$n"; $n++;
   }
   if (($j['endtext'] ?? '') !== '') {
     st_rk_end_png("$dir/end.png", $W, $H, (string)$j['endtext'], $H < $W ? 60 : 70, $H > $W * 1.5 ? 0.84 : 0.86);
