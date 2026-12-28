@@ -1,0 +1,202 @@
+<?php
+/* Rocket Ads (Joseph, 2026-12-28): "a Content Ads bundle that only creates UGC and voiceover ads on the fly they can choose music or
+ * not"; "they will generate anywhere from 10 to 20 to 30 ads ... a drop down box"; "Use same pricing as studio all credits are pulled
+ * from their [account] ... it's the ad pack on steroids"; "Name it (Rocket Ads) this is the tab for the studio sidebar once they open
+ * it it can be saved to their Home Screen". Page: rocket.html (a home-screen web app, same sign-in and credits as the studio).
+ *
+ * One product (Brand Vault, or a new photo saved there) + a line about it -> 10, 20 or 30 finished tall video ads:
+ *  - 'ugc': a saved person films a casual selfie video holding the product and talks about it (Seedance 2.5 with the person's saved
+ *    natural voice), 15 seconds. The presenter speaks for the brand, never as a customer (no fake reviews).
+ *  - 'vo' : an ad picture of the product (GPT Image 2) brought to life (Kling 3 Pro, 10 s), a voiceover (a studio voice or a saved
+ *    person's voice) and the headline on screen.
+ *  - optional music under every ad (its own track per ad) and an optional last line on screen (website or "Order today").
+ * Each ad is one job (tool 'rocket', model 'ugc' or 'vo') whose parts run as hidden child jobs (cost 0; the ad was paid for once).
+ * When the parts are ready the ad is put together on our server with ffmpeg in the background (episode-run.php <id> rocket).
+ * Price: the studio's normal price of every part, shown before anything is created. A failed ad gives its credits back. */
+declare(strict_types=1);
+
+const ST_RK_COUNTS = [10, 20, 30];
+const ST_RK_TYPES = ['ugc', 'vo', 'mix'];
+const ST_RK_VO_SECS = 10;
+const ST_RK_UGC_SECS = 15;
+const ST_RK_MUSIC_SECS = 30;   // the music tool's shortest track; trimmed to the ad
+const ST_RK_MOODS = ['upbeat' => 'upbeat, bright modern pop', 'chill' => 'calm, warm lo-fi', 'inspiring' => 'inspiring, uplifting cinematic', 'fun' => 'playful, bouncy and fun'];
+/* Where the UGC presenter films (each ad takes the next one). */
+const ST_RK_PLACES = [
+  'at home in a bright, cozy living room with soft daylight', 'in a clean, sunny kitchen', 'outdoors on a sunny sidewalk with a blurred street behind',
+  'sitting in a parked car, daylight through the windows', 'at a tidy desk in a bright home office', 'in a park with soft green trees behind, golden light',
+  'in a cozy bedroom with warm lamp light', 'in a bright, modern shop or studio space'];
+/* Spoken-word fallbacks when the writing AI is not available ({p} = product name). */
+const ST_RK_FALLBACK = ['Looking for something new? Meet {p}. {a}', 'Here is a quick one for you. {p}. {a}', 'You have to see this. {p}. {a}',
+  'Little upgrade, big difference. {p}. {a}', 'This is {p}. {a}', 'Say hello to {p}. {a}'];
+
+/** [price, our cost] in credits for one ad. */
+function st_rk_parts(string $type, bool $music): array {
+  $add = fn(array $a, array $b) => [$a[0] + $b[0], $a[1] + $b[1]];
+  $t = $type === 'ugc' ? st_price(st_model('video', 'seed25'), ST_RK_UGC_SECS)
+    : $add($add(st_price(st_model('image', 'gptimg'), 0), st_price(st_model('video', 'kling3pro'), ST_RK_VO_SECS)), st_price(st_model('voice', 'speech'), 0));
+  return $music ? $add($t, st_price(st_model('voice', 'music'), ST_RK_MUSIC_SECS)) : $t;
+}
+function st_rk_price(array $u, string $type, bool $music): array {
+  [$p, $c] = st_rk_parts($type, $music);
+  return [st_at_cost($u) ? max(1, (int)$c) : (int)$p, (int)$c];
+}
+/** The ad types of a run, in order: 'mix' takes turns (UGC first). */
+function st_rk_plan(string $type, int $n): array {
+  $o = []; for ($i = 0; $i < $n; $i++) $o[] = $type === 'mix' ? ($i % 2 ? 'vo' : 'ugc') : $type; return $o;
+}
+/** Headline + spoken words for every ad of the run, from only what the person wrote. Returns [['h' => ..., 's' => ...], ...]. */
+function st_rk_scripts(string $name, string $about, string $offer, array $kinds, string $style = ''): array {
+  $out = []; $n = count($kinds);
+  if (!st_demo()) {
+    $want = implode(',', array_map(fn($k) => $k === 'ugc' ? 'U' : 'V', $kinds));
+    $rules = 'You write short social media video ads. Reply with JSON only: {"ads":[{"h":"...","s":"..."}]} with exactly ' . $n . ' items, in the order of this '
+      . 'list of kinds: ' . $want . '. "h" is an on-screen headline, 2 to 7 words. "s" is the spoken words. Kind U: a casual selfie video by the brand\'s presenter, '
+      . '28 to 36 words, warm and natural, like telling a friend a quick tip. Kind V: a voiceover over the product, 18 to 24 words, clear and upbeat. '
+      . 'Every ad must use a different hook (a question, a problem solved, a benefit, a feeling, curiosity, a simple invitation) and different words. '
+      . 'Start with the hook, say what it is and who it is for, end with a short invitation to try it. The presenter speaks for the brand: never say they '
+      . 'bought, used or reviewed it as a customer; no testimonials. Use only facts the person gave. Never invent prices, discounts, ratings, reviews, awards, '
+      . 'health claims or numbers; mention the offer only if one is given, copied exactly. Never use the word "make"; say "create" instead. '
+      . 'Plain everyday words, no hashtags, no emoji, no quotation marks.';
+    $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm', ['model' => 'google/gemini-2.5-flash', 'system_prompt' => $rules,
+      'prompt' => "Product: $name\nAbout it: $about\nOffer: " . ($offer !== '' ? $offer : '(none)')
+        . ($style !== '' ? "\nHow the owner wants the ads (follow it, but the rules above always come first): $style" : '')]);
+    $txt = (string)($r['body']['output'] ?? '');
+    if ($r['code'] === 200 && preg_match('/\{.*\}/s', $txt, $mm) && is_array($v = json_decode($mm[0], true)) && is_array($v['ads'] ?? null))
+      foreach (array_values($v['ads']) as $i => $a) {
+        if ($i >= $n) break;
+        $h = trim(preg_replace('/["\x{201C}\x{201D}#]/u', '', (string)($a['h'] ?? ''))); $s = trim(preg_replace('/["\x{201C}\x{201D}#]/u', '', (string)($a['s'] ?? '')));
+        $s = preg_replace('/\bmak(e|es|ing)\b/i', 'creat$1', $s); $w = str_word_count($s);
+        [$lo, $hi] = $kinds[$i] === 'ugc' ? [15, 45] : [10, 30];
+        $out[$i] = $h !== '' && mb_strlen($h) <= 60 && $w >= $lo && $w <= $hi ? ['h' => $h, 's' => $s] : null;
+      }
+  }
+  $a = rtrim($about, '. ') . '.';
+  for ($i = 0; $i < $n; $i++) if (empty($out[$i])) {
+    $s = str_replace(['{p}', '{a}'], [$name, $a], ST_RK_FALLBACK[$i % count(ST_RK_FALLBACK)]) . ($offer !== '' ? " $offer." : '') . ' Take a look today.';
+    $out[$i] = ['h' => str_replace('{p}', $name, ST_AD_FALLBACK[$i % count(ST_AD_FALLBACK)]), 's' => $s];
+  }
+  ksort($out); return array_values($out);
+}
+function st_rk_ugc_prompt(string $who, string $name, string $script, string $place): string {
+  return "$who films a casual selfie video for social media $place, holding the phone at arm's length with one hand and the product $name in the "
+    . "other hand, showing it to the camera for a moment while talking. Slightly high angle, close, head and upper body, tiny natural handheld movement. "
+    . "The product looks exactly like its picture. Eyes fully open, looking into the lens, quick natural blinks. Nobody else is in the scene; only $who "
+    . "speaks, warm, upbeat and genuine, at a relaxed natural pace: \"$script\" After the last word, a warm closed-mouth smile and holding still. "
+    . 'No music, no text, no camera cuts.';
+}
+function st_rk_pic_prompt(string $name, array $brand, string $scene, string $style = ''): string {
+  $cols = $brand['colors'] ? ' Accents in the brand colors ' . implode(', ', $brand['colors']) . '.' : '';
+  if ($style !== '') $scene .= '. The owner\'s wishes for the look: ' . mb_substr($style, 0, 300);
+  return "A premium vertical advertising photo of $name. Scene: $scene. The product $name is the hero, large and sharp, exactly like its picture.$cols "
+    . 'Leave calm empty space in the top fifth of the picture. No words, no letters, no logos, no watermark anywhere.';
+}
+
+/** A hidden part of an ad (a normal job that is not listed in Your creations and costs nothing on its own). */
+function st_rk_child(array $p, string $k): array {
+  $x = $p['spec'][$k];
+  if ($k === 'vid') $x['photo'] = ST_SITE . '/m/' . $p['pic_file'];
+  $j = $x + ['id' => st_id(12), 'uid' => $p['uid'], 'cost' => 0, 'style' => 'none', 'shape' => 'tall', 'photo' => '', 'secs' => 0, 'after' => '',
+    'shots' => [], 'chars' => [], 'endpic' => '', 'ext_url' => '', 'check' => false, 'status' => 'new', 'demo' => $p['demo'], 'created' => date('c'),
+    'ip' => $p['ip'] ?? '', 'free' => false, 'child' => $p['id'], 'label' => 'Rocket Ads part'];
+  $j = st_submit($j); unset($j['photo']);
+  st_save_job($j);
+  return $j;
+}
+/** One Rocket ad: start its parts. */
+function st_rk_start(array $j): array {
+  foreach (array_keys($j['spec']) as $k) {
+    if ($k === 'vid') { $j['parts'][$k] = ['id' => '', 'tries' => 0]; continue; }   // waits for the picture
+    $c = st_rk_child($j, $k); $j['parts'][$k] = ['id' => $c['id'], 'tries' => 1];
+  }
+  $j['status'] = 'running'; $j['stage'] = 'parts'; $j['progress'] = 'Creating the parts';
+  return $j;
+}
+/** Called by st_advance for tool 'rocket'. */
+function st_rk_step(array $j): array {
+  if (time() - strtotime($j['created']) > 50 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 50 minutes.'; return $j; }
+  if (time() - (int)($j['checked'] ?? 0) < 3) return $j;
+  $j['checked'] = time();
+  if (($j['stage'] ?? '') === 'mix') return st_rk_mix_poll($j);
+  $ready = true; $files = [];
+  foreach ($j['parts'] as $k => $x) {
+    if ($x['id'] === '') { $ready = false; continue; }
+    $c = st_job($x['id']);
+    if ($c && $c['status'] === 'running') $c = st_advance($x['id']);
+    if (!$c || $c['status'] === 'failed') {
+      if ($x['tries'] >= 2) { $j['status'] = 'failed'; $j['error'] = 'Part ' . $k . ' failed: ' . (string)($c['error'] ?? '?'); return $j; }
+      $n = st_rk_child($j, $k); $j['parts'][$k] = ['id' => $n['id'], 'tries' => $x['tries'] + 1]; $ready = false;   // one more try
+    } elseif ($c['status'] !== 'done') $ready = false;
+    else $files[$k] = (string)$c['file'];
+  }
+  if (isset($j['parts']['vid']) && $j['parts']['vid']['id'] === '' && isset($files['pic'])) {
+    $j['pic_file'] = $files['pic'];
+    $c = st_rk_child($j, 'vid'); $j['parts']['vid'] = ['id' => $c['id'], 'tries' => 1]; $j['progress'] = 'Bringing the picture to life';
+    return $j;
+  }
+  if (!$ready) return $j;
+  $j['files'] = $files;
+  if ($j['demo']) { $src = $files['vid'] ?? $files['talk'] ?? ''; if ($src !== '' && @copy(ST_PUB . "/$src", ST_PUB . "/{$j['id']}.mp4")) { $j['status'] = 'done'; $j['file'] = "{$j['id']}.mp4"; } else { $j['status'] = 'failed'; $j['error'] = 'Demo sample missing.'; } return $j; }
+  $dir = st_dir('rk/' . $j['id']);
+  st_write("$dir/status.json", ['state' => 'running', 'step' => 'Putting your ad together', 't' => time()]);
+  st_save_job($j);   // the builder reads the part files from the job
+  $php = getenv('STUDIO_PHP') ?: (is_file('/usr/local/bin/php') ? '/usr/local/bin/php' : 'php');
+  $env = getenv('STUDIO_HOME') ? 'STUDIO_HOME=' . escapeshellarg((string)getenv('STUDIO_HOME')) . ' ' : '';
+  foreach (['STUDIO_FFMPEG', 'STUDIO_FFPROBE'] as $k) if (getenv($k)) $env .= $k . '=' . escapeshellarg((string)getenv($k)) . ' ';
+  exec($env . 'nohup ' . escapeshellarg($php) . ' ' . escapeshellarg(__DIR__ . '/episode-run.php') . ' ' . escapeshellarg($j['id']) . ' rocket > ' . escapeshellarg("$dir/run.log") . ' 2>&1 &');
+  $j['stage'] = 'mix'; $j['progress'] = 'Putting your ad together';
+  return $j;
+}
+function st_rk_mix_poll(array $j): array {
+  $dir = ST_DATA . '/rk/' . $j['id'];
+  $s = st_read("$dir/status.json", []);
+  if (($s['state'] ?? '') === 'done' && is_file(ST_PUB . '/' . $j['id'] . '.mp4')) {
+    $j['status'] = 'done'; $j['file'] = $j['id'] . '.mp4'; $j['secs'] = (int)($s['secs'] ?? 0); unset($j['progress']);
+    // The ad is finished: its moving shot, voice and music are not needed any longer (disk). The picture and the talking clip stay.
+    foreach (['vid', 'voice', 'music'] as $k) if (!empty($j['files'][$k])) @unlink(ST_PUB . '/' . basename($j['files'][$k]));
+    foreach (glob("$dir/*") ?: [] as $f) if (basename($f) !== 'status.json' && basename($f) !== 'run.log') @unlink($f);
+  } elseif (($s['state'] ?? '') === 'failed') { $j['status'] = 'failed'; $j['error'] = (string)($s['error'] ?? 'Could not put the ad together.'); }
+  elseif (time() - (int)($s['t'] ?? time()) > 10 * 60) { $j['status'] = 'failed'; $j['error'] = 'The ad builder stopped answering.'; }
+  return $j;
+}
+
+/* ---------- putting one ad together (runs in episode-run.php) ---------- */
+function st_rk_build(string $id): void {
+  $j = st_job($id);
+  if (!$j || ($j['tool'] ?? '') !== 'rocket') throw new RuntimeException('Job not found.');
+  $dir = st_dir('rk/' . $id); $F = $j['files']; $W = 1080; $H = 1920; $ff = escapeshellarg(st_ffmpeg());
+  $pub = fn($k) => ST_PUB . '/' . basename((string)$F[$k]);
+  $st = fn($step) => st_write("$dir/status.json", ['state' => 'running', 'step' => $step, 't' => time()]);
+  $st('Putting your ad together');
+  $vin = $j['model'] === 'vo' ? $pub('vid') : $pub('talk');
+  $vp = st_ep_probe($vin); if ($vp['dur'] <= 0) throw new RuntimeException('The video part is empty.');
+  if ($j['model'] === 'vo') { $ap = st_ep_probe($pub('voice')); $D = round(min(max($ap['dur'] + 1.0, 6.0), 15.0), 2); }
+  else $D = round(min($vp['dur'], 20.0), 2);
+  // Text pictures: the headline near the top (voiceover ads) and the last line near the bottom for the last 3 seconds.
+  $ins = ['-i ' . escapeshellarg($vin)]; $n = 1; $over = '';
+  $base = "[0:v]scale=$W:$H:force_original_aspect_ratio=increase,crop=$W:$H,fps=30,tpad=stop_mode=clone:stop_duration=8,trim=duration=$D,setpts=PTS-STARTPTS[v0]";
+  $cur = 'v0';
+  if ($j['model'] === 'vo' && ($j['headline'] ?? '') !== '') {
+    st_ep_text_png("$dir/head.png", $W, $H, [[(string)$j['headline'], 84, true]], 0.13);
+    $ins[] = '-loop 1 -t ' . $D . ' -i ' . escapeshellarg("$dir/head.png"); $over .= ";[$cur][$n:v]overlay=0:0[v$n]"; $cur = "v$n"; $n++;
+  }
+  if (($j['endtext'] ?? '') !== '') {
+    st_ep_text_png("$dir/end.png", $W, $H, [[(string)$j['endtext'], 70, true]], 0.84);
+    $from = max(0, $D - 3);
+    $ins[] = '-loop 1 -t ' . $D . ' -i ' . escapeshellarg("$dir/end.png"); $over .= ";[$cur][$n:v]overlay=0:0:enable='gte(t,$from)'[v$n]"; $cur = "v$n"; $n++;
+  }
+  // Sound: the voiceover (from 0.3 s) or the talking clip's own sound, with the music quietly under it.
+  $aud = [];
+  if ($j['model'] === 'vo') { $ins[] = '-i ' . escapeshellarg($pub('voice')); $aud[] = "[$n:a]aresample=48000,adelay=300|300,apad[a$n]"; $al = ["[a$n]"]; $n++; }
+  else { $aud[] = $vp['audio'] ? '[0:a]aresample=48000,apad[a0]' : 'anullsrc=r=48000:cl=stereo[a0]'; $al = ['[a0]']; }
+  if (!empty($F['music'])) {
+    $fo = max(0, $D - 1.5);
+    $ins[] = '-i ' . escapeshellarg($pub('music')); $aud[] = "[$n:a]aresample=48000,volume=0.16,afade=t=in:d=0.4,afade=t=out:st=$fo:d=1.5[a$n]"; $al[] = "[a$n]"; $n++;
+  }
+  $mix = count($al) > 1 ? implode('', $al) . 'amix=inputs=' . count($al) . ':duration=first:normalize=0,alimiter=limit=0.95[aout]' : $al[0] . 'anull[aout]';
+  $graph = $base . $over . ';' . implode(';', $aud) . ';' . $mix;
+  $out = ST_PUB . "/$id.mp4";
+  st_ep_sh("$ff -y -v error " . implode(' ', $ins) . ' -filter_complex ' . escapeshellarg($graph) . " -map '[$cur]' -map '[aout]' -t $D " . st_ep_enc() . ' -movflags +faststart ' . escapeshellarg("$dir/out.mp4"));
+  if (!@rename("$dir/out.mp4", $out)) throw new RuntimeException('Could not save the ad.');
+  st_write("$dir/status.json", ['state' => 'done', 'step' => 'Done', 'secs' => (int)round($D), 't' => time()]);
+}

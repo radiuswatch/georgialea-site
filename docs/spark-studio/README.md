@@ -435,3 +435,21 @@ label reads "optional", sw VERSION spark-124, app.js?v=101. Backup: site-backups
 Joseph made the GitHub repo radiuswatch/spark-studios-claude private ("deactivate the plugin for now"): `/plugin marketplace add`
 no longer works for anyone. The connector itself (sparkstudiosai.com/mcp) still works. To turn the plugin back on, make the repo
 public again in GitHub Settings → Danger Zone → Change visibility (this session's GitHub access cannot change repo settings).
+
+## Rocket Ads (2026-12-28)
+Joseph: "a Content Ads bundle that only creates UGC and voiceover ads on the fly ... 10 to 20 to 30 ads ... drop down box"; "Use same
+pricing as studio"; "Name it (Rocket Ads) this is the tab for the studio sidebar once they open it it can be saved to their Home Screen";
+"It should have the text box that they can give a description of what they how they want the ad to be and the let AI help you write it button".
+- Page: `studio/rocket.html` (sparkstudiosai.com/rocket.html), its own home-screen app (`rocket.webmanifest`, `img/rocket-*.png`).
+  Same sign-in and credits as the studio (sign-in goes through `./?signin=rocket` and comes back). Sidebar tab "🚀 Rocket Ads" (app.js).
+- Form: product (Brand Vault or new photo), name, one line about it (✨ AI write), "How you want your ads" (✨ AI write, kind `adstyle`),
+  offer, last line on screen, kind (UGC / Voiceover / Mix), presenter (saved person, their voice) or voiceover voice, logo, music
+  (none/upbeat/chill/inspiring/fun), how many (10/20/30). Price on the button in credits and dollars.
+- Prices = studio prices of the parts: voiceover ad 275 credits ($2.75) = GPT Image 2 + Kling 3 Pro 10 s + voiceover; UGC ad 1,070 ($10.70)
+  = Seedance 2.5 15 s; music +45 ($0.45) per ad. At-cost accounts pay cost. Charged once per run; a failed ad refunds itself.
+- Server: `studio/rocket.php` (scripts in one AI call, no testimonials, no invented facts, "create" not "make"); each ad is job tool
+  `rocket` with hidden child jobs (cost 0, `child` set, kept out of the desk auto-check); st_advance → st_rk_step; when parts are ready
+  `episode-run.php <id> rocket` puts the ad together with ffmpeg (1080x1920, headline on voiceover ads, last line for the final 3 s,
+  music at 0.16 under the voice). Voiceover parts are deleted after the mix (disk). api.php case `rocket`; prices in `catalog.rocket`.
+- Tested: local demo run (10 ads, charged 3,200 once, all done), real ffmpeg assembly for both kinds, phone page, live tab.
+  Backup: site-backups/studio-2026-12-28-before-rocket-ads (also merged a live lib.php security fix into the repo).

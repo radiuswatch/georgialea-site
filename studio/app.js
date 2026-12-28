@@ -700,6 +700,7 @@ function crender() {
   const c = T.find(t => t[0] === cs.tool), tool = S.catalog.tools[cs.tool], tpl = cs.tool === 'templates', book = cs.tool === 'book', epi = cs.tool === 'episode', goal = cs.tool === 'start', kit = cs.tool === 'kit', ads = cs.tool === 'ads', dr = cs.tool === 'drama' && !!(S.beta && S.beta.drama), soon = !tool && !tpl && !book && !epi && !goal && !kit && !ads && !dr;
   const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' || t[0] === 'ads' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
   const all = T.map(t => [t[0], tb(t)]);
+  all.splice(1, 0, ['', '<a class="rktab" href="rocket.html">🚀 Rocket Ads</a>']);   // its own page, saved to the Home Screen (Joseph, 2026-12-28)
   if (S.signedIn) all.splice(1, 0, ['', '<button type="button" id="vaultGo" class="vlttab">★ Brand Vault</button>']);   // sidebar only (Joseph, 2026-12-25)
   all.push(...[].concat(
     S.signedIn ? [['', `<button type="button" id="refOpen" class="sharetab">🎁 Share &amp; earn</button>`]] : [],
@@ -1479,6 +1480,7 @@ async function load() {
   for (const j of S.jobs) if (j.status === 'running') watch(j.id);
   goNext();
   if (S.signedIn) ownNotice();
+  if (new URLSearchParams(location.search).get('signin') === 'rocket') { if (S.signedIn) location.href = 'rocket.html'; else openSignIn(() => { location.href = 'rocket.html'; }); }   // from Rocket Ads
   // Arriving from a search page (sparkstudiosai.com/<page>.html): ?goal=<id> opens the studio with that goal set up.
   const g = new URLSearchParams(location.search).get('goal');
   const bkq = new URLSearchParams(location.search).get('bk');   // book pages: ?goal=book&bk=cover|picture|novel|coloring

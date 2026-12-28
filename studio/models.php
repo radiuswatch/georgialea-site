@@ -88,6 +88,10 @@ const ST_TOOLS = [
     'tall'     => ['name' => 'Tall version (AI fill)', 'fal' => 'lightricks/ltx-2.5/reframe', 'price' => 15, 'cost' => 10, 'in' => 'reframe'],
     'tallcrop' => ['name' => 'Tall version (smart crop)', 'fal' => 'veed/reframe', 'price' => 5, 'cost' => 1, 'in' => 'reframe_crop'],
   ]],
+  'rocket' => ['kind' => 'video', 'photo' => 'no', 'hidden' => true, 'models' => [   // Rocket Ads (rocket.php): priced by its parts
+    'ugc' => ['name' => 'Rocket Ads · UGC video ad', 'price' => 0, 'cost' => 0, 'in' => 'rocket'],
+    'vo'  => ['name' => 'Rocket Ads · voiceover video ad', 'price' => 0, 'cost' => 0, 'in' => 'rocket'],
+  ]],
   'join' => ['kind' => 'video', 'photo' => 'no', 'hidden' => true, 'models' => [
     'merge'     => ['name' => 'Scene joiner', 'fal' => 'fal-ai/ffmpeg-api/merge-videos', 'price' => 5, 'cost' => 1, 'in' => 'merge'],
   ]],

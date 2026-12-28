@@ -1,0 +1,16 @@
+{
+  "name": "Rocket Ads by Spark Studios",
+  "short_name": "Rocket Ads",
+  "description": "10, 20 or 30 ready-to-post UGC and voiceover video ads for your product, on the move.",
+  "id": "./rocket.html",
+  "start_url": "./rocket.html?app=1",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b1140",
+  "theme_color": "#1b1140",
+  "icons": [
+    {"src": "img/rocket-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "img/rocket-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "img/rocket-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

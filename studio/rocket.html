@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rocket Ads · Spark Studios</title>
+<meta name="description" content="Rocket Ads by Spark Studios: 10, 20 or 30 ready-to-post UGC and voiceover video ads for your product, created on your phone.">
+<meta name="theme-color" content="#1b1140">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rocket Ads">
+<link rel="manifest" href="rocket.webmanifest">
+<link rel="apple-touch-icon" href="img/rocket-180.png">
+<link rel="icon" href="img/rocket-180.png">
+<style>
+:root{--bg:#120b2e;--card:#1f1550;--ink:#fff;--mut:#c9c2ee;--acc:#ff6a3d;--acc2:#ffb03b;--ok:#3ddc97;--bad:#ff6b6b}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 80% -10%,#3b1d8f 0,transparent 60%),linear-gradient(180deg,#1b1140,var(--bg));min-height:100vh;padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;padding:14px 16px;position:sticky;top:0;background:#1b1140e6;backdrop-filter:blur(8px);z-index:5}
+header h1{font-size:20px;margin:0;flex:1}header h1 span{font-size:24px}
+.bal{font-size:13px;color:var(--mut);text-align:right}.bal a{color:var(--acc2);font-weight:700;text-decoration:none}
+main{max-width:640px;margin:0 auto;padding:0 14px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0004}
+.hero{text-align:center;padding:22px 16px}.hero h2{margin:0 0 6px;font-size:24px}.hero p{margin:0;color:var(--mut)}
+label{display:block;font-weight:650;margin:12px 0 0;font-size:15px}label small{font-weight:400;color:var(--mut)}
+input,select,textarea{display:block;width:100%;margin-top:6px;font:inherit;color:var(--ink);background:#2a1e66;border:1px solid #4a3a9a;border-radius:12px;padding:12px}
+textarea{min-height:76px;resize:vertical}input[type=checkbox]{width:auto;display:inline;margin:0 8px 0 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.seg button{font:inherit;font-size:14px;font-weight:700;color:var(--ink);background:#2a1e66;border:1px solid #4a3a9a;border-radius:12px;padding:12px 6px}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#1b1140}
+.go{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#120b2ef2;backdrop-filter:blur(8px);z-index:6}
+.go button,.btn{display:block;width:100%;max-width:612px;margin:0 auto;font:800 17px inherit;font-family:inherit;color:#1b1140;background:linear-gradient(135deg,var(--acc),var(--acc2));border:0;border-radius:14px;padding:15px;cursor:pointer;text-align:center;text-decoration:none}
+.go button:disabled{opacity:.55}.go .pr{max-width:612px;margin:0 auto 6px;text-align:center;font-size:13px;color:var(--mut)}
+.btn.alt{background:#2a1e66;color:var(--ink);border:1px solid #4a3a9a}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}.warn{color:var(--acc2)}
+.ads{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ad{background:#2a1e66;border-radius:14px;overflow:hidden;font-size:13px}.ad video{display:block;width:100%;aspect-ratio:9/16;background:#000;object-fit:cover}
+.ad .ph{aspect-ratio:9/16;display:grid;place-items:center;text-align:center;padding:10px;color:var(--mut)}
+.ad .t{padding:8px 10px 4px;font-weight:650}.ad .row{display:flex;gap:6px;padding:0 8px 10px}.ad .row a,.ad .row button{flex:1;text-align:center;font:700 13px inherit;font-family:inherit;color:var(--ink);background:#3a2c86;border:0;border-radius:10px;padding:8px 4px;text-decoration:none}
+.spin{width:28px;height:28px;border:3px solid #ffffff33;border-top-color:var(--acc2);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 8px}@keyframes s{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%);background:#fff;color:#1b1140;font-weight:650;padding:10px 16px;border-radius:12px;z-index:9;max-width:90%;box-shadow:0 8px 24px #0006}
+.toast.bad{background:var(--bad);color:#fff}
+.a2hs{display:flex;gap:10px;align-items:center;font-size:14px}.a2hs b{color:var(--acc2)}
+a{color:var(--acc2)}
+button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--acc2);background:transparent;border:1.5px solid var(--acc2);border-radius:10px;padding:8px 12px}button.ai:disabled{opacity:.6}
+</style>
+</head>
+<body>
+<header><h1><span aria-hidden="true">🚀</span> Rocket Ads</h1><div class="bal" id="bal"></div></header>
+<main>
+  <section class="card hero"><h2>Ads on the move</h2><p>One product photo becomes 10, 20 or 30 ready-to-post video ads: people talking about it (UGC) and voiceover ads, with music if you want it. Tall size for TikTok, Reels, Shorts and Stories.</p></section>
+  <section class="card a2hs" id="a2hs" hidden><span aria-hidden="true" style="font-size:26px">📲</span><span id="a2hsT"></span></section>
+  <section class="card" id="signin" hidden><p style="margin:0 0 12px">Sign in with your Spark Studios account. Rocket Ads uses your studio credits.</p><a class="btn" href="./?signin=rocket">Sign in</a></section>
+  <section class="card" id="form" hidden></section>
+  <section class="card" id="mineBox" hidden><h3 style="margin:0 0 10px">Your Rocket ads</h3><div class="ads" id="mine"></div><p class="note">Every ad is also in Your creations in the studio.</p></section>
+  <p class="note" style="text-align:center;margin:18px 0"><a href="./">Open Spark Studios</a> · <a href="help.html#contact">Contact us</a></p>
+</main>
+<div class="go" id="goBar" hidden><div class="pr" id="pr"></div><button type="button" id="go">Create</button></div>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  const api = async (a, body, isForm) => { const o = body ? {method: 'POST', body: isForm ? body : JSON.stringify(body), headers: isForm ? {} : {'Content-Type': 'application/json'}} : {};
+    try { const r = await fetch('api.php?a=' + a, {credentials: 'same-origin', ...o}); return await r.json(); } catch (e) { return {ok: false, error: 'No connection. Please try again.'}; } };
+  const cr = n => `${n.toLocaleString()} credits ($${(n / 100).toFixed(2)})`;
+  let S = {}, F = {type: 'mix', count: 10, music: 'upbeat'}, busy = false, timer = 0;
+  function toast(t, bad) { const d = document.createElement('div'); d.className = 'toast' + (bad ? ' bad' : ''); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); }
+  const P = () => S.catalog && S.catalog.rocket || {ugc: 0, vo: 0, music: 0};
+  function price() { const p = P(), n = +F.count, u = F.type === 'ugc' ? n : F.type === 'vo' ? 0 : Math.ceil(n / 2), v = n - u; return u * p.ugc + v * p.vo + (F.music ? n * p.music : 0); }
+  function a2hs() {
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    $('a2hsT').innerHTML = ios ? 'Keep Rocket Ads on your Home Screen: tap <b>Share</b> ⬆️, then <b>Add to Home Screen</b>.' : 'Keep Rocket Ads on your Home Screen: open the browser menu ⋮ and tap <b>Add to Home screen</b>.';
+    $('a2hs').hidden = false;
+  }
+  function form() {
+    const v = S.chars || [], prods = v.filter(c => c.kind === 'product'), people = v.filter(c => c.kind === 'char'), logos = v.filter(c => c.kind === 'logo'), p = P();
+    const keep = id => $(id) ? $(id).value : '';
+    const old = {prod: keep('rProd'), person: keep('rPerson'), voice: keep('rVoice'), logo: keep('rLogo'), name: keep('rName'), about: keep('rAbout'), style: keep('rStyle'), offer: keep('rOffer'), end: keep('rEnd')};
+    const needP = F.type !== 'vo', needV = F.type !== 'ugc';
+    const voices = (S.catalog.voices || []).map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('') + people.filter(c => c.voice).map(c => `<option value="c:${c.id}">${esc(c.name)} (saved voice)</option>`).join('');
+    $('form').innerHTML = `
+      <label>Product <small>(from your Brand Vault, or add a new photo)</small><select id="rProd">${prods.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}<option value="">+ Add a new product photo</option></select></label>
+      <div id="rNew"><label>Product photo <small>(a clear photo of just the product)</small><input type="file" id="rPhoto" accept="image/jpeg,image/png,image/webp"></label>
+        <label id="rOkL" hidden style="font-weight:400"><input type="checkbox" id="rOk">I own this photo, or I have the right to use it.</label></div>
+      <label>Product name<input id="rName" maxlength="60" placeholder="For example: Lavender soy candle"></label>
+      <label>One line about it <small>(what it is and who it is for)</small><textarea id="rAbout" maxlength="240" placeholder="For example: Hand-poured candle that smells like a summer garden, for cozy nights at home."></textarea></label>
+      <button type="button" class="ai" data-w="about" data-t="rAbout">✨ Let AI help you write it</button>
+      <label>How you want your ads <small>(the feel, who they speak to, what to show)</small><textarea id="rStyle" maxlength="400" placeholder="For example: Warm and cozy, for busy moms. Show the candle in calm evening scenes and talk about taking a moment for yourself."></textarea></label>
+      <button type="button" class="ai" data-w="adstyle" data-t="rStyle">✨ Let AI help you write it</button>
+      <label>Offer <small>(optional, written exactly)</small><input id="rOffer" maxlength="40" placeholder="For example: Free shipping"></label>
+      <label>Last line on screen <small>(optional: your website or "Order today")</small><input id="rEnd" maxlength="50" placeholder="For example: yourshop.com"></label>
+      <label>Kind of ads</label><div class="seg" id="rType">${[['ugc', '🤳 UGC'], ['vo', '🎙️ Voiceover'], ['mix', '🔀 Mix']].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${F.type === k}">${l}</button>`).join('')}</div>
+      <p class="note">UGC: a person from your Brand Vault films a phone-style video holding your product and talks about it (15 s, ${cr(p.ugc)} each). Voiceover: your product in a moving scene with a voice and the headline on screen (10 s, ${cr(p.vo)} each). Mix: half and half.</p>
+      ${needP ? (people.length ? `<label>Presenter <small>(a saved person; their saved voice is used)</small><select id="rPerson">${people.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>`
+        : `<p class="note warn">UGC ads need a saved person. <a href="./#create">Add one in the Brand Vault</a> (studio), or pick Voiceover.</p>`) : ''}
+      ${needV ? `<label>Voiceover voice<select id="rVoice">${voices}</select></label>` : ''}
+      ${needV && logos.length ? `<label>Logo <small>(optional)</small><select id="rLogo"><option value="">No logo</option>${logos.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>` : ''}
+      <label>Music<select id="rMusic"><option value="">No music</option>${[['upbeat', 'Upbeat'], ['chill', 'Chill'], ['inspiring', 'Inspiring'], ['fun', 'Fun']].map(([k, l]) => `<option value="${k}">${l} (+${cr(p.music)} each)</option>`).join('')}</select></label>
+      <label>How many ads<select id="rCount">${[10, 20, 30].map(n => `<option value="${n}">${n} ads</option>`).join('')}</select></label>
+      <p class="note">Prices are the studio's normal prices, shown before anything is created. If an ad fails, its credits come back. Ads take about 5 to 15 minutes; you can close this and come back.</p>`;
+    $('rMusic').value = F.music; $('rCount').value = F.count;
+    for (const [id, k] of [['rProd', 'prod'], ['rPerson', 'person'], ['rVoice', 'voice'], ['rLogo', 'logo']]) if ($(id) && old[k] && [...$(id).options].some(o => o.value === old[k])) $(id).value = old[k];
+    for (const [id, k] of [['rName', 'name'], ['rAbout', 'about'], ['rStyle', 'style'], ['rOffer', 'offer'], ['rEnd', 'end']]) if (old[k]) $(id).value = old[k];
+    $('rType').onclick = e => { const b = e.target.closest('button'); if (b) { F.type = b.dataset.k; form(); } };
+    $('rMusic').onchange = () => { F.music = $('rMusic').value; sync(); }; $('rCount').onchange = () => { F.count = +$('rCount').value; sync(); };
+    $('rProd').onchange = sync; $('rPhoto').onchange = sync; sync();
+  }
+  function sync() {
+    const nw = $('rProd').value === ''; $('rNew').hidden = !nw; $('rOkL').hidden = !(nw && $('rPhoto').files[0]);
+    const pr = (S.chars || []).find(c => c.id === $('rProd').value); if (pr && !$('rName').value) $('rName').value = pr.name;
+    const n = price(); $('pr').textContent = `${F.count} ads · ${cr(n)} · you have ${cr(S.credits || 0)}`;
+    $('go').disabled = busy; $('go').textContent = busy ? 'Starting your ads…' : `🚀 Create ${F.count} ads`;
+  }
+  async function go() {
+    const nw = $('rProd').value === '', n = price(), f = new FormData();
+    if (nw && !$('rPhoto').files[0]) return toast('Add a photo of your product.', 1);
+    if (nw && !$('rOk').checked) return toast('Please confirm you own the photo.', 1);
+    if ($('rName').value.trim().length < 2) return toast('Type the product name.', 1);
+    if ($('rAbout').value.trim().length < 5) return toast('Add one line about the product.', 1);
+    if (F.type !== 'vo' && !$('rPerson')) return toast('UGC ads need a saved person. Pick Voiceover, or add a person in the studio.', 1);
+    if ((S.credits || 0) < n) { toast(`These ads are ${cr(n)}. Top up to keep going.`, 1); setTimeout(() => location.href = './#pricing', 1500); return; }
+    if (!confirm(`Create ${F.count} ads for ${cr(n)}?`)) return;
+    for (const [k, id] of [['name', 'rName'], ['about', 'rAbout'], ['style', 'rStyle'], ['offer', 'rOffer'], ['endtext', 'rEnd']]) f.append(k, $(id).value.trim());
+    f.append('type', F.type); f.append('count', F.count); f.append('music', F.music);
+    if ($('rPerson')) f.append('person', $('rPerson').value); if ($('rVoice')) f.append('voice', $('rVoice').value); if ($('rLogo')) f.append('logo', $('rLogo').value);
+    if (nw) { f.append('photo', $('rPhoto').files[0]); f.append('consent', '1'); } else f.append('product', $('rProd').value);
+    busy = true; sync(); toast('Writing your ads and starting them…');
+    const r = await api('rocket', f, true); busy = false;
+    if (!r.ok) { sync(); toast(r.error || 'Something went wrong. Please try again.', 1); if (r.topup) setTimeout(() => location.href = './#pricing', 1500); return; }
+    toast('Your ads are being created. They show up below as they finish.');
+    await load(); $('mineBox').scrollIntoView({behavior: 'smooth'});
+  }
+  async function share(url, name) {
+    try { const b = await (await fetch(url)).blob(), file = new File([b], name, {type: 'video/mp4'});
+      if (navigator.canShare && navigator.canShare({files: [file]})) return await navigator.share({files: [file]}); } catch (e) { if (e.name === 'AbortError') return; }
+    location.href = url;
+  }
+  function mine() {
+    const L = (S.jobs || []).filter(j => j.tool === 'rocket' && !j.archived);
+    $('mineBox').hidden = !L.length;
+    $('mine').innerHTML = L.map(j => `<div class="ad">${j.status === 'done' ? `<video src="${esc(j.url)}" controls playsinline preload="metadata"></video>`
+      : j.status === 'failed' ? `<div class="ph">This one didn't work. Its credits are back.</div>` : `<div class="ph"><div><div class="spin"></div>Creating…</div></div>`}
+      <div class="t">${esc(j.prompt.replace(/^Rocket ad /, '#'))}</div>${j.status === 'done' ? `<div class="row"><a href="${esc(j.dl)}">⬇️ Save</a><button type="button" data-sh="${esc(j.dl)}" data-n="rocket-ad-${esc(j.id)}.mp4">📤 Share</button></div>` : ''}</div>`).join('');
+    clearTimeout(timer); if (L.some(j => j.status === 'running')) timer = setTimeout(load, 10000);
+  }
+  async function load() {
+    const r = await api('me'); if (r.ok) S = r;
+    $('bal').innerHTML = S.signedIn ? `${cr(S.credits)}<br><a href="./#pricing">Top up</a>` : '';
+    $('signin').hidden = !!S.signedIn; $('form').hidden = $('goBar').hidden = !S.signedIn;
+    if (S.signedIn && !$('rProd')) form(); else if (S.signedIn) sync();
+    mine();
+  }
+  async function aiWrite(b) {
+    const kind = b.dataset.w, box = $(b.dataset.t), name = $('rName').value.trim();
+    if (kind === 'about' && !name) return toast('Type the product name first.', 1);
+    const was = b.textContent; b.disabled = true; b.textContent = '✨ Writing…';
+    const r = await api('write', {kind, text: box.value.trim(), name, extra: kind === 'adstyle' ? $('rAbout').value.trim() : ''});
+    b.disabled = false; b.textContent = was;
+    if (!r.ok) return toast(r.error || 'Sorry, that did not work. Please try again.', 1);
+    box.value = r.text.slice(0, +box.maxLength || 400); toast('Done. Change anything you like.');
+  }
+  $('form').addEventListener('click', e => { const b = e.target.closest('button.ai'); if (b) aiWrite(b); });
+  $('go').onclick = go;
+  $('mine').onclick = e => { const b = e.target.closest('[data-sh]'); if (b) share(b.dataset.sh, b.dataset.n); };
+  a2hs(); load();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

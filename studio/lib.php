@@ -24,6 +24,7 @@ require __DIR__ . '/book.php';
 require __DIR__ . '/episode.php';
 require __DIR__ . '/kit.php';   // business suite: card + letterhead + envelope (2026-12-22)
 require __DIR__ . '/adpack.php';   // Ad Pack: 10-30 ad pictures from one product (2026-12-23)
+require __DIR__ . '/rocket.php';   // Rocket Ads: 10-30 finished UGC and voiceover video ads (2026-12-28)
 require __DIR__ . '/pass.php';     // Studio Pass (monthly) and referrals (2026-12-24)
 
 /* A photo (data: URL) made smaller for services that refuse big inline pictures: OmniHuman could not "download" a
@@ -292,7 +293,7 @@ function st_ledger(array $u, int $delta, string $why, string $ref): void {
 function st_credit(string $uid, int $delta, string $why, string $ref): array {
   return st_locked('credits', function () use ($uid, $delta, $why, $ref) {
     $u = st_user($uid);
-    if (!$u) return [];
+    if (!$u || !empty($u['deleted'])) return [];   // a deleted account no longer has its refs: never credit it again
     $done = $u['refs'] ?? [];
     if (in_array($ref, $done, true)) return $u;
     // Family at-cost accounts refill themselves (see st_refill_rule): after this spend, a balance below the
@@ -325,7 +326,9 @@ function st_credit(string $uid, int $delta, string $why, string $ref): array {
     }
     $u['credits'] += $delta;
     $done[] = $ref;
-    $u['refs'] = array_slice($done, -500);
+    // Payment refs are kept forever, so a payment is never applied twice; only the other refs are trimmed (security fix 2026-12-26).
+    $pay = array_values(array_filter($done, fn($r) => str_starts_with((string)$r, 'stripe')));
+    $u['refs'] = array_merge($pay, array_slice(array_values(array_diff($done, $pay)), -500));
     st_save_user($u);
     st_ledger($u, $delta, $why, $ref);
     return $u;
@@ -576,6 +579,10 @@ function st_advance(string $id): array {
     }
     elseif (($j['tool'] ?? '') === 'episode') {
       $j = st_ep_poll($j);   // episode.php: the build runs on our server in the background
+      if ($j['status'] === 'running') { st_save_job($j); return $j; }
+    }
+    elseif (($j['tool'] ?? '') === 'rocket') {
+      $j = st_rk_step($j);   // rocket.php: its parts run as hidden jobs, then the ad is put together on our server
       if ($j['status'] === 'running') { st_save_job($j); return $j; }
     }
     elseif (($j['tool'] ?? '') === 'upload') {

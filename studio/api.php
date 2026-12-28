@@ -55,7 +55,9 @@ case 'me':
     'jobsMore' => $u ? count($u['jobs'] ?? []) > 60 : false,   // older creations: the page asks for them with jobs_older
     'chars' => $u ? st_char_list($u) : [], 'brand' => $u ? st_brand($u) : ['name' => '', 'colors' => []],
     'pass' => $u ? st_pass_public($u) : [], 'ref' => $u ? st_ref_public($u) : [], 'passes' => ST_PASSES,
-    'catalog' => st_catalog(st_at_cost($u)) + ['kit' => st_kit_price($u), 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price'], 'advideo' => $u ? st_adv_price($u)[0] : st_price(st_model(ST_ADV_TOOL, ST_ADV_MODEL), ST_ADV_SECS)[0]], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
+    'catalog' => st_catalog(st_at_cost($u)) + ['kit' => st_kit_price($u), 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price'], 'advideo' => $u ? st_adv_price($u)[0] : st_price(st_model(ST_ADV_TOOL, ST_ADV_MODEL), ST_ADV_SECS)[0],
+      'rocket' => (function () use ($u) { $p = fn($t, $m) => $u ? st_rk_price($u, $t, $m)[0] : st_rk_parts($t, $m)[0];   // Rocket Ads, per ad (rocket.php)
+        return ['ugc' => $p('ugc', false), 'vo' => $p('vo', false), 'music' => $p('vo', true) - $p('vo', false)]; })()], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
     'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
     'beta' => ['drama' => $u ? st_beta($u, 'drama') : false, 'advideo' => $u ? st_beta($u, 'advideo') : false],   // private builds this account may open
     'apps' => $u ? array_values(array_map(fn($k, $a) => ['id' => $k, 'name' => $a['name'], 'since' => $a['since'], 'last' => $a['last'] ?? ''], array_keys($u['apps'] ?? []), $u['apps'] ?? [])) : []]);
@@ -192,6 +194,7 @@ case 'write_about':   // (older name, Ad Pack)
     'song'  => ['You are a songwriter. Write an original song about the person\'s subject, for an AI music maker that sings the words. First line: Style: then the genre, mood, voice, tempo and instruments in one short line (use their style if they gave one; otherwise pick one that suits the subject). Then a blank line, then the lyrics, with each section label in square brackets on its own line: [Verse], [Chorus], [Bridge], [Outro]. Simple, warm, singable rhyming lines, family friendly, and a catchy chorus that repeats. Fit the song length: 30 seconds = one short verse and one chorus, about 8 lines; 60 seconds = a verse, the chorus, a second short verse and the chorus, about 16 lines; 120 seconds = two verses, the chorus after each, a bridge and a last chorus, about 28 lines. Keep every name and detail they gave, spelled exactly. Never copy or imitate the lyrics of an existing song, and never name a real singer or band. If they gave no subject, write a cheerful song about a sunny day with friends.', 1450, false],
     'sfx'   => ['You describe one sound effect for an AI sound maker in one short sentence, at most 120 characters.', 160, false],
     'book'  => ['You write what a book is about for an AI book maker, in 2 or 3 sentences, at most 600 characters: the main idea, who or what is in it, the setting and the feeling. Keep everything the person gave and fill in gentle helpful detail.', 800, false],
+    'adstyle'=> ['You write a short direction for a set of short social media video ads, in 2 or 3 sentences, at most 380 characters: the tone and feel, who the ads speak to, what to highlight, and the kind of scenes. Keep everything the person wrote and improve the wording. If they wrote nothing, suggest a direction that suits the product. Do not write the ads themselves.' . $facts, 420, false],
     'slogan'=> ['You write one short slogan for a business card and letterhead: 3 to 8 words, warm and professional, at most 60 characters, no period at the end, and do not repeat the business name. Use the details given; keep their slogan idea if they wrote one.' . $facts, 120, true],
     'blurb' => ['You write back cover words for a book: 2 short paragraphs of 2 or 3 sentences each, at most 700 characters in all, warm and inviting, that make a reader want to open it. Use only the title, the idea and the notes given; no reviews, awards or claims about the author.', 1200, true],
   ];
@@ -682,6 +685,87 @@ case 'adpack':
   st_locked('credits', function () use ($u, $out) { $x = st_user($u['id']); foreach ($out as $j) $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('ad pack started', ['pack' => $pid, 'n' => $n, 'failed' => $back ? 1 : 0]);
   st_json(['ok' => true, 'jobs' => array_map('st_public_job', $out), 'credits' => st_user($u['id'])['credits'], 'chars' => st_char_list(st_user($u['id'])), 'back' => $back]);
+
+case 'rocket':
+  // Rocket Ads (rocket.php): one product + a line about it -> 10, 20 or 30 finished UGC and/or voiceover video ads.
+  if (!$post) st_json(['ok' => false], 405);
+  $u = need_user();
+  if (!$cfg['open']) st_json(['ok' => false, 'error' => 'The studio is closed for a short break. Please try again soon.'], 503);
+  if (!st_rate_ok('rocket:' . $u['id'] . ':' . $ip, 4, 3600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a little while.'], 429);
+  $clean = fn($k, $max) => mb_substr(trim(preg_replace('/\s+/', ' ', preg_replace('/[\x00-\x1f<>"\x{201C}\x{201D}]/u', '', (string)($in[$k] ?? '')))), 0, $max);
+  $name = $clean('name', 60); $about = $clean('about', 240); $offer = $clean('offer', 40); $endtext = $clean('endtext', 50); $style = $clean('style', 400);
+  $n = (int)($in['count'] ?? 10); if (!in_array($n, ST_RK_COUNTS, true)) $n = 10;
+  $type = in_array($in['type'] ?? '', ST_RK_TYPES, true) ? $in['type'] : 'vo';
+  $mood = (string)($in['music'] ?? ''); $music = isset(ST_RK_MOODS[$mood]);
+  if ($name === '') st_json(['ok' => false, 'error' => 'Type the product name.'], 422);
+  if ($about === '') st_json(['ok' => false, 'error' => 'Add one line about the product: what it is and who it is for.'], 422);
+  $mine = array_column($u['chars'] ?? [], null, 'id');
+  $prod = (string)($in['product'] ?? '');
+  if ($prod === '' && ($f = $_FILES['photo'] ?? null) && $f['error'] === UPLOAD_ERR_OK) {
+    // A new product photo: checked, then saved in the Brand Vault (same as the Ad Pack).
+    if (empty($in['consent'])) st_json(['ok' => false, 'error' => 'Please confirm you own this photo (the box that appears when you add it).'], 422);
+    if ($f['size'] > 8 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That photo is too big. Please use one under 8 MB.'], 422);
+    $info = @getimagesize($f['tmp_name']);
+    if (!$info || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) st_json(['ok' => false, 'error' => 'Please add a JPG, PNG or WebP photo.'], 422);
+    if ($info[0] < 300 || $info[1] < 300) st_json(['ok' => false, 'error' => 'Please use a bigger photo (at least 300 by 300).'], 422);
+    if (($bad = st_safety($u, "$name. $about. $offer. $endtext. $style", ['data:' . $info['mime'] . ';base64,' . base64_encode((string)file_get_contents($f['tmp_name']))], 'rocket')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
+    $ext = [IMAGETYPE_JPEG => 'jpg', IMAGETYPE_PNG => 'png', IMAGETYPE_WEBP => 'webp'][$info[2]];
+    $sv = st_char_add($u['id'], $name, $f['tmp_name'], $ext, 'product');
+    if (empty($sv['ok'])) st_json($sv, 422);
+    $u = st_user($u['id']); $mine = array_column($u['chars'] ?? [], null, 'id');
+    foreach (array_reverse($u['chars']) as $c) if (($c['kind'] ?? '') === 'product' && $c['name'] === $name) { $prod = $c['id']; break; }
+    $checked = true;
+  }
+  if ($prod === '' || !isset($mine[$prod]) || !is_file(ST_PUB . '/' . $mine[$prod]['file'])) st_json(['ok' => false, 'error' => 'Add a photo of the product, or pick one from your Brand Vault.'], 422);
+  $pref = st_char_ref($mine[$prod]) + ['kind' => 'product']; $refs = [$pref];
+  $lid = (string)($in['logo'] ?? '');
+  if ($lid !== '' && isset($mine[$lid]) && is_file(ST_PUB . '/' . $mine[$lid]['file'])) $refs[] = st_char_ref($mine[$lid]) + ['kind' => 'logo'];
+  $kinds = st_rk_plan($type, $n);
+  $who = null;
+  if (in_array('ugc', $kinds, true)) {
+    $pp = (string)($in['person'] ?? '');
+    if (!isset($mine[$pp]) || st_vault_kind((string)($mine[$pp]['kind'] ?? '')) !== 'char' || !is_file(ST_PUB . '/' . $mine[$pp]['file']))
+      st_json(['ok' => false, 'error' => 'Pick a saved person from your Brand Vault to present the UGC ads.'], 422);
+    $who = $mine[$pp];
+  }
+  [$voice, $voiceUrl] = st_pick_voice($u, (string)($in['voice'] ?? 'evie'));
+  if (empty($checked) && ($bad = st_safety($u, "$name. $about. $offer. $endtext. $style", [], 'rocket')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
+  $price = 0; $cost = 0; $each = [];
+  foreach ($kinds as $i => $k) { $each[$i] = st_rk_price($u, $k, $music); $price += $each[$i][0]; $cost += $each[$i][1]; }
+  if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
+  $rid = st_id(9);
+  if (!st_credit($u['id'], -$price, "Rocket Ads ($n ads)", 'rocket:' . $rid)) st_json(['ok' => false, 'error' => st_need_msg($price), 'topup' => true], 402);
+  @set_time_limit(300);
+  $brand = st_brand($u); $sc = st_rk_scripts($name, $about, $offer, $kinds, $style);
+  $moodTxt = $music ? ST_RK_MOODS[$mood] : '';
+  $out = []; $back = 0;
+  foreach ($kinds as $i => $k) {
+    $s = $sc[$i]; $spec = [];
+    if ($k === 'ugc') {
+      $spec['talk'] = ['tool' => 'video', 'model' => 'seed25', 'kind' => 'video', 'secs' => ST_RK_UGC_SECS, 'style' => 'photo', 'script' => $s['s'],
+        'prompt' => st_rk_ugc_prompt((string)$who['name'], $name, $s['s'], ST_RK_PLACES[intdiv($i, 2) % count(ST_RK_PLACES)]), 'chars' => [st_char_ref($who), $pref],
+        'wholesale' => st_price(st_model('video', 'seed25'), ST_RK_UGC_SECS)[1]];
+    } else {
+      $spec['pic'] = ['tool' => 'image', 'model' => 'gptimg', 'kind' => 'image', 'prompt' => st_rk_pic_prompt($name, $brand, ST_AD_SCENES[$i % count(ST_AD_SCENES)], $style),
+        'chars' => $refs, 'wholesale' => (int)st_model('image', 'gptimg')['cost']];
+      $spec['vid'] = ['tool' => 'video', 'model' => 'kling3pro', 'kind' => 'video', 'secs' => ST_RK_VO_SECS, 'style' => 'photo',
+        'prompt' => "Slow, smooth cinematic camera move toward the product $name, gentle natural movement in the scene, soft light shifting. The product stays exactly the same, sharp and centered. No text, no people talking.",
+        'wholesale' => st_price(st_model('video', 'kling3pro'), ST_RK_VO_SECS)[1]];
+      $spec['voice'] = ['tool' => 'voice', 'model' => 'speech', 'kind' => 'audio', 'prompt' => $s['s'], 'voice' => $voice, 'voice_url' => $voiceUrl, 'speed' => 'normal',
+        'wholesale' => (int)st_model('voice', 'speech')['cost']];
+    }
+    if ($music) $spec['music'] = ['tool' => 'voice', 'model' => 'music', 'kind' => 'audio', 'secs' => ST_RK_MUSIC_SECS,
+      'prompt' => "Instrumental background music for a short social media ad: $moodTxt. No vocals, no singing, steady beat from the first second.", 'wholesale' => st_price(st_model('voice', 'music'), ST_RK_MUSIC_SECS)[1]];
+    $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'rocket', 'model' => $k, 'kind' => 'video', 'prompt' => $s['s'],
+      'label' => 'Rocket ad ' . ($i + 1) . "/$n (" . ($k === 'ugc' ? 'UGC' : 'voiceover') . "): {$s['h']}", 'rocket' => $rid, 'headline' => $s['h'], 'endtext' => $endtext,
+      'cost' => $each[$i][0], 'wholesale' => $each[$i][1], 'secs' => $k === 'ugc' ? ST_RK_UGC_SECS : ST_RK_VO_SECS, 'chars' => [], 'spec' => $spec, 'parts' => [],
+      'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+    $j = st_rk_start($j);
+    st_save_job($j); $out[] = $j;
+  }
+  st_locked('credits', function () use ($u, $out) { $x = st_user($u['id']); foreach ($out as $j) $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
+  st_log('rocket ads started', ['run' => $rid, 'n' => $n, 'type' => $type, 'music' => $music ? 1 : 0]);
+  st_json(['ok' => true, 'jobs' => array_map('st_public_job', $out), 'credits' => st_user($u['id'])['credits'], 'chars' => st_char_list(st_user($u['id']))]);
 
 case 'issue':
   // "Something's wrong?" on a finished video: goes on the problem desk and emails the owner (desk.php).

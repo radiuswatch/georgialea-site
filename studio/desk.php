@@ -85,7 +85,7 @@ function st_remake(array $u, string $id, string $by): array {
 
 /** A finished job: talking videos go on the desk for the automatic check. */
 function st_after_done(array $j): void {
-  if (st_is_talking($j) && empty($j['demo']) && empty($j['remake_of'])) st_desk_add($j, 'auto');   // a redo gets no second free redo
+  if (st_is_talking($j) && empty($j['demo']) && empty($j['remake_of']) && empty($j['child'])) st_desk_add($j, 'auto');   // Rocket Ads parts: the finished ad is what the person sees   // a redo gets no second free redo
 }
 
 /** Close a desk entry and leave the person a short note on their creation (shown under the video). */
