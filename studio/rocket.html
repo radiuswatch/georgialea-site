@@ -67,7 +67,10 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
   const api = async (a, body, isForm) => { const o = body ? {method: 'POST', body: isForm ? body : JSON.stringify(body), headers: isForm ? {} : {'Content-Type': 'application/json'}} : {};
     try { const r = await fetch('api.php?a=' + a, {credentials: 'same-origin', ...o}); return await r.json(); } catch (e) { return {ok: false, error: 'No connection. Please try again.'}; } };
   const cr = n => `${n.toLocaleString()} credits ($${(n / 100).toFixed(2)})`;
-  let S = {}, F = {type: 'mix', count: 10, music: 'upbeat', sizes: ['tall']}, busy = false, timer = 0;
+  // Places to post: [id, label, size the server creates, shown size]. Places with the same size share one set (one charge).
+  const PL = [['tall', 'TikTok, Reels, Shorts and Stories', 'tall', 'tall 9:16'], ['facebook', 'Facebook feed post', 'feed', '4:5'], ['instagram', 'Instagram feed post', 'feed', '4:5'],
+    ['x', 'X (Twitter) post', 'youtube', 'wide 16:9'], ['square', 'Square post (LinkedIn and others)', 'square', '1:1'], ['youtube', 'YouTube video or website', 'youtube', 'wide 16:9']];
+  let S = {}, F = {type: 'mix', count: 10, music: 'upbeat', plats: ['tall'], sizes: ['tall']}, busy = false, timer = 0;
   function toast(t, bad) { const d = document.createElement('div'); d.className = 'toast' + (bad ? ' bad' : ''); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 4200); }
   const P = () => S.catalog && S.catalog.rocket || {ugc: 0, vo: 0, music: 0};
   // The first place gets the full ads; each other place is the same ads in another size (voiceover and music reused), so it costs less.
@@ -98,8 +101,8 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
       <label>Offer <small>(optional, written exactly)</small><input id="rOffer" maxlength="40" placeholder="For example: Free shipping"></label>
       <label>Last line on screen <small>(optional: your website or "Order today")</small><input id="rEnd" maxlength="50" placeholder="For example: yourshop.com"></label>
       <label>Where will you post them? <small>(pick one or more)</small></label>
-      <div class="plats" id="rSizes">${[['tall', 'TikTok, Reels, Shorts and Stories', 'tall 9:16'], ['feed', 'Instagram or Facebook feed post', '4:5'], ['square', 'Square post (Facebook, LinkedIn, X)', '1:1'], ['youtube', 'YouTube video or website', 'wide 16:9']].map(([k, l, d]) => `<label class="plat"><input type="checkbox" value="${k}"${F.sizes.includes(k) ? ' checked' : ''}><span>${l} <small>${d}</small></span></label>`).join('')}</div>
-      <p class="note">You get one set of ads for each place you pick. Every set has the same ads (same words, scenes, voice and music), only created in the right size for posting there. Pick as many places as you want to use them on. Each set is created and charged separately: 2 places means 2 sets and 2 charges. Extra places cost less, because they reuse the first set's voiceover and music. TikTok, Reels, Shorts and Stories all use the same tall size, so one tall set works on all four.</p>
+      <div class="plats" id="rSizes">${PL.map(([k, l, , d]) => `<label class="plat"><input type="checkbox" value="${k}"${F.plats.includes(k) ? ' checked' : ''}><span>${l} <small>${d}</small></span></label>`).join('')}</div>
+      <p class="note">You get one set of ads for each place you pick. Every set has the same ads (same words, scenes, voice and music), only created in the right size for posting there. Pick as many places as you want to use them on. Each set is created and charged separately: 2 places means 2 sets and 2 charges. Extra places cost less, because they reuse the first set's voiceover and music. Places that use the same size share one set and one charge: one tall set works on TikTok, Reels, Shorts and Stories, Facebook and Instagram feed posts share the 4:5 set, and X shares the wide set with YouTube.</p>
       <label>Kind of ads</label><div class="seg" id="rType">${[['ugc', '🤳 UGC'], ['vo', '🎙️ Voiceover'], ['mix', '🔀 Mix']].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${F.type === k}">${l}</button>`).join('')}</div>
       <p class="note">UGC: a person from your Brand Vault films a phone-style video holding your product and talks about it (15 s, ${cr(p.ugc)} each). Voiceover: your product in a moving scene with a voice and the headline on screen (10 s, ${cr(p.vo)} each). Mix: half and half.</p>
       ${needP ? (people.length ? `<label>Presenter <small>(a saved person; their saved voice is used)</small><select id="rPerson">${people.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>`
@@ -109,7 +112,7 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
       <label>Music<select id="rMusic"><option value="">No music</option>${[['upbeat', 'Upbeat'], ['chill', 'Chill'], ['inspiring', 'Inspiring'], ['fun', 'Fun']].map(([k, l]) => `<option value="${k}">${l} (+${cr(p.music)} each)</option>`).join('')}</select></label>
       <label>How many ads<select id="rCount">${[10, 20, 30].map(n => `<option value="${n}">${n} ads</option>`).join('')}</select></label>
       <p class="note">Prices are the studio's normal prices, shown before anything is created. If an ad fails, its credits come back. Ads take about 5 to 15 minutes; you can close this and come back.</p>`;
-    $('rMusic').value = F.music; $('rCount').value = F.count; $('rSizes').onchange = () => { F.sizes = [...$('rSizes').querySelectorAll('input:checked')].map(x => x.value); sync(); };
+    $('rMusic').value = F.music; $('rCount').value = F.count; $('rSizes').onchange = () => { F.plats = [...$('rSizes').querySelectorAll('input:checked')].map(x => x.value); F.sizes = [...new Set(PL.filter(p => F.plats.includes(p[0])).map(p => p[2]))]; sync(); };
     for (const [id, k] of [['rProd', 'prod'], ['rPerson', 'person'], ['rVoice', 'voice'], ['rLogo', 'logo']]) if ($(id) && old[k] && [...$(id).options].some(o => o.value === old[k])) $(id).value = old[k];
     for (const [id, k] of [['rName', 'name'], ['rAbout', 'about'], ['rStyle', 'style'], ['rOffer', 'offer'], ['rEnd', 'end']]) if (old[k]) $(id).value = old[k];
     $('rType').onclick = e => { const b = e.target.closest('button'); if (b) { F.type = b.dataset.k; form(); } };
@@ -132,7 +135,7 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
     if (F.type !== 'vo' && !$('rPerson')) return toast('UGC ads need a saved person. Pick Voiceover, or add a person in the studio.', 1);
     if ((S.credits || 0) < n) { toast(`These ads are ${cr(n)}. Top up to keep going.`, 1); setTimeout(() => location.href = 'topup.html', 1500); return; }
     if (!F.sizes.length) return toast('Pick where you will post the ads.', 1);
-    if (!confirm(F.sizes.length > 1 ? `Create ${F.sizes.length} sets of the same ${F.count} ads (one per place)? Each set is charged separately: the first is ${cr(set(false))} and each other place is ${cr(set(true))}, ${cr(n)} in all.` : `Create ${F.count} ads for ${cr(n)}?`)) return;
+    if (!confirm(F.sizes.length > 1 ? `Create ${F.sizes.length} sets of the same ${F.count} ads (one per size)? Each set is charged separately: the first is ${cr(set(false))} and each other place is ${cr(set(true))}, ${cr(n)} in all.` : `Create ${F.count} ads for ${cr(n)}?`)) return;
     for (const [k, id] of [['name', 'rName'], ['about', 'rAbout'], ['style', 'rStyle'], ['offer', 'rOffer'], ['endtext', 'rEnd']]) f.append(k, $(id).value.trim());
     f.append('sizes', F.sizes.join(',')); f.append('type', F.type); f.append('count', F.count); f.append('music', F.music);
     if ($('rPerson')) f.append('person', $('rPerson').value); if ($('rVoice')) f.append('voice', $('rVoice').value); if ($('rLogo')) f.append('logo', $('rLogo').value);

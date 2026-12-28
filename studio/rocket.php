@@ -25,9 +25,9 @@ const ST_RK_SIZES = [
   'reels'   => ['Instagram or Facebook Reels', 1080, 1920, 'tall', 'vertical'],
   'shorts'  => ['YouTube Shorts', 1080, 1920, 'tall', 'vertical'],
   'stories' => ['Instagram or Facebook Stories', 1080, 1920, 'tall', 'vertical'],
-  'feed'    => ['Instagram or Facebook feed post', 1080, 1350, 'square', 'square'],
+  'feed'    => ['Facebook or Instagram feed post', 1080, 1350, 'square', 'square'],
   'square'  => ['Square post (Facebook, LinkedIn, X)', 1080, 1080, 'square', 'square'],
-  'youtube' => ['YouTube video or website', 1920, 1080, 'wide', 'wide'],
+  'youtube' => ['YouTube, X or website (wide)', 1920, 1080, 'wide', 'wide'],
 ];
 const ST_RK_TYPES = ['ugc', 'vo', 'mix'];
 const ST_RK_VO_SECS = 10;
