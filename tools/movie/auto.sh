@@ -2,6 +2,8 @@
 # Movie preview helper for the automatic run (docs: movie/RUNBOOK.md). The movie admin key never leaves the server:
 # every step that needs it runs there (tools/marketing/ck.sh), so this container never reads movie-orders/admin.key.
 #   auto.sh pending              orders that are waiting for their free preview (no emails shown)
+#   auto.sh paid                 paid orders waiting for their full movie (make_movie.py; no emails shown)
+#   auto.sh mark-paid KEY NOTE   after a Shopify order with "Movie order: KEY" is found paid: status paid (no email)
 #   auto.sh hero KEY             put the child's photo in the Brand Vault as "Movie hero <first 5 of KEY>" (prints its picture)
 #   auto.sh unhero KEY           take that photo out of the Brand Vault again (run it as soon as the previews are made)
 #   auto.sh review KEY REAL.mp4 CARTOON.mp4
@@ -31,6 +33,31 @@ foreach (glob('/home1/thrypjmy/movie-orders/orders/*/order.json') ?: [] as $f) {
   echo basename($d), ' | ', $o['adventure'] ?? '?', ' | hero ', $o['child']['hero'] ?? '?', ' | photo ', is_file("$d/photo.jpg") ? 'yes' : 'NO', " | waiting {$age} min$rv\n";
 }
 echo $n ? '' : "No movie orders waiting.\n";
+EOF
+  ;;
+  paid) run <<'EOF'
+$n = 0;
+foreach (glob('/home1/thrypjmy/movie-orders/orders/*/order.json') ?: [] as $f) {
+  $o = json_decode((string)file_get_contents($f), true) ?: []; $d = dirname($f);
+  if (!in_array($o['status'] ?? '', ['paid', 'in_production'], true) || glob("$d/movie.*")) continue;
+  if (preg_match('/^MOVIETEST/i', (string)($o['code'] ?? ''))) continue;
+  $n++; $paid = ''; foreach (array_reverse($o['history'] ?? []) as $h) if (($h['status'] ?? '') === 'paid') { $paid = $h['at']; break; }
+  $age = $paid ? (int)round((time() - strtotime($paid)) / 3600) : -1;
+  echo basename($d), ' | ', $o['adventure'] ?? '?', ' | ', $o['style'] ?? '?', ' | ', $o['status'], ' | photo ', is_file("$d/photo.jpg") ? 'yes' : 'NO',
+    $age >= 0 ? " | paid {$age} h ago" : '', "\n";
+}
+echo $n ? '' : "No paid movies waiting.\n";
+EOF
+  ;;
+  mark-paid) key_ok "${2:-}"; K=$2; NOTE=$(printf '%s' "${3:-Shopify order}" | tr -cd 'A-Za-z0-9 #._-' | cut -c1-80); run <<EOF
+\$admin = trim((string)@file_get_contents('/home1/thrypjmy/movie-orders/admin.key'));
+\$o = json_decode((string)@file_get_contents('/home1/thrypjmy/movie-orders/orders/$K/order.json'), true) ?: [];
+if (!\$o) { echo "no such order\n"; return; }
+if (in_array(\$o['status'] ?? '', ['paid', 'in_production', 'awaiting_approval', 'delivered'], true)) { echo "already ", \$o['status'], "\n"; return; }
+\$ch = curl_init('https://doglovers.space/movie/admin/api.php'); curl_setopt_array(\$ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_HTTPHEADER => ['X-Admin-Key: ' . \$admin], CURLOPT_COOKIE => 'humans_21909=1',
+  CURLOPT_POSTFIELDS => ['a' => 'status', 'k' => '$K', 'status' => 'paid', 'note' => 'paid: $NOTE']]);
+\$r = (string)curl_exec(\$ch); echo 'HTTP ', curl_getinfo(\$ch, CURLINFO_HTTP_CODE), ' ', substr(\$r, 0, 120), "\n";
 EOF
   ;;
   hero) key_ok "${2:-}"; K=$2; run <<EOF

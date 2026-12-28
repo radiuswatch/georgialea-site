@@ -60,3 +60,36 @@ partway through. qa.py cannot see that. Before a movie is put together:
 3. A FAIL is looked at by eye (about 1 in 4 flags are false alarms). A real one is remade, or trimmed to its clean opening
    and slowed to 5 s, or replaced by a slow push on the approved picture (no extra credits).
 4. Then the whole-movie contact sheet (one frame every 2.5 s) by eye, then qa.py, then owner approval.
+
+## Paid orders: the full movie (Joseph, 2026-12-28: "Just build out these new tools so they are in place for the next order")
+Every paid order gets a 3-minute movie (30 scenes) plus two free gifts: **2 posters starring the child** (Joseph,
+2026-12-28: "The free poster that we give to them should have their child from the movie in it") and the **20-page
+personalized coloring book**. Joseph approves every movie before the customer gets it.
+Cost at Spark Studios cost: 30 pictures 180 + 30 clips 1,680 + 10 narration lines 190 + 20 coloring pages 120 +
+2 poster sharpens 2 = **about 2,172 credits ($21.72)**; `--cap 2500` ($25.00) leaves room for remakes.
+**Standing OK: none yet.** Until Joseph sets one here, step 3 asks him first: "Go 2500" with credits and dollars.
+
+1. **Find paid orders in Shopify** (Shopify tools, read only):
+   `orders(first: 10, sortKey: CREATED_AT, reverse: true, query: "financial_status:paid")` with `name`, `lineItems { title
+   customAttributes { key value } }`. Every "Personalized Emma and Bailey Movie" line has `Movie order: KEY`.
+   Skip #1002 and #1003 (Joseph's own tests). For each new one: `bash tools/movie/auto.sh mark-paid KEY "#1005"`
+   (prints "already ..." for orders that are done or under way).
+2. `bash tools/movie/auto.sh paid` lists the paid orders that have no movie yet.
+3. For each: Spark Studios `get_balance` (under 2,600 credits: stop and tell Joseph). Then
+   `python3 tools/movie/make_movie.py plan KEY`. It puts the photo in the Brand Vault, describes the child, and prints
+   the message card. Look at the message: fix only a clear typo ("you b are" -> "you are") with
+   `plan KEY --message "..."`, and tell Joseph what changed. If it says the photo shows an adult, tell Joseph.
+4. `python3 tools/movie/make_movie.py run KEY --cap 2500` (run it in the background; it takes about an hour and can be
+   run again to carry on). It stops with **STOP:** when something needs a person (say what it printed). It checks:
+   every picture against who should be in it, every clip with the cast check (remake once, then a slow push on the
+   checked picture), every narration line heard back and timed, then qa.py.
+   A picture the check fails twice: look at it; `--accept sNN` only if it is truly fine (e.g. a raised leg read as an
+   extra one), never for a stranger, a missing character, text or a broken body.
+5. **LOOK** before anything goes out: the contact sheets it names (one frame every 2.5 s: no strangers, faces steady,
+   cards spelled right), both posters, and a few coloring pages. Anything wrong: fix it or tell Joseph; never deliver it.
+6. `python3 tools/movie/make_movie.py deliver KEY`: uploads the coloring book, posters and movie; Joseph gets the
+   Review / Approve / Redo email; the photo leaves the Brand Vault. Tell Joseph: the review link from that email is
+   his, the credits used ("2,180 credits ($21.80)"), any typo fixed, any slow pushes used.
+
+Stories: `tools/movie/stories.py` (who is in every scene is written out; never guessed). One-off pieces:
+`tools/movie/poster_scene.py` (posters from movie pictures), `tools/movie/cast_check.py`, `tools/movie/spark_batch.py`.
