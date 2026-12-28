@@ -15,7 +15,7 @@
  * Price: the studio's normal price of every part, shown before anything is created. A failed ad gives its credits back. */
 declare(strict_types=1);
 
-const ST_RK_BUILDS = 2;   // ads put together at the same time on our server
+const ST_RK_BUILDS = 1;   // ads put together at the same time on our server
 const ST_RK_COUNTS = [10, 20, 30];
 /* Where the ads will be posted (Joseph, 2026-12-28: "Allow them to choose what platform it's for so the size is correct for posting there").
  * id => [label, final width, final height, shape the parts are created in, word for the picture prompt]. The parts are created in the
@@ -186,7 +186,7 @@ function st_rk_mix_poll(array $j): array {
     foreach (glob("$dir/*") ?: [] as $f) if (basename($f) !== 'status.json' && basename($f) !== 'run.log') @unlink($f);
   } elseif (($s['state'] ?? '') === 'failed') {
     $err = (string)($s['error'] ?? 'Could not put the ad together.');
-    if (preg_match('/temporarily unavailable|Cannot allocate|Resource|fork/i', $err) && (int)($j['build_tries'] ?? 0) < 3) {
+    if ((preg_match('/temporarily unavailable|Cannot allocate|Resource|fork/i', $err) || trim($err) === 'ffmpeg:') && (int)($j['build_tries'] ?? 0) < 3) {
       $j['build_tries'] = (int)($j['build_tries'] ?? 0) + 1; $j['stage'] = 'parts'; $j['progress'] = 'Waiting for its turn to be put together';
       @unlink("$dir/status.json"); return $j;   // the server was busy: try again
     }

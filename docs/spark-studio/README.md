@@ -469,4 +469,4 @@ pricing as studio"; "Name it (Rocket Ads) this is the tab for the studio sidebar
   free with `desk.py remake` (st_rk_remake: same words, person, product, size, end text, music; our cost = talk + music, 740 at cost).
 - Loudness: the builder now normalizes every ad to about -16 LUFS (voiceover ads were about -24).
 - End text on a dark rounded band (st_rk_end_png) so the address reads on white pictures. First real test (Go 4941, 9 ads): preview appplanetusa.com/concepts/rocket-ads-test/.
-- Build queue (2026-12-28): 10 ads put together at once ran the hosting account out of processes (all failed, refunded). Now at most ST_RK_BUILDS=2 build at once (lock 'rk-build'), ffmpeg uses -threads 2, a busy-server failure is retried up to 3 times, time limit 90 min.
+- Build queue (2026-12-28): 10 ads put together at once ran the hosting account out of processes (all failed, refunded). Now ST_RK_BUILDS=1 builds at once (2 still lost 8 of 10 to killed ffmpeg runs with empty output; those now retry too) (lock 'rk-build'), ffmpeg uses -threads 2, a busy-server failure is retried up to 3 times, time limit 90 min.
