@@ -97,12 +97,11 @@ Prices live per item in portal-data/creator-store.json (`price`); backup site-ba
   coupon BUNDLE30OVER50 ("30% off orders $50+"); carts started before ST_BUNDLE_SWITCH under the old 3+ rule still deliver.
   Tested: 13 items $47.97 no discount; 15 items $55.35 -> $38.74 at Stripe. Backups: site-backups/portal-creator-{store,shop}.php-2026-12-26-before-50-discount.
 
-## Store tabs on iPhone (fixed 2026-12-28)
+## Store tabs on iPhone (2026-12-28)
 Joseph: "buttons not working when I tap them" on the Dog Lovers store. With four tabs (Books, Novels, Posters, Movies) the
-sticky bar was wider than a phone, so the page could be dragged sideways and Safari took taps on the bar as drags; a jump that
-did happen landed far down (the lazy pictures above the section loaded and pushed it away, often onto the contact form).
-Fix in portal/creator-store.php (live; diff in portal-tabs-iphone-fix.diff, backup site-backups/creator-store.php-2026-12-28-before-tab-fix):
-the bar slides sideways inside itself (overflow-x, smaller text with 4 tabs), and a small script scrolls to the section and
-corrects the spot for ~2 s while pictures load (stops if the person touches the screen). Tested iPhone SE / 14 / iPad: every
-tab lands right under the bar; page no wider than the screen.
+sticky bar was wider than a phone. A sideways-sliding bar + jump script was tried, then rolled back at Joseph's request
+("The very first day not your last update"). Live now: the page as it was before that, with only the Movies tab removed
+("You can drop movies no tab needed for that"); diff in portal-tabs-iphone-fix.diff. Backups in site-backups:
+creator-store.php-2026-12-28-before-tab-fix (original) and creator-store.php-2026-12-28-before-no-movies (tried version).
+Three tabs now fit an iPhone 14 screen; every tab lands on its section in Chrome's phone test.
 The Listing is on Zuri, Darius, Elena and Solomon only (Joseph 2026-12-22: "Not the dog and cats stores"), so Dog Lovers shows 1 novel.
