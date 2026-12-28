@@ -215,12 +215,12 @@ function st_rk_build(string $id): void {
   $cur = 'v0';
   if ($j['model'] === 'vo' && ($j['headline'] ?? '') !== '') {
     st_ep_text_png("$dir/head.png", $W, $H, [[(string)$j['headline'], $H < $W ? 72 : 84, true]], $H > $W * 1.5 ? 0.13 : 0.1);
-    $ins[] = '-loop 1 -t ' . $D . ' -i ' . escapeshellarg("$dir/head.png"); $over .= ";[$cur][$n:v]overlay=0:0[v$n]"; $cur = "v$n"; $n++;
+    $ins[] = '-i ' . escapeshellarg("$dir/head.png");   // a single still: overlay keeps showing it (a looped input ran ahead of the video and the host killed ffmpeg for memory) $over .= ";[$cur][$n:v]overlay=0:0[v$n]"; $cur = "v$n"; $n++;
   }
   if (($j['endtext'] ?? '') !== '') {
     st_rk_end_png("$dir/end.png", $W, $H, (string)$j['endtext'], $H < $W ? 60 : 70, $H > $W * 1.5 ? 0.84 : 0.86);
     $from = max(0, $D - 3);
-    $ins[] = '-loop 1 -t ' . $D . ' -i ' . escapeshellarg("$dir/end.png"); $over .= ";[$cur][$n:v]overlay=0:0:enable='gte(t,$from)'[v$n]"; $cur = "v$n"; $n++;
+    $ins[] = '-i ' . escapeshellarg("$dir/end.png"); $over .= ";[$cur][$n:v]overlay=0:0:enable='gte(t,$from)'[v$n]"; $cur = "v$n"; $n++;
   }
   // Sound: the voiceover (from 0.3 s) or the talking clip's own sound, with the music quietly under it.
   $aud = [];
