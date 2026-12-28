@@ -458,3 +458,9 @@ pricing as studio"; "Name it (Rocket Ads) this is the tab for the studio sidebar
   and YouTube/website 16:9. One set per place, each its own ledger charge (`rocket:<run>:<size>`). Every set has the same ads: the same
   words, scenes and presenter lines, and the first set's voiceover and music are reused (shared child jobs, never deleted). Extra sets
   are charged only for what is created again: voiceover ad 240 credits ($2.40), UGC ad 1,070 ($10.70; the talking clip is created in each shape).
+- Facebook and X (Joseph, 2026-12-28: "Make Facebook and X a choice"): own checkboxes; Facebook shares the 4:5 set with Instagram,
+  X shares the wide 16:9 set with YouTube (same size = one set, one charge).
+- Vault tab (Joseph, 2026-12-28: "Add a vault tab on the page were they can find all of there ads if they want to reuse them"):
+  Create / Vault tabs (rocket.html#vault). api.php `rocket_vault` lists every finished Rocket ad (newest 500) grouped by run, with a
+  size filter, Save, Share, copy words, and "Create more like these" (refills the form from the run's saved `form`; nothing is
+  created until Create is tapped).

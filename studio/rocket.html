@@ -41,6 +41,10 @@ textarea{min-height:76px;resize:vertical}input[type=checkbox]{width:auto;display
 .toast.bad{background:var(--bad);color:#fff}
 .a2hs{display:flex;gap:10px;align-items:center;font-size:14px}.a2hs b{color:var(--acc2)}
 a{color:var(--acc2)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}.tabs button{font:800 16px inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid #4a3a9a;border-radius:14px;padding:13px}
+.tabs button[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#1b1140;border-color:transparent}
+.run{margin:14px 0}.run h4{margin:0;font-size:16px}.run .meta{color:var(--mut);font-size:13px;margin:2px 0 10px}.run .again{margin:0 0 10px;font:700 14px inherit;font-family:inherit;color:var(--acc2);background:transparent;border:1.5px solid var(--acc2);border-radius:10px;padding:8px 12px}
+.ad video.s-feed{aspect-ratio:4/5}.ad video.s-square{aspect-ratio:1}.ad video.s-youtube{aspect-ratio:16/9}.ad .k{padding:0 10px 6px;color:var(--mut);font-size:12px}
 /* Top up: same look and shine as the Spark Studios button (index.html .bal.topup) */
 .topup{justify-self:center;display:inline-block;background-color:#DCFCE7;color:#166534;font-weight:700;font-size:19px;line-height:1.2;padding:11px 34px;border-radius:999px;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 1px rgba(34,197,94,.35),0 0 14px rgba(34,197,94,.35);position:relative;overflow:hidden;isolation:isolate;background-image:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.85) 47%,#fff 50%,rgba(255,255,255,.85) 53%,transparent 65%);background-size:300% 100%;background-repeat:no-repeat;background-position:150% 0;animation:tuShine 15s ease-in-out infinite}
 .topup[hidden]{display:none}
@@ -53,11 +57,17 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
 <body>
 <header><h1><span aria-hidden="true">🚀</span> Rocket Ads</h1><a href="topup.html" class="topup" id="topup" hidden>Top up</a><div class="bal" id="bal"></div></header>
 <main>
-  <section class="card hero"><h2>Ads on the move</h2><p>One product photo becomes 10, 20 or 30 ready-to-post video ads: people talking about it (UGC) and voiceover ads, with music if you want it. Pick where you'll post and each ad comes in the right size: TikTok, Reels, Shorts, Stories, feed posts or YouTube.</p></section>
+  <section class="card hero"><h2>Ads on the move</h2><p>One product photo becomes 10, 20 or 30 ready-to-post video ads: people talking about it (UGC) and voiceover ads, with music if you want it. Pick where you'll post and each ad comes in the right size: TikTok, Reels, Shorts, Stories, Facebook, Instagram, X or YouTube. Every ad you create stays in your Vault.</p></section>
   <section class="card a2hs" id="a2hs" hidden><span aria-hidden="true" style="font-size:26px">📲</span><span id="a2hsT"></span></section>
   <section class="card" id="signin" hidden><p style="margin:0 0 12px">Sign in with your Spark Studios account. Rocket Ads uses your studio credits.</p><a class="btn" href="./?signin=rocket">Sign in</a></section>
+  <nav class="tabs" id="tabs" hidden><button type="button" data-v="create" aria-pressed="true">🚀 Create</button><button type="button" data-v="vault" aria-pressed="false">🗂️ Vault</button></nav>
   <section class="card" id="form" hidden></section>
-  <section class="card" id="mineBox" hidden><h3 style="margin:0 0 10px">Your Rocket ads</h3><div class="ads" id="mine"></div><p class="note">Every ad is also in Your creations in the studio.</p></section>
+  <section class="card" id="mineBox" hidden><h3 style="margin:0 0 10px">Your Rocket ads</h3><div class="ads" id="mine"></div><p class="note">Every ad you create is kept in the <a href="#vault">Vault</a> tab, and in Your creations in the studio.</p></section>
+  <section id="vault" hidden>
+    <div class="card"><h3 style="margin:0 0 6px">Your ad vault</h3><p class="note" style="margin:0 0 10px">Every Rocket ad you've created, newest first. Save or share any ad again, copy its words, or create more like a set you liked.</p>
+      <label style="margin:0">Show<select id="vSize"><option value="">All sizes</option><option value="tall">Tall 9:16 (TikTok, Reels, Shorts, Stories)</option><option value="feed">Feed 4:5 (Facebook, Instagram)</option><option value="square">Square 1:1</option><option value="youtube">Wide 16:9 (YouTube, X, website)</option></select></label></div>
+    <div id="vList"></div>
+  </section>
   <p class="note" style="text-align:center;margin:18px 0"><a href="./">Open Spark Studios</a> · <a href="help.html#contact">Contact us</a></p>
 </main>
 <div class="go" id="goBar" hidden><div class="pr" id="pr"></div><button type="button" id="go">Create</button></div>
@@ -153,7 +163,7 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
   }
   function mine() {
     const L = (S.jobs || []).filter(j => j.tool === 'rocket' && !j.archived);
-    $('mineBox').hidden = !L.length;
+    $('mineBox').hidden = !L.length || !$('vault').hidden;
     $('mine').innerHTML = L.map(j => `<div class="ad">${j.status === 'done' ? `<video src="${esc(j.url)}" controls playsinline preload="metadata"></video>`
       : j.status === 'failed' ? `<div class="ph">This one didn't work. Its credits are back.</div>` : `<div class="ph"><div><div class="spin"></div>Creating…</div></div>`}
       <div class="t">${esc(j.prompt.replace(/^Rocket ad /, '#'))}</div>${j.status === 'done' ? `<div class="row"><a href="${esc(j.dl)}">⬇️ Save</a><button type="button" data-sh="${esc(j.dl)}" data-n="rocket-ad-${esc(j.id)}.mp4">📤 Share</button></div>` : ''}</div>`).join('');
@@ -164,7 +174,10 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
     $('bal').textContent = S.signedIn ? cr(S.credits) : ''; $('topup').hidden = !S.signedIn;
     $('signin').hidden = !!S.signedIn; $('form').hidden = $('goBar').hidden = !S.signedIn;
     if (S.signedIn && !$('rProd')) form(); else if (S.signedIn) sync();
+    $('tabs').hidden = !S.signedIn;
     mine();
+    if (S.signedIn && location.hash === '#vault' && $('vault').hidden) view('vault');
+    else if (!$('vault').hidden) { $('form').hidden = $('goBar').hidden = $('mineBox').hidden = true; }
   }
   async function aiWrite(b) {
     const kind = b.dataset.w, box = $(b.dataset.t), name = $('rName').value.trim();
@@ -176,6 +189,52 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
     box.value = r.text.slice(0, +box.maxLength || 400); toast('Done. Change anything you like.');
   }
   $('form').addEventListener('click', e => { const b = e.target.closest('button.ai'); if (b) aiWrite(b); });
+  /* ---------- Vault: every Rocket ad, to find and reuse ---------- */
+  const SZ = {tall: 'Tall 9:16', feed: 'Feed 4:5', square: 'Square 1:1', youtube: 'Wide 16:9'};
+  const SZ_PLAT = {tall: 'tall', feed: 'facebook', square: 'square', youtube: 'youtube'};
+  let V = null;
+  function view(v) {
+    const vault = v === 'vault';
+    for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.v === v));
+    $('form').hidden = $('goBar').hidden = vault || !S.signedIn; $('vault').hidden = !vault; $('mineBox').hidden = vault || !(S.jobs || []).some(j => j.tool === 'rocket' && !j.archived);
+    if (vault) loadVault(); window.scrollTo(0, 0);
+  }
+  async function loadVault() {
+    $('vList').innerHTML = '<div class="card note">Loading your ads…</div>';
+    const r = await api('rocket_vault'); if (!r.ok) { $('vList').innerHTML = `<div class="card note">${esc(r.error || 'Could not load your ads. Please try again.')}</div>`; return; }
+    V = r.ads; drawVault();
+  }
+  function drawVault() {
+    const only = $('vSize').value, ads = (V || []).filter(a => a.status === 'done' && (!only || a.size === only));
+    if (!ads.length) { $('vList').innerHTML = `<div class="card note">${V && V.length ? 'No ads in this size yet.' : 'No Rocket ads yet. Create your first set on the Create tab.'}</div>`; return; }
+    const runs = []; for (const a of ads) { let g = runs.find(x => x.run === a.run && a.run); if (!g) runs.push(g = {run: a.run, ads: []}); g.ads.push(a); }
+    $('vList').innerHTML = runs.map((g, gi) => { const f = g.ads[0].form || {}, d = new Date(g.ads[0].created);
+      const sizes = [...new Set(g.ads.map(a => SZ[a.size] || a.size))].join(', ');
+      return `<section class="card run"><h4>${esc(f.name || g.ads[0].headline || 'Rocket ads')}</h4><div class="meta">${d.toLocaleDateString()} · ${g.ads.length} ads · ${esc(sizes)}</div>
+        ${g.ads[0].form ? `<button type="button" class="again" data-again="${gi}">🔁 Create more like these</button>` : ''}
+        <div class="ads">${g.ads.map(a => `<div class="ad"><video class="s-${esc(a.size)}" src="${esc(a.url)}" controls playsinline preload="metadata"></video>
+          <div class="t">${esc(a.headline)}</div><div class="k">${a.kind === 'ugc' ? 'UGC' : 'Voiceover'} · ${esc(SZ[a.size] || a.size)}</div>
+          <div class="row"><a href="${esc(a.dl)}">⬇️ Save</a><button type="button" data-sh="${esc(a.dl)}" data-n="rocket-ad-${esc(a.id)}.mp4">📤 Share</button><button type="button" data-cp="${esc(a.words)}">📋 Words</button></div></div>`).join('')}</div></section>`; }).join('');
+    $('vList').runs = runs;
+  }
+  function reuse(f) {
+    // Refill the Create form with the settings of an earlier set; nothing is created until they tap Create.
+    F.type = f.type || F.type; F.count = f.count || F.count; F.music = f.music ?? F.music;
+    F.sizes = (f.sizes && f.sizes.length ? f.sizes : ['tall']).map(x => x === 'tiktok' || x === 'reels' || x === 'shorts' || x === 'stories' ? 'tall' : x).filter(x => SZ[x]);
+    F.sizes = [...new Set(F.sizes)]; F.plats = F.sizes.map(x => SZ_PLAT[x]);
+    view('create'); form();
+    if (f.product && [...$('rProd').options].some(o => o.value === f.product)) $('rProd').value = f.product;
+    for (const [id, k] of [['rName', 'name'], ['rAbout', 'about'], ['rStyle', 'style'], ['rOffer', 'offer'], ['rEnd', 'endtext']]) if ($(id)) $(id).value = f[k] || '';
+    sync(); toast('Your earlier settings are filled in. Change anything you like, then tap Create.');
+  }
+  $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { history.replaceState(null, '', b.dataset.v === 'vault' ? '#vault' : location.pathname + location.search); view(b.dataset.v); } };
+  $('vSize').onchange = drawVault;
+  $('vList').onclick = async e => {
+    const sh = e.target.closest('[data-sh]'); if (sh) return share(sh.dataset.sh, sh.dataset.n);
+    const cp = e.target.closest('[data-cp]'); if (cp) { try { await navigator.clipboard.writeText(cp.dataset.cp); toast('Words copied.'); } catch (x) { prompt('Copy the words:', cp.dataset.cp); } return; }
+    const ag = e.target.closest('[data-again]'); if (ag) reuse($('vList').runs[+ag.dataset.again].ads[0].form);
+  };
+  window.addEventListener('hashchange', () => { if (S.signedIn) view(location.hash === '#vault' ? 'vault' : 'create'); });
   $('go').onclick = go;
   $('mine').onclick = e => { const b = e.target.closest('[data-sh]'); if (b) share(b.dataset.sh, b.dataset.n); };
   a2hs(); load();

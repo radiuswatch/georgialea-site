@@ -775,6 +775,7 @@ case 'rocket':
       'prompt' => "Instrumental background music for a short social media ad: $moodTxt. No vocals, no singing, steady beat from the first second.", 'wholesale' => st_price(st_model('voice', 'music'), ST_RK_MUSIC_SECS)[1]];
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'rocket', 'model' => $k, 'kind' => 'video', 'prompt' => $s['s'],
       'label' => 'Rocket ad ' . ($i + 1) . "/$n (" . ($k === 'ugc' ? 'UGC' : 'voiceover') . ", $where): {$s['h']}", 'rocket' => $rid, 'size' => $size, 'headline' => $s['h'], 'endtext' => $endtext,
+      'form' => ['name' => $name, 'about' => $about, 'style' => $style, 'offer' => $offer, 'endtext' => $endtext, 'type' => $type, 'product' => $prod, 'count' => $n, 'music' => $music ? $mood : '', 'sizes' => $sizes],
       'cost' => $each[$si][$i][0], 'wholesale' => $each[$si][$i][1], 'secs' => $k === 'ugc' ? ST_RK_UGC_SECS : ST_RK_VO_SECS, 'chars' => [], 'spec' => $spec, 'parts' => [],
       'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
     if ($si > 0) { unset($j['spec']['voice'], $j['spec']['music']); }   // the first set's voiceover and music are used instead
@@ -788,6 +789,20 @@ case 'rocket':
   st_locked('credits', function () use ($u, $out) { $x = st_user($u['id']); foreach ($out as $j) $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
   st_log('rocket ads started', ['run' => $rid, 'n' => $n, 'type' => $type, 'sizes' => implode(',', $sizes), 'music' => $music ? 1 : 0]);
   st_json(['ok' => true, 'jobs' => array_map('st_public_job', $out), 'credits' => st_user($u['id'])['credits'], 'chars' => st_char_list(st_user($u['id']))]);
+
+case 'rocket_vault':
+  // Rocket Ads vault: every Rocket ad of this account (newest first, up to 500), so they can find and reuse them.
+  $u = need_user(); $list = [];
+  foreach (array_reverse($u['jobs'] ?? []) as $id) {
+    $j = st_job($id);
+    if (!$j || ($j['tool'] ?? '') !== 'rocket' || !empty($j['archived'])) continue;
+    if ($j['status'] === 'running') continue;   // still being created: shown on the Create tab
+    $list[] = ['id' => $j['id'], 'run' => (string)($j['rocket'] ?? ''), 'status' => $j['status'], 'created' => $j['created'], 'kind' => $j['model'],
+      'size' => (string)($j['size'] ?? 'tall'), 'headline' => (string)($j['headline'] ?? ''), 'words' => (string)($j['prompt'] ?? ''),
+      'url' => $j['status'] === 'done' ? st_media_url($j) : '', 'dl' => $j['status'] === 'done' ? 'media.php?id=' . $j['id'] . '&dl=1' : '', 'form' => $j['form'] ?? null];
+    if (count($list) >= 500) break;
+  }
+  st_json(['ok' => true, 'ads' => $list]);
 
 case 'issue':
   // "Something's wrong?" on a finished video: goes on the problem desk and emails the owner (desk.php).
