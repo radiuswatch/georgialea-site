@@ -15,6 +15,7 @@
  * Price: the studio's normal price of every part, shown before anything is created. A failed ad gives its credits back. */
 declare(strict_types=1);
 
+const ST_RK_BUILDS = 2;   // ads put together at the same time on our server
 const ST_RK_COUNTS = [10, 20, 30];
 /* Where the ads will be posted (Joseph, 2026-12-28: "Allow them to choose what platform it's for so the size is correct for posting there").
  * id => [label, final width, final height, shape the parts are created in, word for the picture prompt]. The parts are created in the
@@ -131,7 +132,7 @@ function st_rk_start(array $j): array {
 }
 /** Called by st_advance for tool 'rocket'. */
 function st_rk_step(array $j): array {
-  if (time() - strtotime($j['created']) > 50 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 50 minutes.'; return $j; }
+  if (time() - strtotime($j['created']) > 90 * 60) { $j['status'] = 'failed'; $j['error'] = 'Took longer than 90 minutes.'; return $j; }
   if (time() - (int)($j['checked'] ?? 0) < 3) return $j;
   $j['checked'] = time();
   if (($j['stage'] ?? '') === 'mix') return st_rk_mix_poll($j);
@@ -155,8 +156,18 @@ function st_rk_step(array $j): array {
   if (!$ready) return $j;
   $j['files'] = $files;
   if ($j['demo']) { $src = $files['vid'] ?? $files['talk'] ?? ''; if ($src !== '' && @copy(ST_PUB . "/$src", ST_PUB . "/{$j['id']}.mp4")) { $j['status'] = 'done'; $j['file'] = "{$j['id']}.mp4"; } else { $j['status'] = 'failed'; $j['error'] = 'Demo sample missing.'; } return $j; }
+  // At most ST_RK_BUILDS ads are put together at once (2026-12-28: 10 at once ran the hosting account out of processes).
+  $id = $j['id'];
+  $go = st_locked('rk-build', function () use ($id) {
+    $busy = 0;
+    foreach (glob(ST_DATA . '/rk/*/status.json') ?: [] as $f) { $s = st_read($f, []);
+      if (($s['state'] ?? '') === 'running' && time() - (int)($s['t'] ?? 0) < 10 * 60) $busy++; }
+    if ($busy >= ST_RK_BUILDS) return false;
+    st_write(st_dir('rk/' . $id) . '/status.json', ['state' => 'running', 'step' => 'Putting your ad together', 't' => time()]);
+    return true;
+  });
+  if (!$go) { $j['progress'] = 'Waiting for its turn to be put together'; return $j; }
   $dir = st_dir('rk/' . $j['id']);
-  st_write("$dir/status.json", ['state' => 'running', 'step' => 'Putting your ad together', 't' => time()]);
   st_save_job($j);   // the builder reads the part files from the job
   $php = getenv('STUDIO_PHP') ?: (is_file('/usr/local/bin/php') ? '/usr/local/bin/php' : 'php');
   $env = getenv('STUDIO_HOME') ? 'STUDIO_HOME=' . escapeshellarg((string)getenv('STUDIO_HOME')) . ' ' : '';
@@ -173,7 +184,14 @@ function st_rk_mix_poll(array $j): array {
     // The ad is finished: its moving shot, voice and music are not needed any longer (disk). The picture and the talking clip stay.
     foreach (['vid', 'voice', 'music'] as $k) if (!empty($j['files'][$k]) && ($k === 'vid' || empty($j['shared']))) @unlink(ST_PUB . '/' . basename($j['files'][$k]));   // shared voice/music is used by the other platform sets
     foreach (glob("$dir/*") ?: [] as $f) if (basename($f) !== 'status.json' && basename($f) !== 'run.log') @unlink($f);
-  } elseif (($s['state'] ?? '') === 'failed') { $j['status'] = 'failed'; $j['error'] = (string)($s['error'] ?? 'Could not put the ad together.'); }
+  } elseif (($s['state'] ?? '') === 'failed') {
+    $err = (string)($s['error'] ?? 'Could not put the ad together.');
+    if (preg_match('/temporarily unavailable|Cannot allocate|Resource|fork/i', $err) && (int)($j['build_tries'] ?? 0) < 3) {
+      $j['build_tries'] = (int)($j['build_tries'] ?? 0) + 1; $j['stage'] = 'parts'; $j['progress'] = 'Waiting for its turn to be put together';
+      @unlink("$dir/status.json"); return $j;   // the server was busy: try again
+    }
+    $j['status'] = 'failed'; $j['error'] = $err;
+  }
   elseif (time() - (int)($s['t'] ?? time()) > 10 * 60) { $j['status'] = 'failed'; $j['error'] = 'The ad builder stopped answering.'; }
   return $j;
 }
@@ -216,7 +234,7 @@ function st_rk_build(string $id): void {
     : $al[0] . 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[aout]';   // about -16 LUFS, the level social apps expect
   $graph = $base . $over . ';' . implode(';', $aud) . ';' . $mix;
   $out = ST_PUB . "/$id.mp4";
-  st_ep_sh("$ff -y -v error " . implode(' ', $ins) . ' -filter_complex ' . escapeshellarg($graph) . " -map '[$cur]' -map '[aout]' -t $D " . st_ep_enc() . ' -movflags +faststart ' . escapeshellarg("$dir/out.mp4"));
+  st_ep_sh("$ff -y -v error -filter_threads 1 " . implode(' ', $ins) . ' -filter_complex ' . escapeshellarg($graph) . " -map '[$cur]' -map '[aout]' -t $D " . st_ep_enc() . ' -threads 2 -movflags +faststart ' . escapeshellarg("$dir/out.mp4"));
   if (!@rename("$dir/out.mp4", $out)) throw new RuntimeException('Could not save the ad.');
   st_write("$dir/status.json", ['state' => 'done', 'step' => 'Done', 'secs' => (int)round($D), 't' => time()]);
 }
