@@ -17,4 +17,4 @@ via `weekly/release.py upload usa-2027/store.json <out>` (store.json points at t
 KDP files: Drive "KDP Ready Books" > "Emma & Bailey's USA 2027 (4 coloring books)" (1WU6mql0greQamRaHzoQjPr-Z3zFvaF-1). Emailed to Joseph 2026-12-27 with both novels' folders.
 Novels (The Lighthouse Key, The Listing): store price $6.99 since 2026-12-27 (Joseph).
 Amazon (2026-12-27): 50 States Road Trip is live, ASIN B0HXZH6354, ISBN 9798157561987 (store button added). Joseph also
-sent ISBN 9798157573003 for another book in the series (which one not yet confirmed).
+sent ISBN 9798157573003: that is American Landmarks, live as ASIN B0HXZNYM5V (store button added 2026-12-28).
