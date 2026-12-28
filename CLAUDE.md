@@ -86,6 +86,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    dollar amount also"): write it as "2,400 credits ($24.00)". 1 Spark Studios credit = 1¢. Applies to quotes, Go requests,
    balances and reports.
 
+18. **Only change what Joseph asks for** (Joseph, 2026-12-28: "only change something that important if I ask"): never change a
+   working live page (stores, checkout, menus, layout) on your own, even to fix something you think is broken. Report it and
+   ask first. (The Dog Lovers store tab bar was changed without asking and had to be rolled back.)
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
