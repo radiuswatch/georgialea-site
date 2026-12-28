@@ -1,0 +1,24 @@
+--- portal/creator-store.php.before
++++ portal/creator-store.php
+@@ -905,10 +905,17 @@
+   // Dog Lovers also gets a 🎬 Movies tab to the personalized Emma and Bailey movie site (Joseph, 2026-12-19: "add a tab for movies on the dog store").
+   $tabs = []; if ($nBook) $tabs[] = ['#books', '📚 Books', $nBook]; if ($nNovel) $tabs[] = ['#novels', '📖 Novels', $nNovel]; if ($nPost) $tabs[] = ['#posters', '🖼️ Posters', $nPost];
+   if ($cid === 'doglovers') $tabs[] = ['https://doglovers.space/movie/', '🎬 Movies', 0];
+-  if (count($tabs) > 1) { $three = count($tabs) > 2;
+-    echo '<nav aria-label="Store sections" style="position:sticky;top:0;z-index:40;display:flex;justify-content:center;gap:' . ($three ? 8 : 12) . 'px;margin:14px -8px 4px;padding:8px;background:#1a1426e6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:0 0 16px 16px">';
+-    foreach ($tabs as [$href, $label, $n]) echo '<a href="' . h($href) . '" style="flex:1 1 ' . ($three ? '0' : '150px') . ';max-width:240px;text-align:center;padding:13px ' . ($three ? '6px' : '18px') . ';border-radius:14px;font-weight:800;font-size:' . ($three ? 16 : 17) . 'px;white-space:nowrap;text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6b3a,#3aa35c);border:2px solid #ffd84a;box-shadow:0 8px 22px #0005">' . $label . ($n ? ' <small style="opacity:.85">(' . $n . ')</small>' : '') . '</a>';
+-    echo '</nav>'; }
++  if (count($tabs) > 1) { $three = count($tabs) > 2; $four = count($tabs) > 3;
++    echo '<nav id="secnav" aria-label="Store sections" style="position:sticky;top:0;z-index:40;display:flex;justify-content:' . ($four ? 'safe center' : 'center') . ';overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:manipulation;gap:' . ($three ? 8 : 12) . 'px;margin:14px -8px 4px;padding:8px;background:#1a1426e6;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:0 0 16px 16px">';
++    foreach ($tabs as [$href, $label, $n]) echo '<a href="' . h($href) . '" style="flex:1 1 ' . ($three ? '0' : '150px') . ';max-width:240px;text-align:center;padding:13px ' . ($three ? '6px' : '18px') . ';border-radius:14px;font-weight:800;font-size:' . ($four ? 'clamp(12.5px,3.6vw,16px)' : ($three ? '16px' : '17px')) . ';white-space:nowrap;touch-action:manipulation;flex-shrink:' . ($four ? '0' : '1') . ';text-decoration:none;color:#fff;background:linear-gradient(135deg,#1f6b3a,#3aa35c);border:2px solid #ffd84a;box-shadow:0 8px 22px #0005">' . $label . ($n ? ' <small style="opacity:.85">(' . $n . ')</small>' : '') . '</a>';
++    echo '</nav>';
++    // iPhone fix (Joseph, 2026-12-28: "buttons not working when I tap them"): the tabs scroll to their section themselves and
++    // correct the spot again while the lazy pictures above it load (they pushed the section away, landing on the contact form).
++    echo '<script>(function(){var n=document.getElementById("secnav");if(!n)return;function go(id){var t=document.getElementById(id);if(!t)return;var k=0;'
++      . 'function s(){var y=t.getBoundingClientRect().top+window.pageYOffset-(n.offsetHeight+12);window.scrollTo(0,Math.max(0,y));}s();'
++      . 'var iv=setInterval(function(){s();if(++k>6)clearInterval(iv);},300);var st=function(){clearInterval(iv);};window.addEventListener("touchstart",st,{once:true,passive:true});window.addEventListener("wheel",st,{once:true,passive:true});try{history.replaceState(null,"","#"+id);}catch(e){}}'
++      . 'n.addEventListener("click",function(e){var a=e.target.closest("a");if(!a)return;var h=a.getAttribute("href")||"";if(h.charAt(0)!=="#")return;e.preventDefault();go(h.slice(1));});'
++      . 'if(location.hash&&/^#(books|novels|posters)$/.test(location.hash))window.addEventListener("load",function(){go(location.hash.slice(1));});})();</script>'; }
+   echo st_countdown($cid, $mine);   // series premiere countdown (2026-12-04)
+   // Glowing banner for the personalized book (Joseph, 2026-12-03), only on stores that offer one (CS_PAGES 'pers').
+   if (!empty($L['pers']) && isset($mine[$L['pers']])) echo '<a class="persban" href="/' . h($cid) . '/personalized/"><span class="pi" aria-hidden="true">🎁</span><span class="pt"><b>NEW: Your own personalized coloring book</b><small>Send us your photos. We turn them into coloring pages and put your photo and name on the cover. Birthdays, holidays, school. Downloadable PDF only, ' . h(money(st_cents($mine[$L['pers']]['price']) / 100)) . '.</small></span><span class="pg">Make yours →</span></a>';
