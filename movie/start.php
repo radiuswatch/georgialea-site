@@ -62,6 +62,7 @@ $o = ['key' => $key, 'status' => 'new', 'created' => gmdate('c'), 'adventure' =>
   'child' => ['name' => $name, 'pronunciation' => $pron, 'hero' => $hero],
   'relationship' => $rel, 'occasion' => $occ, 'message' => $msg, 'email' => $email,
   'consent' => ['given' => true, 'at' => gmdate('c'), 'text' => "I confirm I have permission to use this child's photo to create their adventure."],
+  'youtube' => ['share' => ($_POST['yt_optout'] ?? '') !== 'yes', 'at' => gmdate('c'), 'via' => 'order form'],
   'history' => [['at' => gmdate('c'), 'status' => 'new']]];
 save_order($o);
 $hits[$ipHash . '-' . $key] = time();

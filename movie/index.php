@@ -104,6 +104,7 @@ $advs = ADVENTURES;
       <span id="droptext">📷<br><b>Add a photo</b><br><span class="btn small">Choose a photo</span></span></label>
     <ul class="tips"><li>✓ Bright and natural</li><li>✓ Face clear, no sunglasses</li><li>✓ Just one child</li><li>✓ Show their hairstyle</li></ul>
     <label class="check"><input type="checkbox" name="consent" value="yes"> I confirm I have permission to use this child's photo to create their adventure.</label>
+    <label class="check"><input type="checkbox" name="yt_optout" value="yes"> Don't share my child's movie on YouTube.</label>
     <p class="tip">We use the photo only for this movie and delete it after delivery. <a href="#" id="privacy">How we protect photos</a></p>
   </fieldset>
 

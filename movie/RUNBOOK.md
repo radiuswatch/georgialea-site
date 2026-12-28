@@ -94,3 +94,9 @@ Cost at Spark Studios cost: 30 pictures 180 + 30 clips 1,680 + 10 narration line
 
 Stories: `tools/movie/stories.py` (who is in every scene is written out; never guessed). One-off pieces:
 `tools/movie/poster_scene.py` (posters from movie pictures), `tools/movie/cast_check.py`, `tools/movie/spark_batch.py`.
+
+## YouTube opt-out (Joseph, 2026-12-28)
+The order form (step 3) has one box: "Don't share my child's movie on YouTube." It is saved on the order as
+`youtube.share` (false = the family opted out). Never post a movie whose order says `"share": false`.
+Orders from before 2026-12-28 (Crew, #1004) have no `youtube` entry: the family was never shown the box, so ask Joseph
+before posting one of those.
