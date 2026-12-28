@@ -16,8 +16,8 @@
 :root{--bg:#120b2e;--card:#1f1550;--ink:#fff;--mut:#c9c2ee;--acc:#ff6a3d;--acc2:#ffb03b;--ok:#3ddc97;--bad:#ff6b6b}
 *{box-sizing:border-box}html,body{margin:0}
 body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;color:var(--ink);background:radial-gradient(1200px 600px at 80% -10%,#3b1d8f 0,transparent 60%),linear-gradient(180deg,#1b1140,var(--bg));min-height:100vh;padding:env(safe-area-inset-top) 0 calc(90px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:10px;padding:14px 16px;position:sticky;top:0;background:#1b1140e6;backdrop-filter:blur(8px);z-index:5}
-header h1{font-size:20px;margin:0;flex:1}header h1 span{font-size:24px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:14px 16px;position:sticky;top:0;background:#1b1140e6;backdrop-filter:blur(8px);z-index:5}
+header h1{font-size:20px;margin:0;white-space:nowrap}header .bal{justify-self:end}header h1 span{font-size:24px}
 .bal{font-size:13px;color:var(--mut);text-align:right}.bal a{color:var(--acc2);font-weight:700;text-decoration:none}
 main{max-width:640px;margin:0 auto;padding:0 14px}
 .card{background:var(--card);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0004}
@@ -41,11 +41,16 @@ textarea{min-height:76px;resize:vertical}input[type=checkbox]{width:auto;display
 .toast.bad{background:var(--bad);color:#fff}
 .a2hs{display:flex;gap:10px;align-items:center;font-size:14px}.a2hs b{color:var(--acc2)}
 a{color:var(--acc2)}
+/* Top up: same look and shine as the Spark Studios button (index.html .bal.topup) */
+.topup{justify-self:center;display:inline-block;background-color:#DCFCE7;color:#166534;font-weight:700;font-size:19px;line-height:1.2;padding:11px 34px;border-radius:999px;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 1px rgba(34,197,94,.35),0 0 14px rgba(34,197,94,.35);position:relative;overflow:hidden;isolation:isolate;background-image:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.85) 47%,#fff 50%,rgba(255,255,255,.85) 53%,transparent 65%);background-size:300% 100%;background-repeat:no-repeat;background-position:150% 0;animation:tuShine 15s ease-in-out infinite}
+.topup[hidden]{display:none}
+@keyframes tuShine{0%,92%{background-position:150% 0}100%{background-position:-50% 0}}@media (prefers-reduced-motion:reduce){.topup{animation:none;background-image:none}}
+@media (max-width:560px){header{grid-template-columns:1fr auto}header .topup{grid-column:1/-1;grid-row:2}}
 button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--acc2);background:transparent;border:1.5px solid var(--acc2);border-radius:10px;padding:8px 12px}button.ai:disabled{opacity:.6}
 </style>
 </head>
 <body>
-<header><h1><span aria-hidden="true">🚀</span> Rocket Ads</h1><div class="bal" id="bal"></div></header>
+<header><h1><span aria-hidden="true">🚀</span> Rocket Ads</h1><a href="topup.html" class="topup" id="topup" hidden>Top up</a><div class="bal" id="bal"></div></header>
 <main>
   <section class="card hero"><h2>Ads on the move</h2><p>One product photo becomes 10, 20 or 30 ready-to-post video ads: people talking about it (UGC) and voiceover ads, with music if you want it. Tall size for TikTok, Reels, Shorts and Stories.</p></section>
   <section class="card a2hs" id="a2hs" hidden><span aria-hidden="true" style="font-size:26px">📲</span><span id="a2hsT"></span></section>
@@ -117,7 +122,7 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
     if ($('rName').value.trim().length < 2) return toast('Type the product name.', 1);
     if ($('rAbout').value.trim().length < 5) return toast('Add one line about the product.', 1);
     if (F.type !== 'vo' && !$('rPerson')) return toast('UGC ads need a saved person. Pick Voiceover, or add a person in the studio.', 1);
-    if ((S.credits || 0) < n) { toast(`These ads are ${cr(n)}. Top up to keep going.`, 1); setTimeout(() => location.href = './#pricing', 1500); return; }
+    if ((S.credits || 0) < n) { toast(`These ads are ${cr(n)}. Top up to keep going.`, 1); setTimeout(() => location.href = 'topup.html', 1500); return; }
     if (!confirm(`Create ${F.count} ads for ${cr(n)}?`)) return;
     for (const [k, id] of [['name', 'rName'], ['about', 'rAbout'], ['style', 'rStyle'], ['offer', 'rOffer'], ['endtext', 'rEnd']]) f.append(k, $(id).value.trim());
     f.append('type', F.type); f.append('count', F.count); f.append('music', F.music);
@@ -125,7 +130,7 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
     if (nw) { f.append('photo', $('rPhoto').files[0]); f.append('consent', '1'); } else f.append('product', $('rProd').value);
     busy = true; sync(); toast('Writing your ads and starting them…');
     const r = await api('rocket', f, true); busy = false;
-    if (!r.ok) { sync(); toast(r.error || 'Something went wrong. Please try again.', 1); if (r.topup) setTimeout(() => location.href = './#pricing', 1500); return; }
+    if (!r.ok) { sync(); toast(r.error || 'Something went wrong. Please try again.', 1); if (r.topup) setTimeout(() => location.href = 'topup.html', 1500); return; }
     toast('Your ads are being created. They show up below as they finish.');
     await load(); $('mineBox').scrollIntoView({behavior: 'smooth'});
   }
@@ -144,7 +149,7 @@ button.ai{margin-top:8px;font:700 14px inherit;font-family:inherit;color:var(--a
   }
   async function load() {
     const r = await api('me'); if (r.ok) S = r;
-    $('bal').innerHTML = S.signedIn ? `${cr(S.credits)}<br><a href="./#pricing">Top up</a>` : '';
+    $('bal').textContent = S.signedIn ? cr(S.credits) : ''; $('topup').hidden = !S.signedIn;
     $('signin').hidden = !!S.signedIn; $('form').hidden = $('goBar').hidden = !S.signedIn;
     if (S.signedIn && !$('rProd')) form(); else if (S.signedIn) sync();
     mine();
