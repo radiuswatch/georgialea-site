@@ -96,6 +96,9 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    working live page (stores, checkout, menus, layout) on your own, even to fix something you think is broken. Report it and
    ask first. (The Dog Lovers store tab bar was changed without asking and had to be rolled back.)
 
+19. **Never post to the Dog Lovers YouTube channel** (Joseph, 2026-12-28: "Always Leave out dog YouTube channel"): it is the
+   Emma & Bailey kids' channel. When ads go "everywhere", every other account gets them, never that one.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
