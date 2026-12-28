@@ -32,7 +32,8 @@ function st_beta(array $u, string $feature): bool {
   return !empty($u['id']) && in_array($u['id'], $ids, true);
 }
 
-const ST_DRAMA_LIPCHECK = false;   // see st_drama_lip_check()
+const ST_DRAMA_LIPCHECK = true;    // see st_drama_lip_check()
+const ST_LIPCHECK_DIR = '/home1/thrypjmy/lipcheck';
 function st_drama_dir(string $uid): string { return st_dir('drama/' . preg_replace('/[^A-Za-z0-9_-]/', '', $uid)); }
 function st_drama_file(string $uid, string $id): string { return st_drama_dir($uid) . '/' . preg_replace('/[^A-Za-z0-9_-]/', '', $id) . '.json'; }
 function st_drama_get(array $u, string $id): array { return $id === '' ? [] : st_read(st_drama_file($u['id'], $id), []); }
@@ -247,7 +248,6 @@ function st_drama_cast_check(array $u, array $d, int $i): ?array {
     $clean = fn($a) => array_values(array_slice(array_map(fn($x) => st_drama_line($x, 200), array_filter((array)$a, 'is_string')), 0, 5));
     $res = ['pass' => (bool)$v['pass'], 'problems' => $clean($v['problems'] ?? []), 'notes' => $clean($v['notes'] ?? []), 'at' => date('c')];
     // Lip sync (re-test 2026-12-27: a shot passed the cast check with the speaker's mouth barely moving).
-    // Off: in testing (2026-12-28) the vision model's verdicts disagreed with a frame-by-frame look (passed a bad shot, failed a good one).
     if (ST_DRAMA_LIPCHECK && $res['pass'] && $s['line'] !== '') {
       $l = st_drama_lip_check($src, $dur, $s + ['speakerLook' => (string)($byName[$s['speaker']]['look'] ?? '')], $tmp);
       if ($l === null) $res['notes'][] = 'The lip-sync check could not run for this shot.';
@@ -265,70 +265,21 @@ function st_drama_cast_check(array $u, array $d, int $i): ?array {
   }
 }
 
-/** Does the speaker's mouth move with the voice? Close-ups of the mouth area across the shot, each with the voice level under it,
-    judged by the vision model. Returns ['pass','problem'] or null when it cannot run (no face found, no tools). */
+/** Does the speaker's mouth move with the voice? Measured by tools/lipcheck/lipcheck.py (face landmarks: the lip gap of every
+    face, frame by frame, against the voice level; the face that follows the voice best is the speaker). It runs on this host from
+    ST_LIPCHECK_DIR (Python packages in py/, a graphics library in lib/). Returns ['pass','problem'] or null when it cannot run. */
 function st_drama_lip_check(string $src, float $dur, array $s, string $tmp): ?array {
-  // 1. Where is the speaker's face? One full frame from the middle of the line, with a grid so the model can say where.
-  $mid = "$tmp/mid.jpg";
-  exec(escapeshellarg(st_ffmpeg()) . ' -v error -y -ss ' . sprintf('%.2f', $dur * 0.55) . ' -i ' . escapeshellarg($src)
-    . ' -frames:v 1 -vf ' . escapeshellarg('scale=540:-2,drawgrid=w=iw/10:h=ih/10:t=1:c=yellow@0.5') . ' ' . escapeshellarg($mid));
-  if (!is_file($mid)) return null;
-  $midPub = st_pub_dir() . '/dlpf_' . st_id(10) . '.jpg'; copy($mid, $midPub);
-  $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm/vision', ['model' => ST_DRAMA_LLM, 'reasoning' => true,
-    'system_prompt' => 'Find the face of the person who is speaking in this video frame. The yellow grid splits it into 10 columns and 10 rows. '
-      . 'Reply with JSON only: {"x":0-1,"y":0-1,"w":0-1,"h":0-1} = the box around their face (forehead to chin) as fractions of the whole '
-      . 'picture width and height (x,y = top-left corner), or {"none":true} if their face and mouth cannot be seen.',
-    'prompt' => "The speaker is {$s['speaker']} (" . ($s['speakerLook'] ?? '') . "), who says: {$s['line']}. Other people in the frame are listening.",
-    'image_urls' => [ST_SITE . '/m/' . basename($midPub)]]);
-  @unlink($midPub);
-  $face = preg_match('/\{.*\}/s', (string)($r['body']['output'] ?? ''), $mm) ? (array)json_decode($mm[0], true) : [];
-  if ($r['code'] !== 200 || !$face) { st_log('drama lip face unavailable', ['code' => $r['code']]); return null; }
-  if (!empty($face['none'])) return ['pass' => false, 'problem' => "{$s['speaker']}'s face is not visible while they speak."];
-  $x = (float)($face['x'] ?? -1); $y = (float)($face['y'] ?? -1); $w = (float)($face['w'] ?? 0); $h = (float)($face['h'] ?? 0);
-  if ($x < 0 || $y < 0 || $w <= 0.02 || $h <= 0.02 || $x + $w > 1.05 || $y + $h > 1.05) return null;
-  // Square crop around the face, a little larger so a moving head stays in.
-  $cx = $x + $w / 2; $cy = $y + $h / 2; $bw = min(1.0, $w * 1.6); $bh = min(1.0, $h * 1.4);
-  $n = 16; $tiles = []; $levels = [];
-  for ($k = 0; $k < $n; $k++) {
-    $t = $dur * ($k + 0.5) / $n;
-    $f = "$tmp/l$k.jpg";
-    $vf = "crop='iw*$bw':'ih*$bh':'max(0,min(iw-out_w,iw*$cx-out_w/2))':'max(0,min(ih-out_h,ih*$cy-out_h/2))',scale=200:200:force_original_aspect_ratio=decrease,pad=200:200:(ow-iw)/2:(oh-ih)/2";
-    exec(escapeshellarg(st_ffmpeg()) . ' -v error -y -ss ' . sprintf('%.2f', $t) . ' -i ' . escapeshellarg($src) . ' -frames:v 1 -vf ' . escapeshellarg($vf) . ' ' . escapeshellarg($f));
-    $o = (string)shell_exec(escapeshellarg(st_ffmpeg()) . ' -v info -ss ' . sprintf('%.2f', max(0, $t - 0.15)) . ' -t 0.3 -i ' . escapeshellarg($src) . ' -vn -af volumedetect -f null - 2>&1');
-    $db = preg_match('/mean_volume:\s*(-?[\d.]+) dB/', $o, $m) ? (float)$m[1] : -91.0;
-    if (!is_file($f)) return null;
-    $tiles[] = $f; $levels[] = max(0, min(1, ($db + 50) / 35));   // -50 dB = silent, -15 dB = loud speech
-  }
-  $sheet = st_pub_dir() . '/dlip_' . st_id(10) . '.jpg';
-  try {
-    $m = new Imagick();
-    foreach ($tiles as $k => $f) {
-      $im = new Imagick($f); $im->extentImage(200, 236, 0, 0);
-      $dr = new ImagickDraw(); $dr->setFillColor('#ffffff'); $dr->rectangle(0, 200, 199, 235);
-      $dr->setFillColor('#2563eb'); $dr->rectangle(2, 206, 2 + (int)(196 * $levels[$k]), 229); $im->drawImage($dr);
-      $m->addImage($im);
-    }
-    $tile = $m->montageImage(new ImagickDraw(), '8x2+0+0', '200x236+3+3', Imagick::MONTAGEMODE_CONCATENATE, '0');
-    $tile->setImageFormat('jpeg'); $tile->setImageCompressionQuality(85); $tile->writeImage($sheet);
-    $rules = 'You check lip sync in one shot of an AI-made drama. The picture is 16 close-ups of the speaker\'s face in time order '
-      . '(left to right, top row first), each with the voice level as a blue bar under it (long bar = speaking, no bar = silence). '
-      . 'Reply with JSON only: {"pass":true or false,"problem":"..."}. FAIL when the mouth stays nearly still while the bars show speech, '
-      . 'when the mouth keeps talking during clear silence, or when the close-ups do not show the speaker\'s mouth at all. '
-      . 'Small timing differences and natural pauses are fine: pass.';
-    $r = st_fal('POST', 'https://fal.run/fal-ai/any-llm/vision', ['model' => ST_DRAMA_LLM, 'system_prompt' => $rules,
-      'prompt' => "The speaker is {$s['speaker']}, who says: {$s['line']}", 'image_urls' => [ST_SITE . '/m/' . basename($sheet)], 'reasoning' => true]);
-    $out = (string)($r['body']['output'] ?? '');
-    if ($r['code'] !== 200 || !preg_match('/\{.*\}/s', $out, $mm) || !is_array($v = json_decode($mm[0], true)) || !isset($v['pass'])) {
-      st_log('drama lip check unavailable', ['code' => $r['code']]);
-      return null;
-    }
-    return ['pass' => (bool)$v['pass'], 'problem' => st_drama_line($v['problem'] ?? 'the mouth does not follow the voice', 200)];
-  } catch (Throwable $e) {
-    st_log('drama lip check error', ['err' => $e->getMessage()]);
-    return null;
-  } finally {
-    @unlink($sheet);
-  }
+  $d = ST_LIPCHECK_DIR;
+  if (!is_file("$d/lipcheck.py") || !is_file("$d/face_landmarker.task")) return null;
+  $out = (string)shell_exec('cd ' . escapeshellarg($d) . ' && LD_LIBRARY_PATH=' . escapeshellarg("$d/lib") . ' PYTHONPATH=' . escapeshellarg("$d/py")
+    . ' FFMPEG=' . escapeshellarg(st_ffmpeg()) . ' FFPROBE=' . escapeshellarg(st_ffprobe()) . ' timeout 180 python3 lipcheck.py ' . escapeshellarg($src) . ' 2>/dev/null');
+  $v = preg_match('/\{[^\n]*\}\s*$/', $out, $m) ? json_decode($m[0], true) : null;
+  if (!is_array($v) || !isset($v['verdict'])) { st_log('drama lip check unavailable', ['out' => mb_substr($out, -200)]); return null; }
+  if ($v['verdict'] === 'skip') return ['pass' => true, 'problem' => ''];
+  $why = ['the mouth barely moves while the voice speaks' => "{$s['speaker']}'s mouth barely moves while they speak.",
+          'the mouth does not follow the voice' => "{$s['speaker']}'s mouth does not follow the words.",
+          "the speaker's mouth is not visible while they talk" => "{$s['speaker']}'s mouth cannot be seen while they speak."];
+  return ['pass' => $v['verdict'] === 'pass', 'problem' => $why[$v['why'] ?? ''] ?? 'The mouth does not match the voice.'];
 }
 
 /** What the page sees of a drama: the script plus each shot's job status and check result. */

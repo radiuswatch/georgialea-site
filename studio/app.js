@@ -1467,7 +1467,7 @@ function drLoad() {
   if (drLoad.started) return; drLoad.started = 1;
   // drama.js lives outside this closure: it gets only these helpers (S, cs and ep are read fresh each time).
   window.SparkAPI = {$, api, esc, toast, watch, saveChar, crender, load, get S() { return S; }, get cs() { return cs; }, get ep() { return ep; }};
-  const s = document.createElement('script'); s.src = 'drama.js?v=2'; s.onload = () => window.renderDrama(); document.head.appendChild(s);
+  const s = document.createElement('script'); s.src = 'drama.js?v=3'; s.onload = () => window.renderDrama(); document.head.appendChild(s);
 }
 async function load() {
   const r = await api('me');

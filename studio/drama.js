@@ -65,7 +65,7 @@ function drRenderDrama(box) {
       <p class="bkn" style="margin:0">${esc(d.logline || '')}</p>
       <div><b>2. Your cast</b> <span class="bkn">(each actor is a saved Brand Vault character, so the face and the voice stay the same in every shot)</span><div id="drCast" style="display:grid;gap:10px;margin-top:8px"></div><p class="bkn" id="drCastNote" style="margin:8px 0 0"></p></div>
       <div><b>Places</b> <span class="bkn">(optional: save a place picture as "place or thing" in your Brand Vault to keep the same set)</span><div id="drPlaces" style="display:grid;gap:8px;margin-top:8px"></div></div>
-      <div><b>3. Shots</b> <span class="bkn">(edit any words, then Save. Each shot is checked: the opening picture waits for your OK, the words are checked, and the cast is checked face by face. A shot that fails the cast check is created again once at no charge.)</span>
+      <div><b>3. Shots</b> <span class="bkn">(edit any words, then Save. Each shot is checked: the opening picture waits for your OK, the words are checked, and the cast is checked face by face, and the lips are checked against the voice. A shot that fails the cast check is created again once at no charge.)</span>
         <div id="drShots" style="display:grid;gap:10px;margin-top:8px"></div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="drSave">Save script changes</button>
         <button type="button" class="btn pri" id="drAll"></button></div>

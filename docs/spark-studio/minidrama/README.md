@@ -93,3 +93,8 @@ disagreed with a frame-by-frame look (passed shot 9 where Arthur's mouth barely 
 (`ST_DRAMA_LIPCHECK = false`); a wrong fail would force needless remakes. Needs a real lip-sync measure (face landmarks or a
 SyncNet-style model) before it can gate shots. The supplier name in files is a Content Credentials record that also marks the
 video as AI-made: not removed, pending Joseph's decision.
+
+### Lip-sync check live (2026-12-28, Joseph: "build the outside lip sync checker")
+Replaced the vision-model version with a measured check (tools/lipcheck/, MediaPipe face landmarks) running on the existing
+host: no new server or monthly cost. Every talking shot that passes the cast check is then lip-checked; a fail is a normal shot
+fail (first one refunded and created again). Re-test results: 7 pass, shots 8 and 9 fail, both confirmed by eye.
