@@ -85,3 +85,11 @@ Same script, hands-off. 2,187 credits ($21.87). Every talking shot now had its l
   looks real: Arthur's mouth barely moves while he speaks. The tool has no lip-sync check yet: worth adding next to the cast check.
 - Every raw studio video carries the supplier's name in its file details (qa.py "hidden labels"). The preview copy was cleaned.
 - Preview: appplanetusa.com/concepts/mini-drama-retest/
+
+### Lip-sync check: built, switched off (2026-12-28, Joseph: "fix both")
+`st_drama_lip_check()` in drama.php: finds the speaker's face in one full frame (vision model + grid), crops 16 close-ups across
+the shot with the voice level under each, and asks the vision model whether the mouth follows the voice. Dry runs on the re-test
+disagreed with a frame-by-frame look (passed shot 9 where Arthur's mouth barely moves, failed shot 1 which is fine), so it is off
+(`ST_DRAMA_LIPCHECK = false`); a wrong fail would force needless remakes. Needs a real lip-sync measure (face landmarks or a
+SyncNet-style model) before it can gate shots. The supplier name in files is a Content Credentials record that also marks the
+video as AI-made: not removed, pending Joseph's decision.
