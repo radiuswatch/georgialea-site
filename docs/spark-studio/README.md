@@ -453,3 +453,8 @@ pricing as studio"; "Name it (Rocket Ads) this is the tab for the studio sidebar
   music at 0.16 under the voice). Voiceover parts are deleted after the mix (disk). api.php case `rocket`; prices in `catalog.rocket`.
 - Tested: local demo run (10 ads, charged 3,200 once, all done), real ffmpeg assembly for both kinds, phone page, live tab.
   Backup: site-backups/studio-2026-12-28-before-rocket-ads (also merged a live lib.php security fix into the repo).
+- Several platforms (Joseph, 2026-12-28: "one set of ads per platform allow them to chose how many platforms ... each platform creation is
+  charged separately"; "Same ad each platform no mixing"): checkboxes for tall (TikTok, Reels, Shorts, Stories), feed 4:5, square 1:1
+  and YouTube/website 16:9. One set per place, each its own ledger charge (`rocket:<run>:<size>`). Every set has the same ads: the same
+  words, scenes and presenter lines, and the first set's voiceover and music are reused (shared child jobs, never deleted). Extra sets
+  are charged only for what is created again: voiceover ad 240 credits ($2.40), UGC ad 1,070 ($10.70; the talking clip is created in each shape).

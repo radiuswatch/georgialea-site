@@ -20,6 +20,7 @@ const ST_RK_COUNTS = [10, 20, 30];
  * id => [label, final width, final height, shape the parts are created in, word for the picture prompt]. The parts are created in the
  * closest shape the tools offer and the builder fits them to the exact size (4:5 comes from square: only the sides are trimmed). */
 const ST_RK_SIZES = [
+  'tall'    => ['TikTok, Reels, Shorts and Stories', 1080, 1920, 'tall', 'vertical'],   // the page offers tall, feed, square and youtube
   'tiktok'  => ['TikTok', 1080, 1920, 'tall', 'vertical'],
   'reels'   => ['Instagram or Facebook Reels', 1080, 1920, 'tall', 'vertical'],
   'shorts'  => ['YouTube Shorts', 1080, 1920, 'tall', 'vertical'],
@@ -42,15 +43,18 @@ const ST_RK_PLACES = [
 const ST_RK_FALLBACK = ['Looking for something new? Meet {p}. {a}', 'Here is a quick one for you. {p}. {a}', 'You have to see this. {p}. {a}',
   'Little upgrade, big difference. {p}. {a}', 'This is {p}. {a}', 'Say hello to {p}. {a}'];
 
-/** [price, our cost] in credits for one ad. */
-function st_rk_parts(string $type, bool $music): array {
+/** [price, our cost] in credits for one ad. $extra: the same ad in another platform size reuses the first one's voiceover and music
+ * (Joseph: "Same ad each platform no mixing"), so only the picture and video parts are created and charged again. */
+function st_rk_parts(string $type, bool $music, bool $extra = false): array {
   $add = fn(array $a, array $b) => [$a[0] + $b[0], $a[1] + $b[1]];
   $t = $type === 'ugc' ? st_price(st_model('video', 'seed25'), ST_RK_UGC_SECS)
-    : $add($add(st_price(st_model('image', 'gptimg'), 0), st_price(st_model('video', 'kling3pro'), ST_RK_VO_SECS)), st_price(st_model('voice', 'speech'), 0));
+    : $add(st_price(st_model('image', 'gptimg'), 0), st_price(st_model('video', 'kling3pro'), ST_RK_VO_SECS));
+  if ($extra) return $t;
+  if ($type !== 'ugc') $t = $add($t, st_price(st_model('voice', 'speech'), 0));
   return $music ? $add($t, st_price(st_model('voice', 'music'), ST_RK_MUSIC_SECS)) : $t;
 }
-function st_rk_price(array $u, string $type, bool $music): array {
-  [$p, $c] = st_rk_parts($type, $music);
+function st_rk_price(array $u, string $type, bool $music, bool $extra = false): array {
+  [$p, $c] = st_rk_parts($type, $music, $extra);
   return [st_at_cost($u) ? max(1, (int)$c) : (int)$p, (int)$c];
 }
 /** The ad types of a run, in order: 'mix' takes turns (UGC first). */
@@ -136,6 +140,7 @@ function st_rk_step(array $j): array {
     $c = st_job($x['id']);
     if ($c && $c['status'] === 'running') $c = st_advance($x['id']);
     if (!$c || $c['status'] === 'failed') {
+      if (!isset($j['spec'][$k])) { $j['status'] = 'failed'; $j['error'] = 'The shared ' . $k . ' failed.'; return $j; }   // made by the first platform set
       if ($x['tries'] >= 2) { $j['status'] = 'failed'; $j['error'] = 'Part ' . $k . ' failed: ' . (string)($c['error'] ?? '?'); return $j; }
       $n = st_rk_child($j, $k); $j['parts'][$k] = ['id' => $n['id'], 'tries' => $x['tries'] + 1]; $ready = false;   // one more try
     } elseif ($c['status'] !== 'done') $ready = false;
@@ -165,7 +170,7 @@ function st_rk_mix_poll(array $j): array {
   if (($s['state'] ?? '') === 'done' && is_file(ST_PUB . '/' . $j['id'] . '.mp4')) {
     $j['status'] = 'done'; $j['file'] = $j['id'] . '.mp4'; $j['secs'] = (int)($s['secs'] ?? 0); unset($j['progress']);
     // The ad is finished: its moving shot, voice and music are not needed any longer (disk). The picture and the talking clip stay.
-    foreach (['vid', 'voice', 'music'] as $k) if (!empty($j['files'][$k])) @unlink(ST_PUB . '/' . basename($j['files'][$k]));
+    foreach (['vid', 'voice', 'music'] as $k) if (!empty($j['files'][$k]) && ($k === 'vid' || empty($j['shared']))) @unlink(ST_PUB . '/' . basename($j['files'][$k]));   // shared voice/music is used by the other platform sets
     foreach (glob("$dir/*") ?: [] as $f) if (basename($f) !== 'status.json' && basename($f) !== 'run.log') @unlink($f);
   } elseif (($s['state'] ?? '') === 'failed') { $j['status'] = 'failed'; $j['error'] = (string)($s['error'] ?? 'Could not put the ad together.'); }
   elseif (time() - (int)($s['t'] ?? time()) > 10 * 60) { $j['status'] = 'failed'; $j['error'] = 'The ad builder stopped answering.'; }
@@ -176,7 +181,7 @@ function st_rk_mix_poll(array $j): array {
 function st_rk_build(string $id): void {
   $j = st_job($id);
   if (!$j || ($j['tool'] ?? '') !== 'rocket') throw new RuntimeException('Job not found.');
-  $sz = ST_RK_SIZES[$j['size'] ?? 'tiktok'] ?? ST_RK_SIZES['tiktok'];
+  $sz = ST_RK_SIZES[$j['size'] ?? 'tall'] ?? ST_RK_SIZES['tall'];
   $dir = st_dir('rk/' . $id); $F = $j['files']; $W = $sz[1]; $H = $sz[2]; $ff = escapeshellarg(st_ffmpeg());
   $pub = fn($k) => ST_PUB . '/' . basename((string)$F[$k]);
   $st = fn($step) => st_write("$dir/status.json", ['state' => 'running', 'step' => $step, 't' => time()]);

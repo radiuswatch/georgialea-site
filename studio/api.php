@@ -57,7 +57,8 @@ case 'me':
     'pass' => $u ? st_pass_public($u) : [], 'ref' => $u ? st_ref_public($u) : [], 'passes' => ST_PASSES,
     'catalog' => st_catalog(st_at_cost($u)) + ['kit' => st_kit_price($u), 'ad' => $u ? intdiv(st_ad_price($u, 10)[0], 10) : (int)st_model(ST_AD_TOOL, ST_AD_MODEL)['price'], 'advideo' => $u ? st_adv_price($u)[0] : st_price(st_model(ST_ADV_TOOL, ST_ADV_MODEL), ST_ADV_SECS)[0],
       'rocket' => (function () use ($u) { $p = fn($t, $m) => $u ? st_rk_price($u, $t, $m)[0] : st_rk_parts($t, $m)[0];   // Rocket Ads, per ad (rocket.php)
-        return ['ugc' => $p('ugc', false), 'vo' => $p('vo', false), 'music' => $p('vo', true) - $p('vo', false)]; })()], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
+        $x = fn($t) => $u ? st_rk_price($u, $t, true, true)[0] : st_rk_parts($t, true, true)[0];   // the same ad in another platform size
+        return ['ugc' => $p('ugc', false), 'vo' => $p('vo', false), 'music' => $p('vo', true) - $p('vo', false), 'ugc2' => $x('ugc'), 'vo2' => $x('vo')]; })()], 'freeLeft' => free_left(), 'open' => (bool)$cfg['open'], 'demo' => st_demo(),
     'payments' => st_stripe_mode(), 'human' => $cfg['turnstile_site'], 'mcp' => ST_SITE . '/mcp',
     'beta' => ['drama' => $u ? st_beta($u, 'drama') : false, 'advideo' => $u ? st_beta($u, 'advideo') : false],   // private builds this account may open
     'apps' => $u ? array_values(array_map(fn($k, $a) => ['id' => $k, 'name' => $a['name'], 'since' => $a['since'], 'last' => $a['last'] ?? ''], array_keys($u['apps'] ?? []), $u['apps'] ?? [])) : []]);
@@ -696,7 +697,9 @@ case 'rocket':
   $name = $clean('name', 60); $about = $clean('about', 240); $offer = $clean('offer', 40); $endtext = $clean('endtext', 50); $style = $clean('style', 400);
   $n = (int)($in['count'] ?? 10); if (!in_array($n, ST_RK_COUNTS, true)) $n = 10;
   $type = in_array($in['type'] ?? '', ST_RK_TYPES, true) ? $in['type'] : 'vo';
-  $size = isset(ST_RK_SIZES[$in['size'] ?? '']) ? (string)$in['size'] : 'tiktok'; [$where, , , $shape, $orient] = ST_RK_SIZES[$size];
+  // One set of ads per platform size; each set is its own creation with its own charge (Joseph, 2026-12-28).
+  $sizes = array_values(array_unique(array_filter(explode(',', (string)($in['sizes'] ?? $in['size'] ?? 'tall')), fn($x) => isset(ST_RK_SIZES[$x]))));
+  if (!$sizes) st_json(['ok' => false, 'error' => 'Pick at least one place to post.'], 422);
   $mood = (string)($in['music'] ?? ''); $music = isset(ST_RK_MOODS[$mood]);
   if ($name === '') st_json(['ok' => false, 'error' => 'Type the product name.'], 422);
   if ($about === '') st_json(['ok' => false, 'error' => 'Add one line about the product: what it is and who it is for.'], 422);
@@ -731,15 +734,28 @@ case 'rocket':
   }
   [$voice, $voiceUrl] = st_pick_voice($u, (string)($in['voice'] ?? 'evie'));
   if (empty($checked) && ($bad = st_safety($u, "$name. $about. $offer. $endtext. $style", [], 'rocket')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
-  $price = 0; $cost = 0; $each = [];
-  foreach ($kinds as $i => $k) { $each[$i] = st_rk_price($u, $k, $music); $price += $each[$i][0]; $cost += $each[$i][1]; }
+  // The first platform set creates every part; each other set is the same ads in another size (same words, scenes, voice and music),
+  // so it reuses the first set's voiceover and music and pays only for its own pictures and video.
+  $each = []; $setP = []; $cost = 0; $total = 0;
+  foreach ($sizes as $si => $size) { $setP[$si] = 0;
+    foreach ($kinds as $i => $k) { $each[$si][$i] = st_rk_price($u, $k, $music, $si > 0); $setP[$si] += $each[$si][$i][0]; $cost += $each[$si][$i][1]; }
+    $total += $setP[$si]; }
   if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) st_json(['ok' => false, 'error' => 'The studio is very busy today. Please try again tomorrow.'], 503);
-  $rid = st_id(9);
-  if (!st_credit($u['id'], -$price, "Rocket Ads ($n ads)", 'rocket:' . $rid)) st_json(['ok' => false, 'error' => st_need_msg($price), 'topup' => true], 402);
+  if ((int)$u['credits'] < $total) st_json(['ok' => false, 'error' => st_need_msg($total), 'topup' => true], 402);
+  $rid = st_id(9); $paid = [];
+  foreach ($sizes as $si => $size) {   // a separate charge for each platform set
+    if (!st_credit($u['id'], -$setP[$si], 'Rocket Ads (' . $n . ' ads, ' . ST_RK_SIZES[$size][0] . ')', "rocket:$rid:$size")) {
+      foreach ($paid as $pi => $p) st_credit($u['id'], $setP[$pi], 'Rocket Ads refund (not started)', "rocket-back:$rid:$p");
+      st_json(['ok' => false, 'error' => st_need_msg($total), 'topup' => true], 402);
+    }
+    $paid[$si] = $size;
+  }
+  $shareN = count($sizes) > 1; $shared = [];
   @set_time_limit(300);
   $brand = st_brand($u); $sc = st_rk_scripts($name, $about, $offer, $kinds, $style);
   $moodTxt = $music ? ST_RK_MOODS[$mood] : '';
   $out = []; $back = 0;
+  foreach ($sizes as $si => $size) { [$where, , , $shape, $orient] = ST_RK_SIZES[$size];
   foreach ($kinds as $i => $k) {
     $s = $sc[$i]; $spec = [];
     if ($k === 'ugc') {
@@ -759,13 +775,18 @@ case 'rocket':
       'prompt' => "Instrumental background music for a short social media ad: $moodTxt. No vocals, no singing, steady beat from the first second.", 'wholesale' => st_price(st_model('voice', 'music'), ST_RK_MUSIC_SECS)[1]];
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'rocket', 'model' => $k, 'kind' => 'video', 'prompt' => $s['s'],
       'label' => 'Rocket ad ' . ($i + 1) . "/$n (" . ($k === 'ugc' ? 'UGC' : 'voiceover') . ", $where): {$s['h']}", 'rocket' => $rid, 'size' => $size, 'headline' => $s['h'], 'endtext' => $endtext,
-      'cost' => $each[$i][0], 'wholesale' => $each[$i][1], 'secs' => $k === 'ugc' ? ST_RK_UGC_SECS : ST_RK_VO_SECS, 'chars' => [], 'spec' => $spec, 'parts' => [],
+      'cost' => $each[$si][$i][0], 'wholesale' => $each[$si][$i][1], 'secs' => $k === 'ugc' ? ST_RK_UGC_SECS : ST_RK_VO_SECS, 'chars' => [], 'spec' => $spec, 'parts' => [],
       'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
+    if ($si > 0) { unset($j['spec']['voice'], $j['spec']['music']); }   // the first set's voiceover and music are used instead
     $j = st_rk_start($j);
+    if ($shareN) { $j['shared'] = true;
+      if ($si === 0) $shared[$i] = array_intersect_key($j['parts'], ['voice' => 1, 'music' => 1]);
+      else foreach ($shared[$i] ?? [] as $pk => $px) $j['parts'][$pk] = ['id' => $px['id'], 'tries' => 2]; }
     st_save_job($j); $out[] = $j;
   }
+  }
   st_locked('credits', function () use ($u, $out) { $x = st_user($u['id']); foreach ($out as $j) $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
-  st_log('rocket ads started', ['run' => $rid, 'n' => $n, 'type' => $type, 'size' => $size, 'music' => $music ? 1 : 0]);
+  st_log('rocket ads started', ['run' => $rid, 'n' => $n, 'type' => $type, 'sizes' => implode(',', $sizes), 'music' => $music ? 1 : 0]);
   st_json(['ok' => true, 'jobs' => array_map('st_public_job', $out), 'credits' => st_user($u['id'])['credits'], 'chars' => st_char_list(st_user($u['id']))]);
 
 case 'issue':
