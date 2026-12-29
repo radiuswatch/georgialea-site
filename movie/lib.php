@@ -13,7 +13,7 @@ const BRAND = 'Emma and Bailey';
 const PHOTO_DAYS_AFTER_DELIVERY = 7;              // promise on the site: photo deleted 7 days after delivery
 const MAX_UPLOAD = 15 * 1024 * 1024;
 const ORDERS_PER_IP_PER_HOUR = 6;
-// Shopify checkout for the full movie: product "Personalized Emma and Bailey Movie" ($39.99 since 2026-12-19, was $29.99),
+// Shopify checkout (fallback since 2026-12-29, Stripe below is the main one) for the full movie: product "Personalized Emma and Bailey Movie" ($39.99 since 2026-12-19, was $29.99),
 // one variant per adventure. The cart link carries the order key as a line item property ("Movie order"), so each
 // Shopify order says which movie it pays for. SELLING is true since 2026-12-18 (product ACTIVE on the Online Store).
 const SELLING = true;
@@ -30,6 +30,70 @@ const GIFTS_LINE = 'Free with every movie: a 20-page personalized coloring book 
 function gifts_of(string $key): array { $g = []; foreach (GIFTS as $k => $_) if (media_file($key, $k)) $g[] = $k; return $g; }
 const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274',
   'dinosaur' => '68511527567530'];
+// Stripe checkout (Joseph, 2026-12-29: "Yes switch the movie checkout to Stripe"). Same Stripe account as the App Planet
+// portal (Coloring Club, Home Tours): the secret key is read on the server from portal-data/stripe.json (never in git).
+// The buy button creates a Checkout Session (client_reference_id MOV-<key>); the order turns paid when the parent comes
+// back (p.php?paid=cs_...) or, if they closed the tab, on the next admin list (stripe_sweep). No key -> the Shopify link.
+const PRICE_CENTS = 3999;
+const MOVIE_TAX_CODE = 'txcd_10000000';   // electronically supplied services (the account uses Stripe Managed Payments, which needs one)
+function stripe_key(): string {
+  $j = json_decode((string)@file_get_contents(getenv('MOVIE_STRIPE_FILE') ?: '/home1/thrypjmy/portal-data/stripe.json'), true);
+  return is_array($j) ? (string)($j['secret_key'] ?? '') : '';
+}
+function stripe_api(string $method, string $path, array $params = []): array {
+  $key = stripe_key(); if ($key === '') return ['error' => ['message' => 'no Stripe key']];
+  $q = http_build_query($params);
+  $ch = curl_init((getenv('MOVIE_STRIPE_BASE') ?: 'https://api.stripe.com') . $path . ($method === 'GET' && $q !== '' ? "?$q" : ''));
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_USERPWD => $key . ':', CURLOPT_HTTPHEADER => ['Stripe-Version: 2025-03-31.basil']]
+    + ($method === 'GET' ? [] : [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $q]));
+  $r = curl_exec($ch); curl_close($ch);
+  $j = json_decode((string)$r, true);
+  return is_array($j) ? $j : ['error' => ['message' => 'Stripe did not answer']];
+}
+/** A Stripe payment page for this order's movie. Saves the session id on the order. Returns the URL or ''. */
+function stripe_checkout(array &$o): string {
+  $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Emma and Bailey adventure';
+  $s = stripe_api('POST', '/v1/checkout/sessions', [
+    'mode' => 'payment', 'client_reference_id' => 'MOV-' . $o['key'], 'customer_email' => $o['email'],
+    'line_items' => [['quantity' => 1, 'price_data' => ['currency' => 'usd', 'unit_amount' => PRICE_CENTS, 'product_data' => [
+      'name' => 'Personalized Emma and Bailey Movie', 'description' => $o['child']['name'] . ' in ' . $adv . ' (' . STYLES[style_of($o)]['movie'] . ')',
+      'tax_code' => MOVIE_TAX_CODE]]]],
+    'metadata' => ['kind' => 'movie', 'movie_order' => $o['key'], 'style' => style_of($o), 'adventure' => $o['adventure']],
+    'payment_intent_data' => ['description' => 'Emma and Bailey movie ' . $o['key']],
+    'success_url' => preview_url($o['key']) . '&paid={CHECKOUT_SESSION_ID}', 'cancel_url' => preview_url($o['key'])]);
+  if (empty($s['id']) || empty($s['url'])) { error_log('movie stripe checkout: ' . ($s['error']['message'] ?? 'no url')); return ''; }
+  $o['stripe_session'] = $s['id']; $o['history'][] = ['at' => gmdate('c'), 'status' => $o['status'], 'note' => 'Stripe checkout opened'];
+  save_order($o);
+  return (string)$s['url'];
+}
+/** Marks the order paid if its Stripe checkout is paid in full. True if the order is (now) paid by Stripe. */
+function stripe_settle(array &$o, string $sid = ''): bool {
+  $sid = $sid !== '' ? $sid : (string)($o['stripe_session'] ?? '');
+  if (!preg_match('/^cs_[A-Za-z0-9_]{10,200}$/', $sid)) return false;
+  if (!in_array($o['status'], ['new', 'preview_ready'], true)) return ($o['paid_via'] ?? '') === 'stripe';
+  $s = stripe_api('GET', '/v1/checkout/sessions/' . rawurlencode($sid));
+  if (($s['payment_status'] ?? '') !== 'paid' || ($s['client_reference_id'] ?? '') !== 'MOV-' . $o['key'] || (int)($s['amount_total'] ?? 0) < PRICE_CENTS) return false;
+  $amt = '$' . number_format(((int)$s['amount_total']) / 100, 2);
+  $o['status'] = 'paid'; $o['paid_via'] = 'stripe'; $o['paid_at'] = gmdate('c'); $o['stripe_session'] = $sid;
+  $o['history'][] = ['at' => gmdate('c'), 'status' => 'paid', 'note' => "Stripe $sid, $amt"];
+  save_order($o);
+  $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'the adventure'; $st = STYLES[style_of($o)]['movie'];
+  @send_mail($o['email'], "Thank you! We're creating $name's movie 🎬",
+    "Thank you for your order!\n\nWe're now creating $name's full $st, \"$adv\". We'll email you as soon as it's ready, along with your free gifts (a personalized coloring book and a poster).\n\nYou can check on it any time here:\n" . preview_url($o['key']) . "\n\nEmma and Bailey");
+  @send_mail(OWNER_EMAIL, "Movie paid by card: $name ($amt)", "A movie was paid through Stripe.\n\nChild: $name\nAdventure: $adv\nStyle: $st\nAmount: $amt\nOrder: " . $o['key'] . "\n\nThe hourly movie run will start it.");
+  return true;
+}
+/** For the admin list: settles open orders whose parent paid but never came back to the page. */
+function stripe_sweep(): int {
+  $n = 0;
+  foreach (glob(data_dir() . '/orders/*/order.json') ?: [] as $f) {
+    $x = json_decode((string)file_get_contents($f), true);
+    if (!$x || empty($x['stripe_session']) || !in_array($x['status'], ['new', 'preview_ready'], true)) continue;
+    if (strtotime($x['updated'] ?? $x['created']) < time() - 3 * 86400) continue;   // Stripe sessions expire after a day
+    if (stripe_settle($x)) $n++;
+  }
+  return $n;
+}
 function checkout_url(array $o): string {
   if (!SELLING || empty(VARIANTS[$o['adventure']])) return '';
   $props = rtrim(strtr(base64_encode(json_encode(['Movie order' => $o['key'], 'Child' => $o['child']['name'], 'Style' => STYLES[style_of($o)]['label']])), '+/', '-_'), '=');

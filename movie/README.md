@@ -309,3 +309,22 @@ by mistake (the rule since 2026-12-18 is YouTube direct only).
   says "no people" for empty scenes); Kling added strangers to 17 clips (fixed by trimming or a slow push on the picture;
   `cast_check.py` now catches this); music beds have 1-2 s of silence at their ends (the build trims and crossfades them).
 - Sent for owner approval with the free poster gift; the customer gets it only after Joseph approves.
+
+## Checkout moved to Stripe (Joseph, 2026-12-29: "Yes switch the movie checkout to Stripe")
+- Why: with Shopify the movie site couldn't see payments, so the hourly run had to look up each Shopify order and mark
+  it paid by hand. With Stripe the order turns paid the moment the parent comes back from paying, and every product's
+  money is in the same Stripe account as Spark Studios, Home Tours and the Coloring Club.
+- How (movie/lib.php): the buy button on `p.php` saves the style, then `stripe_checkout()` opens a Stripe Checkout
+  Session: $39.99 (`PRICE_CENTS`), `client_reference_id` `MOV-<key>`, metadata kind `movie`, tax code `txcd_10000000`
+  (needed: the account uses Stripe Managed Payments, which refuses a product without one). It returns to
+  `p.php?k=KEY&paid=cs_...`. `stripe_settle()` checks with Stripe that the session is paid, for this order, for at least
+  $39.99, then sets status paid (note "Stripe cs_..., $39.99", so the Sales box counts it) and emails the parent
+  ("Thank you! We're creating ...'s movie") and the owner ("Movie paid by card").
+- Parents who pay and close the tab: `stripe_sweep()` runs at every `auto.sh paid` (hourly movie run) and every admin
+  `list`, and settles any open order whose Stripe session is paid (sessions from the last 3 days).
+- Key: read on the server from `portal-data/stripe.json` (the portal's live key; never read or printed here). No key:
+  the button falls back to the old Shopify link. The Shopify product is left up for links opened before the switch.
+- Tested 2026-12-29: whole flow against a fake Stripe locally (buy -> Stripe page; back unpaid stays open; back paid
+  -> paid + both emails + "Thank you" on the page; sweep settles a paid one and leaves an unpaid one). On the live
+  account: a $39.99 session was created and closed at once (no charge). No real card payment has been made yet.
+- Backup of the files before the switch: site-backups/movie-2026-12-29-before-stripe/ (lib.php, p.php, api.php).

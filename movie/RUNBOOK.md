@@ -69,7 +69,11 @@ Cost at Spark Studios cost: 30 pictures 180 + 30 clips 1,680 + 10 narration line
 2 poster sharpens 2 = **about 2,172 credits ($21.72)**; `--cap 3000` ($30.00) leaves room for remakes.
 **Standing OK: up to 3,000 credits ($30.00) per paid movie** (Joseph, 2026-12-28: "Make it max $30"). An order that would need more: tell Joseph and wait for "Go N".
 
-1. **Find paid orders in Shopify** (Shopify tools, read only):
+0. **Stripe orders turn paid by themselves** (checkout moved to Stripe on 2026-12-29). The order becomes paid when the
+   parent comes back from paying, or at the next `auto.sh paid` if they closed the page. Its note reads
+   "Stripe cs_live_..., $39.99". Nothing to look up for these; go to step 2.
+1. **Old Shopify links only: find paid orders in Shopify** (Shopify tools, read only). Kept for anyone who opened a
+   Shopify checkout before the switch:
    `orders(first: 10, sortKey: CREATED_AT, reverse: true, query: "financial_status:paid")` with `name`, `lineItems { title
    customAttributes { key value } }`. Every "Personalized Emma and Bailey Movie" line has `Movie order: KEY`.
    Skip #1002 and #1003 (Joseph's own tests). For each new one: `bash tools/movie/auto.sh mark-paid KEY "#1005"`

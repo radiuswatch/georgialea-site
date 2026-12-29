@@ -36,6 +36,9 @@ echo $n ? '' : "No movie orders waiting.\n";
 EOF
   ;;
   paid) run <<'EOF'
+// Stripe (2026-12-29): first turn paid any order whose parent paid on Stripe but closed the page before coming back.
+require_once '/home1/thrypjmy/public_html/doglovers-space/movie/lib.php';
+if (stripe_key() !== '' && ($s = stripe_sweep())) echo "Stripe: $s order(s) turned paid\n";
 $n = 0;
 foreach (glob('/home1/thrypjmy/movie-orders/orders/*/order.json') ?: [] as $f) {
   $o = json_decode((string)file_get_contents($f), true) ?: []; $d = dirname($f);

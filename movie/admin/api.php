@@ -63,6 +63,7 @@ switch ($a) {
     ad_save($ad); out(200, ['ok' => true]);
   case 'list':
     $purged = purge_old_photos();
+    $settled = stripe_key() !== '' ? stripe_sweep() : 0;   // paid on Stripe but never came back to the page
     $rows = [];
     foreach (glob(data_dir() . '/orders/*/order.json') ?: [] as $f) {
       $x = json_decode((string)file_get_contents($f), true); if (!$x) continue;
@@ -73,7 +74,7 @@ switch ($a) {
         'preview_real' => (bool)media_file($x['key'], 'preview_real'), 'style' => style_of($x)];
     }
     usort($rows, fn($p, $q) => strcmp($q['created'], $p['created']));
-    out(200, ['ok' => true, 'purged_photos' => $purged, 'orders' => $rows]);
+    out(200, ['ok' => true, 'purged_photos' => $purged, 'stripe_settled' => $settled, 'orders' => $rows]);
   case 'order':
     if (!$o) out(400, ['ok' => false, 'error' => 'k required']);
     out(200, ['ok' => true, 'order' => $o, 'preview_url' => preview_url($key)]);

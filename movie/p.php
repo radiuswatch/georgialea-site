@@ -11,13 +11,19 @@ if (!$o) { http_response_code(404); echo 'Not found'; exit; }
 $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Your adventure';
 $prev = media_file($key, 'preview'); $movie = $o['status'] === 'delivered' ? media_file($key, 'movie') : null;
 // Both styles are previewed (preview = Cartoon, preview_real = Real movie). The parent picks one with the buy button:
-// a POST that saves order.style and goes on to the Shopify checkout (whose "Style" line item says the same).
+// a POST that saves order.style and goes on to the Stripe checkout (Shopify only as a fallback).
 $prevReal = media_file($key, 'preview_real');
 $open = in_array($o['status'], ['new', 'preview_ready'], true);
 $kinds = array_filter(['cartoon' => $prev ? 'preview' : null, 'real' => $prevReal ? 'preview_real' : null]);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $open && isset($kinds[$_POST['style'] ?? '']) && SELLING) {
   $o['style'] = $_POST['style']; $o['history'][] = ['at' => gmdate('c'), 'status' => $o['status'], 'note' => 'picked style ' . $o['style']];
-  save_order($o); header('Location: ' . checkout_url($o), true, 303); exit;
+  save_order($o);
+  $to = stripe_key() !== '' ? stripe_checkout($o) : '';   // Stripe since 2026-12-29; Shopify only if Stripe is not available
+  header('Location: ' . ($to !== '' ? $to : checkout_url($o)), true, 303); exit;
+}
+// Back from Stripe (or the page opened again later): turn the order paid once Stripe says it is paid.
+if ($open && (isset($_GET['paid']) || !empty($o['stripe_session'])) && stripe_settle($o, (string)($_GET['paid'] ?? ''))) {
+  header('Location: ' . preview_url($key), true, 303); exit;
 }
 $buy = checkout_url($o);
 $media = fn($f, $kind) => str_ends_with($f, '.mp4')
