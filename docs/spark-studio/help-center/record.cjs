@@ -291,6 +291,7 @@ if (process.argv[2] === '--lines') {   // node record.cjs --lines > lines.json :
       if (n === 'vault' || n === 'adpack') u.chars = [];
       if (n === 'rocket') {   // local demo account only: Maya saved in the Brand Vault with her voice, as on the real account
         fs.copyFileSync(__dirname + '/../maya/maya-portrait.png', IMG + '../m/c_mayademo01.png'); fs.copyFileSync(IMG + 'voices/evie.mp3', IMG + '../m/v_mayademo01.mp3');
+        u.credits = 8756;   // a believable balance on screen
         u.chars = [{id: 'mayademo01', name: 'Maya', file: 'c_mayademo01.png', voice: 'v_mayademo01.mp3', created: new Date().toISOString()}]; }
       fs.writeFileSync(uf, JSON.stringify(u)); }
     // The demo studio marks results "sample"; real creations don't say that, so leave it out of the recordings.
