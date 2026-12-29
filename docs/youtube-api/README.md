@@ -111,5 +111,5 @@ can't change channel settings); it needs Admin → YouTube → Connect another c
 (PLTEe5ezeYbFA) on Spark Studios Creator. First video: "369 Estates: 3D Walkthrough" (f2gZrrg1geU, with the clips' own music; the first upload llRuBLKAnLU had the sound stripped by mistake and was deleted), the 13 clips from the
 Drive folder "369 Estates walkthrough" joined in order (8:52), uploaded direct. The hourly Spark sorter will also
 put it in "Created with Spark Studios".
-Second video (2026-12-29): "369 Estates: Lifelike Film Tour" (dVrrr9vXNsA, 1:59, made by the other session in Spark
+Second video (2026-12-29): "369 Estates: Lifelike Film Tour" (0LggLLpbkfw, 2:05 with the Spark mark top-right and a wide "Created in Spark Studios" end card; replaced dVrrr9vXNsA, deleted; made by the other session in Spark
 Studios; Drive "369 Estates Lifelike Film Tour.mp4", fetched through a temporary link-shared copy that was then trashed). QA PASS.
