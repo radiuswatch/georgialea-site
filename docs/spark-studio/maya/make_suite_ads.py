@@ -66,6 +66,13 @@ def card(img, box, r=28, fill=(255, 255, 255, 235)):
 def suite_pic(w):
     s = Image.open(SUITE).convert('RGB'); return s.resize((w, int(s.height * w / s.width)), Image.LANCZOS)
 
+def bottom(d, cx, py, by, bw=540, bh=110, fs=52, af=46, bs=56):
+    """The end card's bottom block, always centred on cx (Joseph, 2026-12-29: "Yes always center it"): Try it today button, web address, Spark Studios."""
+    d.rounded_rectangle((cx - bw // 2, py, cx + bw // 2, py + bh), bh // 2, fill=GREEN)
+    d.text((cx, py + bh // 2), 'Try it today', font=font(F_B, fs), fill='white', anchor='mm')
+    d.text((cx, py + bh + 40), 'sparkstudiosai.com', font=font(F_SB, af), fill=INK, anchor='ma')
+    tw = d.textlength('Spark Studios', font=font(F_B, bs)); brand(d, cx - (bs * 1.25 + tw) / 2, by, bs)
+
 def end_card(w, h, path):
     img = soft_bg(w, h).convert('RGBA'); d = ImageDraw.Draw(img)
     tall = h > w
@@ -75,10 +82,7 @@ def end_card(w, h, path):
         d.text((84, y + 20), 'Digital card · Letterhead · Envelope', font=font(F_SB, 46), fill=(75, 85, 99))
         p = suite_pic(1000); card(img, (40, y + 120, 1040, y + 120 + p.height + 40), 36); img.paste(p, (40 + 0, y + 140))
         py = y + 120 + p.height + 110
-        d.rounded_rectangle((80, py, 620, py + 110), 55, fill=GREEN)
-        d.text((350, py + 55), 'Try it today', font=font(F_B, 52), fill='white', anchor='mm')
-        d.text((80, py + 150), 'sparkstudiosai.com', font=font(F_SB, 46), fill=INK)
-        brand(d, 80, h - 130, 56)
+        bottom(d, w // 2, py, h - 130)
     else:
         p = suite_pic(1000); card(img, (860, 120, 1880, 120 + p.height + 40), 36); img.paste(p, (870, 140))
         f = font(F_XB, 130); y = 150
@@ -86,10 +90,7 @@ def end_card(w, h, path):
         d.text((94, y + 20), 'Digital card · Letterhead', font=font(F_SB, 44), fill=(75, 85, 99))
         d.text((94, y + 75), '· Envelope', font=font(F_SB, 44), fill=(75, 85, 99))
         py = y + 190
-        d.rounded_rectangle((90, py, 560, py + 100), 50, fill=GREEN)
-        d.text((325, py + 50), 'Try it today', font=font(F_B, 48), fill='white', anchor='mm')
-        d.text((94, py + 135), 'sparkstudiosai.com', font=font(F_SB, 44), fill=INK)
-        brand(d, 90, h - 120, 52)
+        bottom(d, 455, py, h - 120, bw=470, bh=100, fs=48, af=44, bs=52)   # centred under the words on the left
     img.convert('RGB').save(path, quality=95)
 
 def head_png(text, w, path, size):

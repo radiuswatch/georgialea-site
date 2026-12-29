@@ -45,6 +45,13 @@ def card(img, box, r=28, fill=(255, 255, 255, 235)):
     sh = Image.new('RGBA', img.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((box[0], box[1] + 10, box[2], box[3] + 10), r, fill=(0, 0, 0, 60))
     img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(18))); d.rounded_rectangle(box, r, fill=fill); img.alpha_composite(o)
 
+def bottom(d, cx, py, by, bw=540, bh=110, fs=52, af=46, bs=56):
+    """The end card's bottom block, always centred on cx (Joseph, 2026-12-29: "Yes always center it"): Try it today button, web address, Spark Studios."""
+    d.rounded_rectangle((cx - bw // 2, py, cx + bw // 2, py + bh), bh // 2, fill=GREEN)
+    d.text((cx, py + bh // 2), 'Try it today', font=font(F_B, fs), fill='white', anchor='mm')
+    d.text((cx, py + bh + 40), 'sparkstudiosai.com', font=font(F_SB, af), fill=INK, anchor='ma')
+    tw = d.textlength('Spark Studios', font=font(F_B, bs)); brand(d, cx - (bs * 1.25 + tw) / 2, by, bs)
+
 def end_card(pic, path, w=1080, h=1920):
     img = soft_bg(w, h).convert('RGBA'); d = ImageDraw.Draw(img)
     f = font(F_XB, 140); y = 150
@@ -59,10 +66,7 @@ def end_card(pic, path, w=1080, h=1920):
         m = Image.new('L', (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw, ph), 24, fill=255)
         img.paste(s, (px, py), m); y = py + ph + 20
     py = y + 80
-    d.rounded_rectangle((80, py, 620, py + 110), 55, fill=GREEN)
-    d.text((350, py + 55), 'Try it today', font=font(F_B, 52), fill='white', anchor='mm')
-    d.text((80, py + 150), 'sparkstudiosai.com', font=font(F_SB, 46), fill=INK)
-    brand(d, 80, h - 130, 56)
+    bottom(d, w // 2, py, h - 130)
     img.convert('RGB').save(path, quality=95)
 
 def ad_end_card(path, w=1080, h=1920):

@@ -103,6 +103,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    Studios ads are posted only to the Spark Studios TikTok, Instagram, YouTube, Facebook and X. Never on Zuri, Darius, Elena,
    Solomon, Cat Lovers, Dog Lovers or App Planet USA, unless Joseph asks for a specific account.
 
+21. **End cards: the bottom is always centred** (Joseph, 2026-12-29: "Yes always center it"): on every end card the "Try it today"
+   button, the web address and the Spark Studios name sit centred. Both end card tools do it (`bottom()` in
+   `docs/spark-studio/minidrama/endcard.py` and `docs/spark-studio/maya/make_suite_ads.py`); any new card uses the same helper.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
