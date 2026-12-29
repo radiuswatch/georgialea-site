@@ -107,6 +107,11 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    button, the web address and the Spark Studios name sit centred. Both end card tools do it (`bottom()` in
    `docs/spark-studio/minidrama/endcard.py` and `docs/spark-studio/maya/make_suite_ads.py`); any new card uses the same helper.
 
+22. **Every fix becomes a standard for every product** (Joseph, 2026-12-29: "Make these fixes apply to all products across the studio
+   go forward"): when a check finds a problem in one video, fix it in the shared studio code so every customer product gets it. So far:
+   every studio video plays at about -16 LUFS (`st_level_sound` in studio/lib.php, Episode builder, Rocket ads), end cards are
+   centred (rule 21), and a watermark never covers captions.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).

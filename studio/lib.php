@@ -667,7 +667,20 @@ function st_download(string $url, string $id, string $kind): string {
   $ok = curl_exec($ch) && curl_getinfo($ch, CURLINFO_HTTP_CODE) < 300;
   curl_close($ch); fclose($fh);
   if (!$ok || filesize($path) < 100) { @unlink($path); return ''; }
+  if ($ext === 'mp4') st_level_sound($path);
   return "$id.$ext";
+}
+/** Every finished studio video plays at about -16 LUFS, the level phones and social apps expect (Joseph, 2026-12-29: "Make these
+ *  fixes apply to all products across the studio go forward"). Only the sound is redone (the picture is copied, nothing shifts in
+ *  time); a video without sound, or one the tool can't read, is left exactly as it came. */
+function st_level_sound(string $path): void {
+  try {
+    if (!st_ep_probe($path)['audio']) return;
+    st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -i ' . escapeshellarg($path) . ' -map 0:v:0 -map 0:a:0 -c:v copy -af ' . escapeshellarg(ST_EP_LOUD)
+      . ' -c:a aac -b:a 160k -movflags +faststart -f mp4 ' . escapeshellarg("$path.lvl"));
+    if (filesize("$path.lvl") > 1000) rename("$path.lvl", $path);
+  } catch (Throwable $e) { st_log('sound level skipped', ['file' => basename($path), 'error' => substr($e->getMessage(), 0, 200)]); }
+  @unlink("$path.lvl");
 }
 /** Picture check: the person looked at a talking clip's opening picture. 'go' makes the video from it, 'again' makes a new
  *  picture (with an optional change to the words), 'cancel' keeps the picture and gives back the video's credits. */
