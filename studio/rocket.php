@@ -34,7 +34,10 @@ const ST_RK_TYPES = ['ugc', 'vo', 'mix'];
 const ST_RK_VO_SECS = 10;
 const ST_RK_UGC_SECS = 15;
 const ST_RK_MUSIC_SECS = 30;   // the music tool's shortest track; trimmed to the ad
-const ST_RK_MOODS = ['upbeat' => 'upbeat, bright modern pop', 'chill' => 'calm, warm lo-fi', 'inspiring' => 'inspiring, uplifting cinematic', 'fun' => 'playful, bouncy and fun'];
+const ST_RK_MOODS = ['upbeat' => 'upbeat, bright modern pop', 'chill' => 'calm, warm lo-fi', 'inspiring' => 'inspiring, uplifting cinematic', 'fun' => 'playful, bouncy and fun',
+  'acoustic' => 'warm acoustic guitar, cozy and homey', 'elegant' => 'elegant, luxurious piano and soft strings', 'energetic' => 'high-energy electronic dance with a driving beat',
+  'hiphop' => 'smooth, confident hip-hop beat', 'jazz' => 'smooth, relaxed and classy jazz', 'country' => 'light, friendly country with acoustic guitar',
+  'latin' => 'sunny, lively Latin pop', 'dreamy' => 'soft, dreamy ambient pads', 'pro' => 'clean, modern and professional corporate'];
 /* Where the UGC presenter films (each ad takes the next one). */
 const ST_RK_PLACES = [
   'at home in a bright, cozy living room with soft daylight', 'in a clean, sunny kitchen', 'outdoors on a sunny sidewalk with a blurred street behind',
