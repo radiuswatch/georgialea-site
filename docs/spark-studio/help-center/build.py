@@ -104,7 +104,10 @@ def build(work, name, steps):
     cue = []
     for k, ((s0, e0), at) in enumerate(zip(spans, marks)):
         at += 0.35
-        seg = voice[int(s0 * sr):int(e0 * sr)]
+        # The transcriber often ends a word before a pause too early ("thirty" came out cut, Joseph 2026-12-29): let each step's
+        # voice run on through the silence after it (up to 0.8 s, never into the next step's words) so the last word always finishes.
+        nxt = spans[k + 1][0] if k + 1 < len(spans) else len(voice) / sr
+        seg = voice[int(s0 * sr):int(max(e0, min(e0 + 0.8, nxt - 0.05)) * sr)]
         track[int(at * sr):int(at * sr) + len(seg)] += seg[:max(0, len(track) - int(at * sr))]
         end = marks[k + 1] if k + 1 < len(marks) else total
         parts = [p.strip() for p in re.split(r'(?<=[.?!])\s+', show_numbers(steps[k])) if p.strip()]   # one caption per sentence
