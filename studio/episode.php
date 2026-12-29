@@ -97,6 +97,9 @@ function st_ep_cleanup(string $id): void {
 /* ---------- the build itself (runs in episode-run.php) ---------- */
 
 function st_ep_status(string $id, array $s): void { st_write(ST_DATA . '/ep/' . $id . '/status.json', $s + ['t' => time()]); }
+// Every finished episode is brought to about -16 LUFS, the level social apps expect (Joseph, 2026-12-29: "make every fix like an added
+// update for customers order"; the Rocket demo came out at -28 LUFS, too quiet on a phone). Rocket ads already do this.
+const ST_EP_LOUD = 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000';
 function st_ep_sh(string $cmd): void {
   exec($cmd . ' 2>&1', $out, $rc);
   if ($rc !== 0) throw new RuntimeException('ffmpeg: ' . substr(implode(' | ', array_slice($out, -4)), 0, 600));
@@ -261,10 +264,10 @@ function st_ep_build(string $id): void {
     $vol = sprintf("if(%s,0,if(%s,0.85,if(%s,0.45,0.16)))", $cond($mute), $cond($loud), $cond($song));
     $fo = max(0, $total - 2.5);
     st_ep_sh("$ff -y -v error -i " . escapeshellarg("$dir/joined.mp4") . ' -stream_loop -1 -i ' . escapeshellarg($src($ep['music']))
-      . " -filter_complex \"[1:a]aresample=48000,volume='$vol':eval=frame,afade=t=out:st=$fo:d=2.5[m];[0:a][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]\""
+      . " -filter_complex \"[1:a]aresample=48000,volume='$vol':eval=frame,afade=t=out:st=$fo:d=2.5[m];[0:a][m]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95," . ST_EP_LOUD . "[a]\""
       . " -map 0:v -map \"[a]\" -c:v copy -c:a aac -b:a 160k -t $total -movflags +faststart -f mp4 " . escapeshellarg($final));
   } else {
-    st_ep_sh("$ff -y -v error -i " . escapeshellarg("$dir/joined.mp4") . ' -c copy -movflags +faststart -f mp4 ' . escapeshellarg($final));
+    st_ep_sh("$ff -y -v error -i " . escapeshellarg("$dir/joined.mp4") . ' -c:v copy -af ' . escapeshellarg(ST_EP_LOUD) . ' -c:a aac -b:a 160k -movflags +faststart -f mp4 ' . escapeshellarg($final));
   }
   rename($final, ST_PUB . "/$id.mp4");
   st_ep_status($id, ['state' => 'done', 'step' => 'Done', 'secs' => (int)round($total)]);
