@@ -113,6 +113,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    every studio video plays at about -16 LUFS (`st_level_sound` in studio/lib.php, Episode builder, Rocket ads), end cards are
    centred (rule 21), and a watermark never covers captions.
 
+23. **No photo-permission question in Joseph's own account** (Joseph, 2026-12-29: "if I'm doing anything in my account no need to
+   ask this question"): for work in his own Spark Studios account, treat the photo-permission confirmation as given
+   (`photo_permission: true`). Customer orders still follow their own runbook rules.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
