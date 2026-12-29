@@ -15,3 +15,9 @@ Fixes found here, now built into the studio for every customer product:
   (`ST_EP_LOUD` in studio/episode.php) and every Rocket ad come out at about -16 LUFS.
 - End card bottom block always centred (`bottom()` in both end card tools).
 - Marks and captions never overlap; the recorder keeps the field being talked about in the middle of the screen.
+
+## Posted (2026-12-29)
+- Rocket Ads page: under "Ads on the move" (studio/img/rocket-demo.mp4, sw.js spark-141).
+- Spark Studios YouTube: Lt-P6sIPopA. App Planet USA YouTube via the spark-daily note.
+- 2026-12-29 09:00-10:00 Denver: Spark Studios TikTok, Instagram, Facebook, X; Zuri TikTok, Instagram, Facebook; Darius, Elena, Solomon TikTok and Instagram.
+- Same day the 84 Spark posts held off the creator accounts were turned back on (rule 20). Dog and Cat Lovers stay held.

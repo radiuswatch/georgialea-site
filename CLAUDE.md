@@ -99,9 +99,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
 19. **Never post to the Dog Lovers YouTube channel** (Joseph, 2026-12-28: "Always Leave out dog YouTube channel"): it is the
    Emma & Bailey kids' channel. When ads go "everywhere", every other account gets them, never that one.
 
-20. **Spark Studios ads go on Spark Studios accounts only** (Joseph, 2026-12-29: "No only spark studios accounts"): Spark
-   Studios ads are posted only to the Spark Studios TikTok, Instagram, YouTube, Facebook and X. Never on Zuri, Darius, Elena,
-   Solomon, Cat Lovers, Dog Lovers or App Planet USA, unless Joseph asks for a specific account.
+20. **Spark Studios posts go everywhere except dogs and cats** (Joseph, 2026-12-29: "Everything that we make for Spark Studios
+   goes to every single social platform for each creator. Exclude dog and cat only."): every Spark Studios ad or video goes on
+   every platform of Spark Studios, Zuri (TikTok, Instagram, Facebook), Darius, Elena, Solomon and App Planet USA YouTube
+   (a `spark-daily:` note). Never on Dog Lovers or Cat Lovers. (Replaces the morning's "Spark Studios accounts only".)
 
 21. **End cards: the bottom is always centred** (Joseph, 2026-12-29: "Yes always center it"): on every end card the "Try it today"
    button, the web address and the Spark Studios name sit centred. Both end card tools do it (`bottom()` in
