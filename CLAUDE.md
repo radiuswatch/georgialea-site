@@ -99,6 +99,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
 19. **Never post to the Dog Lovers YouTube channel** (Joseph, 2026-12-28: "Always Leave out dog YouTube channel"): it is the
    Emma & Bailey kids' channel. When ads go "everywhere", every other account gets them, never that one.
 
+20. **Spark Studios ads go on Spark Studios accounts only** (Joseph, 2026-12-29: "No only spark studios accounts"): Spark
+   Studios ads are posted only to the Spark Studios TikTok, Instagram, YouTube, Facebook and X. Never on Zuri, Darius, Elena,
+   Solomon, Cat Lovers, Dog Lovers or App Planet USA, unless Joseph asks for a specific account.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).

@@ -10,3 +10,8 @@ social accounts that we have", "Always Leave out dog YouTube channel".
   Darius, Elena, Solomon, Cat Lovers (TikTok, Instagram), Dog Lovers (TikTok, Instagram, Facebook; never its YouTube).
   Notes start "spark-daily:<slug>" so aptube.sh also puts them on the App Planet USA YouTube.
 - 144 posts booked as approved; backup: site-backups/creators-2026-12-28-before-rocket-ads/creators.json.
+
+## Changed 2026-12-29: Spark Studios accounts only
+Joseph: "No only spark studios accounts". The 96 scheduled posts on Zuri, Darius, Elena, Solomon, Cat Lovers and Dog Lovers
+were set back to draft (note "HELD: ..."). The 48 Spark Studios posts stay scheduled; their notes now start "spark-promo:"
+so aptube.sh does not put them on the App Planet USA YouTube. Backup: site-backups/creators-2026-12-29-before-spark-only/.
