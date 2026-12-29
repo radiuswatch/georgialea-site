@@ -15,7 +15,7 @@ Checks (each prints PASS, WARN or FAIL; the last line is QA PASS / QA FAIL):
      more than 0.2 s after it (a real mouth leads its sound slightly), or keeps moving through silences.
      Also writes lipsync.jpg: the mouth every 0.2 s with the voice level under it (open on tall bars, closed on empty ones).
   5. Movement: sudden jumps inside a shot (a morph or glitch), frozen stretches (with --expect-motion), the face suddenly
-     changing size or vanishing (talking clips), and black or white flashes. Writes stills.jpg: a frame every second,
+     changing size or vanishing (talking clips), black or white flashes, and pictures that stand still 2 s or more (look stopped). Writes stills.jpg: a frame every second,
      to look at for warped hands, faces, rooms or text.
   6. Right face (--talking): every face in the shot is tried (Emma, the dog, a snowman...) and the one whose mouth follows
      the voice is judged. No more cropping by hand.
@@ -348,6 +348,16 @@ def movement(v, d, w, h, out, expect):
     lum = fr.mean(axis=(1, 2, 3))
     flash = [i / fps for i in range(1, len(lum) - 1) if (lum[i] < 12 or lum[i] > 245) and abs(lum[i] - lum[i - 1]) > 40]
     say('FAIL' if flash else 'PASS', 'flashes', ('black or white flash at ' + ', '.join(f'{t:.1f}s' for t in flash[:5])) if flash else 'none')
+    # Joseph, 2026-12-29 ("2-3 stop in the middle"): a picture that sits completely still looks like the video stopped.
+    # Any run of identical frames of 2 s or more before the last 5 s (where an end card may rest) fails.
+    frozen, run0 = [], None
+    for i, x in enumerate(list(diff) + [99]):
+        if x < 0.15 and run0 is None: run0 = i
+        elif x >= 0.15 and run0 is not None:
+            if (i - run0) / fps >= 2.0 and run0 / fps < d - 5: frozen.append((run0 / fps, i / fps))
+            run0 = None
+    say('FAIL' if frozen else 'PASS', 'picture stops', ('the picture stands still (looks stopped) ' + ', '.join(f'{a:.1f}-{b:.1f}s' for a, b in frozen[:5])
+        + ': give it movement or a shorter hold') if frozen else 'keeps moving until the end card')
     if expect:
         still, i, runs = diff < 0.6, 0, []
         while i < len(still):

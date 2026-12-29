@@ -25,6 +25,10 @@ ADS = {
     'ad2': ('vo2', [('s1', 0, 0), ('s9', 1, 0), ('s4', 2, 0), ('big1', 3, 0), ('s5', 4, 0), ('END', 5, 0)]),
     'ad3': ('vo3', [('s6', 0, 0), ('big2', 1, 0), ('big3', 2, 0), ('s7', 2, 0.42), ('big4', 2, 0.75), ('s8', 3, 0), ('END', 4, 0)]),
 }
+# Each App Store screenshot floats as a card over a soft moving shot (never a still frame: Joseph, 2026-12-29, "stop in the
+# middle"), at most CARD_MAX seconds, then the shot itself plays. No zoom on the phone screen (rule 16).
+BG = {'ad1': {'big1': 's9', 'big2': 's3'}, 'ad2': {'big1': 's2'}, 'ad3': {'big2': 's6', 'big3': 's7', 'big4': 's7'}}
+CARD_MAX = 3.2
 FIX = [('Prayday', 'Pray Day'), ('Pray day', 'Pray Day'), ('signup', 'sign up'), ('Bible Everything', 'Bible. Everything')]
 
 
@@ -140,7 +144,7 @@ def still_frame(png, path):
     c = Image.new('RGB', (W, H), bg); c.paste(im, ((W - im.width) // 2, 0)); c.save(path)
 
 
-def segment(src, vis, dur, out, tmp):
+def segment(src, vis, dur, out, tmp, bg=None):
     if vis.startswith('s'):
         p = os.path.join(src, vis + '.mp4')
         clip = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p],
@@ -149,12 +153,32 @@ def segment(src, vis, dur, out, tmp):
         vf = f'setpts={k:.4f}*PTS,scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},tpad=stop_mode=clone:stop_duration=10'
         run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-vf', vf, '-t', f'{dur:.3f}', '-an', '-c:v', 'libx264', '-preset', 'medium',
              '-crf', '18', '-pix_fmt', 'yuv420p', out])
+    elif vis == 'END':
+        jpg = os.path.join(tmp, 'end.jpg'); end_card(src, jpg)
+        vf = f"scale=w='2*trunc({W}*(1+0.035*t/{dur:.3f})/2)':h=-2:eval=frame,crop={W}:{H},fps={FPS},format=yuv420p"
+        run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-framerate', str(FPS), '-i', jpg, '-t', f'{dur:.3f}', '-vf', vf,
+             '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', out])
     else:
-        jpg = os.path.join(tmp, vis + '.jpg')
-        if vis == 'END': end_card(src, jpg)
-        else: still_frame(os.path.join(src, vis + '.png'), jpg)
-        run(['ffmpeg', '-v', 'error', '-y', '-loop', '1', '-framerate', str(FPS), '-i', jpg, '-t', f'{dur:.3f}', '-vf', 'format=yuv420p',
-             '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-tune', 'stillimage', out])
+        card = os.path.join(tmp, vis + '_card.png'); card_png(os.path.join(src, vis + '.png'), card)
+        p = os.path.join(src, bg + '.mp4'); show = dur if dur <= CARD_MAX + 0.4 else CARD_MAX
+        clip = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p],
+                                    capture_output=True, text=True).stdout)
+        k = max(1.15, min(dur / clip + 0.03, 1.45))  # long enough that the shot never stops
+        fc = (f'[0:v]setpts={k:.4f}*PTS,scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},'
+              f'tpad=stop_mode=clone:stop_duration=10,split[a][b];[a]boxblur=28:2,eq=brightness=-0.10[bl];'
+              f"[bl][1:v]overlay=0:'150-46*t/{show:.3f}'[c];[b][c]overlay=0:0:enable='lt(t,{show:.3f})',format=yuv420p[v]")
+        run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-loop', '1', '-framerate', str(FPS), '-i', card, '-filter_complex', fc,
+             '-map', '[v]', '-t', f'{dur:.3f}', '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', out])
+
+
+def card_png(png, path):
+    im = Image.open(png).convert('RGB'); ch = 1560; cw = int(im.width * ch / im.height)
+    im = im.resize((cw, ch), Image.LANCZOS)
+    c = Image.new('RGBA', (W, ch + 120), (0, 0, 0, 0)); x = (W - cw) // 2
+    sh = Image.new('RGBA', c.size, (0, 0, 0, 0)); ImageDraw.Draw(sh).rounded_rectangle((x, 40, x + cw, 40 + ch), 44, fill=(0, 0, 0, 150))
+    c.alpha_composite(sh.filter(ImageFilter.GaussianBlur(26)))
+    m = Image.new('L', (cw, ch), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, cw - 1, ch - 1), 44, fill=255)
+    c.paste(im, (x, 20), m); c.save(path)
 
 
 def build(name, src, outdir):
@@ -179,7 +203,7 @@ def build(name, src, outdir):
     parts = []
     for i, (vis, _, _) in enumerate(plan):
         a = starts[i]; b = starts[i + 1] if i + 1 < len(plan) else total
-        seg = os.path.join(tmp, f'p{i:02d}.mp4'); segment(src, vis, b - a, seg, tmp); parts.append(seg)
+        seg = os.path.join(tmp, f'p{i:02d}.mp4'); segment(src, vis, b - a, seg, tmp, BG[name].get(vis)); parts.append(seg)
     with open(os.path.join(tmp, 'list.txt'), 'w') as f:
         for p in parts: f.write(f"file '{p}'\n")
     run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', os.path.join(tmp, 'list.txt'), '-c', 'copy', os.path.join(tmp, 'pics.mp4')])
