@@ -10,7 +10,8 @@ import numpy as np
 
 # Prices are written out in the script so Evie says them naturally; captions show them as numbers (easier to read).
 SPOKEN = {'nine ninety-nine': '$9.99', 'twenty-four ninety-nine': '$24.99', 'forty-nine ninety-nine': '$49.99',
-          'eleven hundred': '1,100', 'twenty-nine hundred': '2,900', 'six thousand': '6,000', 'ten percent': '10%'}
+          'eleven hundred': '1,100', 'twenty-nine hundred': '2,900', 'six thousand': '6,000', 'ten percent': '10%',
+          'U G C': 'UGC', 'A I ': 'AI ', 'phone style': 'phone-style'}   # Rocket Ads: letters spaced so Maya says them one by one
 def show_numbers(t):
     for k, v in SPOKEN.items(): t = t.replace(k, v)
     return t
