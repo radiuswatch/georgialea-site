@@ -733,6 +733,19 @@ case 'rocket':
     $who = $mine[$pp];
   }
   [$voice, $voiceUrl] = st_pick_voice($u, (string)($in['voice'] ?? 'evie'));
+  // Their own music (Joseph, 2026-12-29: "add the music upload with check box"): free, one track under every ad, rights confirmed.
+  $own = '';
+  if ($mood === 'own') {
+    $sf = $_FILES['song'] ?? null;
+    if (!$sf || $sf['error'] !== UPLOAD_ERR_OK) st_json(['ok' => false, 'error' => 'Add your music file, or pick one of our music styles.'], 422);
+    if (empty($in['song_ok'])) st_json(['ok' => false, 'error' => 'Please confirm you own this music or have the right to use it in ads (the box under the music file).'], 422);
+    if ($sf['size'] > 15 * 1024 * 1024) st_json(['ok' => false, 'error' => 'That music file is too big. Please use one under 15 MB.'], 422);
+    if (!in_array(strtolower(pathinfo((string)$sf['name'], PATHINFO_EXTENSION)), ['mp3', 'm4a', 'aac', 'wav'], true)) st_json(['ok' => false, 'error' => 'Please add an MP3, M4A or WAV music file.'], 422);
+    $own = 'rkm_' . st_id(12) . '.m4a';
+    try { st_ep_sh(escapeshellarg(st_ffmpeg()) . ' -y -v error -i ' . escapeshellarg($sf['tmp_name']) . ' -t 60 -vn -ac 2 -ar 48000 -c:a aac -b:a 160k ' . escapeshellarg(ST_PUB . "/$own")); }
+    catch (Throwable $e) { @unlink(ST_PUB . "/$own"); st_json(['ok' => false, 'error' => 'We could not read that music file. Please try an MP3.'], 422); }
+    if (st_ep_probe(ST_PUB . "/$own")['dur'] < 3) { @unlink(ST_PUB . "/$own"); st_json(['ok' => false, 'error' => 'That music is too short. Please use at least a few seconds.'], 422); }
+  }
   if (empty($checked) && ($bad = st_safety($u, "$name. $about. $offer. $endtext. $style", [], 'rocket')) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
   // The first platform set creates every part; each other set is the same ads in another size (same words, scenes, voice and music),
   // so it reuses the first set's voiceover and music and pays only for its own pictures and video.
@@ -774,7 +787,7 @@ case 'rocket':
     if ($music) $spec['music'] = ['tool' => 'voice', 'model' => 'music', 'kind' => 'audio', 'secs' => ST_RK_MUSIC_SECS,
       'prompt' => "Instrumental background music for a short social media ad: $moodTxt. No vocals, no singing, steady beat from the first second.", 'wholesale' => st_price(st_model('voice', 'music'), ST_RK_MUSIC_SECS)[1]];
     $j = ['id' => st_id(12), 'uid' => $u['id'], 'tool' => 'rocket', 'model' => $k, 'kind' => 'video', 'prompt' => $s['s'],
-      'label' => 'Rocket ad ' . ($i + 1) . "/$n (" . ($k === 'ugc' ? 'UGC' : 'voiceover') . ", $where): {$s['h']}", 'rocket' => $rid, 'size' => $size, 'headline' => $s['h'], 'endtext' => $endtext,
+      'label' => 'Rocket ad ' . ($i + 1) . "/$n (" . ($k === 'ugc' ? 'UGC' : 'voiceover') . ", $where): {$s['h']}", 'rocket' => $rid, 'size' => $size, 'headline' => $s['h'], 'endtext' => $endtext, 'ownmusic' => $own,
       'form' => ['name' => $name, 'about' => $about, 'style' => $style, 'offer' => $offer, 'endtext' => $endtext, 'type' => $type, 'product' => $prod, 'count' => $n, 'music' => $music ? $mood : '', 'sizes' => $sizes],
       'cost' => $each[$si][$i][0], 'wholesale' => $each[$si][$i][1], 'secs' => $k === 'ugc' ? ST_RK_UGC_SECS : ST_RK_VO_SECS, 'chars' => [], 'spec' => $spec, 'parts' => [],
       'status' => 'new', 'demo' => st_demo(), 'created' => date('c'), 'ip' => $ip, 'free' => false];
@@ -787,7 +800,7 @@ case 'rocket':
   }
   }
   st_locked('credits', function () use ($u, $out) { $x = st_user($u['id']); foreach ($out as $j) $x['jobs'][] = $j['id']; $x['jobs'] = array_slice($x['jobs'], -1000); st_save_user($x); });
-  st_log('rocket ads started', ['run' => $rid, 'n' => $n, 'type' => $type, 'sizes' => implode(',', $sizes), 'music' => $music ? 1 : 0]);
+  st_log('rocket ads started', ['run' => $rid, 'n' => $n, 'type' => $type, 'sizes' => implode(',', $sizes), 'music' => $music ? 1 : ($own !== '' ? 'own' : 0)]);
   st_json(['ok' => true, 'jobs' => array_map('st_public_job', $out), 'credits' => st_user($u['id'])['credits'], 'chars' => st_char_list(st_user($u['id']))]);
 
 case 'rocket_vault':

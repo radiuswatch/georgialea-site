@@ -280,9 +280,10 @@ function st_rk_build(string $id): void {
   $aud = [];
   if ($j['model'] === 'vo') { $ins[] = '-i ' . escapeshellarg($pub('voice')); $aud[] = "[$n:a]aresample=48000,adelay=300|300,apad[a$n]"; $al = ["[a$n]"]; $n++; }
   else { $aud[] = $vp['audio'] ? '[0:a]aresample=48000,apad[a0]' : 'anullsrc=r=48000:cl=stereo[a0]'; $al = ['[a0]']; }
-  if (!empty($F['music'])) {
+  $mf = !empty($F['music']) ? $pub('music') : (!empty($j['ownmusic']) && is_file(ST_PUB . '/' . basename((string)$j['ownmusic'])) ? ST_PUB . '/' . basename((string)$j['ownmusic']) : '');   // created music, or their own upload
+  if ($mf !== '') {
     $fo = max(0, $D - 1.5);
-    $ins[] = '-i ' . escapeshellarg($pub('music')); $aud[] = "[$n:a]aresample=48000,volume=0.16,afade=t=in:d=0.4,afade=t=out:st=$fo:d=1.5[a$n]"; $al[] = "[a$n]"; $n++;
+    $ins[] = '-i ' . escapeshellarg($mf); $aud[] = "[$n:a]aresample=48000,volume=0.16,afade=t=in:d=0.4,afade=t=out:st=$fo:d=1.5[a$n]"; $al[] = "[a$n]"; $n++;
   }
   $mix = count($al) > 1 ? implode('', $al) . 'amix=inputs=' . count($al) . ':duration=first:normalize=0,alimiter=limit=0.95,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[aout]'
     : $al[0] . 'loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[aout]';   // about -16 LUFS, the level social apps expect
