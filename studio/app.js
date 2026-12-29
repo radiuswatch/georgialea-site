@@ -69,6 +69,7 @@ async function sendCode() {
   const email = $('siEmail').value.trim();
   $('siSend').disabled = true;
   if (S.human && human.siHumanTok && Date.now() - (human.siHumanAt || 0) > 240000) { human.siHumanTok = ''; if (window.turnstile && human.siHuman !== undefined) window.turnstile.reset(human.siHuman); }
+  if (S.human && human.siHuman === undefined) needHuman('siHuman');   // the check never started: start it now
   if (S.human && !human.siHumanTok) { $('siErr').textContent = 'One moment: the "I am human" check is still running. Tap again when it shows Success.'; $('siSend').disabled = false; return; }
   const r = await api('send_code', {email, human: human.siHumanTok || ''});
   $('siSend').disabled = false;
@@ -1488,7 +1489,7 @@ async function load() {
   if (S.human && !window.turnstile && !document.getElementById('tsjs')) {
     const s = document.createElement('script'); s.id = 'tsjs'; s.async = true;
     s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=sparkTs&render=explicit';
-    window.sparkTs = () => renderTry(); document.head.appendChild(s);
+    window.sparkTs = () => { renderTry(); if ($('signin').open) needHuman('siHuman'); }; document.head.appendChild(s);   // sign-in opened before the check loaded (Rocket Ads link)
   }
 }
 const q = new URLSearchParams(location.search);
