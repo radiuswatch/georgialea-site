@@ -921,7 +921,7 @@ function st_safe_record(string $uid, string $rule, string $how, string $where, s
     $n = count($x['safety']);
     if ($rule === 'child') { $x['suspended'] = date('c') . ' child safety'; $alert = 'suspended'; }
     elseif ($n >= 6) { $x['safety_pause'] = time() + 86400; $alert = 'paused'; }
-    elseif ($n === 3) $alert = 'warn';
+    elseif ($n === 3 && !st_at_cost($x)) $alert = 'warn';   // no warning email for the owner's own accounts (Joseph, 2026-12-29: "Yes stop them")
     st_save_user($x);
   });
   if ($alert === '') return;
