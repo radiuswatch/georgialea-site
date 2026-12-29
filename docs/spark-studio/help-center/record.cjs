@@ -44,6 +44,7 @@ async function helpers(p) {
 const RESULT = {intro: 'cinematic.jpg', start: 'character3d.jpg', pic: 'illustration.jpg', edit: 'style-illus.jpg', life: 'video-real.mp4',
   video: 'video-real.mp4', talk: 'avatar2.mp4', photo: 'product-blue.jpg'};
 const shown = {};
+const START = {rocket: 'rocket.html'};   // flows that start on another page
 // The Episode builder needs finished clips: three sample videos are added to the demo account for that recording only.
 const EPI = {ep1aaaaaaaaa: 'video-real.mp4', ep2bbbbbbbbb: 'party-scene.mp4', ep3ccccccccc: 'avatar2.mp4'}, EPI_IDS = Object.keys(EPI);
 Object.assign(shown, EPI);   // creation id -> sample file, so a creation looks the same in later recordings
@@ -211,6 +212,32 @@ const FLOWS = {
     ['The price shows on the button. Tap it, and confirm.', async h => { await h.show('#adGo'); }],
     ['Your ads land in Your creations, each with its own headline and scene, ready to post.', async h => { await h.show('#adGo'); }],
   ],
+  // Rocket Ads, narrated by Maya (her saved voice is Evie's). Joseph 2026-12-29: "step by step ... don't rush it give time to see and follow along".
+  rocket: [
+    ['Hi, I\'m Maya! Let me show you how to create U G C ads with Rocket Ads, one step at a time. Take your time, and follow along with me.', async h => { await h.wait(1500); }],
+    ['First, pick your product. If it\'s already in your Brand Vault, choose it here. If it\'s new, choose Add a new product photo.', async h => { await h.show('#rProd'); await h.p.selectOption('#rProd', ''); }],
+    ['Tap Choose file, and pick a clear photo of just your product.', async h => {
+      const [fc] = await Promise.all([h.p.waitForEvent('filechooser', {timeout: 5000}), h.tap('#rPhoto', 200)]);
+      await fc.setFiles(IMG + 'product-blue.jpg'); await h.wait(900); }],
+    ['Then tick this box, to say the photo is yours, or that you have the right to use it.', async h => { await h.tap('#rOk', 600); }],
+    ['Now type your product\'s name.', async h => { await h.type('#rName', 'Blue teddy bear'); }],
+    ['Write one line about it. Say what it is, and who it is for. If you get stuck, tap Let A I help you write it.', async h => {
+      await h.type('#rAbout', 'A soft, huggable teddy bear for little ones. Machine washable.'); await h.show('[data-t="rAbout"]'); }],
+    ['Next, tell us how you want your ads to feel. Who they speak to, and what to show.', async h => {
+      await h.type('#rStyle', 'Warm and happy, for new parents. Show bedtime cuddles and play time.'); }],
+    ['If you have an offer, type it exactly as you want it to read. You can leave it empty.', async h => { await h.type('#rOffer', 'Free shipping'); }],
+    ['Add the last line for the screen. Your website is a great choice.', async h => { await h.type('#rEnd', 'yourshop.com'); }],
+    ['Now pick where you will post your ads. Tall is already picked for TikTok, Reels, Shorts and Stories. Tick any others you want, like Facebook. You get one set of ads for each place, each in the right size.', async h => {
+      await h.show('#rSizes'); await h.tap('#rSizes input[value="facebook"]', 900); }],
+    ['For the kind of ads, tap U G C. Each one is a phone style video, created from your photo, of a person from your Brand Vault holding your product and talking about it.', async h => {
+      await h.tap('#rType [data-k="ugc"]', 1200); }],
+    ['Choose your presenter. Their saved voice is used, so they sound the same in every ad.', async h => { await h.show('#rPerson'); }],
+    ['Pick some music if you like, or leave it off.', async h => { await h.show('#rMusic'); await h.p.selectOption('#rMusic', 'chill'); }],
+    ['Then choose how many ads you want. Ten, twenty, or thirty.', async h => { await h.show('#rCount'); await h.p.selectOption('#rCount', '10'); }],
+    ['The total price shows here, before anything is created. When you are happy, tap the button, and confirm.', async h => { await h.show('#goBar'); }],
+    ['Your ads take about five to fifteen minutes. You can close the page and come back. They will be waiting for you, ready to download and post.', async h => { await h.show('#goBar'); }],
+    ['That\'s it! You just set up a whole batch of U G C ads from one photo.', async h => { await h.show('#goBar'); }],
+  ],
   pass: [
     ['You never need a subscription. Credits you top up never expire. But if you make things every month, the Studio Pass can save you money.', async h => { await h.p.evaluate(() => { location.hash = '#home'; scrollTo(0, 0); }); await h.wait(900); }],   // the home page (the recording starts on Create)
     ['On the home page, scroll down to Pricing. Under the top-ups, you will find the monthly Studio Pass.', async h => { const y = await h.p.evaluate(() => document.querySelector('.passwrap').getBoundingClientRect().top + scrollY - 140); await h.glide(y); }],
@@ -262,6 +289,9 @@ if (process.argv[2] === '--lines') {   // node record.cjs --lines > lines.json :
         fs.writeFileSync(process.env.H + '/studio-data/jobs/' + id + '.json', JSON.stringify({id, uid: u.id, tool: 'video', kind: 'video', model: 'kling3', prompt: ['Emma and Bailey run out into the snow', 'Building a snowman together', 'Emma waves goodbye'][i],
           cost: 0, status: 'done', created: new Date(Date.now() - (3 - i) * 60000).toISOString(), demo: false, file: id + '.mp4', secs: 5})); return id; }) : [];
       if (n === 'vault' || n === 'adpack') u.chars = [];
+      if (n === 'rocket') {   // local demo account only: Maya saved in the Brand Vault with her voice, as on the real account
+        fs.copyFileSync(__dirname + '/../maya/maya-portrait.png', IMG + '../m/c_mayademo01.png'); fs.copyFileSync(IMG + 'voices/evie.mp3', IMG + '../m/v_mayademo01.mp3');
+        u.chars = [{id: 'mayademo01', name: 'Maya', file: 'c_mayademo01.png', voice: 'v_mayademo01.mp3', created: new Date().toISOString()}]; }
       fs.writeFileSync(uf, JSON.stringify(u)); }
     // The demo studio marks results "sample"; real creations don't say that, so leave it out of the recordings.
     await p.route(/\/app\.js(\?|$)/, async r => { const res = await r.fetch(); const body = (await res.text()).replaceAll("' · sample'", "''");
@@ -275,7 +305,7 @@ if (process.argv[2] === '--lines') {   // node record.cjs --lines > lines.json :
     // The Top up page is built by docs/spark-studio/pages/make_usecases.py and lives only on the server: serve a copy (TOPUP=<file>).
     if (process.env.TOPUP) await p.route(/\/topup\.html(\?|$)/, r => r.fulfill({status: 200, contentType: 'text/html', body: fs.readFileSync(process.env.TOPUP)}));
     await c.addInitScript(() => { localStorage.setItem('ownNote1', '1'); localStorage.setItem('installTip', 'no'); });   // skip the one-time notices in recordings
-    await p.goto(BASE + 'index.html#create'); await p.addStyleTag({content: TAP_CSS}); await p.waitForTimeout(1500);
+    await p.goto(BASE + (START[n] || 'index.html#create')); await p.addStyleTag({content: TAP_CSS}); await p.waitForTimeout(1500);
     // One step at a time: the step's words start as its action starts; the next step waits until the words are done plus a calm pause.
     const h = await helpers(p), marks = [];
     try {
