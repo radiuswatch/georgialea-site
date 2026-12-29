@@ -15,3 +15,9 @@ Preview: appplanetusa.com/concepts/prayday-ads/ (noindex). All three passed qa.p
 Home and lock screen verse widget; guided audio prayers and sleep prayers; private prayer circles; reading plans and
 challenges with friends; prayer journal; iCloud backup and Apple Watch reminders; Spanish; shareable verse pictures;
 the AI prayer companion from the web preview (suggested name "Prayer Companion").
+
+## Posted (Joseph 2026-12-29: "All but dogs and cats")
+One ad a day: ad 1 on 2026-12-30, ad 2 on 2026-12-31, ad 3 on 2027-01-01, 16:00-17:05 on Spark Studios (TikTok, Instagram,
+Facebook, X, YouTube), Zuri (TikTok, Instagram, Facebook), Darius, Elena and Solomon (TikTok, Instagram). Posts carry the note
+`prayday-ad:N`. App Planet USA YouTube: scheduled Shorts lOh44q1PjkI, kMyZ9Y3p7ZE, WWzsVvPpUIU (public 17:20 each day).
+Never Dog Lovers or Cat Lovers. Backup of the post list: site-backups/creators-2026-12-29-before-prayday-ads.
