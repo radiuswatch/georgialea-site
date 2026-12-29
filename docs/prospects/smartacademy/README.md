@@ -50,3 +50,5 @@ now, and finish her husband's PaperChase app for $2,500. Page: https://appplanet
   "paperchase" (zeuagxgapcnzydnyiojt): 13 edge functions (quotes, chains, charts, news, screener, AI opinion, buy, exits) and
   236 logged trades. Practice trading through the user's own Alpaca paper keys. The source is not in this repo yet: copy it in
   before starting the paid work.
+
+- 2026-12-29 Joseph: app price raised to **$7,500** ($3,000 to get everything started, $4,500 at launch). PaperChase stays $2,500.
