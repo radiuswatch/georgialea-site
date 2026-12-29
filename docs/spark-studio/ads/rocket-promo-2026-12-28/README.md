@@ -15,3 +15,6 @@ social accounts that we have", "Always Leave out dog YouTube channel".
 Joseph: "No only spark studios accounts". The 96 scheduled posts on Zuri, Darius, Elena, Solomon, Cat Lovers and Dog Lovers
 were set back to draft (note "HELD: ..."). The 48 Spark Studios posts stay scheduled; their notes now start "spark-promo:"
 so aptube.sh does not put them on the App Planet USA YouTube. Backup: site-backups/creators-2026-12-29-before-spark-only/.
+Later the same day (Joseph: "Yes"): the 30 older Spark holiday ads (holiday-06 to holiday-10) booked on those six accounts were
+also set back to draft. Backup: site-backups/creators-2026-12-29-before-holiday-hold/. No Spark ads remain booked outside
+the Spark Studios accounts.
