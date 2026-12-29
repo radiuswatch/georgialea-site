@@ -41,3 +41,12 @@ the concept's nav, a promo band and the footer.
   nothing escapes; camera pushes in close to the machine). 6 more credits; video total 24 credits ≈ $1.14. v2/v3 kept.
 - 2026-12-19: Her "Parent Resources" menu renamed **Families** in the concept (dropdown): Parent Login and Registration
   (her Brightwheel links), Tennessee Licensing Requirements (her PDF), What Parents Say, Contact Us. Opens on hover/tap.
+
+## Proposal (2026-12-29)
+Joseph: recreate her own app using Brightwheel as the guide (about $5,000 total), tell her he is creating 30 ads for the center
+now, and finish her husband's PaperChase app for $2,500. Page: https://appplanetusa.com/concepts/smartacademy-proposal/
+(noindex; source `proposal/index.html`). App scope = the 3 parts in `childcare-app-plan.md`.
+- PaperChase: live preview georgialea.com/preview/paperchase/ (single index.html + manifest + icons), Supabase project
+  "paperchase" (zeuagxgapcnzydnyiojt): 13 edge functions (quotes, chains, charts, news, screener, AI opinion, buy, exits) and
+  236 logged trades. Practice trading through the user's own Alpaca paper keys. The source is not in this repo yet: copy it in
+  before starting the paid work.
