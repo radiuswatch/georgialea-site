@@ -31,5 +31,8 @@ About $100-600/month for ~40 children.
 - Holds children's records, medical info and payments: strong security, daily backups, strict access rules.
 - Families' data must be exported from Brightwheel and imported.
 - Her own brand; not a copy of Brightwheel's look or name.
+- **Joseph 2026-12-29:** functions, setup and steps close to identical to Brightwheel (same flows, screen layout and button words)
+  so staff and parents need almost no training. Only the name, logo and colors differ (Smart Academy branding, no Brightwheel
+  name, logo or artwork).
 
 Sources: mybrightwheel.com/features, App Store listing, Capterra, Software Advice, GetApp, Pebbledesk, Linktly.
