@@ -258,5 +258,62 @@ S['birthday'] = dict(
         ('HEB', 'Sunset on a hilltop with fireflies; HERO, Emma and Bailey sit together watching the sky.', 'Fireflies drift up, the sky glows orange and pink.'),
     ])
 
+# Super Hero Adventure (Joseph, 2026-12-30: "Name it Super Hero adventure"). An original hero: purple and gold suit, gold
+# cape, gold star, golden rope-lights from star wristbands; never a red and blue web suit, a spider symbol or a full mask.
+SUIT = ('wearing a purple super suit with gold trim, a short gold cape, a big gold star on the chest and gold star '
+        'wristbands, plain purple boots, NO mask, face fully visible')
+KIT = {
+    'real': 'Mittens, a REAL tiny orange tabby kitten with white paws (a real kitten, not a toy or cartoon)',
+    'cartoon': 'Mittens, a tiny fluffy 3D animated orange tabby kitten with white paws and big green eyes',
+}
+
+S['superhero'] = dict(
+    title='The Super Hero Adventure', card=['{NAME}', 'and the', 'Super Hero', 'Adventure'], friends=['Emma', 'Bailey', 'and Mittens'],
+    friend_cast={'kit': KIT}, refs={},
+    music=['6-hero-march.mp3', '5-magic-book-reveal.mp3', '3-storm-chase.mp3', '6-hero-march.mp3'],
+    lines=[
+        '{name} and the Super Hero Adventure.',
+        "One morning in Berry Woods, {name}, Emma and Bailey saw a shooting star land in the grass. Emma's Magic Book began to sparkle.",
+        'The book said: this star chooses a hero with a kind heart. And it chose {name}! Whoosh! A golden super suit, and a cape for Bailey too.',
+        '{name} held up both hands, and golden ropes of light shot out. Up, up, and swing! Over the treetops and into Berry Town.',
+        'From the top of the clock tower, {name} could see the whole town. Then a big gust of wind came roaring down the street.',
+        'Oh no! A balloon cart was rolling toward the pond, with nobody holding on. {name} swung down and caught it, just in time.',
+        'Then they heard a tiny meow. A little kitten named Mittens was stuck at the very top of the tallest tree.',
+        '{name} swung up, scooped up Mittens, and came gently back down. Hooray! Bailey wagged and wagged.',
+        'As the sun went down, {name} smiled. Being a super hero means being brave, and kind. Berry Town is safe, thanks to {name}!',
+    ],
+    scenes=[
+        ('', 'Sunrise over Berry Woods with a small cozy town of colorful rooftops and a clock tower beyond the trees, misty golden light. No characters.', 'Slow aerial glide over the trees toward the little town as the sun rises.'),
+        ('EB', 'Emma runs through a sunny meadow at the edge of Berry Woods with Bailey bounding beside her.', 'Emma runs laughing, Bailey bounds after her, camera tracks with them.'),
+        ('H', 'HERO runs across the sunny meadow waving both arms, big smile.', 'HERO runs toward the camera waving excitedly, camera pulls back.'),
+        ('HEB', 'HERO, Emma and Bailey play tag around a big berry tree in the meadow.', 'They run around the tree laughing, Bailey darts between them.'),
+        ('', 'A shooting star streaks across the bright morning sky and lands softly in tall meadow grass with a warm golden glow. No people.', 'The star streaks down and lands with a gentle golden flash; sparkles drift up from the grass.'),
+        ('B', 'Bailey sniffs a small glowing gold star lying in the tall grass, ears perked, tail wagging.', 'Bailey sniffs closer, the star twinkles, Bailey wags and hops back.'),
+        ('HE', 'HERO and Emma kneel in the grass and gaze at a small glowing gold star, amazed.', 'The kids lean in slowly; the star pulses with soft golden light on their faces.'),
+        ('E', 'Emma pulls a glowing old Magic Book from her satchel; golden light spills out.', 'Emma opens the book and golden sparkles swirl up around her face.'),
+        ('', 'Close-up of an open old book: its page shows a painted gold star shining over a painted little town with a clock tower. Only the book, no people.', 'The painted star on the page begins to twinkle and glow.'),
+        ('H', 'HERO holds the glowing gold star in cupped hands as golden sparkles swirl all around.', 'Golden sparkles swirl faster and faster around HERO, light glows brighter.'),
+        ('H', f'HERO stands proud in the meadow, now {SUIT}, hands on hips, cape fluttering in the breeze.', 'The cape flutters, HERO smiles and plants hands on hips; sparkles fade away.'),
+        ('B', 'Bailey proudly wears a tiny gold cape, chest puffed out, in the meadow.', 'Bailey puffs out his chest, the little cape flutters, tail wags.'),
+        ('H', f'HERO, {SUIT}, raises both arms; glowing golden ropes of light shoot from the wristbands up to a high tree branch.', 'Golden light ropes shoot upward and catch the branch; HERO grips them, ready to swing.'),
+        ('H', f'HERO, {SUIT}, swings between tall trees on a glowing golden rope of light, cape flying.', 'HERO swings in a smooth arc between the trees, cape streaming behind.'),
+        ('EB', 'Emma and Bailey cheer and point up at the sky from the meadow.', 'Emma jumps and cheers, Bailey barks happily, both looking up.'),
+        ('', 'A cozy little town main street with colorful shops, a pond and a tall clock tower, sunny day. No people.', 'Slow glide down the empty sunny street toward the clock tower.'),
+        ('H', f'HERO, {SUIT}, stands on top of the town clock tower looking out over the rooftops, cape blowing.', 'HERO gazes over the town, cape blowing in the wind, camera slowly circles.'),
+        ('', 'A strong gust of wind blows leaves and bunting down an empty town street, trees bending. No people.', 'Leaves swirl down the street, bunting flaps hard, trees sway in the gust.'),
+        ('', 'A colorful balloon cart rolls by itself down a sloping town street toward a pond, balloons bobbing. No people.', 'The cart rolls faster down the slope, balloons bobbing and tugging.'),
+        ('H', f'HERO, {SUIT}, swings down toward the town street on a glowing golden rope.', 'HERO swoops down on the light rope, cape streaming, eyes on the street.'),
+        ('H', f'HERO, {SUIT}, holds the handle of a colorful balloon cart at the very edge of a pond, heels planted.', 'HERO pulls back hard and the cart stops right at the water; balloons bounce.'),
+        ('HEB', f'Emma and Bailey run up and cheer beside HERO ({SUIT}) and the saved balloon cart.', 'Emma throws her arms up, Bailey jumps around, HERO grins.'),
+        ('kit', 'A tiny orange tabby kitten clings to the very top branch of a tall tree, meowing. No people.', 'The kitten wobbles on the branch and gives a tiny meow.'),
+        ('HE', f'HERO ({SUIT}) and Emma look up at a tall tree and point.', 'They look up and point, Emma covers her mouth worried.'),
+        ('H', f'HERO, {SUIT}, swings up the tall tree on a glowing golden rope.', 'HERO rises up past the branches on the light rope, cape flowing.'),
+        ('H kit', f'HERO, {SUIT}, gently scoops up the tiny orange kitten at the top of the tree.', 'HERO slowly lifts the kitten and holds it close; the kitten snuggles in.'),
+        ('H kit', f'HERO, {SUIT}, glides gently down from the tree holding the kitten, cape spread out.', 'HERO drifts softly down to the grass, holding the kitten safe.'),
+        ('HEB kit', f'HERO ({SUIT}) hands the tiny kitten to Emma while Bailey sniffs it gently.', 'Emma cuddles the kitten, Bailey sniffs its nose, everyone smiles.'),
+        ('HEB', f'HERO ({SUIT}), Emma and Bailey stand on a hill above the little town at sunset, the cape blowing.', 'The cape blows in the warm breeze, the sun sinks behind the town.'),
+        ('HEB', f'HERO ({SUIT}), Emma and Bailey walk home along a path at sunset, turning to wave at the camera.', 'They walk away, turn and wave goodbye, the sun sets behind them.'),
+    ])
+
 LAYOUT = [(0, 6), (6, 12), (12, 18), (18, 24), (24, 30)]  # opener + 4 story parts (scene index ranges)
 assert all(len(v['scenes']) == 30 and len(v['lines']) == 9 for v in S.values())

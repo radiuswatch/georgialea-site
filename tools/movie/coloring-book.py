@@ -21,6 +21,13 @@ PAGE_PROMPT = ("Children's coloring book page, clean bold black outlines on pure
 
 # 19 inside pages per adventure (HERO = the child). The cover is always: HERO, Emma and Bailey waving under a berry tree.
 PAGES = {
+  'superhero': ["a shooting star lands in the grass while HERO, Emma and Bailey watch", "Bailey sniffs the little glowing star",
+    "Emma opens the glowing Magic Book and HERO peeks in", "HERO holds the star as sparkles swirl around", "HERO in a super suit and cape, hands on hips",
+    "Bailey proudly wears a tiny cape", "HERO swings between tall trees on a rope of light", "Emma and Bailey cheer and point at the sky",
+    "HERO stands on top of the town clock tower", "the wind blows leaves down the town street", "a balloon cart rolls toward the pond",
+    "HERO stops the balloon cart at the edge of the pond", "a tiny kitten stuck at the top of a tall tree", "HERO swings up the tall tree",
+    "HERO gently holds the kitten", "Emma cuddles the kitten while Bailey sniffs it", "HERO, Emma and Bailey share balloons in the park",
+    "the three watch the sunset over the little town", "HERO, Emma and Bailey wave goodbye"],
   'berry-woods': ["HERO meets Emma and Bailey at the edge of Berry Woods", "HERO picks berries into a basket while Bailey sniffs a bush",
     "Emma opens the glowing Magic Book and HERO peeks in", "the three cross a stepping-stone stream", "HERO swings on a vine while Emma cheers",
     "Bailey chases a butterfly and HERO laughs", "they find a giant mushroom house", "a friendly owl points the way from a branch",

@@ -46,7 +46,7 @@ THEME = R + '/docs/emma-bailey/theme/theme-version-2.mp3'
 FONT = R + '/docs/listing-videos/fonts/Montserrat-ExtraBold.ttf'
 V = "fps=24,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,format=yuv420p"
 ENC = ["-c:v", "libx264", "-crf", "19", "-preset", "medium", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2"]
-POSTERS = {'dinosaur': (4, 17), 'berry-woods': (5, 27), 'christmas': (3, 27), 'birthday': (5, 26)}  # scene indexes
+POSTERS = {'dinosaur': (4, 17), 'berry-woods': (5, 27), 'christmas': (3, 27), 'birthday': (5, 26), 'superhero': (16, 28)}  # scene indexes
 
 
 def say(*a):
@@ -266,7 +266,8 @@ def expect(st, idx):
     s = ST.S[st['adventure']]; w, text, _ = s['scenes'][idx]
     names = {'H': f'one {st["hero_kid"]} (the hero child)', 'E': 'Emma, a girl with black braids in a navy cardigan and plaid skirt',
              'B': 'Bailey, a white and chestnut puppy', 'pip': 'Pip, a baby long-necked dinosaur', 'mom': "Pip's big mother dinosaur",
-             'santa': 'Santa Claus', 'deer': "Santa's reindeer"}
+             'santa': 'Santa Claus', 'deer': "Santa's reindeer",
+             'kit': 'Mittens, a tiny orange tabby kitten'}
     tags = who(w)
     return ('Exactly these and nobody else: ' + '; '.join(names[t] for t in tags) + '.') if tags else 'No people and no dogs at all.'
 

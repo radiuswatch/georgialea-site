@@ -6,7 +6,7 @@
 const MVA_DATA = '/home1/thrypjmy/movie-orders';
 const MVA_SITE = 'https://doglovers.space/movie';
 const MVA_PRICE = 39.99;   // used when a paid note has no amount
-const MVA_ADV = ['berry-woods' => 'The Berry Woods Adventure', 'dinosaur' => 'The Lost Baby Dinosaur', 'christmas' => 'Christmas in Berry Woods', 'birthday' => "Bailey's Big Birthday Party"];
+const MVA_ADV = ['berry-woods' => 'The Berry Woods Adventure', 'dinosaur' => 'The Lost Baby Dinosaur', 'superhero' => 'The Super Hero Adventure', 'christmas' => 'Christmas in Berry Woods', 'birthday' => "Bailey's Big Birthday Party"];
 const MVA_STATUS = ['new' => 'Making preview', 'preview_ready' => 'Preview sent', 'paid' => 'Paid', 'in_production' => 'Being made', 'awaiting_approval' => 'Waiting for you',
   'redo_requested' => 'Redo asked', 'delivered' => 'Delivered', 'cancelled' => 'Cancelled'];
 const MVA_TEV = ['view' => 'Page views', 'clip' => 'Sample clip plays', 'card' => 'Adventure picked', 'begin' => 'Started the order form',
