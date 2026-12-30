@@ -10,6 +10,10 @@ Options -Indexes
 # A file moved to cloud storage is no longer here: m.php sends the browser to the cloud copy (2026-12-23).
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Old address appplanetusa.com/studio/m/... : the studio lives in /studio there (2026-12-30).
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{HTTP_HOST} appplanetusa\.com$ [NC]
+  RewriteRule ^([A-Za-z0-9._-]+)$ /studio/m.php?f=$1 [L,QSA]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteRule ^([A-Za-z0-9._-]+)$ /m.php?f=$1 [L,QSA]
 </IfModule>

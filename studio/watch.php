@@ -173,7 +173,7 @@ foreach ([400000 => 'get ready', 500000 => 'goal'] as $lvl => $kind) {
 if (isset($state['sales'])) $state['sales'] = array_filter($state['sales'], fn($k) => $k >= date('Y-m', strtotime('-2 months')), ARRAY_FILTER_USE_KEY);
 
 // 5. Cloud storage: creations older than 3 days move to Cloudflare R2 (off until the keys are saved in the admin).
-if (empty($dry)) { $r = st_offload(); $out[] = !empty($r['off']) ? 'cloud: off' : "cloud: moved {$r['moved']} ({$r['freed_mb']} MB), {$r['failed']} failed, {$r['in_cloud']} files / {$r['cloud_gb']} GB there"; }
+if (empty($dry)) { $r = st_offload(1); /* 1 day (Joseph 2026-12-30: plan 91% full; was 3) */ $out[] = !empty($r['off']) ? 'cloud: off' : "cloud: moved {$r['moved']} ({$r['freed_mb']} MB), {$r['failed']} failed, {$r['in_cloud']} files / {$r['cloud_gb']} GB there"; }
 
 // Forget handled Stripe items after 30 days.
 $state['seen'] = array_filter($state['seen'], fn($t) => $t > time() - 30 * 86400);

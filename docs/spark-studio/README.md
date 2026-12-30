@@ -374,6 +374,16 @@ in the studio admin (Settings: R2 account ID, bucket, Access Key ID, Secret Acce
   with an email each time the AI cost passes another $50 ($50, $100, $150, $200 marked "limit reached") (`spend_alert_cents` 5000, sent from `st_add_spend`). Both are in
   the admin Settings. Per-account limit stays at 20,000 credits ($200) a day.
 
+### 2026-12-30: move after 1 day, and old-address links fixed
+Joseph got the "91% full" email (9.8 of 10.7 GB). All 1.65 GB of creations still here were 1 to 3 days old (a busy few days),
+so `watch.php` now calls `st_offload(1)`: creations move to the cloud after 1 day instead of 3. Ran it by hand twice: 464 files
+moved, 1.63 GB freed, 0 failed (915 files / 3.27 GB in the cloud); the hosting plan went from 9.3 to 7.8 GB used.
+Fixed `m/.htaccess`: on the old address appplanetusa.com/studio/m/<file>, moved files gave 404 (the rule sent them to
+/m.php at the appplanetusa root). It now sends that host to /studio/m.php; sparkstudiosai.com is unchanged. Tested: moved
+file 200 on both addresses, file still here served directly on both. Backups: site-backups/studio-2026-12-30-before-offload-1day.
+Still on the server and needed: 1.6 GB of videos for booked posts (all due within 3 days; the nightly archive takes them
+14 days after posting), 474 MB lip-check program (used by the drama tool), backups ~660 MB (the nightly archive handles them).
+
 ## Email through Brevo (2026-12-23)
 AOL/Yahoo silently dropped sign-in codes sent by the host's own mail, so studio email goes through Brevo (free plan, 300/day).
 - Key: `studio-data/brevo-key.txt` on the server only (saved by Joseph in cPanel File Manager; the admin form's key box is
