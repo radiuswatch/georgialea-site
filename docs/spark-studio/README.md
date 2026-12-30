@@ -390,8 +390,9 @@ https://sparkstudiosai.com/business.html (preview copy, noindex: appplanetusa.co
 Starter $499 (30 pictures, 4 voiceover videos) / Growth $1,500 (120, 16, 6 spokesperson, posting) / Pro $5,000 (400, 60, 25, brand spokesperson, 2 commercials).
 Each plan beats 3 of the one below (Joseph 2026-12-30: "1500 gives me the same as 2 499 plans"). Real cost at
 top-model prices: Growth about 16,600 credits ($166.00), Pro about 71,000 credits ($710.00) a month. "Get started" goes to the contact form (contact.php,
-page "business packages"), no checkout yet: big accounts close on a call. Linked from the home page menu ("For business")
-and a studio tab after Rocket Ads ("Ads created for you"). sw VERSION spark-142. Backup: site-backups/studio-2026-12-30-before-business-page.
+page "business packages"), no checkout yet: big accounts close on a call. Linked from the Business suite only (Joseph 2026-12-30: "Put this in the business suite no need for two buttons that say
+business"): an "Ads created for you" card in the home page business section and a link at the top of the Business suite box
+(renderKit in app.js). The "For business" menu link and the separate studio tab were removed. sw VERSION spark-143. Backup: site-backups/studio-2026-12-30-before-business-page.
 Lead finder: `/app-planet-leads ads` (runs in Claude desktop with Chrome; Joseph sends every message himself).
 
 ## Email through Brevo (2026-12-23)

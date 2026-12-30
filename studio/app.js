@@ -431,6 +431,7 @@ function renderKit() {
   if (!box.dataset.built) {
     box.dataset.built = 1;
     box.innerHTML = `<div class="bk">
+      <a href="business.html" style="display:block;background:#fff3ee;border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#a3401c;font-weight:700;text-decoration:none">📣 Want us to create your ads every month? See our done-for-you ad packages, from $499 a month →</a>
       <p class="bkn" style="margin:0"><b style="color:var(--ink)">You get:</b> your digital business card (designed for you by our card designer, with a link and QR code to share, hosted for as long as you like), plus a matching letterhead (print PDF and a Word file to type your letters in) and a matching #10 envelope (print PDF). Same colors, logo and details on all three.</p>
       ${kitFields('kf')}
       <div class="two"><label>Logo (optional, JPG or PNG)<input type="file" id="kfLogo" accept="image/png,image/jpeg"></label><label>Your headshot for the card (optional)<input type="file" id="kfPhoto" accept="image/png,image/jpeg"></label></div>
@@ -702,7 +703,6 @@ function crender() {
   const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' || t[0] === 'ads' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
   const all = T.map(t => [t[0], tb(t)]);
   all.splice(1, 0, ['', '<a class="rktab" href="rocket.html">🚀 Rocket Ads</a>']);   // its own page, saved to the Home Screen (Joseph, 2026-12-28)
-  all.splice(2, 0, ['', '<a class="rktab" href="business.html">💼 Ads created for you</a>']);   // done-for-you packages (Joseph, 2026-12-30)
   if (S.signedIn) all.splice(1, 0, ['', '<button type="button" id="vaultGo" class="vlttab">★ Brand Vault</button>']);   // sidebar only (Joseph, 2026-12-25)
   all.push(...[].concat(
     S.signedIn ? [['', `<button type="button" id="refOpen" class="sharetab">🎁 Share &amp; earn</button>`]] : [],
