@@ -387,8 +387,9 @@ Still on the server and needed: 1.6 GB of videos for booked posts (all due withi
 ## Done-for-you ad packages (2026-12-30)
 Joseph: "Yes start the lead finding and business packages" / "Yes" (go live). Page `studio/business.html`, live at
 https://sparkstudiosai.com/business.html (preview copy, noindex: appplanetusa.com/concepts/business-packages/).
-Starter $499 / Growth $1,500 / Pro $5,000 a month (pictures, voiceover videos, spokesperson videos, posting). Real cost at
-top-model prices is small (Pro about 27,500 credits ($275.00) a month). "Get started" goes to the contact form (contact.php,
+Starter $499 (30 pictures, 4 voiceover videos) / Growth $1,500 (120, 16, 6 spokesperson, posting) / Pro $5,000 (400, 60, 25, brand spokesperson, 2 commercials).
+Each plan beats 3 of the one below (Joseph 2026-12-30: "1500 gives me the same as 2 499 plans"). Real cost at
+top-model prices: Growth about 16,600 credits ($166.00), Pro about 71,000 credits ($710.00) a month. "Get started" goes to the contact form (contact.php,
 page "business packages"), no checkout yet: big accounts close on a call. Linked from the home page menu ("For business")
 and a studio tab after Rocket Ads ("Ads created for you"). sw VERSION spark-142. Backup: site-backups/studio-2026-12-30-before-business-page.
 Lead finder: `/app-planet-leads ads` (runs in Claude desktop with Chrome; Joseph sends every message himself).
