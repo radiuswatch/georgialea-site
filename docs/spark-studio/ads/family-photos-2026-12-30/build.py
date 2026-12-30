@@ -1,0 +1,79 @@
+"""Spark Studios photo ad: old photo -> restored -> smiling and waving (tall 1080x1920).
+Usage: python3 build.py SRC OUT   (SRC holds p1-4.jpg originals, r1-4.png restored, v1-4.mp4 moving shots,
+vo.mp3 voice, mu.mp3 music, mark.png watermark). Voice timings are fixed for this narration (see README)."""
+import os, sys, subprocess
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'minidrama'))
+import endcard as E
+
+SRC, OUT = map(os.path.abspath, sys.argv[1:3]); os.makedirs(OUT, exist_ok=True)
+W, H = 1080, 1920
+P = lambda *a: os.path.join(SRC, *a); O = lambda *a: os.path.join(OUT, *a)
+LABEL = {'old': 'Before', 'fix': 'Restored', 'live': 'Brought to life'}
+SUB = {'old': 'The photo as it is today', 'fix': 'Clear and bright, in seconds', 'live': 'Smiling and waving'}
+
+def box_for(n):
+    im = Image.open(P(f'r{n}.png')); bw = 980; bh = int(bw * im.height / im.width)
+    if bh > 1180: bh = 1180; bw = int(bh * im.width / im.height)
+    bw -= bw % 2; bh -= bh % 2
+    return (W - bw) // 2, 470 + (1180 - bh) // 2, bw, bh
+
+def cover(im, bw, bh):
+    r = max(bw / im.width, bh / im.height); im = im.resize((int(im.width * r) + 1, int(im.height * r) + 1), Image.LANCZOS)
+    x, y = (im.width - bw) // 2, (im.height - bh) // 2
+    return im.crop((x, y, x + bw, y + bh))
+
+def frame(kind, n, photo=None):
+    img = E.soft_bg(W, H).convert('RGBA'); d = ImageDraw.Draw(img)
+    mk = Image.open(P('mark.png')).convert('RGBA'); img.alpha_composite(mk, (40, 40))
+    f = E.font(E.F_XB, 112); t = LABEL[kind]; tw = d.textlength(t, font=f)
+    E.gradient_text(img, (int((W - tw) / 2), 190), t, f)
+    d.text((W // 2, 340), SUB[kind], font=E.font(E.F_SB, 48), fill=(75, 85, 99), anchor='ma')
+    x, y, bw, bh = box_for(n)
+    E.card(img, (x - 18, y - 18, x + bw + 18, y + bh + 18), 30)
+    if photo is not None: img.paste(cover(photo, bw, bh).convert('RGB'), (x, y))
+    d.text((W // 2, 1770), 'sparkstudiosai.com', font=E.font(E.F_SB, 44), fill=(75, 85, 99), anchor='ma')
+    return img.convert('RGB')
+
+def ff(*a): subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)
+ENC = ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', '-crf', '18', '-an']
+
+def still(path, dur, out):
+    ff('-loop', '1', '-t', f'{dur}', '-i', path, '-vf', 'fps=30,format=yuv420p', *ENC, out)
+
+segs = []
+# 1) the faded photos (voice line 1, 0.0-6.2 s)
+for n, dur in zip(range(1, 5), [1.6, 1.5, 1.5, 1.6]):
+    frame('old', n, Image.open(P(f'p{n}.jpg'))).save(O(f'old{n}.png')); still(O(f'old{n}.png'), dur, O(f's_old{n}.mp4')); segs.append(O(f's_old{n}.mp4'))
+# 2) wipe to the restored photo (line 2, 6.2-12.7 s)
+for n, dur in zip(range(1, 5), [1.6, 1.6, 1.6, 1.7]):
+    frame('fix', n, Image.open(P(f'p{n}.jpg'))).save(O(f'fa{n}.png')); frame('fix', n, Image.open(P(f'r{n}.png'))).save(O(f'fb{n}.png'))
+    ff('-loop', '1', '-t', f'{dur}', '-i', O(f'fa{n}.png'), '-loop', '1', '-t', f'{dur}', '-i', O(f'fb{n}.png'), '-filter_complex',
+       f'[0]fps=30,format=yuv420p[a];[1]fps=30,format=yuv420p[b];[a][b]xfade=transition=wipeleft:duration=0.7:offset=0.25,trim=0:{dur}', *ENC, O(f's_fix{n}.mp4'))
+    segs.append(O(f's_fix{n}.mp4'))
+# 3) the moving shots (line 3, 12.7-24.7 s), 3 s each
+for n in range(1, 5):
+    frame('live', n).save(O(f'lv{n}.png')); x, y, bw, bh = box_for(n)
+    ff('-loop', '1', '-t', '3', '-i', O(f'lv{n}.png'), '-ss', '0.15', '-t', '3', '-i', P(f'v{n}.mp4'), '-filter_complex',
+       f'[1]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},fps=30[v];[0]fps=30[b];[b][v]overlay={x}:{y}:shortest=1,format=yuv420p', *ENC, O(f's_live{n}.mp4'))
+    segs.append(O(f's_live{n}.mp4'))
+# 4) end card (24.7-29.5 s), the call to action is spoken over it
+img = E.soft_bg(W, H).convert('RGBA'); d = ImageDraw.Draw(img); f = E.font(E.F_XB, 118); y = 170
+for ln in ['Bring your photos', 'back to life']:
+    tw = d.textlength(ln, font=f); E.gradient_text(img, (int((W - tw) / 2), y), ln, f); y += 135
+d.text((W // 2, y + 25), 'Restore · Animate · Share', font=E.font(E.F_SB, 48), fill=(75, 85, 99), anchor='ma')
+pic = Image.open(P('r4.png')).convert('RGB'); pw, ph = 560, 700; px, py = (W - pw) // 2, y + 120
+E.card(img, (px - 18, py - 18, px + pw + 18, py + ph + 18), 34)
+m = Image.new('L', (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw, ph), 22, fill=255); img.paste(cover(pic, pw, ph), (px, py), m)
+E.bottom(d, W // 2, py + ph + 90, H - 140)
+img.convert('RGB').save(O('end.png')); still(O('end.png'), 4.8, O('s_end.mp4')); segs.append(O('s_end.mp4'))
+
+open(O('list.txt'), 'w').write(''.join(f"file '{s}'\n" for s in segs))
+ff('-f', 'concat', '-safe', '0', '-i', O('list.txt'), '-c', 'copy', O('video.mp4'))
+# sound: lines 1-3 from the start, "Create yours today..." moved onto the end card, music under it, social level
+ff('-i', O('video.mp4'), '-i', P('vo.mp3'), '-i', P('mu.mp3'), '-filter_complex',
+   '[1]atrim=0:18.6,asetpts=N/SR/TB[a1];[1]atrim=18.8,asetpts=N/SR/TB,adelay=25200|25200[a2];'
+   '[2]volume=0.16,afade=t=out:st=27.8:d=1.7[m];[a1][a2][m]amix=inputs=3:duration=longest:normalize=0,'
+   'atrim=0:29.5,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a]',
+   '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', O('photo-ad.mp4'))
+print('done', O('photo-ad.mp4'))
