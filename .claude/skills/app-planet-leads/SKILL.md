@@ -12,7 +12,7 @@ App Planet USA. Everything after the line below follows the original, with these
   and `mlslisting.store`. Read the live pages for current prices and offers: never quote a price, free offer or deadline
   the live site doesn't show today.
 - **Owner:** sign messages "Joseph".
-- **Which service:** the word after `/app-planet-leads` picks one: `tours`, `apps`, `agents`, `church`, `websites` or `cards`.
+- **Which service:** the word after `/app-planet-leads` picks one: `tours`, `apps`, `agents`, `church`, `websites`, `cards` or `ads`.
   With nothing after it, do **tours**. One service per run keeps the list focused.
 - **Who buys and what to search** (2 phrases per platform, as in Step 3; add a city if Joseph names one):
 
@@ -24,6 +24,7 @@ App Planet USA. Everything after the line below follows the original, with these
 | church | Pastors, church admins, ministry volunteers | "church website help", "online giving for church", "church tech volunteer" |
 | websites | Local businesses with no site or an old one | "need a website for my business", "small business website cost" |
 | cards | Professionals and small businesses | "digital business card", "business card ideas", "QR business card" |
+| ads | Small and mid-size business owners and marketing managers who need ads every month (Spark Studios done-for-you ad packages, `https://sparkstudiosai.com/business.html`) | "need ads for my business", "facebook ads not working", "who makes ads for small business", "content creator for my brand", "UGC ads cost" |
 
 - **Skip:** other agencies, web designers, app developers, marketers and anyone selling the same thing (competitors, not
   buyers), App Planet's own accounts, and the Dog Lovers / Emma & Bailey accounts.
