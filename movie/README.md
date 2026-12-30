@@ -328,3 +328,15 @@ by mistake (the rule since 2026-12-18 is YouTube direct only).
   -> paid + both emails + "Thank you" on the page; sweep settles a paid one and leaves an unpaid one). On the live
   account: a $39.99 session was created and closed at once (no charge). No real card payment has been made yet.
 - Backup of the files before the switch: site-backups/movie-2026-12-29-before-stripe/ (lib.php, p.php, api.php).
+
+## New adventure: "The Super Hero Adventure" (Joseph, 2026-12-30: "Name it Super Hero adventure", "Put it live")
+An original hero (never Spider-Man): a shooting star picks the child; purple super suit with gold trim, short gold cape, gold
+star on the chest and star wristbands, no mask (the face always shows); golden ropes of light for swinging. Bailey gets a tiny
+gold cape. Berry Town: clock-tower view, a runaway balloon cart, Mittens the kitten rescued from the tallest tree.
+- Story: `tools/movie/stories.py` S['superhero'] (30 scenes, both styles; SUIT and KIT there). Posters scenes 17 and 29;
+  coloring pages in `coloring-book.py`; cast check knows Mittens ('kit').
+- Free preview key picture: scene 11 (the hero in the suit, hands on hips) or 26 (the hero scoops up Mittens).
+- Card `img/adv-superhero.jpg` (Emma and Bailey cut from the birthday card on a purple-to-gold star background, no cost).
+  Clips `img/adv-superhero-cartoon.mp4` / `-real.mp4` (Emma and Bailey in his gold cape find the star; hero march music).
+  The first Real picture came out cartoon with the Emma and Bailey reference: the Real one was made without it.
+- Cost 18 credits ($0.18). Backups: `site-backups/movie-2026-12-30-before-superhero`. Checkout is Stripe, so no Shopify variant.
