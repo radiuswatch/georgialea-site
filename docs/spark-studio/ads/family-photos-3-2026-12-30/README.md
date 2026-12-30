@@ -17,5 +17,8 @@ soldier photo). Three of his own family photos (his account, rule 23). Approved 
     (logo and web address stay) and the next fades in (XF 0.5 each half);
   - the "Before" photos drift slowly inside their frame so the opening never looks stopped.
 - Final: 45.4 s, qa PASS (-16.9 LUFS, smooth, no flashes). Preview: https://appplanetusa.com/concepts/photo-ad-3/ (noindex).
-- Spent 298 credits ($2.98): restores 18, salute shot 112, two waves 112, heart 56.
+- Joseph: the two men letting go of hands looked unnatural (a doubled arm). Go 0.70: the restored picture was changed so they stand
+  with relaxed arms (6), and a new 5 s wave from it (56): both turn and wave, clean. (In the real photo their hands rest on a white
+  marble stand the cut-out lost; Joseph chose this clean version over adding the stand.) Preview updated (v2).
+- Spent 360 credits ($3.60) in all; first 298: restores 18, salute shot 112, two waves 112, heart 56.
 - Build: `python3 build.py SRC OUT` (SRC: p1-3.jpg, r1-3.png, v1-3.mp4, vo.mp3, mu.mp3, mark.png). Family photos are not committed.
