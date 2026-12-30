@@ -392,7 +392,11 @@ Each plan beats 3 of the one below (Joseph 2026-12-30: "1500 gives me the same a
 top-model prices: Growth about 16,600 credits ($166.00), Pro about 71,000 credits ($710.00) a month. "Get started" goes to the contact form (contact.php,
 page "business packages"), no checkout yet: big accounts close on a call. Linked from the Business suite only (Joseph 2026-12-30: "Put this in the business suite no need for two buttons that say
 business"): an "Ads created for you" card in the home page business section and a link at the top of the Business suite box
-(renderKit in app.js). The "For business" menu link and the separate studio tab were removed. sw VERSION spark-143. Backup: site-backups/studio-2026-12-30-before-business-page.
+(renderKit in app.js). The "For business" menu link and the separate studio tab were removed. sw VERSION spark-143.
+Then (Joseph: "everything for a business should be in the business suite", "Each service needs to open on its own page"):
+the sidebar "For business" link was removed too, and the Business suite tab opens with a hub: a large featured card
+"Ads created for you" (business.html) and tiles for Ad Pack (ai-ad-maker.html), Brand Vault (brand-vault.html) and Business
+card set (business-suite.html), each opening its own page; the card set form follows. sw spark-144. Backup: site-backups/studio-2026-12-30-before-business-hub. Backup: site-backups/studio-2026-12-30-before-business-page.
 Lead finder: `/app-planet-leads ads` (runs in Claude desktop with Chrome; Joseph sends every message himself).
 
 ## Email through Brevo (2026-12-23)

@@ -431,7 +431,24 @@ function renderKit() {
   if (!box.dataset.built) {
     box.dataset.built = 1;
     box.innerHTML = `<div class="bk">
-      <a href="business.html" style="display:block;background:#fff3ee;border-radius:12px;padding:12px 14px;margin-bottom:14px;color:#a3401c;font-weight:700;text-decoration:none">📣 Want us to create your ads every month? See our done-for-you ad packages, from $499 a month →</a>
+      <style>.kh{display:grid;gap:12px;margin-bottom:22px}.khf{display:block;text-decoration:none;color:#fff;border-radius:18px;padding:22px;background:linear-gradient(135deg,#ff6a3d 0%,#c2185b 55%,#5b2a9e 100%);box-shadow:0 8px 24px rgba(194,24,91,.35)}
+.khf .tg{display:inline-block;background:rgba(255,255,255,.22);font-size:12px;font-weight:700;letter-spacing:.6px;padding:4px 10px;border-radius:20px;text-transform:uppercase}
+.khf h3{margin:10px 0 6px;font-size:24px;line-height:1.2;color:#fff}.khf p{margin:0 0 14px;opacity:.95}.khf .pl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.khf .pl span{background:rgba(0,0,0,.25);border-radius:10px;padding:6px 10px;font-size:14px;font-weight:600}.khf .go{display:inline-block;background:#fff;color:#c2185b;font-weight:800;padding:11px 18px;border-radius:12px}
+.khr{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.kht{display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px}
+.kht .ic{font-size:26px}.kht b{display:block;font-size:17px;margin:6px 0 4px;color:var(--ink)}.kht span{display:block;font-size:14px;opacity:.8}.kht em{display:block;margin-top:10px;font-style:normal;font-weight:700;color:#ff8a5c}
+.khh{font-size:20px;margin:6px 0 10px;color:var(--ink)}</style>
+      <div class="kh">
+        <a class="khf" href="business.html"><span class="tg">Done for you</span><h3>Ads created for you, every month</h3>
+          <p>We create your ad pictures, voiceover videos and spokesperson videos, check every one, and post them for you.</p>
+          <div class="pl"><span>Starter $499</span><span>Growth $1,500</span><span>Pro $5,000</span></div><span class="go">See the packages →</span></a>
+        <div class="khr">
+          <a class="kht" href="ai-ad-maker.html"><span class="ic">🧲</span><b>Ad Pack</b><span>One product photo becomes 10 to 30 ready-to-post ads.</span><em>10 ads for $1.50 →</em></a>
+          <a class="kht" href="brand-vault.html"><span class="ic">⭐</span><b>Brand Vault</b><span>Your products, logo and colors, the same in every ad.</span><em>Free to use →</em></a>
+          <a class="kht" href="business-suite.html"><span class="ic">💼</span><b>Business card set</b><span>Digital business card, letterhead and envelope.</span><em>$100, one time →</em></a>
+        </div>
+      </div>
+      <h3 class="khh">Create your business card set</h3>
       <p class="bkn" style="margin:0"><b style="color:var(--ink)">You get:</b> your digital business card (designed for you by our card designer, with a link and QR code to share, hosted for as long as you like), plus a matching letterhead (print PDF and a Word file to type your letters in) and a matching #10 envelope (print PDF). Same colors, logo and details on all three.</p>
       ${kitFields('kf')}
       <div class="two"><label>Logo (optional, JPG or PNG)<input type="file" id="kfLogo" accept="image/png,image/jpeg"></label><label>Your headshot for the card (optional)<input type="file" id="kfPhoto" accept="image/png,image/jpeg"></label></div>
@@ -708,7 +725,6 @@ function crender() {
     S.signedIn ? [['', `<button type="button" id="refOpen" class="sharetab">🎁 Share &amp; earn</button>`]] : [],
     [['', `<a class="mvtab" href="${MOVIE}">Kids' movie <small>$39.99</small></a>`]],
     [['', `<button type="button" id="mcpTab" class="mcptab">Available MCPs${S.apps && S.apps.length ? ` <small>(${S.apps.length} connected)</small>` : ''}</button>`]],
-    [['', '<a class="sblink" href="#business">For business</a>']],   // moved here from the home header (Joseph, 2026-12-25)
     [['', '<a class="sblink" href="#tools">What you can create</a>']],
     [['', '<a class="sblink" href="#gallery">Examples</a>']],
     [['', '<a class="sblink" href="books.php">AI Books</a>']],   // under Examples (Joseph, 2026-12-27)
