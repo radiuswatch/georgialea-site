@@ -12,7 +12,7 @@ App Planet USA. Everything after the line below follows the original, with these
   and `mlslisting.store`. Read the live pages for current prices and offers: never quote a price, free offer or deadline
   the live site doesn't show today.
 - **Owner:** sign messages "Joseph".
-- **Which service:** the word after `/app-planet-leads` picks one: `tours`, `apps`, `agents`, `church`, `websites`, `cards` or `ads`.
+- **Which service:** the word after `/app-planet-leads` picks one: `tours`, `apps`, `agents`, `church`, `restaurants`, `websites`, `cards` or `ads`.
   With nothing after it, do **tours**. One service per run keeps the list focused.
 - **Who buys and what to search** (2 phrases per platform, as in Step 3; add a city if Joseph names one):
 
@@ -21,7 +21,8 @@ App Planet USA. Everything after the line below follows the original, with these
 | tours | Real estate agents with listings | "listing video for realtors", "real estate reels tips", "how to market my listing", "new realtor marketing" |
 | apps | Small business owners who want their own iPhone app | "how much does an app cost", "I want to build an app", "app idea no coding" |
 | agents | Owners swamped by calls, bookings and follow-ups | "missed calls small business", "need help answering customers", "receptionist for my business" |
-| church | Pastors, church admins, ministry volunteers | "church website help", "online giving for church", "church tech volunteer" |
+| church | Pastors, church admins, ministry volunteers (Church Website $999.99, Church Complete website + app $2,999.99 at `https://appplanetusa.com/church-websites.html`; monthly ads for services and events at `https://sparkstudiosai.com/business.html`) | "church website help", "online giving for church", "church tech volunteer", "how to grow church attendance", "church social media ideas", "church announcement video" |
+| restaurants | Restaurant, cafe, food truck and bakery owners and managers (monthly food ads and posting at `https://sparkstudiosai.com/business.html`; restaurant website $499.99 at `https://appplanetusa.com/webdesign.html`) | "restaurant marketing ideas", "how to get more customers restaurant", "restaurant social media help", "slow nights restaurant", "food truck marketing", "need a website for my restaurant" |
 | websites | Local businesses with no site or an old one | "need a website for my business", "small business website cost" |
 | cards | Professionals and small businesses | "digital business card", "business card ideas", "QR business card" |
 | ads | Small and mid-size business owners and marketing managers who need ads every month (Spark Studios done-for-you ad packages, `https://sparkstudiosai.com/business.html`) | "need ads for my business", "facebook ads not working", "who makes ads for small business", "content creator for my brand", "UGC ads cost" |
