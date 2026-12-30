@@ -18,14 +18,15 @@ F_XB = '/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf'
 F_B = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
 F_SB = '/usr/share/fonts/opentype/inter/Inter-SemiBold.otf'
 
-# shots: (shot, sentence index, fraction into that sentence); 'END' = end card from there on (the spoken call to action).
+# shots: (shot, sentence index, fraction into that sentence, or a word to start on); 'END' = end card from there on (the spoken call to action).
 ADS = {
     'church1': dict(vo='vo1', shots=[('c1a', 0, 0), ('c1b', 1, 0), ('c2b', 2, 0), ('c1c', 3, 0), ('END', 4, 0)],
                     top=(14, 24, 52), bot=(38, 58, 108), accent=(242, 196, 86), ink=(14, 24, 52),
                     head=['Church videos,', 'every week'], sub='Services  ·  Events  ·  Sermons',
                     extra='Posted on Facebook, Instagram, TikTok and YouTube',
                     button='Get 3 free samples', site='sparkstudiosai.com', name='Spark Studios'),
-    'church2': dict(vo='vo2', shots=[('c2a', 0, 0), ('c1b', 1, 0), ('c2b', 2, 0), ('c2c', 3, 0), ('END', 4, 0)],
+    'church2': dict(vo='vo2', shots=[('c2a', 0, 0), ('c2web', 1, 0), ('c2give', 1, 'giving'), ('c2serm', 1, 'sermons'),
+                                     ('c2evt', 1, 'events'), ('c2app', 1, 'own'), ('c2fam', 2, 0), ('c2c', 3, 0), ('END', 4, 0)],
                     top=(14, 24, 52), bot=(38, 58, 108), accent=(242, 196, 86), ink=(14, 24, 52),
                     head=['Your church website', 'and app'], sub='Online giving  ·  Sermons  ·  Events',
                     extra='Church websites from $999.99',
@@ -184,6 +185,8 @@ def build(name, src, outdir, words_all):
     starts = []
     for vis, si, fr in a['shots']:
         s0, s1 = sents[si][0], sents[si][1]
+        if isinstance(fr, str):   # start on that spoken word (church2: website, giving, sermons, events, app)
+            w = next(x for x in sents[si][3] if fr in x[2].lower()); starts.append(max(0.0, w[0] - 0.12)); continue
         starts.append(0.0 if not starts else s0 + fr * (s1 - s0) - (0.15 if fr == 0 else 0))
     total = len(audio) / SR + 1.4
     ends = starts[1:] + [total]

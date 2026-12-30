@@ -51,13 +51,15 @@ for n, dur in zip(range(1, 5), [1.6, 1.6, 1.6, 1.7]):
     ff('-loop', '1', '-t', f'{dur}', '-i', O(f'fa{n}.png'), '-loop', '1', '-t', f'{dur}', '-i', O(f'fb{n}.png'), '-filter_complex',
        f'[0]fps=30,format=yuv420p[a];[1]fps=30,format=yuv420p[b];[a][b]xfade=transition=wipeleft:duration=0.7:offset=0.25,trim=0:{dur}', *ENC, O(f's_fix{n}.mp4'))
     segs.append(O(f's_fix{n}.mp4'))
-# 3) the moving shots (line 3, 12.7-24.7 s), 3 s each
-for n in range(1, 5):
+# 3) the moving shots (line 3 from 12.7 s). The last one is the 10 s wave, blown kiss and hand heart (v4b.mp4, Joseph 2026-12-30)
+LIVE = [(1, 'v1.mp4', 3), (2, 'v2.mp4', 3), (3, 'v3.mp4', 3), (4, 'v4b.mp4', 9.8)]
+for n, src, dur in LIVE:
     frame('live', n).save(O(f'lv{n}.png')); x, y, bw, bh = box_for(n)
-    ff('-loop', '1', '-t', '3', '-i', O(f'lv{n}.png'), '-ss', '0.15', '-t', '3', '-i', P(f'v{n}.mp4'), '-filter_complex',
+    ff('-loop', '1', '-t', f'{dur}', '-i', O(f'lv{n}.png'), '-ss', '0.15', '-t', f'{dur}', '-i', P(src), '-filter_complex',
        f'[1]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},fps=30[v];[0]fps=30[b];[b][v]overlay={x}:{y}:shortest=1,format=yuv420p', *ENC, O(f's_live{n}.mp4'))
     segs.append(O(f's_live{n}.mp4'))
-# 4) end card (24.7-29.5 s), the call to action is spoken over it
+# 4) end card (4.8 s), the call to action is spoken over it
+END_AT = 12.7 + sum(d for _, _, d in LIVE); TOTAL = END_AT + 4.8
 img = E.soft_bg(W, H).convert('RGBA'); d = ImageDraw.Draw(img); f = E.font(E.F_XB, 118); y = 170
 for ln in ['Bring your photos', 'back to life']:
     tw = d.textlength(ln, font=f); E.gradient_text(img, (int((W - tw) / 2), y), ln, f); y += 135
@@ -71,9 +73,11 @@ img.convert('RGB').save(O('end.png')); still(O('end.png'), 4.8, O('s_end.mp4'));
 open(O('list.txt'), 'w').write(''.join(f"file '{s}'\n" for s in segs))
 ff('-f', 'concat', '-safe', '0', '-i', O('list.txt'), '-c', 'copy', O('video.mp4'))
 # sound: lines 1-3 from the start, "Create yours today..." moved onto the end card, music under it, social level
-ff('-i', O('video.mp4'), '-i', P('vo.mp3'), '-i', P('mu.mp3'), '-filter_complex',
-   '[1]atrim=0:18.6,asetpts=N/SR/TB[a1];[1]atrim=18.8,asetpts=N/SR/TB,adelay=25200|25200[a2];'
-   '[2]volume=0.16,afade=t=out:st=27.8:d=1.7[m];[a1][a2][m]amix=inputs=3:duration=longest:normalize=0,'
-   'atrim=0:29.5,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a]',
+cta = int((END_AT + 0.5) * 1000)   # "Create yours today..." starts half a second into the end card
+# the 30 s music fades out at its end, so a second pass is blended in over 3 s instead of a plain repeat
+ff('-i', O('video.mp4'), '-i', P('vo.mp3'), '-i', P('mu.mp3'), '-i', P('mu.mp3'), '-filter_complex',
+   f'[1]atrim=0:18.6,asetpts=N/SR/TB[a1];[1]atrim=18.8,asetpts=N/SR/TB,adelay={cta}|{cta}[a2];'
+   f'[2]atrim=0:26[m1];[3]atrim=2,asetpts=N/SR/TB[m2];[m1][m2]acrossfade=d=3[mm];[mm]volume=0.16,afade=t=out:st={TOTAL - 1.7:.2f}:d=1.7[m];[a1][a2][m]amix=inputs=3:duration=longest:normalize=0,'
+   f'atrim=0:{TOTAL:.2f},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a]',
    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', O('photo-ad.mp4'))
 print('done', O('photo-ad.mp4'))

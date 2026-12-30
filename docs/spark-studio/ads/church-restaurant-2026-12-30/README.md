@@ -13,3 +13,9 @@ and the voice starting after a pause on a cut). Actual cost about 840 credits ($
 Preview: appplanetusa.com/concepts/church-restaurant-ads/ (noindex). Not posted yet.
 
 Rebuild: `python3 build.py SRC OUT` (SRC holds vo1-3.mp3, music.mp3 and the shots c1a c1b c1c c2a c2b c2c r1 rmex rita rbbq rsea r5).
+
+## Church ad 2 remake (Joseph: it reused ad 1's shots and should show each thing as the narrator says it)
+Six new shots, each starting on its spoken word (build.py now accepts a word as the start point): laptop church website,
+Give button on a phone ("giving"), sermon on a tablet ("sermons"), events on a phone ("events"), the cross app opening ("own"),
+a family reading the devotional ("members stay close"). The app shot had a made-up word on the phone screen; it was smoothed out
+(ffmpeg delogo) and the shot starts at 2.4 s so the tap and cross screen show. Cost 372 credits ($3.72). qa.py PASS.

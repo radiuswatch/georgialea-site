@@ -3,7 +3,7 @@
 Joseph's request: "Have them to smile and wave ... I want to make an Spark studio ad demonstrating the tools", using four of his own old
 family photos (his account, so photo permission is given, rule 23).
 
-- Flow (tall 1080x1920, 29.5 s): Before (the faded photos), Restored (wipe to the cleaned photo), Brought to life (smile and wave),
+- Flow (tall 1080x1920, 36.3 s): Before (the faded photos), Restored (wipe to the cleaned photo), Brought to life (smile and wave),
   end card "Bring your photos back to life" with the centred Try it today / sparkstudiosai.com / Spark Studios bottom.
 - Tools: GPT Image 2 photo edit (restore), Kling 3 Pro 5 s (smile and wave), voice "evie", 30 s music. Spark watermark top left.
 - Narration (words.py OK): "Old family photos fade, scratch and curl with time. Spark Studios restores them, clear and bright, in
@@ -14,3 +14,5 @@ family photos (his account, so photo permission is given, rule 23).
 - The original photos were only on short-lived share links, deleted right after the restore. Not committed (family photos).
 - Preview: https://appplanetusa.com/concepts/photo-ad/
 - Build: `python3 build.py SRC OUT` (SRC: p1-4.jpg, r1-4.png, v1-4.mp4, vo.mp3, mu.mp3, mark.png).
+- Update (Joseph: "wave a bit long and blow a kiss and make the heart symbol"): the laughing woman's shot is now a 10 s Kling 3 Pro
+  shot (v4b.mp4: wave, blown kiss, hand heart), 112 credits ($1.12). The music's second pass is blended in over 3 s.
