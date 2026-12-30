@@ -16,3 +16,8 @@ the check then they both wave". Six of his own family photos (his account, photo
 - Update 1 (Joseph: "moving through images to fast ... it always need to be a natural flow between shots"): Before stills 2.6 s,
   Restored 3.2 s with a 1.2 s wipe, a 0.6 s soft blend between every shot, narration sentences start with their part. 63.3 s.
   qa.py PASS, no hard jumps. Became rule 24 in CLAUDE.md.
+
+## Posted (Joseph 2026-12-30: "Post the ad2 photo everywhere")
+2026-12-31 15:00-16:00 New York: Spark Studios TikTok + Instagram (spark-daily), Facebook, X; Zuri Instagram + Facebook; Darius,
+Elena, Solomon TikTok + Instagram. Never Dog Lovers or Cat Lovers. All 7 booked at Upload-Post. Captions start with #ad, no price.
+Spark Studios YouTube XCFwHMuFP30, App Planet USA YouTube QElx8PZgKGA. Backup creators-2026-12-30-before-photo-ad-2.
