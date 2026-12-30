@@ -45,9 +45,14 @@ segs = []
 # 1) the faded photos (voice line 1, 0.0-6.2 s)
 ORDER = [2, 3, 1]   # the soldier (salute, then the I love you sign) is the finale
 N = len(ORDER)
-XF = 0.6   # soft blend between every shot (Joseph: "it always need to be a natural flow between shots")
+XF = 0.5   # each half of the dip through the empty background between shots (see the join below)
 for n, dur in zip(ORDER, [2.6] * N):
-    frame('old', n, Image.open(P(f'p{n}.jpg'))).save(O(f'old{n}.png')); still(O(f'old{n}.png'), dur, O(f's_old{n}.mp4')); segs.append(O(f's_old{n}.mp4'))
+    # the old photo drifts very slowly inside its frame, so the opening never looks stopped
+    frame('old', n).save(O(f'old{n}.png')); x, y, bw, bh = box_for(n)
+    cover(Image.open(P(f'p{n}.jpg')), int(bw * 1.06), int(bh * 1.06)).convert('RGB').save(O(f'oldp{n}.png'))
+    ff('-loop', '1', '-t', f'{dur}', '-i', O(f'old{n}.png'), '-loop', '1', '-t', f'{dur}', '-i', O(f'oldp{n}.png'), '-filter_complex',
+       f"[1]fps=30,crop={bw}:{bh}:x='(iw-ow)*t/{dur}':y='(ih-oh)/2'[p];[0]fps=30[b];[b][p]overlay={x}:{y}:shortest=1,format=yuv420p", *ENC, O(f's_old{n}.mp4'))
+    segs.append(O(f's_old{n}.mp4'))
 # 2) wipe to the restored photo (line 2, 6.2-12.7 s)
 for n, dur in zip(ORDER, [3.2] * N):
     frame('fix', n, Image.open(P(f'p{n}.jpg'))).save(O(f'fa{n}.png')); frame('fix', n, Image.open(P(f'r{n}.png'))).save(O(f'fb{n}.png'))
@@ -55,11 +60,11 @@ for n, dur in zip(ORDER, [3.2] * N):
        f'[0]fps=30,format=yuv420p[a];[1]fps=30,format=yuv420p[b];[a][b]xfade=transition=wipeleft:duration=1.2:offset=0.8,trim=0:{dur}', *ENC, O(f's_fix{n}.mp4'))
     segs.append(O(f's_fix{n}.mp4'))
 # 3) the moving shots. The last one is the 10 s salute, then the I love you sign (v1.mp4)
-LIVE = [(n, f'v{n}.mp4', 9.8 if n == 1 else 4.8) for n in ORDER]   # full waves (Joseph: "give the time to wave")
+LIVE = [(n, f'v{n}.mp4', 11.4 if n == 1 else 4.8) for n in ORDER]   # full waves (Joseph: "give the time to wave")
 for n, src, dur in LIVE:
     frame('live', n).save(O(f'lv{n}.png')); x, y, bw, bh = box_for(n)
     ff('-loop', '1', '-t', f'{dur}', '-i', O(f'lv{n}.png'), '-ss', '0.15', '-t', f'{dur}', '-i', P(src), '-filter_complex',
-       f'[1]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},fps=30[v];[0]fps=30[b];[b][v]overlay={x}:{y}:shortest=1,format=yuv420p', *ENC, O(f's_live{n}.mp4'))
+       f'[1]scale={bw}:{bh}:force_original_aspect_ratio=increase:flags=lanczos,crop={bw}:{bh},unsharp=5:5:0.8:5:5:0.0,fps=30[v];[0]fps=30[b];[b][v]overlay={x}:{y}:shortest=1,format=yuv420p', *ENC, O(f's_live{n}.mp4'))
     segs.append(O(f's_live{n}.mp4'))
 # 4) end card (4.8 s), the call to action is spoken over it
 END_DUR = 5.5
@@ -74,10 +79,20 @@ E.bottom(d, W // 2, py + ph + 90, H - 140)
 img.convert('RGB').save(O('end.png')); still(O('end.png'), END_DUR, O('s_end.mp4')); segs.append(O('s_end.mp4'))
 
 def dur_of(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
-D = [dur_of(p) for p in segs]; starts = [sum(D[:i]) - XF * i for i in range(len(D))]; TOTAL = starts[-1] + D[-1]
+# between shots: the picture fades out to the empty background, then the next fades in (never two photos on top of each other;
+# Joseph: the double images looked blurry). GAP is the empty background, XF each half of the blend.
+gi = E.soft_bg(W, H).convert('RGBA'); gi.alpha_composite(Image.open(P('mark.png')).convert('RGBA'), (40, 40))
+ImageDraw.Draw(gi).text((W // 2, 1770), 'sparkstudiosai.com', font=E.font(E.F_SB, 44), fill=(75, 85, 99), anchor='ma')
+gi.convert('RGB').save(O('gap.png')); still(O('gap.png'), 2 * XF + 0.15, O('s_gap.mp4'))
+main = segs; segs = []; idx = []
+for i, p in enumerate(main):
+    if i: segs.append(O('s_gap.mp4'))
+    idx.append(len(segs)); segs.append(p)
+D = [dur_of(p) for p in segs]; allst = [sum(D[:i]) - XF * i for i in range(len(D))]; TOTAL = allst[-1] + D[-1]
+starts = [allst[j] for j in idx]
 inp = sum((['-i', p] for p in segs), []); fc = ''; last = '[0:v]'
 for i in range(1, len(segs)):
-    fc += f'{last}[{i}:v]xfade=transition=fade:duration={XF}:offset={starts[i]:.3f}[x{i}];'; last = f'[x{i}]'
+    fc += f'{last}[{i}:v]xfade=transition=fade:duration={XF}:offset={allst[i]:.3f}[x{i}];'; last = f'[x{i}]'
 ff(*inp, '-filter_complex', fc.rstrip(';'), '-map', last, *ENC, O('video.mp4'))
 T_FIX, T_LIVE, END_AT = starts[N], starts[2 * N], starts[-1]
 # sound: lines 1-3 from the start, "Create yours today..." moved onto the end card, music under it, social level

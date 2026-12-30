@@ -44,9 +44,14 @@ def still(path, dur, out):
 segs = []
 # 1) the faded photos (voice line 1, 0.0-6.2 s)
 ORDER = [1, 2, 3, 5, 6, 4]   # the chair photo (kiss, then both wave) is the finale
-XF = 0.6   # soft blend between every shot (Joseph: "it always need to be a natural flow between shots")
+XF = 0.5   # each half of the dip through the empty background between shots (see the join below)
 for n, dur in zip(ORDER, [2.6] * 6):
-    frame('old', n, Image.open(P(f'p{n}.jpg'))).save(O(f'old{n}.png')); still(O(f'old{n}.png'), dur, O(f's_old{n}.mp4')); segs.append(O(f's_old{n}.mp4'))
+    # the old photo drifts very slowly inside its frame, so the opening never looks stopped
+    frame('old', n).save(O(f'old{n}.png')); x, y, bw, bh = box_for(n)
+    cover(Image.open(P(f'p{n}.jpg')), int(bw * 1.06), int(bh * 1.06)).convert('RGB').save(O(f'oldp{n}.png'))
+    ff('-loop', '1', '-t', f'{dur}', '-i', O(f'old{n}.png'), '-loop', '1', '-t', f'{dur}', '-i', O(f'oldp{n}.png'), '-filter_complex',
+       f"[1]fps=30,crop={bw}:{bh}:x='(iw-ow)*t/{dur}':y='(ih-oh)/2'[p];[0]fps=30[b];[b][p]overlay={x}:{y}:shortest=1,format=yuv420p", *ENC, O(f's_old{n}.mp4'))
+    segs.append(O(f's_old{n}.mp4'))
 # 2) wipe to the restored photo (line 2, 6.2-12.7 s)
 for n, dur in zip(ORDER, [3.2] * 6):
     frame('fix', n, Image.open(P(f'p{n}.jpg'))).save(O(f'fa{n}.png')); frame('fix', n, Image.open(P(f'r{n}.png'))).save(O(f'fb{n}.png'))
@@ -73,10 +78,20 @@ E.bottom(d, W // 2, py + ph + 90, H - 140)
 img.convert('RGB').save(O('end.png')); still(O('end.png'), END_DUR, O('s_end.mp4')); segs.append(O('s_end.mp4'))
 
 def dur_of(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
-D = [dur_of(p) for p in segs]; starts = [sum(D[:i]) - XF * i for i in range(len(D))]; TOTAL = starts[-1] + D[-1]
+# between shots: the picture fades out to the empty background, then the next fades in (never two photos on top of each other;
+# Joseph: the double images looked blurry). GAP is the empty background, XF each half of the blend.
+gi = E.soft_bg(W, H).convert('RGBA'); gi.alpha_composite(Image.open(P('mark.png')).convert('RGBA'), (40, 40))
+ImageDraw.Draw(gi).text((W // 2, 1770), 'sparkstudiosai.com', font=E.font(E.F_SB, 44), fill=(75, 85, 99), anchor='ma')
+gi.convert('RGB').save(O('gap.png')); still(O('gap.png'), 2 * XF + 0.15, O('s_gap.mp4'))
+main = segs; segs = []; idx = []
+for i, p in enumerate(main):
+    if i: segs.append(O('s_gap.mp4'))
+    idx.append(len(segs)); segs.append(p)
+D = [dur_of(p) for p in segs]; allst = [sum(D[:i]) - XF * i for i in range(len(D))]; TOTAL = allst[-1] + D[-1]
+starts = [allst[j] for j in idx]
 inp = sum((['-i', p] for p in segs), []); fc = ''; last = '[0:v]'
 for i in range(1, len(segs)):
-    fc += f'{last}[{i}:v]xfade=transition=fade:duration={XF}:offset={starts[i]:.3f}[x{i}];'; last = f'[x{i}]'
+    fc += f'{last}[{i}:v]xfade=transition=fade:duration={XF}:offset={allst[i]:.3f}[x{i}];'; last = f'[x{i}]'
 ff(*inp, '-filter_complex', fc.rstrip(';'), '-map', last, *ENC, O('video.mp4'))
 T_FIX, T_LIVE, END_AT = starts[6], starts[12], starts[-1]
 # sound: lines 1-3 from the start, "Create yours today..." moved onto the end card, music under it, social level
