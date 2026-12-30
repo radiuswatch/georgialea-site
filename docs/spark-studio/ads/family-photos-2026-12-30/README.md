@@ -24,3 +24,8 @@ Booked with the church and restaurant ads (backup site-backups/creators-2026-12-
 - Each: Spark Studios TikTok + Instagram (spark-daily note, so App Planet YouTube too), Facebook, X; Zuri Instagram + Facebook
   (her TikTok stays off); Darius, Elena, Solomon TikTok + Instagram. Never Dog Lovers or Cat Lovers.
 - Spark Studios YouTube: photo ad f3icPvxr5k8, church videos Qfp0Ls8dz7E, church website IthQC55BoG4, restaurant 75b8aNxRAEs.
+- Update 2 (Joseph: "you are cutting away to fast when there waving give the time to wave"): the first three moving shots now play
+  4.8 s each (was 3 s); the ad is 41.7 s. Today's 7 photo-ad posts were pulled back (4 bookings cancelled at Upload-Post) and given
+  the new video. Every caption of the 4 ads now starts with #ad (the portal holds promotions without it, Spark's own account too)
+  and the church website caption has no price (the agent drafts captions with prices). Backup creators-2026-12-30-before-photo-v3.
+  The Spark Studios YouTube copy (f3icPvxr5k8) is still the first cut; waiting for Joseph's OK to replace it.

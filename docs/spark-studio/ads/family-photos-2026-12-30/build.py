@@ -52,7 +52,7 @@ for n, dur in zip(range(1, 5), [1.6, 1.6, 1.6, 1.7]):
        f'[0]fps=30,format=yuv420p[a];[1]fps=30,format=yuv420p[b];[a][b]xfade=transition=wipeleft:duration=0.7:offset=0.25,trim=0:{dur}', *ENC, O(f's_fix{n}.mp4'))
     segs.append(O(f's_fix{n}.mp4'))
 # 3) the moving shots (line 3 from 12.7 s). The last one is the 10 s wave, blown kiss and hand heart (v4b.mp4, Joseph 2026-12-30)
-LIVE = [(1, 'v1.mp4', 3), (2, 'v2.mp4', 3), (3, 'v3.mp4', 3), (4, 'v4b.mp4', 9.8)]
+LIVE = [(1, 'v1.mp4', 4.8), (2, 'v2.mp4', 4.8), (3, 'v3.mp4', 4.8), (4, 'v4b.mp4', 9.8)]   # full waves (Joseph: "give the time to wave")
 for n, src, dur in LIVE:
     frame('live', n).save(O(f'lv{n}.png')); x, y, bw, bh = box_for(n)
     ff('-loop', '1', '-t', f'{dur}', '-i', O(f'lv{n}.png'), '-ss', '0.15', '-t', f'{dur}', '-i', P(src), '-filter_complex',
