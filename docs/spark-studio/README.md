@@ -384,6 +384,15 @@ file 200 on both addresses, file still here served directly on both. Backups: si
 Still on the server and needed: 1.6 GB of videos for booked posts (all due within 3 days; the nightly archive takes them
 14 days after posting), 474 MB lip-check program (used by the drama tool), backups ~660 MB (the nightly archive handles them).
 
+## Done-for-you ad packages (2026-12-30)
+Joseph: "Yes start the lead finding and business packages" / "Yes" (go live). Page `studio/business.html`, live at
+https://sparkstudiosai.com/business.html (preview copy, noindex: appplanetusa.com/concepts/business-packages/).
+Starter $499 / Growth $1,500 / Pro $5,000 a month (pictures, voiceover videos, spokesperson videos, posting). Real cost at
+top-model prices is small (Pro about 27,500 credits ($275.00) a month). "Get started" goes to the contact form (contact.php,
+page "business packages"), no checkout yet: big accounts close on a call. Linked from the home page menu ("For business")
+and a studio tab after Rocket Ads ("Ads created for you"). sw VERSION spark-142. Backup: site-backups/studio-2026-12-30-before-business-page.
+Lead finder: `/app-planet-leads ads` (runs in Claude desktop with Chrome; Joseph sends every message himself).
+
 ## Email through Brevo (2026-12-23)
 AOL/Yahoo silently dropped sign-in codes sent by the host's own mail, so studio email goes through Brevo (free plan, 300/day).
 - Key: `studio-data/brevo-key.txt` on the server only (saved by Joseph in cPanel File Manager; the admin form's key box is

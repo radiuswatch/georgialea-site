@@ -702,6 +702,7 @@ function crender() {
   const tb = t => `<button type="button" data-t="${t[0]}" aria-current="${t[0] === cs.tool ? 'page' : 'false'}">${t[1]}${S.catalog.tools[t[0]] || t[0] === 'templates' || t[0] === 'book' || t[0] === 'episode' || t[0] === 'start' || t[0] === 'kit' || t[0] === 'ads' ? '' : ' <small style="color:var(--mut)">soon</small>'}</button>`;
   const all = T.map(t => [t[0], tb(t)]);
   all.splice(1, 0, ['', '<a class="rktab" href="rocket.html">🚀 Rocket Ads</a>']);   // its own page, saved to the Home Screen (Joseph, 2026-12-28)
+  all.splice(2, 0, ['', '<a class="rktab" href="business.html">💼 Ads created for you</a>']);   // done-for-you packages (Joseph, 2026-12-30)
   if (S.signedIn) all.splice(1, 0, ['', '<button type="button" id="vaultGo" class="vlttab">★ Brand Vault</button>']);   // sidebar only (Joseph, 2026-12-25)
   all.push(...[].concat(
     S.signedIn ? [['', `<button type="button" id="refOpen" class="sharetab">🎁 Share &amp; earn</button>`]] : [],
