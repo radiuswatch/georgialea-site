@@ -63,10 +63,10 @@ LIVE = [(n, f'v{n}.mp4', 9.8 if n == 4 else 4.8) for n in ORDER]   # full waves 
 for n, src, dur in LIVE:
     frame('live', n).save(O(f'lv{n}.png')); x, y, bw, bh = box_for(n)
     ff('-loop', '1', '-t', f'{dur}', '-i', O(f'lv{n}.png'), '-ss', '0.15', '-t', f'{dur}', '-i', P(src), '-filter_complex',
-       f'[1]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},fps=30[v];[0]fps=30[b];[b][v]overlay={x}:{y}:shortest=1,format=yuv420p', *ENC, O(f's_live{n}.mp4'))
+       f'[1]scale={bw}:{bh}:force_original_aspect_ratio=increase:flags=lanczos,crop={bw}:{bh},unsharp=5:5:0.8:5:5:0.0,fps=30[v];[0]fps=30[b];[b][v]overlay={x}:{y}:shortest=1,format=yuv420p', *ENC, O(f's_live{n}.mp4'))
     segs.append(O(f's_live{n}.mp4'))
 # 4) end card (4.8 s), the call to action is spoken over it
-END_DUR = 5.5
+END_DUR = 5.3
 img = E.soft_bg(W, H).convert('RGBA'); d = ImageDraw.Draw(img); f = E.font(E.F_XB, 118); y = 170
 for ln in ['Bring your photos', 'back to life']:
     tw = d.textlength(ln, font=f); E.gradient_text(img, (int((W - tw) / 2), y), ln, f); y += 135
