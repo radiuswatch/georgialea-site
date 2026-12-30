@@ -340,3 +340,6 @@ gold cape. Berry Town: clock-tower view, a runaway balloon cart, Mittens the kit
   Clips `img/adv-superhero-cartoon.mp4` / `-real.mp4` (Emma and Bailey in his gold cape find the star; hero march music).
   The first Real picture came out cartoon with the Emma and Bailey reference: the Real one was made without it.
 - Cost 18 credits ($0.18). Backups: `site-backups/movie-2026-12-30-before-superhero`. Checkout is Stripe, so no Shopify variant.
+- Sample scenes for Joseph (2026-12-30, "Go 360", used 144 credits ($1.44)): 12 scenes x Cartoon + Real with a made-up boy,
+  appplanetusa.com/concepts/superhero-scenes/ (noindex). The Real clock tower picture was refused with the boy "on the stone ledge":
+  say "on the railed balcony" for anything high up.
