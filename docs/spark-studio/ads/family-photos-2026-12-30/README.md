@@ -28,4 +28,6 @@ Booked with the church and restaurant ads (backup site-backups/creators-2026-12-
   4.8 s each (was 3 s); the ad is 41.7 s. Today's 7 photo-ad posts were pulled back (4 bookings cancelled at Upload-Post) and given
   the new video. Every caption of the 4 ads now starts with #ad (the portal holds promotions without it, Spark's own account too)
   and the church website caption has no price (the agent drafts captions with prices). Backup creators-2026-12-30-before-photo-v3.
-  The Spark Studios YouTube copy (f3icPvxr5k8) is still the first cut; waiting for Joseph's OK to replace it.
+  Spark Studios YouTube: new cut 6v-EXjejrdY (old f3icPvxr5k8 removed, Joseph "Yes"). App Planet USA YouTube: photo xIsx64JJ2Ho,
+  church videos 6POFEbOQPuY, church website OM6_7yN-6wc, restaurant 1ah3Y7mXZQ8 (aptube.sh was stuck on kids-book and
+  business-suite, whose files are gone, so these went up directly). Elena photo post moved to 2026-12-31 09:15 (TikTok cap 15/day).
