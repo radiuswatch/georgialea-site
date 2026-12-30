@@ -44,13 +44,14 @@ def still(path, dur, out):
 segs = []
 # 1) the faded photos (voice line 1, 0.0-6.2 s)
 ORDER = [1, 2, 3, 5, 6, 4]   # the chair photo (kiss, then both wave) is the finale
-for n, dur in zip(ORDER, [1.05, 1.0, 1.0, 1.05, 1.0, 1.1]):
+XF = 0.6   # soft blend between every shot (Joseph: "it always need to be a natural flow between shots")
+for n, dur in zip(ORDER, [2.6] * 6):
     frame('old', n, Image.open(P(f'p{n}.jpg'))).save(O(f'old{n}.png')); still(O(f'old{n}.png'), dur, O(f's_old{n}.mp4')); segs.append(O(f's_old{n}.mp4'))
 # 2) wipe to the restored photo (line 2, 6.2-12.7 s)
-for n, dur in zip(ORDER, [1.1, 1.05, 1.1, 1.05, 1.1, 1.1]):
+for n, dur in zip(ORDER, [3.2] * 6):
     frame('fix', n, Image.open(P(f'p{n}.jpg'))).save(O(f'fa{n}.png')); frame('fix', n, Image.open(P(f'r{n}.png'))).save(O(f'fb{n}.png'))
     ff('-loop', '1', '-t', f'{dur}', '-i', O(f'fa{n}.png'), '-loop', '1', '-t', f'{dur}', '-i', O(f'fb{n}.png'), '-filter_complex',
-       f'[0]fps=30,format=yuv420p[a];[1]fps=30,format=yuv420p[b];[a][b]xfade=transition=wipeleft:duration=0.55:offset=0.15,trim=0:{dur}', *ENC, O(f's_fix{n}.mp4'))
+       f'[0]fps=30,format=yuv420p[a];[1]fps=30,format=yuv420p[b];[a][b]xfade=transition=wipeleft:duration=1.2:offset=0.8,trim=0:{dur}', *ENC, O(f's_fix{n}.mp4'))
     segs.append(O(f's_fix{n}.mp4'))
 # 3) the moving shots (line 3 from 12.7 s). The last one is the 10 s kiss on the cheek, then both wave (v4.mp4)
 LIVE = [(n, f'v{n}.mp4', 9.8 if n == 4 else 4.8) for n in ORDER]   # full waves (Joseph: "give the time to wave")
@@ -60,7 +61,7 @@ for n, src, dur in LIVE:
        f'[1]scale={bw}:{bh}:force_original_aspect_ratio=increase,crop={bw}:{bh},fps=30[v];[0]fps=30[b];[b][v]overlay={x}:{y}:shortest=1,format=yuv420p', *ENC, O(f's_live{n}.mp4'))
     segs.append(O(f's_live{n}.mp4'))
 # 4) end card (4.8 s), the call to action is spoken over it
-END_AT = 12.7 + sum(d for _, _, d in LIVE); TOTAL = END_AT + 4.8
+END_DUR = 5.5
 img = E.soft_bg(W, H).convert('RGBA'); d = ImageDraw.Draw(img); f = E.font(E.F_XB, 118); y = 170
 for ln in ['Bring your photos', 'back to life']:
     tw = d.textlength(ln, font=f); E.gradient_text(img, (int((W - tw) / 2), y), ln, f); y += 135
@@ -69,15 +70,22 @@ pic = Image.open(P('r4.png')).convert('RGB'); pw, ph = 560, 700; px, py = (W - p
 E.card(img, (px - 18, py - 18, px + pw + 18, py + ph + 18), 34)
 m = Image.new('L', (pw, ph), 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, pw, ph), 22, fill=255); img.paste(cover(pic, pw, ph), (px, py), m)
 E.bottom(d, W // 2, py + ph + 90, H - 140)
-img.convert('RGB').save(O('end.png')); still(O('end.png'), 4.8, O('s_end.mp4')); segs.append(O('s_end.mp4'))
+img.convert('RGB').save(O('end.png')); still(O('end.png'), END_DUR, O('s_end.mp4')); segs.append(O('s_end.mp4'))
 
-open(O('list.txt'), 'w').write(''.join(f"file '{s}'\n" for s in segs))
-ff('-f', 'concat', '-safe', '0', '-i', O('list.txt'), '-c', 'copy', O('video.mp4'))
+def dur_of(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True).stdout)
+D = [dur_of(p) for p in segs]; starts = [sum(D[:i]) - XF * i for i in range(len(D))]; TOTAL = starts[-1] + D[-1]
+inp = sum((['-i', p] for p in segs), []); fc = ''; last = '[0:v]'
+for i in range(1, len(segs)):
+    fc += f'{last}[{i}:v]xfade=transition=fade:duration={XF}:offset={starts[i]:.3f}[x{i}];'; last = f'[x{i}]'
+ff(*inp, '-filter_complex', fc.rstrip(';'), '-map', last, *ENC, O('video.mp4'))
+T_FIX, T_LIVE, END_AT = starts[6], starts[12], starts[-1]
 # sound: lines 1-3 from the start, "Create yours today..." moved onto the end card, music under it, social level
 cta = int((END_AT + 0.5) * 1000)   # "Create yours today..." starts half a second into the end card
 # the 30 s music fades out at its end, so a second pass is blended in over 3 s instead of a plain repeat
 ff('-i', O('video.mp4'), '-i', P('vo.mp3'), '-i', P('mu.mp3'), '-i', P('mu.mp3'), '-i', P('mu.mp3'), '-filter_complex',
-   f'[1]atrim=0:18.6,asetpts=N/SR/TB[a1];[1]atrim=18.8,asetpts=N/SR/TB,adelay={cta}|{cta}[a2];'
+   f'[1]atrim=0:6.0,asetpts=N/SR/TB,adelay=400|400[a0];[1]atrim=6.2:12.4,asetpts=N/SR/TB,adelay={int((T_FIX+0.4)*1000)}|{int((T_FIX+0.4)*1000)}[ab];'
+   f'[1]atrim=12.6:18.6,asetpts=N/SR/TB,adelay={int((T_LIVE+0.4)*1000)}|{int((T_LIVE+0.4)*1000)}[ac];[a0][ab][ac]amix=inputs=3:normalize=0[a1];'
+   f'[1]atrim=18.8,asetpts=N/SR/TB,adelay={cta}|{cta}[a2];'
    f'[2]atrim=0:26[m1];[3]atrim=2,asetpts=N/SR/TB[m2];[m1][m2]acrossfade=d=3[mx];[mx][4]acrossfade=d=3[mm];[mm]volume=0.16,afade=t=out:st={TOTAL - 1.7:.2f}:d=1.7[m];[a1][a2][m]amix=inputs=3:duration=longest:normalize=0,'
    f'atrim=0:{TOTAL:.2f},loudnorm=I=-16:TP=-1.5:LRA=11,aresample=48000[a]',
    '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', O('photo-ad.mp4'))

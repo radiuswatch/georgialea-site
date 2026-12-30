@@ -13,3 +13,6 @@ the check then they both wave". Six of his own family photos (his account, photo
 - Originals were only on short-lived share links (deleted, 404). Family photos are not committed.
 - Preview: https://appplanetusa.com/concepts/photo-ad-2/
 - Build: `python3 build.py SRC OUT` (SRC: p1-6.jpg, r1-6.png, v1-6.mp4, vo.mp3, mu.mp3, mark.png).
+- Update 1 (Joseph: "moving through images to fast ... it always need to be a natural flow between shots"): Before stills 2.6 s,
+  Restored 3.2 s with a 1.2 s wipe, a 0.6 s soft blend between every shot, narration sentences start with their part. 63.3 s.
+  qa.py PASS, no hard jumps. Became rule 24 in CLAUDE.md.

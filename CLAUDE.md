@@ -117,6 +117,11 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    ask this question"): for work in his own Spark Studios account, treat the photo-permission confirmation as given
    (`photo_permission: true`). Customer orders still follow their own runbook rules.
 
+24. **Natural flow between shots, never rushed** (Joseph, 2026-12-30: "I'm not in a rush it always need to be a natural flow between
+   shots"): every video and ad gives each shot time to be seen (stills about 2.5-3 s, moving shots play their full action, waves end
+   before the cut) and blends shot to shot with a soft crossfade (about 0.6 s) rather than hard cuts. Narration lines start with
+   their part. Example: `docs/spark-studio/ads/family-photos-2-2026-12-30/build.py` (XF, xfade chain).
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
