@@ -16,3 +16,11 @@ family photos (his account, so photo permission is given, rule 23).
 - Build: `python3 build.py SRC OUT` (SRC: p1-4.jpg, r1-4.png, v1-4.mp4, vo.mp3, mu.mp3, mark.png).
 - Update (Joseph: "wave a bit long and blow a kiss and make the heart symbol"): the laughing woman's shot is now a 10 s Kling 3 Pro
   shot (v4b.mp4: wave, blown kiss, hand heart), 112 credits ($1.12). The music's second pass is blended in over 3 s.
+
+## Posted (Joseph 2026-12-30: "Post them to all as before")
+Booked with the church and restaurant ads (backup site-backups/creators-2026-12-30-before-4-ads). Times are New York:
+- Photo ad 2026-12-30 13:00-14:00; church videos 2026-12-30 18:00-19:00; church website 2026-12-31 12:00-13:00;
+  restaurant 2026-12-31 18:00-19:00.
+- Each: Spark Studios TikTok + Instagram (spark-daily note, so App Planet YouTube too), Facebook, X; Zuri Instagram + Facebook
+  (her TikTok stays off); Darius, Elena, Solomon TikTok + Instagram. Never Dog Lovers or Cat Lovers.
+- Spark Studios YouTube: photo ad f3icPvxr5k8, church videos Qfp0Ls8dz7E, church website IthQC55BoG4, restaurant 75b8aNxRAEs.

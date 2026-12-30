@@ -19,3 +19,6 @@ Six new shots, each starting on its spoken word (build.py now accepts a word as 
 Give button on a phone ("giving"), sermon on a tablet ("sermons"), events on a phone ("events"), the cross app opening ("own"),
 a family reading the devotional ("members stay close"). The app shot had a made-up word on the phone screen; it was smoothed out
 (ffmpeg delogo) and the shot starts at 2.4 s so the tap and cross screen show. Cost 372 credits ($3.72). qa.py PASS.
+
+## Posted
+See ../family-photos-2026-12-30/README.md (booked together, 2026-12-30 and 12-31).
