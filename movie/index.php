@@ -34,7 +34,7 @@ $advs = ADVENTURES;
   <h1 class="title"><span class="w">Your child stars</span> <span class="w">in their own movie.</span></h1>
   <div><p>One photo is all it takes. They go on an adventure with Emma and her puppy Bailey, and hear their own name on screen.</p>
   <button type="button" class="hb" id="heroGo" data-adv="superhero">Create my free preview</button>
-  <small>Free preview first. $39.99 only when you order. No card needed.</small>
+  <small>Free preview first. <?= '$' . number_format(KID_PRICES[1] / 100, 2) ?> only when you order (<?= '$' . number_format(KID_PRICES[2] / 100, 2) ?> for two children<?= MAX_KIDS > 2 ? ', $' . number_format(KID_PRICES[3] / 100, 2) . ' for three' : '' ?>). No card needed.</small>
   <p class="gl">🎁 <?= h(GIFTS_LINE) ?></p></div>
 </div>
 </div>
@@ -89,6 +89,7 @@ $advs = ADVENTURES;
 
 <section><div class="wrap">
   <h2 class="title">Questions</h2>
+  <details><summary>Can brothers and sisters be in the same movie?</summary><p>Yes. Add up to <?= MAX_KIDS ?> children to one movie, each with their own photo. They go on the adventure together with Emma and Bailey. Two children: <?= '$' . number_format(KID_PRICES[2] / 100, 2) ?><?= MAX_KIDS > 2 ? '. Three children: $' . number_format(KID_PRICES[3] / 100, 2) : '' ?>.</p></details>
   <details><summary>How long does it take?</summary><p>Your free preview is usually ready within 24 hours. The full movie follows after you order.</p></details>
   <details><summary>What if we don't love it?</summary><p>You only pay after seeing the free preview, so you know what you're getting. If something in the movie isn't right, write to us and we'll fix it.</p></details>
   <details><summary>What's the difference between Cartoon and Real movie?</summary><p>Cartoon turns your child into a 3D animated character, like the Emma and Bailey shows. Real movie has a live-action look: your child, Emma and Bailey look like real people in a family film. Same story, same price, and your free preview shows both.</p></details>
@@ -123,6 +124,15 @@ $advs = ADVENTURES;
     <p class="lab">The hero is a… *</p>
     <div class="choices two"><label><input type="radio" name="hero" value="boy"><span>👦 Boy</span></label>
     <label><input type="radio" name="hero" value="girl"><span>👧 Girl</span></label></div>
+    <?php for ($i = 2; $i <= MAX_KIDS; $i++): ?>
+    <div class="kidx" id="kid<?= $i ?>" hidden><p class="lab kidh">Child <?= $i ?> <button type="button" class="kidrm" data-rm="<?= $i ?>" aria-label="Remove child <?= $i ?>">Remove</button></p>
+      <label>First name *<input name="name<?= $i ?>" maxlength="40" autocomplete="off" disabled></label>
+      <label>Pronunciation <em>(optional)</em><input name="pronunciation<?= $i ?>" maxlength="60" disabled></label>
+      <div class="choices two"><label><input type="radio" name="hero<?= $i ?>" value="boy" disabled><span>👦 Boy</span></label>
+      <label><input type="radio" name="hero<?= $i ?>" value="girl" disabled><span>👧 Girl</span></label></div></div>
+    <?php endfor; ?>
+    <button type="button" class="kidadd" id="kidadd">＋ Add another child</button>
+    <p class="tip" id="kidprice">One child <?= '$' . number_format(KID_PRICES[1] / 100, 2) ?> · two <?= '$' . number_format(KID_PRICES[2] / 100, 2) ?><?= MAX_KIDS > 2 ? ' · three $' . number_format(KID_PRICES[3] / 100, 2) : '' ?>. You only pay after the free preview.</p>
     <p class="lab">Your relationship *</p>
     <div class="choices"><?php foreach (RELATIONSHIPS as $r): ?><label><input type="radio" name="relationship" value="<?= h($r) ?>"><span><?= h($r) ?></span></label><?php endforeach; ?></div>
   </fieldset>
@@ -136,8 +146,13 @@ $advs = ADVENTURES;
   <fieldset class="step" data-step="3" hidden><p class="stepn">Step 3 of 4</p><h3>Upload their photo</h3>
     <label class="drop" id="drop"><input type="file" id="photo" accept="image/*"><img id="thumb" alt="" hidden>
       <span id="droptext">📷<br><b>Add a photo</b><br><span class="btn small">Choose a photo</span></span></label>
-    <ul class="tips"><li>✓ Bright and natural</li><li>✓ Face clear, no sunglasses</li><li>✓ Just one child</li><li>✓ Show their hairstyle</li></ul>
-    <label class="check"><input type="checkbox" name="consent" value="yes"> I confirm I have permission to use this child's photo to create their adventure.</label>
+    <?php for ($i = 2; $i <= MAX_KIDS; $i++): ?>
+    <div class="kidphoto" id="kp<?= $i ?>" hidden><p class="lab">Photo of <span class="kpn">child <?= $i ?></span> *</p>
+    <label class="drop"><input type="file" class="xphoto" data-i="<?= $i ?>" accept="image/*"><img alt="" hidden>
+      <span>📷<br><b>Add a photo</b><br><span class="btn small">Choose a photo</span></span></label></div>
+    <?php endfor; ?>
+    <ul class="tips"><li>✓ Bright and natural</li><li>✓ Face clear, no sunglasses</li><li>✓ One child per photo</li><li>✓ Show their hairstyle</li></ul>
+    <label class="check"><input type="checkbox" name="consent" value="yes"> I confirm I have permission to use <span id="consentwho">this child's photo</span> to create their adventure.</label>
     <label class="check"><input type="checkbox" name="yt_optout" value="yes"> Don't share my child's movie on YouTube.</label>
     <p class="tip">We use the photo only for this movie and delete it after delivery. <a href="#" id="privacy">How we protect photos</a></p>
   </fieldset>

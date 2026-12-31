@@ -34,7 +34,7 @@ foreach (glob('/home1/thrypjmy/movie-orders/orders/*/order.json') ?: [] as $f) {
   if (($ma['stage'] ?? '') === 'declined') $rv = ' | Joseph declined the preview: leave it';
   elseif ($rv === '' && $ma && ($ma['stage'] ?? '') !== 'failed') $rv = ' | being made automatically (' . ($ma['stage'] ?? '?') . ')';
   if ($ma && ($ma['stage'] ?? '') === 'failed') $rv .= ' | automatic preview stopped: ' . ($ma['error'] ?? '?');
-  echo basename($d), ' | ', $o['adventure'] ?? '?', ' | hero ', $o['child']['hero'] ?? '?', ' | photo ', is_file("$d/photo.jpg") ? 'yes' : 'NO', " | waiting {$age} min$rv\n";
+  echo basename($d), ' | ', $o['adventure'] ?? '?', ' | hero ', $o['child']['hero'] ?? '?', ' | photo ', is_file("$d/photo.jpg") ? 'yes' : 'NO', ($o['more_kids'] ?? []) ? ' | CHILDREN ' . (1 + count($o['more_kids'])) : '', " | waiting {$age} min$rv\n";
 }
 echo $n ? '' : "No movie orders waiting.\n";
 EOF
@@ -68,11 +68,12 @@ if (in_array(\$o['status'] ?? '', ['paid', 'in_production', 'awaiting_approval',
 EOF
   ;;
   hero) key_ok "${2:-}"; K=$2; run <<EOF
-require_once __DIR__ . '/lib.php';
-\$src = '/home1/thrypjmy/movie-orders/orders/$K/photo.jpg'; if (!is_file(\$src)) { echo "no photo\n"; return; }
+require_once __DIR__ . '/lib.php'; require_once __DIR__ . '/movie-kids.php';
+\$dir = '/home1/thrypjmy/movie-orders/orders/$K'; if (!is_file("\$dir/photo.jpg")) { echo "no photo\n"; return; }
 \$name = 'Movie hero ' . substr('$K', 0, 5);
 foreach (st_user('$OWNER')['chars'] ?? [] as \$c) if (\$c['name'] === \$name) { echo "already in vault: ", ST_SITE, '/m/', \$c['file'], "\n"; return; }
-\$t = ST_DATA . '/tmp/mvhero_' . bin2hex(random_bytes(4)) . '.jpg'; @mkdir(dirname(\$t), 0700, true); copy(\$src, \$t);
+\$t = ST_DATA . '/tmp/mvhero_' . bin2hex(random_bytes(4)) . '.jpg'; @mkdir(dirname(\$t), 0700, true);
+\$nk = mvk_sheet(\$dir, \$t); echo "children in the hero picture: \$nk (left to right in order)\n";   // 2-3 children: photos side by side
 \$r = st_char_add('$OWNER', \$name, \$t, 'jpg', 'char'); @unlink(\$t);
 if (empty(\$r['ok'])) { echo 'failed: ', \$r['error'] ?? '?', "\n"; return; }
 foreach (st_user('$OWNER')['chars'] ?? [] as \$c) if (\$c['name'] === \$name) echo "added \$name: ", ST_SITE, '/m/', \$c['file'], "\n";

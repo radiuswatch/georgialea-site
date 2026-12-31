@@ -40,26 +40,46 @@ if (($_POST['consent'] ?? '') !== 'yes') $errs[] = "Please confirm you have perm
 $up = $_FILES['photo'] ?? null;
 if (!$up || ($up['error'] ?? 1) !== UPLOAD_ERR_OK) $errs[] = 'Add a photo of the child.';
 elseif ($up['size'] > MAX_UPLOAD) $errs[] = 'That photo is too large (15 MB max).';
+// Children 2 and 3 (optional): name2/pronunciation2/hero2/photo2, name3/...
+$more = []; $moreUp = [];
+for ($i = 2; $i <= MAX_KIDS; $i++) {
+  $n = clean_line((string)($_POST["name$i"] ?? ''), 40);
+  if ($n === '') break;                       // child 3 only counts when child 2 is there
+  $o2 = ['name' => $n, 'pronunciation' => clean_line((string)($_POST["pronunciation$i"] ?? ''), 60), 'hero' => (string)($_POST["hero$i"] ?? '')];
+  if (!preg_match('/^[\p{L}\p{M}\' .-]+$/u', $n)) $errs[] = "Enter child $i's first name (letters only).";
+  if (!in_array($o2['hero'], ['boy', 'girl'], true)) $errs[] = "Choose boy or girl for child $i.";
+  $u = $_FILES["photo$i"] ?? null;
+  if (!$u || ($u['error'] ?? 1) !== UPLOAD_ERR_OK) $errs[] = "Add a photo of $n.";
+  elseif ($u['size'] > MAX_UPLOAD) $errs[] = "The photo of $n is too large (15 MB max).";
+  $more[] = $o2; $moreUp[] = $u;
+}
 if ($errs) out(422, ['ok' => false, 'error' => implode(' ', $errs)]);
 
-$mime = (new finfo(FILEINFO_MIME_TYPE))->file($up['tmp_name']);
-$img = match ($mime) {
-  'image/jpeg' => @imagecreatefromjpeg($up['tmp_name']),
-  'image/png' => @imagecreatefrompng($up['tmp_name']),
-  'image/webp' => @imagecreatefromwebp($up['tmp_name']),
-  default => false,
-};
-if (!$img) out(422, ['ok' => false, 'error' => 'Please use a JPG, PNG or WebP photo.']);
-if (imagesx($img) < 300 || imagesy($img) < 300) out(422, ['ok' => false, 'error' => 'That photo is too small. Please use a clearer photo.']);
-$max = 2000; $w = imagesx($img); $hgt = imagesy($img);
-if (max($w, $hgt) > $max) { $s = $max / max($w, $hgt); $img = imagescale($img, (int)round($w * $s), (int)round($hgt * $s)); }
+/** Decodes an uploaded photo and re-encodes it (drops EXIF); returns the image or stops with a message. */
+function read_photo(array $up, string $who): GdImage {
+  $mime = (new finfo(FILEINFO_MIME_TYPE))->file($up['tmp_name']);
+  $img = match ($mime) {
+    'image/jpeg' => @imagecreatefromjpeg($up['tmp_name']),
+    'image/png' => @imagecreatefrompng($up['tmp_name']),
+    'image/webp' => @imagecreatefromwebp($up['tmp_name']),
+    default => false,
+  };
+  if (!$img) out(422, ['ok' => false, 'error' => "Please use a JPG, PNG or WebP photo$who."]);
+  if (imagesx($img) < 300 || imagesy($img) < 300) out(422, ['ok' => false, 'error' => "That photo$who is too small. Please use a clearer photo."]);
+  $max = 2000; $w = imagesx($img); $hgt = imagesy($img);
+  if (max($w, $hgt) > $max) { $s = $max / max($w, $hgt); $img = imagescale($img, (int)round($w * $s), (int)round($hgt * $s)); }
+  return $img;
+}
+$img = read_photo($up, $more ? " of $name" : '');
+$imgs = []; foreach ($moreUp as $j => $u) $imgs[] = read_photo($u, ' of ' . $more[$j]['name']);
 
 $key = new_key();
 $dir = order_dir($key);
 if (!mkdir($dir, 0700, true)) out(500, ['ok' => false, 'error' => 'Could not save your order. Please try again.']);
 imagejpeg($img, "$dir/photo.jpg", 92);
+foreach ($imgs as $j => $im) imagejpeg($im, "$dir/photo" . ($j + 2) . '.jpg', 92);
 $o = ['key' => $key, 'status' => 'new', 'created' => gmdate('c'), 'adventure' => $adv, 'style' => $style,
-  'child' => ['name' => $name, 'pronunciation' => $pron, 'hero' => $hero],
+  'child' => ['name' => $name, 'pronunciation' => $pron, 'hero' => $hero], 'more_kids' => $more,
   'relationship' => $rel, 'occasion' => $occ, 'message' => $msg, 'email' => $email,
   'consent' => ['given' => true, 'at' => gmdate('c'), 'text' => "I confirm I have permission to use this child's photo to create their adventure."],
   'youtube' => ['share' => ($_POST['yt_optout'] ?? '') !== 'yes', 'at' => gmdate('c'), 'via' => 'order form'],
@@ -69,12 +89,15 @@ $hits[$ipHash . '-' . $key] = time();
 file_put_contents($rl, json_encode($hits), LOCK_EX);
 
 $title = ADVENTURES[$adv]['title'];
-send_mail($email, "We're making $name's free preview!",
-  "Hi!\n\nThank you for choosing $title. We're making $name's free preview now, as a 3D cartoon and as a real-looking movie, and will email you as soon as it's ready" .
+$all = names_of($o); $many = count($more) > 0;
+send_mail($email, "We're creating $all's free preview!",
+  "Hi!\n\nThank you for choosing $title. We're creating $all's free preview now, as a 3D cartoon and as a real-looking movie, and will email you as soon as it's ready" .
   " (usually within 24 hours).\n\nYour preview page: " . preview_url($key) . "\n\nYou only pay if you love it.\n\n" .
-  "We use $name's photo only to make this movie. It is never shared or made public, and we delete it " .
+  ($many ? "We use the photos only to create this movie. They are never shared or made public, and we delete them " : "We use $name's photo only to create this movie. It is never shared or made public, and we delete it ") .
   PHOTO_DAYS_AFTER_DELIVERY . " days after the movie is delivered.\n\nEmma and Bailey\n" . SITE_URL . "/\n");
-send_mail(OWNER_EMAIL, "New movie preview order: $name ($title)",
-  "Adventure: $title\nStyle: both previews (customer picks at checkout)\nChild: $name" . ($pron ? " ($pron)" : '') . ", $hero\nFrom: $rel, occasion: $occ\nMessage: $msg\n" .
+send_mail(OWNER_EMAIL, "New movie preview order: $all ($title)",
+  "Adventure: $title\nStyle: both previews (customer picks at checkout)\nChild: $name" . ($pron ? " ($pron)" : '') . ", $hero\n" .
+  implode('', array_map(fn($k, $i) => 'Child ' . ($i + 2) . ': ' . $k['name'] . ($k['pronunciation'] ? " ({$k['pronunciation']})" : '') . ", {$k['hero']}\n", $more, array_keys($more))) .
+  ($many ? 'Price: ' . price_text($o) . ' (' . count(kids($o)) . " children)\n" : '') . "From: $rel, occasion: $occ\nMessage: $msg\n" .
   "Email: $email\nKey: $key\nPreview page: " . preview_url($key) . "\n", $email);
 out(200, ['ok' => true, 'key' => $key, 'url' => 'p.php?k=' . $key]);

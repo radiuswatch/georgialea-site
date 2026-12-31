@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   }
 }
-$name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Adventure';
+$name = names_of($o); $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Adventure';
 $src = 'media.php?k=' . $key . '&amp;f=movie&amp;t=' . $t;
 $src .= "#t=1"; // show a frame instead of a black box before play
 ?><!doctype html>

@@ -118,3 +118,17 @@ The order form (step 3) has one box: "Don't share my child's movie on YouTube." 
 `youtube.share` (false = the family opted out). Never post a movie whose order says `"share": false`.
 Orders from before 2026-12-28 (Crew, #1004) have no `youtube` entry: the family was never shown the box, so ask Joseph
 before posting one of those.
+
+## Brothers and sisters in one movie (Joseph, 2026-12-31)
+Prices: one child $39.99, two $59.99 ("2 kids 59.99"), three $79.99 ("Make it 79.99 that gives us enough room for redues").
+Set in `movie/lib.php` (`KID_PRICES`, `MAX_KIDS = 3`); the site, order page and Stripe all read it.
+- Order form: "+ Add another child" on step 1 (name, boy/girl), one photo box per child on step 3. Next stays greyed out until a
+  page is complete. Saved as `child` (first) + `more_kids` (2nd/3rd) in order.json, photos `photo.jpg`, `photo2.jpg`, `photo3.jpg`.
+- Payment: Stripe only for 2-3 children (the Shopify fallback product is the one-child price). `stripe_settle` checks the full amount.
+- Pictures: `studio/movie-kids.php` puts the photos side by side (left to right in order) into ONE Brand Vault picture, so a scene
+  still uses 3 references or fewer. The instant preview (`studio/movie-preview.php`) and `auto.sh hero` both use it.
+- Full movie: `make_movie.py plan` describes each child and prints them; narration says all names with plural wording.
+  A 2-3 child movie needs more picture retakes: ask Joseph for a Go on `--cap 3600` (3,600 credits, $36.00) before `run`.
+- Check every scene for the right number of children (the picture check lists them). A scene that merges or drops a child is remade.
+- `auto.sh pending` shows "CHILDREN 2/3" on those orders. Admin photo: `api.php?a=photo&k=KEY&i=1` (2nd child), `&i=2` (3rd).
+- Backup of the one-child version: /home1/thrypjmy/site-backups/movie-2026-12-31-before-more-children/

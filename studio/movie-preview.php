@@ -10,6 +10,7 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require_once __DIR__ . '/lib.php';
 require_once __DIR__ . '/drama.php';
+require_once __DIR__ . '/movie-kids.php';
 set_time_limit(280);
 
 const MV_OWNER = 'loTjysFyvVtY';
@@ -34,7 +35,7 @@ function mv_submit(array &$s, string $tool, string $model, string $prompt, array
   if ($s['spent'] + $price > MV_CAP) { mv_log("{$s['key']} cap: would spend " . ($s['spent'] + $price)); return ''; }
   $chars = [];
   foreach ($charNames as $n) foreach ($u['chars'] ?? [] as $c) if (mb_strtolower($c['name']) === mb_strtolower($n) && is_file(ST_PUB . '/' . $c['file'])) $chars[] = st_char_ref($c);
-  $j = ['id' => st_id(12), 'uid' => MV_OWNER, 'tool' => $tool, 'model' => $model, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => mb_substr($prompt, 0, 1500),
+  $j = ['id' => st_id(12), 'uid' => MV_OWNER, 'tool' => $tool, 'model' => $model, 'kind' => ST_TOOLS[$tool]['kind'], 'prompt' => mb_substr($prompt, 0, 3000),   // 2-3 children make longer picture prompts (up to about 2,100)
     'style' => 'none', 'shape' => 'tall', 'photo' => $photo, 'cost' => $price, 'wholesale' => $cost, 'secs' => $secs, 'after' => '', 'ext_url' => '', 'shots' => [],
     'chars' => $chars, 'check' => false, 'voice' => '', 'voice_url' => '', 'speed' => 'normal', 'status' => 'new', 'demo' => false, 'created' => date('c'),
     'ip' => 'movie-preview', 'free' => false, 'via' => 'Movie previews'];
@@ -78,21 +79,38 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
   try {
     if ($s['stage'] === 'start') {
       if ((int)st_user(MV_OWNER)['credits'] < 300) { mv_fail($s, 'the studio balance is under 300 credits'); continue; }
-      $src = "$d/photo.jpg"; if (!is_file($src)) { mv_fail($s, 'no child photo on the order'); continue; }
-      $t = ST_DATA . '/tmp/mvhero_' . bin2hex(random_bytes(4)) . '.jpg'; copy($src, $t);
+      // one picture with every child's photo side by side (movie-kids.php), so a scene still uses 3 saved references or fewer
+      $t = ST_DATA . '/tmp/mvhero_' . bin2hex(random_bytes(4)) . '.jpg';
+      $nk = mvk_sheet($d, $t); if (!$nk) { mv_fail($s, 'no child photo on the order'); continue; }
       $r = st_char_add(MV_OWNER, mv_vault($k), $t, 'jpg', 'char'); @unlink($t);
       if (empty($r['ok'])) { mv_fail($s, 'could not add the photo to the Brand Vault: ' . ($r['error'] ?? '?')); continue; }
       $url = ''; foreach (st_user(MV_OWNER)['chars'] ?? [] as $c) if ($c['name'] === mv_vault($k)) $url = ST_SITE . '/m/' . $c['file'];
       $h = (string)($o['child']['hero'] ?? $o['hero'] ?? ''); $kid = in_array($h, ['boy', 'girl'], true) ? $h : 'child';
+      $kl = array_slice(mvk_kids($o), 0, $nk);
       $look = '';
+      if ($nk > 1) {   // several children: one look per child, left to right
+        $gs = array_map(fn($x) => in_array($x['hero'] ?? '', ['boy', 'girl'], true) ? $x['hero'] : 'child', $kl);
+        $v = st_fal('POST', 'https://fal.run/fal-ai/any-llm/vision', ['model' => ST_DRAMA_LLM, 'reasoning' => true, 'image_urls' => [$url],
+          'prompt' => "This picture shows $nk children's photos side by side. Left to right the order says: " . implode(', ', $gs) . '.',
+          'system_prompt' => 'Describe each child in this picture, left to right, for a film costume and casting sheet. Reply JSON only: {"looks":["one line per child: about N years old, skin tone, hair color, length and style, eye color if clear, and a simple plain outfit in the colors they wear (no logos, no writing)"],"adult":true if any person is an adult}. Give exactly one line per child.']);
+        $vj = preg_match('/\{.*\}/s', (string)($v['body']['output'] ?? ''), $mm) ? json_decode($mm[0], true) : null;
+        $s['adult'] = !empty($vj['adult']); $s['kids'] = [];
+        foreach ($gs as $i => $g) {
+          $lk = trim((string)($vj['looks'][$i] ?? '')); if ($lk === '') $lk = "a $g with the same face, hair and skin tone as their photo, in a simple plain outfit";
+          $s['kids'][] = ['kid' => $g, 'look' => $lk];
+        }
+        if (!empty($s['adult'])) foreach ($s['kids'] as &$kk) $kk['look'] = 'a CHILD (NO facial hair) with the same face shape, skin tone and hair as their photo; ' . $kk['look'];
+        unset($kk); $s['kid'] = $kid; $s['look'] = ''; $s['pics'] = [];
+      } else {
       $v = st_fal('POST', 'https://fal.run/fal-ai/any-llm/vision', ['model' => ST_DRAMA_LLM, 'reasoning' => true, 'image_urls' => [$url], 'prompt' => "The order says this is a $kid.",
         'system_prompt' => 'Describe the child in this photo for a film costume and casting sheet. Reply JSON only: {"look":"one line: about N years old, skin tone, hair color, length and style, eye color if clear, and a simple plain outfit in the colors they wear (no logos, no writing)","adult":true if the person is an adult}. Never mention brands.']);
       if (preg_match('/\{.*\}/s', (string)($v['body']['output'] ?? ''), $mm) && is_array($vj = json_decode($mm[0], true))) { $look = trim((string)($vj['look'] ?? '')); $s['adult'] = !empty($vj['adult']); }
       if ($look === '') $look = "a $kid of about " . (int)($o['child']['age'] ?? 6) . ' with the same face, hair and skin tone as the photo, in a simple plain outfit';
       if (!empty($s['adult'])) $look = 'a CHILD about 6 years old (NO facial hair) with the same face shape, skin tone and hair as the photo; ' . $look;
-      $s['kid'] = $kid; $s['look'] = $look; $s['pics'] = [];
+      $s['kid'] = $kid; $s['look'] = $look; $s['kids'] = [['kid' => $kid, 'look' => $look]]; $s['pics'] = [];
+      }
       foreach (['cartoon', 'real'] as $st) {
-        $p = strtr($T[$o['adventure']][$st]['pic'], ['@@KID@@' => $kid, '@@LOOK@@' => $look, 'Movie hero VAULT' => mv_vault($k)]);
+        $p = mvk_fill($T[$o['adventure']][$st]['pic'], $s['kids'], mv_vault($k));
         $chars = array_map(fn($n) => $n === 'Movie hero VAULT' ? mv_vault($k) : $n, $T[$o['adventure']][$st]['chars']);
         $id = mv_submit($s, 'image', 'gptimg', $p, $chars, '');
         if ($id === '') { mv_fail($s, "the $st picture was not accepted"); continue 2; }
@@ -107,7 +125,7 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
         if (($j['status'] ?? '') === 'failed') {
           if (!empty($s['pic_retry'][$st])) { mv_fail($s, "the $st picture failed twice"); continue 2; }
           $s['pic_retry'][$st] = 1;
-          $p = strtr($T[$s['adventure']][$st]['pic'], ['@@KID@@' => $s['kid'], '@@LOOK@@' => $s['look'], 'Movie hero VAULT' => mv_vault($k)]);
+          $p = mvk_fill($T[$s['adventure']][$st]['pic'], $s['kids'] ?? [['kid' => $s['kid'], 'look' => $s['look']]], mv_vault($k));
           $chars = array_map(fn($n) => $n === 'Movie hero VAULT' ? mv_vault($k) : $n, $T[$s['adventure']][$st]['chars']);
           $nid = mv_submit($s, 'image', 'gptimg', $p, $chars, ''); if ($nid === '') { mv_fail($s, "the $st picture could not be made again"); continue 2; }
           $s['pics'][$st] = $nid; $ready = false; continue;
@@ -119,7 +137,7 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
         $s['t_pics'] = date('c'); $s['clips'] = [];
         foreach (['cartoon', 'real'] as $st) {
           $file = (string)st_job($s['pics'][$st])['file'];
-          $prompt = strtr($T[$s['adventure']][$st]['clip'], ['@@KID@@' => $s['kid']]);
+          $prompt = mvk_fill($T[$s['adventure']][$st]['clip'], $s['kids'] ?? [['kid' => $s['kid'], 'look' => '']], mv_vault($k));
           $id = mv_submit($s, 'video', 'kling3pro', $prompt, [], ST_SITE . '/m/' . basename($file));
           if ($id === '') { mv_fail($s, "the $st clip was not accepted"); continue 2; }
           $s['clips'][$st] = $id;

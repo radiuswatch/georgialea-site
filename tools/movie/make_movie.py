@@ -38,7 +38,9 @@ TMP = '/home1/thrypjmy/studio-data/tmp'
 # Crew's book (2026-12-28): one page put the boy in Emma's cardigan and plaid skirt, the cover had letters on his shirt.
 DRESS = {'boy': 'The boy wears a plain t-shirt with nothing printed on it, long jeans and sneakers: no skirt, no dress, no cardigan. '
                 'Only Emma wears the cardigan and plaid skirt.',
-         'girl': 'The girl wears plain play clothes with nothing printed on them, different from Emma\'s cardigan and plaid skirt.'}
+         'girl': 'The girl wears plain play clothes with nothing printed on them, different from Emma\'s cardigan and plaid skirt.',
+         'child': 'The child wears plain play clothes with nothing printed on them, different from Emma\'s cardigan and plaid skirt.',
+         'many': 'The hero children wear plain play clothes with nothing printed on them, different from Emma\'s cardigan and plaid skirt.'}
 WORK = os.path.expanduser('~/movie-work')
 COST = {'image': 6, 'video': 56, 'voice': 19, 'upscale': 1}
 MU = R + '/docs/emma-bailey/music/'
@@ -167,7 +169,8 @@ def order(key):
     body = r'''$o = json_decode((string)@file_get_contents('/home1/thrypjmy/movie-orders/orders/%s/order.json'), true) ?: [];
 echo 'JSON:', json_encode(['adventure' => $o['adventure'] ?? '', 'style' => $o['style'] ?? '', 'name' => $o['child']['name'] ?? '',
   'hero' => $o['child']['hero'] ?? '', 'message' => $o['message'] ?? '', 'relationship' => $o['relationship'] ?? '',
-  'status' => $o['status'] ?? '', 'photo' => is_file('/home1/thrypjmy/movie-orders/orders/%s/photo.jpg')]), "\n";''' % (key, key)
+  'status' => $o['status'] ?? '', 'photo' => is_file('/home1/thrypjmy/movie-orders/orders/%s/photo.jpg'),
+  'more' => array_map(fn($k) => ['name' => $k['name'] ?? '', 'hero' => $k['hero'] ?? ''], $o['more_kids'] ?? [])]), "\n";''' % (key, key)
     return server(body)
 
 
@@ -202,8 +205,22 @@ def plan(key, args):
         if not m:
             stop('could not put the photo in the Brand Vault: ' + r[-300:])
         st['hero_url'] = m.group(0)
+    gk = lambda h: 'boy' if h == 'boy' else 'girl' if h == 'girl' else 'child'
+    more = [k for k in o.get('more') or [] if k.get('name')]
+    if more and 'kids' not in st:
+        # 2-3 children: auto.sh hero put their photos side by side (left to right in order) in one Brand Vault picture
+        gs = [gk(o['hero'])] + [gk(k['hero']) for k in more]
+        v = vision([{'n': 'hero', 'images': [st['hero_url']], 'prompt': f'This picture shows {len(gs)} children side by side. Left to right the order says: {", ".join(gs)}.'}],
+                   'Describe each child in this picture, left to right, for a film costume and casting sheet. Reply JSON only: {"pass":true,'
+                   '"looks":["one line per child: about N years old, skin tone, hair color, length and style, eye color if clear, and a simple '
+                   'plain outfit in the colors they wear (no logos, no writing)"],"adult":true if any person is an adult}. One line per child. Never mention brands.')['hero']
+        if not v or len(v.get('looks') or []) < len(gs):
+            stop('could not describe every child in the photos; look at them yourself and describe each child')
+        names = [o['name']] + [k['name'] for k in more]
+        st['kids'] = [{'name': n, 'kid': g, 'look': l} for n, g, l in zip(names, gs, v['looks'])]
+        st['hero_kid'] = gs[0]; st['hero_look'] = ' / '.join(v['looks']); st['hero_adult'] = bool(v.get('adult'))
     if 'hero_look' not in st:
-        kid = 'boy' if o['hero'] == 'boy' else 'girl' if o['hero'] == 'girl' else 'child'
+        kid = gk(o['hero'])
         v = vision([{'n': 'hero', 'images': [st['hero_url']], 'prompt': f'The order says this is a {kid}.'}],
                    'Describe the child in this photo for a film costume and casting sheet. Reply JSON only: {"pass":true,'
                    '"kid":"boy or girl","age":number,"look":"one line: about N years old, skin tone, hair color, length and '
@@ -213,12 +230,15 @@ def plan(key, args):
             stop('could not describe the child photo; look at it yourself and describe the child')
         st['hero_kid'] = v.get('kid') or kid; st['hero_look'] = v['look']; st['hero_adult'] = bool(v.get('adult'))
     body, sign = split_message(o['message'])
-    st.update(adventure=o['adventure'], style=style, name=o['name'],
+    st.update(adventure=o['adventure'], style=style, name=all_names(st, o['name']),
               message=args.get('message', st.get('message', body)), sign=args.get('sign', st.get('sign', sign)))
     st.save()
     s = ST.S[st['adventure']]
     n = 30 * COST['image'] + 30 * COST['video'] + 10 * COST['voice'] + 20 * COST['image'] + 2 * COST['upscale']
     say(f'Order {key[:6]}: {s["title"]} ({style}), hero {st["name"]} ({st["hero_kid"]}): {st["hero_look"]}')
+    if nkids(st) > 1:
+        say(f'{nkids(st)} CHILDREN: ' + '; '.join(f'{k["name"]} ({k["kid"]}): {k["look"]}' for k in st['kids']))
+        say('More children in a scene means more picture retakes: run with --cap 3600 (credits at cost, $36.00) once Joseph says Go.')
     if st.get('hero_adult'):
         say('NOTE: the photo shows an adult; the movie describes a child. Tell Joseph.')
     say(f'Message card: "{st["message"]}" / {st["sign"] or "(no sign-off)"}   (customer typed: "{o["message"]}")')
@@ -228,7 +248,45 @@ def plan(key, args):
 
 
 # ---------- prompts ----------
+ORD = ['first', 'second', 'third']
+
+
+def nkids(st):
+    return len(st.get('kids') or []) or 1
+
+
+def all_names(st, first):
+    n = [k['name'] for k in st.get('kids') or []] or [first]
+    return n[0] if len(n) == 1 else ', '.join(n[:-1]) + ' and ' + n[-1]
+
+
+def hero_sub(st, text, generic=False):
+    """Puts the hero child (or children) in place of HERO in scene text, with plural verbs for 2-3 children."""
+    n = nkids(st)
+    if n == 1:
+        return text.replace('HERO', 'the hero child' if generic else 'the ' + st['hero_kid'])
+    who = 'the hero children' if generic else 'the children'
+
+    def verb(w):
+        if w == 'is': return 'are'
+        if w == 'does': return 'do'
+        if w == 'has': return 'have'
+        if w.endswith('ies') and len(w) > 4: return w[:-3] + 'y'
+        if re.search(r'(ch|sh|ss|x)es$', w): return w[:-2]
+        return w[:-1] if w.endswith('s') and not w.endswith('ss') else w
+    text = re.sub(r"HERO's (outstretched )?(hand|ear|eye|face)\b", lambda m: f"{who}'s {m.group(1) or ''}{m.group(2)}s", text)
+    text = re.sub(r"HERO((?: gently| slowly)?) ([a-z]+s)\b", lambda m: who + m.group(1) + ' ' + verb(m.group(2)), text)
+    text = text.replace("HERO's", who + "'s").replace('HERO', who)
+    return re.sub(r"(children's \w+s) (looks|is|glows|shines)\b", lambda m: m.group(1) + ' ' + {'looks': 'look', 'is': 'are', 'glows': 'glow', 'shines': 'shine'}[m.group(2)], text)
+
+
 def hero_text(st):
+    if nkids(st) > 1:
+        each = 'as a REAL child' if st['style'] == 'real' else 'as a 3D animated child'
+        n = nkids(st); ks = st['kids']
+        return (f'EXACTLY {n} hero children from the "{vault(st)}" photo, which shows them side by side, each {each} with the same face, hair '
+                f'and skin tone as their own part of that photo: ' + '; '.join(
+                    f'the {ORD[i]} ({"left" if i == 0 else "right" if i == n - 1 else "middle"} of the photo), a {k["kid"]}: {k["look"]}' for i, k in enumerate(ks)))
     k = st['hero_kid']
     if st['style'] == 'real':
         return f'the {k} from the "{vault(st)}" photo as a REAL child: {st["hero_look"]}'
@@ -247,7 +305,7 @@ def who(tags):
 
 def pic_spec(st, idx):
     s = ST.S[st['adventure']]; style = st['style']; w, text, _ = s['scenes'][idx]
-    tags = who(w); kid = 'the ' + st['hero_kid']
+    tags = who(w)
     cast = []
     for t in tags:
         if t in ('H', 'E', 'B'):
@@ -256,15 +314,18 @@ def pic_spec(st, idx):
             cast.append(s['friend_cast'][t][style])
     p = ST.LOOK[style] + (('Only these characters are in the picture: ' + '; '.join(cast) + '. Nobody else: no other people, '
                            'children or dogs. ') if cast else 'No people and no dogs in this picture. ')
-    p += 'Scene: ' + text.replace('HERO', kid) + (' Everyone is photographed for real, nothing animated.' if style == 'real' else '') + ST.TAIL
+    p += 'Scene: ' + hero_sub(st, text) + (' Everyone is photographed for real, nothing animated.' if style == 'real' else '') + ST.TAIL
+    if 'H' in tags and nkids(st) > 1:
+        p += (' Both' if nkids(st) == 2 else f' All {nkids(st)}') + ' hero children are clearly in the picture, each looks different, exactly like their own photo; never merge or swap their faces.'
     chars = ([vault(st)] if 'H' in tags else []) + (['Emma and Bailey'] if ('E' in tags or 'B' in tags) else [])
     chars += sorted({s['refs'][t] for t in tags if t in s['refs']})
-    return {'label': f's{idx + 1:02d}', 'tool': 'image', 'model': 'gptimg', 'shape': 'tall', 'prompt': p[:1500], 'chars': chars[:3]}
+    return {'label': f's{idx + 1:02d}', 'tool': 'image', 'model': 'gptimg', 'shape': 'tall', 'prompt': p[:3000], 'chars': chars[:3]}
 
 
 def expect(st, idx):
     s = ST.S[st['adventure']]; w, text, _ = s['scenes'][idx]
-    names = {'H': f'one {st["hero_kid"]} (the hero child)', 'E': 'Emma, a girl with black braids in a navy cardigan and plaid skirt',
+    names = {'H': (f'one {st["hero_kid"]} (the hero child)' if nkids(st) == 1 else
+                   f'exactly {nkids(st)} hero children: ' + ', '.join(f'a {k["kid"]}' for k in st['kids'])), 'E': 'Emma, a girl with black braids in a navy cardigan and plaid skirt',
              'B': 'Bailey, a white and chestnut puppy', 'pip': 'Pip, a baby long-necked dinosaur', 'mom': "Pip's big mother dinosaur",
              'santa': 'Santa Claus', 'deer': "Santa's reindeer",
              'kit': 'Mittens, a tiny orange tabby kitten'}
@@ -281,7 +342,7 @@ PIC_RULES = ('You check one picture for a family movie before it is animated. Re
 
 def clip_spec(st, idx, file):
     s = ST.S[st['adventure']]; _, _, motion = s['scenes'][idx]
-    m = motion.replace('HERO', 'the ' + st['hero_kid'])
+    m = hero_sub(st, motion)
     return {'label': f'c{idx + 1:02d}', 'tool': 'video', 'model': 'kling3pro', 'shape': 'tall', 'secs': 5,
             'prompt': ST.CLIP[st['style']].format(m=m) + ST.NOBODY_ELSE, 'photo': 'https://sparkstudiosai.com/m/' + file}
 
@@ -289,6 +350,16 @@ def clip_spec(st, idx, file):
 def lines(st):
     s = ST.S[st['adventure']]; nm = st['name']
     out = [l.format(name=nm) for l in s['lines']]
+    if nkids(st) > 1:   # 2-3 children: plural wording (names joined with commas next to Emma's name)
+        lst = ', '.join(k['name'] for k in st['kids'])
+        fix = [(f'{nm}, Emma and Bailey', f'{lst}, Emma and Bailey'), (f'{nm} and Emma held hands', f'{lst} and Emma held hands'),
+               (f'{nm} was the hero of the day', f'{nm} were the heroes of the day'), (f'{nm} was the guest of honor', f'{nm} were the guests of honor'),
+               ('the best helper of all', 'the best helpers of all'), ('chooses a hero with a kind heart', 'chooses heroes with kind hearts'),
+               ('A golden super suit, and a cape', 'Golden super suits, and a cape'), (f'{nm} held up both hands', f'{nm} held up their hands'),
+               ('a cupcake and a wish', 'cupcakes and wishes'), ('Being a super hero means', 'Being super heroes means'),
+               (f'{nm} and the ', f'{nm}, and the ')]
+        for a, b in fix:
+            out = [l.replace(a, b) for l in out]
     out.append(f'A message for {nm}. {st["message"]}' + (f' {st["sign"]}.' if st['sign'] else ''))
     return out
 
@@ -454,7 +525,7 @@ def run(key, cap, accept=()):
         todo = [l for l, j in pics.items() if j['status'] == 'done' and l not in st.get('pic_ok', [])]
         if todo:
             items = [{'n': l, 'images': ['https://sparkstudiosai.com/m/' + pics[l]['file']],
-                      'prompt': expect(st, int(l[1:]) - 1) + ' Scene text: ' + s['scenes'][int(l[1:]) - 1][1].replace('HERO', 'the hero child')} for l in todo]
+                      'prompt': expect(st, int(l[1:]) - 1) + ' Scene text: ' + hero_sub(st, s['scenes'][int(l[1:]) - 1][1], True)} for l in todo]
             res = vision(items, PIC_RULES)
             for l in todo:
                 v = res.get(l)
@@ -493,7 +564,7 @@ def run(key, cap, accept=()):
     key_s, refs = share([st.p('pics', f's{i:02d}.jpg') for i in range(1, 31)])
     try:
         refs = {u.rsplit('/', 1)[1][:3]: u for u in refs}
-        labels = [{'n': f'{i:02d}', 'ref': refs[f's{i:02d}'], 'action': s['scenes'][i - 1][1].replace('HERO', 'the hero child')} for i in range(1, 31)]
+        labels = [{'n': f'{i:02d}', 'ref': refs[f's{i:02d}'], 'action': hero_sub(st, s['scenes'][i - 1][1], True)} for i in range(1, 31)]
         if 'cast_done' not in st:
             bad = cast_check(st, labels, [])
             if bad and 'clips_fix' not in st:
@@ -556,7 +627,7 @@ def run(key, cap, accept=()):
     scenes = ['HERO, Emma and Bailey waving happily under a berry tree'] + cbm.PAGES[st['adventure']]
     extra = ['Pip'] if st['adventure'] == 'dinosaur' else []
     pg = run_jobs(st, 'coloring', [{'label': f'p{i:02d}', 'tool': 'image', 'model': 'gptimg', 'shape': 'tall', 'chars': [vault(st), 'Emma and Bailey'] + extra,
-                                    'prompt': cbm.PAGE_PROMPT.format(scene=(lambda x: x[0].upper() + x[1:])(sc.replace('HERO', 'the ' + st['hero_kid'])) + '. ' + DRESS[st['hero_kid']])} for i, sc in enumerate(scenes)], cap)
+                                    'prompt': cbm.PAGE_PROMPT.format(scene=(lambda x: x[0].upper() + x[1:])(hero_sub(st, sc)) + '. ' + (DRESS[st['hero_kid']] if nkids(st) == 1 else DRESS['many']))} for i, sc in enumerate(scenes)], cap)
     pages = []
     for i in range(len(scenes)):
         j = pg[f'p{i:02d}']

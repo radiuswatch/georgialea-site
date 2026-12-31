@@ -35,6 +35,19 @@ const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886
 // The buy button creates a Checkout Session (client_reference_id MOV-<key>); the order turns paid when the parent comes
 // back (p.php?paid=cs_...) or, if they closed the tab, on the next admin list (stripe_sweep). No key -> the Shopify link.
 const PRICE_CENTS = 3999;
+// More than one child in one movie (Joseph, 2026-12-31: "Yes add second child option at 49.99"; asked about "69.99 ... up to 3 kids").
+// The first child stays in $o['child'] (older orders and tools read it); children 2 and 3 are in $o['more_kids'], their photos are
+// photo2.jpg and photo3.jpg. The movie tools put all photos side by side in one picture (herosheet.php) so a scene still uses at most
+// 3 saved references. Prices (Joseph, 2026-12-31): two children $59.99 ("2 kids 59.99"), three $79.99 ("Make it 79.99 that gives us
+// enough room for redues").
+const MAX_KIDS = 3;
+const KID_PRICES = [1 => 3999, 2 => 5999, 3 => 7999];
+function kids(array $o): array { return array_values(array_filter(array_merge([$o['child'] ?? []], $o['more_kids'] ?? []), fn($k) => !empty($k['name']))); }
+function kid_count(array $o): int { return max(1, count(kids($o))); }
+function names_of(array $o): string { $n = array_column(kids($o), 'name'); return count($n) < 2 ? (string)($n[0] ?? '') : implode(', ', array_slice($n, 0, -1)) . ' and ' . end($n); }
+function price_cents(array $o): int { return KID_PRICES[kid_count($o)] ?? KID_PRICES[1]; }
+function price_text(array $o): string { return '$' . number_format(price_cents($o) / 100, 2); }
+function kid_photo(string $key, int $i): string { return order_dir($key) . ($i ? '/photo' . ($i + 1) . '.jpg' : '/photo.jpg'); }
 const MOVIE_TAX_CODE = 'txcd_10000000';   // electronically supplied services (the account uses Stripe Managed Payments, which needs one)
 function stripe_key(): string {
   $j = json_decode((string)@file_get_contents(getenv('MOVIE_STRIPE_FILE') ?: '/home1/thrypjmy/portal-data/stripe.json'), true);
@@ -55,8 +68,8 @@ function stripe_checkout(array &$o): string {
   $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Emma and Bailey adventure';
   $s = stripe_api('POST', '/v1/checkout/sessions', [
     'mode' => 'payment', 'client_reference_id' => 'MOV-' . $o['key'], 'customer_email' => $o['email'],
-    'line_items' => [['quantity' => 1, 'price_data' => ['currency' => 'usd', 'unit_amount' => PRICE_CENTS, 'product_data' => [
-      'name' => 'Personalized Emma and Bailey Movie', 'description' => $o['child']['name'] . ' in ' . $adv . ' (' . STYLES[style_of($o)]['movie'] . ')',
+    'line_items' => [['quantity' => 1, 'price_data' => ['currency' => 'usd', 'unit_amount' => price_cents($o), 'product_data' => [
+      'name' => 'Personalized Emma and Bailey Movie' . (kid_count($o) > 1 ? ' (' . kid_count($o) . ' children)' : ''), 'description' => names_of($o) . ' in ' . $adv . ' (' . STYLES[style_of($o)]['movie'] . ')',
       'tax_code' => MOVIE_TAX_CODE]]]],
     'metadata' => ['kind' => 'movie', 'movie_order' => $o['key'], 'style' => style_of($o), 'adventure' => $o['adventure']],
     'payment_intent_data' => ['description' => 'Emma and Bailey movie ' . $o['key']],
@@ -72,12 +85,12 @@ function stripe_settle(array &$o, string $sid = ''): bool {
   if (!preg_match('/^cs_[A-Za-z0-9_]{10,200}$/', $sid)) return false;
   if (!in_array($o['status'], ['new', 'preview_ready'], true)) return ($o['paid_via'] ?? '') === 'stripe';
   $s = stripe_api('GET', '/v1/checkout/sessions/' . rawurlencode($sid));
-  if (($s['payment_status'] ?? '') !== 'paid' || ($s['client_reference_id'] ?? '') !== 'MOV-' . $o['key'] || (int)($s['amount_total'] ?? 0) < PRICE_CENTS) return false;
+  if (($s['payment_status'] ?? '') !== 'paid' || ($s['client_reference_id'] ?? '') !== 'MOV-' . $o['key'] || (int)($s['amount_total'] ?? 0) < price_cents($o)) return false;
   $amt = '$' . number_format(((int)$s['amount_total']) / 100, 2);
   $o['status'] = 'paid'; $o['paid_via'] = 'stripe'; $o['paid_at'] = gmdate('c'); $o['stripe_session'] = $sid;
   $o['history'][] = ['at' => gmdate('c'), 'status' => 'paid', 'note' => "Stripe $sid, $amt"];
   save_order($o);
-  $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'the adventure'; $st = STYLES[style_of($o)]['movie'];
+  $name = names_of($o); $adv = ADVENTURES[$o['adventure']]['title'] ?? 'the adventure'; $st = STYLES[style_of($o)]['movie'];
   @send_mail($o['email'], "Thank you! We're creating $name's movie 🎬",
     "Thank you for your order!\n\nWe're now creating $name's full $st, \"$adv\". We'll email you as soon as it's ready, along with your free gifts (a personalized coloring book and a poster).\n\nYou can check on it any time here:\n" . preview_url($o['key']) . "\n\nEmma and Bailey");
   @send_mail(OWNER_EMAIL, "Movie paid by card: $name ($amt)", "A movie was paid through Stripe.\n\nChild: $name\nAdventure: $adv\nStyle: $st\nAmount: $amt\nOrder: " . $o['key'] . "\n\nThe hourly movie run will start it.");
@@ -95,7 +108,7 @@ function stripe_sweep(): int {
   return $n;
 }
 function checkout_url(array $o): string {
-  if (!SELLING || empty(VARIANTS[$o['adventure']])) return '';
+  if (!SELLING || empty(VARIANTS[$o['adventure']]) || kid_count($o) > 1) return '';   // the Shopify product is the one-child price
   $props = rtrim(strtr(base64_encode(json_encode(['Movie order' => $o['key'], 'Child' => $o['child']['name'], 'Style' => STYLES[style_of($o)]['label']])), '+/', '-_'), '=');
   return SHOP . '/cart/' . VARIANTS[$o['adventure']] . ':1?properties=' . $props . '&checkout[email]=' . rawurlencode($o['email']);
 }
@@ -178,7 +191,7 @@ function review_url(array $o): string { return SITE_URL . '/review.php?k=' . $o[
 // Owner alert with three buttons: Review (watch), Approve, Redo (say what to change). All open review.php; nothing
 // changes until a button on that page is pressed (so mail scanners that open links can't approve anything).
 function alert_owner_review(array $o): bool {
-  $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Adventure'; $u = review_url($o);
+  $name = names_of($o); $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Adventure'; $u = review_url($o);
   $gifts = implode(', ', array_map(fn($g) => GIFTS[$g]['label'], gifts_of($o['key']))) ?: 'none attached yet';
   $text = "A finished movie is waiting for your OK.\n\nChild: $name\nAdventure: $adv\nStyle: " . style_long($o) . "\nFree gifts: $gifts\nMessage: " . ($o['message'] ?? '') .
     "\n\nReview: $u\nApprove: $u&go=approve\nRedo: $u&go=redo\n\nThe customer gets it only after you approve.\n";
@@ -191,13 +204,13 @@ function alert_owner_review(array $o): bool {
 }
 function review_ok(array $o, string $t): bool { return !empty($o['review_token']) && hash_equals($o['review_token'], $t); }
 function deliver_to_customer(array &$o, string $note = ''): bool {
-  $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'your adventure';
+  $name = names_of($o); $adv = ADVENTURES[$o['adventure']]['title'] ?? 'your adventure';
   $o['status'] = 'delivered'; $o['delivered_at'] = gmdate('c');
   $o['history'][] = ['at' => gmdate('c'), 'status' => 'delivered'] + ($note !== '' ? ['note' => $note] : []);
   return send_mail($o['email'], "$name's movie is ready! 🎉",
     "Hi!\n\n$name's movie $adv is ready to watch and download:\n" . preview_url($o['key']) .
     (gifts_of($o['key']) ? "\n\nYour free gifts are on the same page: " . implode(' and ', array_map(fn($g) => ['coloring' => "$name's personalized coloring book", 'poster' => 'an Emma and Bailey poster'][$g], gifts_of($o['key']))) . ". Print them as often as you like!" : '') .
-    "\n\nWe hope $name loves it! As promised, we'll delete $name's photo in " . PHOTO_DAYS_AFTER_DELIVERY . " days.\n\nEmma and Bailey\n");
+    "\n\nWe hope $name " . (kid_count($o) > 1 ? 'love' : 'loves') . " it! As promised, we'll delete " . (kid_count($o) > 1 ? 'the photos' : "$name's photo") . " in " . PHOTO_DAYS_AFTER_DELIVERY . " days.\n\nEmma and Bailey\n");
 }
 function media_file(string $key, string $kind): ?string {
   foreach (['jpg', 'png', 'mp4', 'pdf'] as $ext) { $f = order_dir($key) . "/$kind.$ext"; if (is_file($f)) return $f; }
@@ -259,11 +272,11 @@ function purge_old_photos(): int {
   $n = 0;
   foreach (glob(data_dir() . '/orders/*/order.json') ?: [] as $f) {
     $o = json_decode((string)file_get_contents($f), true) ?: [];
-    $photo = dirname($f) . '/photo.jpg';
-    if (!is_file($photo)) continue;
+    $photos = array_filter(glob(dirname($f) . '/photo{,2,3}.jpg', GLOB_BRACE) ?: [], 'is_file');
+    if (!$photos) continue;
     $t = $o['status'] === 'delivered' ? strtotime($o['delivered_at'] ?? 'now') + PHOTO_DAYS_AFTER_DELIVERY * 86400
        : (in_array($o['status'], ['new', 'preview_ready', 'cancelled'], true) ? strtotime($o['created']) + 30 * 86400 : PHP_INT_MAX);
-    if (time() >= $t) { unlink($photo); $o['photo_deleted_at'] = gmdate('c'); $o['key'] = basename(dirname($f)); save_order($o); $n++; }
+    if (time() >= $t) { foreach ($photos as $photo) unlink($photo); $o['photo_deleted_at'] = gmdate('c'); $o['key'] = basename(dirname($f)); save_order($o); $n++; }
   }
   return $n;
 }

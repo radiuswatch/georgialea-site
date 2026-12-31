@@ -8,7 +8,7 @@ header('Referrer-Policy: no-referrer');
 $key = clean_key($_GET['k'] ?? '');
 $o = load_order($key);
 if (!$o) { http_response_code(404); echo 'Not found'; exit; }
-$name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Your adventure';
+$name = names_of($o); $adv = ADVENTURES[$o['adventure']]['title'] ?? 'Your adventure';
 $prev = media_file($key, 'preview'); $movie = $o['status'] === 'delivered' ? media_file($key, 'movie') : null;
 // Both styles are previewed (preview = Cartoon, preview_real = Real movie). The parent picks one with the buy button:
 // a POST that saves order.style and goes on to the Stripe checkout (Shopify only as a fallback).
@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $open && isset($kinds[$_POST['style
 if ($open && (isset($_GET['paid']) || !empty($o['stripe_session'])) && stripe_settle($o, (string)($_GET['paid'] ?? ''))) {
   header('Location: ' . preview_url($key), true, 303); exit;
 }
-$buy = checkout_url($o);
+$buy = checkout_url($o) ?: (SELLING && stripe_key() !== '' ? 'stripe' : '');   // 2-3 children: Stripe only (the Shopify product is the one-child price)
 $media = fn($f, $kind) => str_ends_with($f, '.mp4')
   ? '<video controls playsinline preload="metadata" src="media.php?k=' . $key . '&amp;f=' . $kind . '#t=0.5"></video>'
   : '<img class="still" src="media.php?k=' . $key . '&amp;f=' . $kind . '" alt="' . h($name) . ' in ' . h($adv) . '">';
@@ -58,7 +58,7 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
     <?php foreach ($kinds as $st => $k): ?><div class="stylepick">
       <h2><?= h(STYLES[$st]['label']) ?> <small><?= h(STYLES[$st]['long']) ?></small></h2>
       <?= $media(media_file($key, $k), $k) ?>
-      <?php if ($buy): ?><form method="post"><input type="hidden" name="style" value="<?= h($st) ?>"><button class="btn">Get the <?= h(STYLES[$st]['movie']) ?> · <?= PRICE ?> →</button></form><?php endif; ?>
+      <?php if ($buy): ?><form method="post"><input type="hidden" name="style" value="<?= h($st) ?>"><button class="btn">Get the <?= h(STYLES[$st]['movie']) ?> · <?= price_text($o) ?> →</button></form><?php endif; ?>
     </div><?php endforeach; ?>
     <?php if (!$buy): ?><p>Love it? Reply to our email and we'll send your payment link for the full movie.</p><?php endif; ?>
   <?php else: $st = array_key_first($kinds); ?>
@@ -66,7 +66,7 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
   <?php endif; ?>
   <?php if (!$open || count($kinds) === 2): ?>
   <?php elseif ($buy): ?>
-    <form method="post"><input type="hidden" name="style" value="<?= h(array_key_first($kinds)) ?>"><button class="btn">Get <?= h($name) ?>'s full movie · <?= PRICE ?> →</button></form>
+    <form method="post"><input type="hidden" name="style" value="<?= h(array_key_first($kinds)) ?>"><button class="btn">Get <?= h($name) ?>'s full movie · <?= price_text($o) ?> →</button></form>
   <?php else: ?>
     <p>Love it? Reply to our email and we'll send your payment link for the full movie.</p>
   <?php endif; ?>

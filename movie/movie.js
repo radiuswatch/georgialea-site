@@ -59,7 +59,7 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
     1: () => !v('name') ? "Enter your child's first name." : !/^[\p{L}\p{M}' .-]+$/u.test(v('name')) ? 'Use letters only for the name.'
       : !v('hero') ? 'Choose boy or girl.' : kidCheck() || (!v('relationship') ? 'Choose your relationship.' : ''),
     2: () => !v('occasion') ? 'Choose the occasion.' : '',
-    3: () => !photoBlob ? 'Add a photo of your child.' : extraMissing() || !f.elements.consent.checked ? "Please confirm you have permission to use this photo." : '',
+    3: () => !photoBlob ? 'Add a photo of your child.' : extraMissing() || (!f.elements.consent.checked ? "Please confirm you have permission to use the photos." : ''),
     4: () => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')) ? 'Enter a valid email address.' : '',
   };
   function kidCheck() {

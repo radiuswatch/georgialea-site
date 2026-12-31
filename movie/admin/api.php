@@ -69,7 +69,7 @@ switch ($a) {
       $x = json_decode((string)file_get_contents($f), true); if (!$x) continue;
       if (!empty($_GET['status']) && $x['status'] !== $_GET['status']) continue;
       $rows[] = ['key' => $x['key'], 'status' => $x['status'], 'created' => $x['created'], 'adventure' => $x['adventure'],
-        'child' => $x['child']['name'], 'hero' => $x['child']['hero'], 'email' => $x['email'],
+        'child' => names_of($x), 'hero' => implode(', ', array_column(kids($x), 'hero')), 'price' => price_text($x), 'email' => $x['email'],
         'photo' => is_file(dirname($f) . '/photo.jpg'), 'preview' => (bool)media_file($x['key'], 'preview'),
         'preview_real' => (bool)media_file($x['key'], 'preview_real'), 'style' => style_of($x)];
     }
@@ -79,7 +79,7 @@ switch ($a) {
     if (!$o) out(400, ['ok' => false, 'error' => 'k required']);
     out(200, ['ok' => true, 'order' => $o, 'preview_url' => preview_url($key)]);
   case 'photo':
-    $f = $o ? order_dir($key) . '/photo.jpg' : '';
+    $f = $o ? kid_photo($key, max(0, min(2, (int)($_GET['i'] ?? 0)))) : '';   // ?i=1 / ?i=2: the 2nd and 3rd child
     if (!$f || !is_file($f)) out(404, ['ok' => false, 'error' => 'no photo (deleted or missing)']);
     header('Content-Type: image/jpeg'); header('Content-Length: ' . filesize($f)); readfile($f); exit;
   case 'upload':
@@ -91,7 +91,7 @@ switch ($a) {
     if (!$ext) out(400, ['ok' => false, 'error' => "unsupported type $mime"]);
     foreach (['jpg', 'png', 'mp4', 'pdf'] as $e) @unlink(order_dir($key) . "/$kind.$e");
     move_uploaded_file($up['tmp_name'], order_dir($key) . "/$kind.$ext");
-    $name = $o['child']['name']; $adv = ADVENTURES[$o['adventure']]['title'] ?? 'your adventure';
+    $name = names_of($o); $adv = ADVENTURES[$o['adventure']]['title'] ?? 'your adventure';
     if (isset(GIFTS[$kind])) { // free gift: just stored; it goes out with the movie when Joseph approves
       $o['history'][] = ['at' => gmdate('c'), 'status' => $o['status'], 'note' => "gift $kind attached"]; $mailed = false;
     } elseif ($kind !== 'movie') {

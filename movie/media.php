@@ -14,7 +14,7 @@ $ext = pathinfo($f, PATHINFO_EXTENSION);
 $type = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'mp4' => 'video/mp4', 'pdf' => 'application/pdf'][$ext];
 $size = filesize($f); $start = 0; $end = $size - 1;
 header('X-Robots-Tag: noindex'); header('Cache-Control: private, max-age=3600'); header("Content-Type: $type");
-$fn = preg_replace('/[^A-Za-z0-9-]/', '', $o['child']['name']) . "-emma-and-bailey-$kind.$ext";
+$fn = preg_replace('/[^A-Za-z0-9-]/', '', implode('-', array_column(kids($o), 'name'))) . "-emma-and-bailey-$kind.$ext";
 header('Content-Disposition: ' . (isset($_GET['dl']) ? 'attachment' : 'inline') . "; filename=\"$fn\"");
 header('Accept-Ranges: bytes');
 if (preg_match('/bytes=(\d*)-(\d*)/', $_SERVER['HTTP_RANGE'] ?? '', $m)) {

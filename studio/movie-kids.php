@@ -1,0 +1,53 @@
+<?php
+// More than one child in one Emma and Bailey movie (Joseph, 2026-12-31: up to 3 children, $59.99 for two, $79.99 for three).
+// The order keeps child 1 in photo.jpg and children 2 and 3 in photo2.jpg and photo3.jpg. To keep every movie picture at
+// 3 saved references or fewer (children, "Emma and Bailey", the adventure friend), the photos go side by side into ONE
+// Brand Vault picture, left to right in order. Used by movie-preview.php (instant previews) and tools/movie/auto.sh hero.
+
+/** The order's children: [['name','hero','pronunciation'], ...], child 1 first. */
+function mvk_kids(array $o): array {
+  $all = array_merge([$o['child'] ?? []], $o['more_kids'] ?? []);
+  return array_values(array_filter($all, fn($k) => !empty($k['name'])));
+}
+
+/** Writes the hero picture for the Brand Vault to $out and returns how many children it shows (0 = no photo). */
+function mvk_sheet(string $dir, string $out): int {
+  $files = []; foreach (['photo.jpg', 'photo2.jpg', 'photo3.jpg'] as $f) if (is_file("$dir/$f")) $files[] = "$dir/$f";
+  if (!$files) return 0;
+  if (count($files) === 1) { copy($files[0], $out); return 1; }
+  $TW = 960; $H = 1200; $gap = 24; $tiles = [];
+  foreach ($files as $f) {
+    $im = @imagecreatefromjpeg($f); if (!$im) continue;
+    $w = imagesx($im); $h = imagesy($im);
+    $cw = (int)min($w, round($h * $TW / $H)); $ch = (int)min($h, round($cw * $H / $TW));   // 4:5 crop, a little above the middle
+    $t = imagecreatetruecolor($TW, $H);
+    imagecopyresampled($t, $im, 0, 0, (int)(($w - $cw) / 2), (int)max(0, ($h - $ch) * 0.35), $TW, $H, $cw, $ch);
+    imagedestroy($im); $tiles[] = $t;
+  }
+  $n = count($tiles); $s = imagecreatetruecolor($n * $TW + ($n - 1) * $gap, $H);
+  imagefill($s, 0, 0, imagecolorallocate($s, 255, 255, 255));
+  foreach ($tiles as $i => $t) { imagecopy($s, $t, $i * ($TW + $gap), 0, 0, 0, $TW, $H); imagedestroy($t); }
+  imagejpeg($s, $out, 92); imagedestroy($s);
+  return $n;
+}
+
+const MVK_ORD = ['first', 'second', 'third'];
+
+/** Fills a movie-previews.json prompt. $kids: [['kid'=>'boy|girl|child','look'=>'...'], ...]. One child = the original wording. */
+function mvk_fill(string $p, array $kids, string $vault): string {
+  $n = count($kids);
+  if ($n <= 1) return strtr($p, ['@@KID@@' => $kids[0]['kid'] ?? 'child', '@@LOOK@@' => $kids[0]['look'] ?? '', 'Movie hero VAULT' => $vault]);
+  $who = implode(' ', array_map(fn($k, $i) => 'the ' . MVK_ORD[$i] . ' (' . ($i === 0 ? 'left' : ($i === $n - 1 ? 'right' : 'middle')) . " of the photo), a {$k['kid']}: {$k['look']};", $kids, array_keys($kids)));
+  $p = preg_replace_callback('/the @@KID@@ from the "Movie hero VAULT" photo as a (REAL child|3D animated child with the same face, hair and skin tone): @@LOOK@@;/',
+    fn($m) => "EXACTLY $n hero children from the \"$vault\" photo, which shows them side by side, each " . (str_starts_with($m[1], 'REAL') ? 'as a REAL child' : 'as a 3D animated child')
+      . " with the same face, hair and skin tone as their own part of that photo: $who", $p);
+  $p = strtr($p, [
+    "the @@KID@@'s outstretched hand" => "the children's outstretched hands",
+    'the @@KID@@ grins' => 'the children grin',
+    'beside the @@KID@@ (wearing a ' => 'beside the children (each wearing a matching ',
+    '@@KID@@' => 'children',
+    'The hero photo is ONLY for the child\'s face' => 'The hero photo is ONLY for the children\'s faces',
+    'Movie hero VAULT' => $vault,
+  ]);
+  return $p . ' ' . ($n === 2 ? 'Both' : "All $n") . " hero children are clearly in the picture, each looks different, exactly like their own photo; never merge or swap their faces.";
+}
