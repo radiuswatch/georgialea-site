@@ -345,3 +345,13 @@ Joseph: "a notification if someone leaves mid ordering ... a follow question ...
 
 ### Always open at the top (2026-12-18)
 Joseph: the Home Tours link landed visitors at the bottom of the page (iPhone). Cause: the shared link ended in #order. Now a fresh page load drops any #section (history.replaceState) and opens at the top; only a return from a cancelled checkout (?canceled=1#plans) keeps its section. In-page Order buttons still scroll to the form.
+
+### Ad back on the App Planet address (2026-12-31)
+mlslisting.store stopped working (Bluehost's nameservers answer with their holding address 204.11.56.246, "Page cannot be
+displayed"; Joseph to check the domain in Bluehost). Joseph: "Yes switch the ad back for now". The end card box now says "Order your
+tour at appplanetusa.com/listing-video", still "From $29 per listing" (the pre-mlslisting card said $39, so it was not restored).
+Only the box text changed (patch overlaid with the same fade); a stray one-frame flash of the old $39 card at frame 1040 was blanked.
+Both pages link `darius-ad.mp4?v=3`. Preview: appplanetusa.com/concepts/darius-ad-new-card/. Backups in site-backups:
+darius-ad.mp4-2026-12-31-mlslisting-card, listing-video.php-2026-12-31-before-ad-swap, appplanetusa-index.html-2026-12-31-before-ad-swap.
+The Darius post of 2026-12-18 (Instagram, TikTok) already went out with MLSlisting.store and can't be changed. When the domain works
+again, the mlslisting version can go back (restore the backup and set ?v=4).
