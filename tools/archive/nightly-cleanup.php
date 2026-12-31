@@ -18,7 +18,8 @@ const H = '/home1/thrypjmy';
 const MEDIA_DIR = H . '/portal-data/creators';
 const POSTS = H . '/portal-data/creators.json';
 const INDEX = H . '/portal-data/archived.json';
-const DAYS_MEDIA = 14;
+const DAYS_MEDIA = 2;     // posted files: 2 days after their last post (was 14; Joseph 2026-12-31: the plan kept filling)
+const DAYS_UNUSED = 3;    // files no post or library entry uses
 const DAYS_BACKUP = 30;
 const DONE_STATUSES = ['posted', 'failed', 'rejected', 'deleted', 'cancelled'];
 
@@ -30,29 +31,32 @@ $say = function (string $s) use (&$log) { $log[] = $s; };
 function media_use(): array {
   $D = json_decode((string)file_get_contents(POSTS), true);
   if (!is_array($D) || !isset($D['posts'], $D['media'])) throw new RuntimeException('could not read the posts list');
-  $need = []; $last = []; $known = [];
+  $need = []; $last = []; $known = []; $handed = [];
   foreach ($D['media'] as $m) if (!empty($m['stored'])) $known[basename($m['stored'])] = 1;
   foreach ($D['posts'] as $p) {
     $final = in_array($p['status'] ?? '', DONE_STATUSES, true);
     foreach ((array)($p['media'] ?? []) as $mid) {
       $st = basename((string)($D['media'][$mid]['stored'] ?? '')); if ($st === '') continue;
-      if (!$final) $need[$st] = 1;
+      // a booked post the posting service already holds a copy of does not need ours (the poster restores it if it must resend)
+      if (!$final && (!empty($p['up_job']) || !empty($p['yt_id']))) $handed[$st] = 1;
+      elseif (!$final) $need[$st] = 1;
       else $last[$st] = max($last[$st] ?? '', (string)($p['date'] ?? ''));
     }
   }
-  return [$need, $last, $known];
+  return [$need, $last, $known, $handed];
 }
 
 // 1. Posting library
 try {
-  [$need, $last, $known] = media_use();
+  [$need, $last, $known, $handed] = media_use();
   $cut = date('Y-m-d', time() - DAYS_MEDIA * 86400);
   $index = json_decode((string)@file_get_contents(INDEX), true) ?: [];
   foreach (scandir(MEDIA_DIR) as $f) {
     $path = MEDIA_DIR . "/$f";
     if ($f[0] === '.' || !is_file($path) || isset($need[$f])) continue;
-    if (isset($last[$f])) { if ($last[$f] === '' || $last[$f] > $cut) continue; $why = 'posted ' . $last[$f]; }
-    elseif (!isset($known[$f]) && filemtime($path) < time() - DAYS_MEDIA * 86400) $why = 'unused';
+    if (isset($handed[$f])) $why = 'booked, the posting service holds a copy';
+    elseif (isset($last[$f])) { if ($last[$f] === '' || $last[$f] > $cut) continue; $why = 'posted ' . $last[$f]; }
+    elseif (!isset($known[$f]) && filemtime($path) < time() - DAYS_UNUSED * 86400) $why = 'unused';
     else continue;
     $n = filesize($path); $key = "portal-creators/$f";
     if ($dry) { $say("would archive $f (" . round($n / 1048576, 1) . " MB, $why)"); $freed += $n; continue; }
