@@ -16,3 +16,11 @@ Joseph: "I want to save a copy of everything not just delete it and a nightly cl
   needs it again (tested: save, delete, restore, same file). By hand: `ar_restore($key, $dest)` in `archive-lib.php`.
 - First run 2026-12-26: freed 637 MB (288 files archived; 1,163 MB in the archive with the nightly zips). All 626 files used
   by booked posts were still on the server afterwards.
+
+## 2026-12-31: faster (Joseph: "Yes")
+The plan was back at 9.4 of 10.7 GB a day after the studio offload fix: social post videos (2.8 GB) waited 14 days.
+Now: posted files 2 days after their last post, unused files 3 days, and booked posts whose file the posting service
+already holds (`up_job` or `yt_id` set) right away (the poster restores any of them from the archive if it must resend).
+First run: 208 files, 1,112 MB archived; the plan went to about 8.2 GB used (77%). Still on the server: booked posts not
+handed over yet (~620 MB), preview pages in concepts/ (~1 GB), lip-check program, full-show episodes, backups.
+Old script: site-backups/cleanup-2026-12-31-before-2day/.
