@@ -498,3 +498,12 @@ pricing as studio"; "Name it (Rocket Ads) this is the tab for the studio sidebar
 - Real cause of the failed builds (2026-12-28): the headline and end pictures were looped inputs (-loop 1 -t D) that ran ahead of the video inside overlay; the queue grew until the host killed ffmpeg (exit 137, empty output). They are now single still inputs (overlay keeps the last frame). A full 15 s ad joins in about 11 s.
 - Headline band (2026-12-28): the voiceover headline is drawn on the same dark rounded band as the end text (st_rk_head_png, same wrapping and line places as before), because plain white text was lost on bright scenes. Promo preview: appplanetusa.com/concepts/rocket-ads-promo/ (9 of 10; ad 10 left out, the phone screen text garbled as the camera moved in).
 - Four checks (2026-12-28): spoken UGC lines are checked for hard words (st_rk_hard_words) and written again once, then softened (st_rk_soften); each voiceover-ad picture is checked (st_rk_pic_problem) before the moving shot and created again up to 2 times (6 credits each, free to the customer); the moving shot is an almost still camera with no zoom. Picture check tuned on 11 real pictures (no false alarms after finger counting was removed) and a made-up two-phones picture (caught).
+
+## Daily tools check (Joseph, 2026-12-31: "set up a daily tools check to make sure the functions all are working so we can catch any issues early")
+`studio/health.php` runs every morning at 6:23 server time (cron; log studio-data/health-cron.log) and emails the owner one report,
+problems first: every site and key page opens with no PHP error, security certificates (warns 14 days ahead), every scheduled job
+ran on time (by its log) with no crash in the last day, every site PHP file still loads, hosting disk, Spark Studios creations failing,
+Stripe answering, movie orders stuck over an hour without a preview, settings files reading, the nightly backup. It only reads.
+`php health.php --dry` prints the report without emailing. Add new sites to `$PAGES` and new scheduled jobs to `$JOBS`.
+Georgia Lea sits behind a bot check, so only reachability is tested there. Crontab backup before it was added:
+site-backups/crontab-2026-12-31-before-health.txt.
