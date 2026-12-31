@@ -6,5 +6,10 @@ Joseph: "Bring to life", "Make them smile and wave do same before and after", "C
 - Cost 230 credits ($2.30): restore 6, first life shot 56 (left out: a person was hidden), gentle shot 56,
   smile-and-wave 56 (the two on the right looked down), final smile-and-wave with them looking at the camera 56.
 - Known: the girl in rollers and the person in blue were turned away in the photo, so their faces in the last shot are filled in.
-- Preview: https://appplanetusa.com/concepts/photo-ad-5/ (noindex). Not posted. Family photos are not committed.
+- Preview: https://appplanetusa.com/concepts/photo-ad-5/ (noindex). Family photos are not committed.
 - Joseph "Can we make it larger on screen": photo nearly edge to edge (1044 wide, thinner frame) and a bigger player on the preview page.
+
+## Posted (Joseph 2026-12-31: "Post photo ad 5 everywhere")
+2027-01-03 15:00-16:00 New York: Spark Studios TikTok + Instagram (spark-daily), Facebook, X; Zuri Instagram + Facebook; Darius,
+Elena, Solomon TikTok + Instagram. Never Dog/Cat Lovers. App Planet USA YouTube: bHyXdJCILKg (live now).
+Spark Studios YouTube hit its daily upload limit; retried by the "Spark YouTube: photo ads 2, 3 and 5" reminder (Dec 31 19:30 UTC).
