@@ -124,12 +124,14 @@ $advs = ADVENTURES;
     <p class="lab">The hero is a… *</p>
     <div class="choices two"><label><input type="radio" name="hero" value="boy"><span>👦 Boy</span></label>
     <label><input type="radio" name="hero" value="girl"><span>👧 Girl</span></label></div>
+    <div class="suits" id="suits" hidden><p class="lab">Super suit color *</p><div class="choices three"><?php foreach (SUIT_DOTS as $c => $hex): ?><label data-kid="<?= isset(SUITS['boy'][$c]) ? 'boy ' : '' ?><?= isset(SUITS['girl'][$c]) ? 'girl' : '' ?>"><input type="radio" name="suit" value="<?= h($c) ?>" disabled><span><i class="dot" style="background:<?= $hex ?>"></i><?= h(ucfirst($c)) ?></span></label><?php endforeach; ?></div></div>
     <?php for ($i = 2; $i <= MAX_KIDS; $i++): ?>
     <div class="kidx" id="kid<?= $i ?>" hidden><p class="lab kidh">Child <?= $i ?> <button type="button" class="kidrm" data-rm="<?= $i ?>" aria-label="Remove child <?= $i ?>">Remove</button></p>
       <label>First name *<input name="name<?= $i ?>" maxlength="40" autocomplete="off" disabled></label>
       <label>Pronunciation <em>(optional)</em><input name="pronunciation<?= $i ?>" maxlength="60" disabled></label>
       <div class="choices two"><label><input type="radio" name="hero<?= $i ?>" value="boy" disabled><span>👦 Boy</span></label>
-      <label><input type="radio" name="hero<?= $i ?>" value="girl" disabled><span>👧 Girl</span></label></div></div>
+      <label><input type="radio" name="hero<?= $i ?>" value="girl" disabled><span>👧 Girl</span></label></div>
+      <div class="suits" id="suits<?= $i ?>" hidden><p class="lab">Super suit color *</p><div class="choices three"><?php foreach (SUIT_DOTS as $c => $hex): ?><label data-kid="<?= isset(SUITS['boy'][$c]) ? 'boy ' : '' ?><?= isset(SUITS['girl'][$c]) ? 'girl' : '' ?>"><input type="radio" name="suit<?= $i ?>" value="<?= h($c) ?>" disabled><span><i class="dot" style="background:<?= $hex ?>"></i><?= h(ucfirst($c)) ?></span></label><?php endforeach; ?></div></div></div>
     <?php endfor; ?>
     <button type="button" class="kidadd" id="kidadd">＋ Add another child</button>
     <p class="tip" id="kidprice">One child <?= '$' . number_format(KID_PRICES[1] / 100, 2) ?> · two <?= '$' . number_format(KID_PRICES[2] / 100, 2) ?><?= MAX_KIDS > 2 ? ' · three $' . number_format(KID_PRICES[3] / 100, 2) : '' ?>. You only pay after the free preview.</p>

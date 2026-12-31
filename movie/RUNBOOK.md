@@ -133,3 +133,12 @@ Set in `movie/lib.php` (`KID_PRICES`, `MAX_KIDS = 3`); the site, order page and 
 - `auto.sh pending` shows "CHILDREN 2/3" on those orders. Admin photo: `api.php?a=photo&k=KEY&i=1` (2nd child), `&i=2` (3rd).
 - Backup of the one-child version: /home1/thrypjmy/site-backups/movie-2026-12-31-before-more-children/
 - 2026-12-31: the cron had been changed to every 18 minutes (unknown when); put back to every minute at Joseph's ask. Backup of the old crontab: /home1/thrypjmy/site-backups/crontab-2026-12-31-before-every-minute.txt
+
+## Super suit colors (Joseph, 2026-12-31: "3 costume picks for the super hero look that can be chosen for each kid red blue for boys and pink and any other color for girls")
+The Super Hero Adventure form asks each child's suit color under boy/girl: boys Red, Blue or Purple; girls Pink, Purple or Teal
+(`SUITS` in movie/lib.php; saved as `suit` on each child). Gold trim, gold cape and gold star stay. The preview (`mvk_suit` in
+studio/movie-kids.php) and the full movie (`suit_text` in tools/movie/make_movie.py) swap the purple suit text from
+tools/movie/stories.py `SUIT` for the chosen colors (keep those three the same), and the narration says "A red super suit"
+instead of "A golden super suit". Orders with no color (older orders, other adventures) keep purple.
+Instant start: movie/start.php launches `movie-preview.php --follow` the moment an order is sent; it keeps working until the preview
+is done (up to 14 min). Test previews on 2026-12-31: 2 and 3 children, both done about 5 min after starting, 124 credits ($1.24) each.

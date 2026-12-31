@@ -32,10 +32,22 @@ function mvk_sheet(string $dir, string $out): int {
 }
 
 const MVK_ORD = ['first', 'second', 'third'];
+// The Super Hero suit as tools/movie/stories.py SUIT writes it (keep the two the same); swapped for each child's chosen color.
+const MVK_SUIT = 'wearing a purple super suit with gold trim, a short gold cape, a big gold star on the chest and gold star wristbands, plain purple boots, NO mask, face fully visible';
+
+/** The suit text for the chosen colors ([] or no colors = the original purple). */
+function mvk_suit(array $kids): string {
+  $c = array_map(fn($k) => preg_replace('/[^a-z]/', '', (string)($k['suit'] ?? '')) ?: 'purple', $kids);
+  if (count($c) <= 1) return str_replace('purple', $c[0] ?? 'purple', MVK_SUIT);
+  if (count(array_unique($c)) === 1) return str_replace(['wearing a purple super suit', 'plain purple boots, NO mask, face fully visible'], ["each wearing a {$c[0]} super suit", "plain {$c[0]} boots, NO masks, faces fully visible"], MVK_SUIT);
+  return 'each wearing their own super suit with gold trim, a short gold cape, a big gold star on the chest, gold star wristbands and boots in the suit color, NO masks, faces fully visible; suit colors: '
+    . implode(', ', array_map(fn($x, $i) => 'the ' . MVK_ORD[$i] . " child $x", $c, array_keys($c)));
+}
 
 /** Fills a movie-previews.json prompt. $kids: [['kid'=>'boy|girl|child','look'=>'...'], ...]. One child = the original wording. */
 function mvk_fill(string $p, array $kids, string $vault): string {
   $n = count($kids);
+  $p = str_replace([MVK_SUIT . ',', MVK_SUIT], [mvk_suit($kids) . ',', mvk_suit($kids)], $p);
   if ($n <= 1) return strtr($p, ['@@KID@@' => $kids[0]['kid'] ?? 'child', '@@LOOK@@' => $kids[0]['look'] ?? '', 'Movie hero VAULT' => $vault]);
   $who = implode(' ', array_map(fn($k, $i) => 'the ' . MVK_ORD[$i] . ' (' . ($i === 0 ? 'left' : ($i === $n - 1 ? 'right' : 'middle')) . " of the photo), a {$k['kid']}: {$k['look']};", $kids, array_keys($kids)));
   $p = preg_replace_callback('/the @@KID@@ from the "Movie hero VAULT" photo as a (REAL child|3D animated child with the same face, hair and skin tone): @@LOOK@@;/',
@@ -49,5 +61,7 @@ function mvk_fill(string $p, array $kids, string $vault): string {
     'The hero photo is ONLY for the child\'s face' => 'The hero photo is ONLY for the children\'s faces',
     'Movie hero VAULT' => $vault,
   ]);
+  if (!str_contains($p, 'REAL child'))   // with 2-3 photos the photo realism wins unless the style is spelled out (test 2026-12-31)
+    $p .= ' STYLE: every character, the hero children included, is a stylized 3D animated cartoon character like a family animated feature film: big expressive eyes, smooth soft-shaded skin, rounded simplified features. NOT a photo, NOT realistic people: turn the photos into cartoon versions of those children.';
   return $p . ' ' . ($n === 2 ? 'Both' : "All $n") . " hero children are clearly in the picture, each looks different, exactly like their own photo; never merge or swap their faces.";
 }

@@ -141,6 +141,11 @@ const STYLES = [
 function style_of(array $o): string { return isset(STYLES[$o['style'] ?? '']) ? $o['style'] : 'cartoon'; }
 function style_long(array $o): string { return STYLES[style_of($o)]['long']; }
 const OCCASIONS = ['Birthday', 'Christmas', 'Just because', 'A big achievement', 'Something else'];
+// Super suit colors for The Super Hero Adventure, picked for each child (Joseph, 2026-12-31: "3 costume picks for the super hero
+// look that can be chosen for each kid red blue for boys and pink and any other color for girls"). Gold trim, cape and star stay.
+const SUITS = ['boy' => ['red' => 'Red', 'blue' => 'Blue', 'purple' => 'Purple'], 'girl' => ['pink' => 'Pink', 'purple' => 'Purple', 'teal' => 'Teal']];
+const SUIT_DOTS = ['red' => '#d7262e', 'blue' => '#1f5fd6', 'pink' => '#ec3f9a', 'purple' => '#6e2bb5', 'teal' => '#0f9a8e'];
+function suit_ok(string $adv, string $hero, string $suit): bool { return $adv !== 'superhero' || isset(SUITS[$hero][$suit]); }
 const RELATIONSHIPS = ['Parent', 'Grandparent', 'Aunt or Uncle', 'Sibling', 'Family friend', 'Other'];
 const STATUSES = ['new', 'preview_ready', 'paid', 'in_production', 'awaiting_approval', 'redo_requested', 'delivered', 'cancelled'];
 

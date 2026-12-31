@@ -168,9 +168,9 @@ def run_jobs(st, name, spec, cap):
 def order(key):
     body = r'''$o = json_decode((string)@file_get_contents('/home1/thrypjmy/movie-orders/orders/%s/order.json'), true) ?: [];
 echo 'JSON:', json_encode(['adventure' => $o['adventure'] ?? '', 'style' => $o['style'] ?? '', 'name' => $o['child']['name'] ?? '',
-  'hero' => $o['child']['hero'] ?? '', 'message' => $o['message'] ?? '', 'relationship' => $o['relationship'] ?? '',
+  'hero' => $o['child']['hero'] ?? '', 'suit' => $o['child']['suit'] ?? '', 'message' => $o['message'] ?? '', 'relationship' => $o['relationship'] ?? '',
   'status' => $o['status'] ?? '', 'photo' => is_file('/home1/thrypjmy/movie-orders/orders/%s/photo.jpg'),
-  'more' => array_map(fn($k) => ['name' => $k['name'] ?? '', 'hero' => $k['hero'] ?? ''], $o['more_kids'] ?? [])]), "\n";''' % (key, key)
+  'more' => array_map(fn($k) => ['name' => $k['name'] ?? '', 'hero' => $k['hero'] ?? '', 'suit' => $k['suit'] ?? ''], $o['more_kids'] ?? [])]), "\n";''' % (key, key)
     return server(body)
 
 
@@ -207,6 +207,7 @@ def plan(key, args):
         st['hero_url'] = m.group(0)
     gk = lambda h: 'boy' if h == 'boy' else 'girl' if h == 'girl' else 'child'
     more = [k for k in o.get('more') or [] if k.get('name')]
+    st['suits'] = [o.get('suit') or ''] + [k.get('suit') or '' for k in more]   # Super Hero suit color per child ('' = purple)
     if more and 'kids' not in st:
         # 2-3 children: auto.sh hero put their photos side by side (left to right in order) in one Brand Vault picture
         gs = [gk(o['hero'])] + [gk(k['hero']) for k in more]
@@ -260,8 +261,21 @@ def all_names(st, first):
     return n[0] if len(n) == 1 else ', '.join(n[:-1]) + ' and ' + n[-1]
 
 
+def suit_text(st):
+    """The Super Hero suit in each child's chosen color (same wording as mvk_suit in studio/movie-kids.php)."""
+    c = [re.sub('[^a-z]', '', x or '') or 'purple' for x in (st.get('suits') or [''])][:nkids(st)]
+    if len(c) == 1:
+        return ST.SUIT.replace('purple', c[0])
+    if len(set(c)) == 1:
+        return ST.SUIT.replace('wearing a purple super suit', f'each wearing a {c[0]} super suit').replace(
+            'plain purple boots, NO mask, face fully visible', f'plain {c[0]} boots, NO masks, faces fully visible')
+    return ('each wearing their own super suit with gold trim, a short gold cape, a big gold star on the chest, gold star wristbands and boots '
+            'in the suit color, NO masks, faces fully visible; suit colors: ' + ', '.join(f'the {ORD[i]} child {x}' for i, x in enumerate(c)))
+
+
 def hero_sub(st, text, generic=False):
     """Puts the hero child (or children) in place of HERO in scene text, with plural verbs for 2-3 children."""
+    text = text.replace(ST.SUIT, suit_text(st))
     n = nkids(st)
     if n == 1:
         return text.replace('HERO', 'the hero child' if generic else 'the ' + st['hero_kid'])
@@ -316,6 +330,10 @@ def pic_spec(st, idx):
                            'children or dogs. ') if cast else 'No people and no dogs in this picture. ')
     p += 'Scene: ' + hero_sub(st, text) + (' Everyone is photographed for real, nothing animated.' if style == 'real' else '') + ST.TAIL
     if 'H' in tags and nkids(st) > 1:
+        if style != 'real':   # same as studio/movie-kids.php: with 2-3 photos the photo realism wins unless spelled out
+            p += (' STYLE: every character, the hero children included, is a stylized 3D animated cartoon character like a family animated '
+                  'feature film: big expressive eyes, smooth soft-shaded skin, rounded simplified features. NOT a photo, NOT realistic '
+                  'people: turn the photos into cartoon versions of those children.')
         p += (' Both' if nkids(st) == 2 else f' All {nkids(st)}') + ' hero children are clearly in the picture, each looks different, exactly like their own photo; never merge or swap their faces.'
     chars = ([vault(st)] if 'H' in tags else []) + (['Emma and Bailey'] if ('E' in tags or 'B' in tags) else [])
     chars += sorted({s['refs'][t] for t in tags if t in s['refs']})
@@ -360,6 +378,10 @@ def lines(st):
                (f'{nm} and the ', f'{nm}, and the ')]
         for a, b in fix:
             out = [l.replace(a, b) for l in out]
+    cs = [x for x in (st.get('suits') or []) if x][:nkids(st)]
+    if cs:   # a chosen suit color: the narration names it instead of "golden"
+        say = f'A {cs[0]} super suit' if len(set(cs)) == 1 and nkids(st) == 1 else (f'{cs[0].capitalize()} super suits' if len(set(cs)) == 1 else 'Super suits')
+        out = [l.replace('Golden super suits', say).replace('A golden super suit', say) for l in out]
     out.append(f'A message for {nm}. {st["message"]}' + (f' {st["sign"]}.' if st['sign'] else ''))
     return out
 

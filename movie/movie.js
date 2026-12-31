@@ -18,6 +18,7 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
       const rm = document.querySelector('#kid' + i + ' .kidrm'); if (rm) rm.hidden = i !== n;   // remove the last one first
     }
     const cw = document.getElementById('consentwho'); if (cw) cw.textContent = n > 1 ? "these children's photos" : "this child's photo";
+    suitSync();
   };
   const kidAdd = document.getElementById('kidadd');
   if (kidAdd) kidAdd.onclick = () => { for (let i = 2; i <= maxKids; i++) if (!kidOn(i)) { document.getElementById('kid' + i).hidden = false; kidSync(); gate(); f.elements['name' + i].focus(); break; } };
@@ -47,7 +48,7 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
   document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => {
     document.getElementById('adventure').value = c.dataset.adv;
     document.getElementById('advname').textContent = '✦ ' + c.dataset.title;
-    show(1); d.showModal();
+    suitSync(); show(1); d.showModal();
   }));
   // The big hero button: straight into the form with the dinosaur adventure (the one the ads show).
   const hg = document.getElementById('heroGo');
@@ -55,9 +56,21 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
   document.getElementById('close').onclick = () => d.close();
   back.onclick = () => step > 1 && show(step - 1);
   const v = n => (f.elements[n]?.value || '').trim();
+  // Super suit color (Super Hero Adventure only): the three colors for a boy or a girl, under each child's boy/girl choice
+  function suitSync() {
+    const sh = document.getElementById('adventure').value === 'superhero';
+    ['', ...Array.from({length: maxKids - 1}, (_, k) => String(k + 2))].forEach(sfx => {
+      const box = document.getElementById('suits' + sfx); if (!box) return;
+      const on = sfx === '' || kidOn(+sfx), g = (f.querySelector('input[name="hero' + sfx + '"]:checked') || {}).value || '';
+      box.hidden = !(sh && on && g);
+      box.querySelectorAll('label').forEach(l => { const fit = !box.hidden && l.dataset.kid.split(' ').includes(g), inp = l.querySelector('input');
+        l.hidden = !fit; inp.disabled = !fit; if (!fit) inp.checked = false; });
+    });
+  }
+  function suitMissing(sfx) { return document.getElementById('adventure').value === 'superhero' && !f.querySelector('input[name="suit' + sfx + '"]:checked'); }
   const checks = {
     1: () => !v('name') ? "Enter your child's first name." : !/^[\p{L}\p{M}' .-]+$/u.test(v('name')) ? 'Use letters only for the name.'
-      : !v('hero') ? 'Choose boy or girl.' : kidCheck() || (!v('relationship') ? 'Choose your relationship.' : ''),
+      : !v('hero') ? 'Choose boy or girl.' : suitMissing('') ? 'Choose a super suit color.' : kidCheck() || (!v('relationship') ? 'Choose your relationship.' : ''),
     2: () => !v('occasion') ? 'Choose the occasion.' : '',
     3: () => !photoBlob ? 'Add a photo of your child.' : extraMissing() || (!f.elements.consent.checked ? "Please confirm you have permission to use the photos." : ''),
     4: () => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')) ? 'Enter a valid email address.' : '',
@@ -65,13 +78,14 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
   function kidCheck() {
     for (let i = 2; i <= maxKids; i++) { if (!kidOn(i)) continue; const n = v('name' + i);
       if (!n) return `Enter child ${i}'s first name, or tap Remove.`; if (!/^[\p{L}\p{M}' .-]+$/u.test(n)) return `Use letters only for child ${i}'s name.`;
-      if (!(f.querySelector('input[name="hero' + i + '"]:checked'))) return `Choose boy or girl for ${n}.`; }
+      if (!(f.querySelector('input[name="hero' + i + '"]:checked'))) return `Choose boy or girl for ${n}.`;
+      if (suitMissing(i)) return `Choose a super suit color for ${n}.`; }
     return '';
   }
   function extraMissing() { for (let i = 2; i <= maxKids; i++) if (kidOn(i) && !extra[i]) return `Add a photo of ${v('name' + i)}.`; return ''; }
   // Next stays greyed out until everything needed on this page is filled in (Joseph, 2026-12-31). A tap still says what is missing.
   const gate = () => { const ok = step > 4 || !checks[step](); next.classList.toggle('off', !ok); next.setAttribute('aria-disabled', ok ? 'false' : 'true'); };
-  f.addEventListener('input', () => { err.textContent = ''; gate(); }); f.addEventListener('change', () => { err.textContent = ''; gate(); });
+  f.addEventListener('input', () => { err.textContent = ''; gate(); }); f.addEventListener('change', e => { if (/^hero\d?$/.test(e.target.name || '')) suitSync(); err.textContent = ''; gate(); });
   f.message.addEventListener('input', () => document.getElementById('mcount').textContent = f.message.value.length);
   // "Let AI help me write it": writes (or improves) the end message from the name, relationship and occasion
   const aiw = document.getElementById('aiw');

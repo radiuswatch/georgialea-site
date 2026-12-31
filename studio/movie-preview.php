@@ -65,6 +65,11 @@ function mv_fail(array &$s, string $why): void {
 }
 
 $T = json_decode((string)@file_get_contents(__DIR__ . '/movie-previews.json'), true) ?: [];
+// --follow (used by movie/start.php when an order comes in): keep going every 20 s until no preview is in progress, up to 14 min,
+// so a preview is ready in minutes. The every-minute cron is the backup (it waits for this run's lock).
+$follow = in_array('--follow', $argv ?? [], true); if ($follow) set_time_limit(900);
+$mvUntil = time() + 840;
+do {
 foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
   $k = basename(dirname($f)); $d = dirname($f);
   if (!preg_match('/^[A-Za-z0-9]{10,40}$/', $k)) continue;
@@ -101,7 +106,7 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
         $s['adult'] = !empty($vj['adult']); $s['kids'] = [];
         foreach ($gs as $i => $g) {
           $lk = trim((string)($vj['looks'][$i] ?? '')); if ($lk === '') $lk = "a $g with the same face, hair and skin tone as their photo, in a simple plain outfit";
-          $s['kids'][] = ['kid' => $g, 'look' => $lk];
+          $s['kids'][] = ['kid' => $g, 'look' => $lk, 'suit' => (string)($kl[$i]['suit'] ?? '')];
         }
         if (!empty($s['adult'])) foreach ($s['kids'] as &$kk) $kk['look'] = 'a CHILD (NO facial hair) with the same face shape, skin tone and hair as their photo; ' . $kk['look'];
         unset($kk); $s['kid'] = $kid; $s['look'] = ''; $s['pics'] = [];
@@ -111,7 +116,7 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
       if (preg_match('/\{.*\}/s', (string)($v['body']['output'] ?? ''), $mm) && is_array($vj = json_decode($mm[0], true))) { $look = trim((string)($vj['look'] ?? '')); $s['adult'] = !empty($vj['adult']); }
       if ($look === '') $look = "a $kid of about " . (int)($o['child']['age'] ?? 6) . ' with the same face, hair and skin tone as the photo, in a simple plain outfit';
       if (!empty($s['adult'])) $look = 'a CHILD about 6 years old (NO facial hair) with the same face shape, skin tone and hair as the photo; ' . $look;
-      $s['kid'] = $kid; $s['look'] = $look; $s['kids'] = [['kid' => $kid, 'look' => $look]]; $s['pics'] = [];
+      $s['kid'] = $kid; $s['look'] = $look; $s['kids'] = [['kid' => $kid, 'look' => $look, 'suit' => (string)($o['child']['suit'] ?? '')]]; $s['pics'] = [];
       }
       foreach (['cartoon', 'real'] as $st) {
         $p = mvk_fill($T[$o['adventure']][$st]['pic'], $s['kids'], mv_vault($k));
@@ -196,3 +201,8 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
     }
   } catch (Throwable $e) { mv_log("$k error: " . substr($e->getMessage(), 0, 300)); }
 }
+$busy = false;
+foreach (glob(ST_DATA . '/tmp/mvauto_*.json') ?: [] as $sf) { $x = st_read($sf, []); if (!in_array($x['stage'] ?? 'done', ['done', 'failed'], true)) $busy = true; }
+if (!$follow || !$busy || time() > $mvUntil) break;
+sleep(20);
+} while (true);
