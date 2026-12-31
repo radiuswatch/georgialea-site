@@ -22,3 +22,6 @@ pictures (6 each) + 3 Kling 3 Pro moving shots (56 each) = 222 credits ($2.22) a
   ad 1: video 1534252415245104, creative 1505284408444416, ad 52605327086063 (utm_campaign=movie_nf_3kids);
   ad 2: video 1880867549923957, creative 1173119482165303, ad 52605327100463 (utm_campaign=movie_nf_suit). Both ACTIVE.
 - Ad 3 (Big Race) held until the race adventure is live on the site.
+- Ad 3 (Big Race) posted after the race went live (Joseph "Go"): creator post 22e846801b (media 19c1156d6e), 2027-01-01 12:30 ET,
+  Facebook/Instagram/TikTok, "Scheduled with Upload-Post". Backup site-backups/creators-2026-12-31-before-ad3.
+  Shop Now ad: video 1811231369943883, creative 1204542332034266, ad 52605329069463 (utm_campaign=movie_nf_race), ACTIVE, same ad set.
