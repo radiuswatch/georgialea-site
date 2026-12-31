@@ -1,4 +1,14 @@
 // Movie home page: player, order buttons and calm GSAP motion (tools/gsap/README.md).
+// Share button (Joseph, 2026-12-31): saved to the Home Screen the page has no address bar, so people need a way to share it.
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest('[data-share]')) return;
+  const url = 'https://doglovers.space/movie/', t = document.getElementById('toast');
+  const say = (m) => { t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2600); };
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Emma and Bailey Movie', text: 'Your child can star in their own Emma and Bailey movie. Free preview first.', url }); return; }
+    await navigator.clipboard.writeText(url); say('Link copied. Paste it in a text or post.');
+  } catch (err) { if (err && err.name === 'AbortError') return; prompt('Copy this link:', url); }
+});
 // "Watch a scene" opens the clip in a simple player; the order buttons open the existing 4-step form (movie.js) through its hidden .card.
 document.addEventListener('click', (e) => {
   const w = e.target.closest('.watch'); const P = document.getElementById('player'), V = document.getElementById('pv');

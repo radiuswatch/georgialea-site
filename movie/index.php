@@ -25,7 +25,7 @@ $advs = ADVENTURES;
 </head>
 <body class="home2">
 <div class="wrap">
-<nav class="menu"><a class="home" rel="home" href="./"><img src="img/icon-512.png" alt="">Emma and Bailey</a><a class="go" href="#adventures">Pick an adventure</a></nav>
+<nav class="menu"><a class="home" rel="home" href="./"><img src="img/icon-512.png" alt="">Emma and Bailey</a><span class="mr"><button type="button" class="share" data-share aria-label="Share this page"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Share</button><a class="go" href="#adventures">Pick an adventure</a></span></nav>
 </div>
 <main>
 <div class="wrap">
@@ -98,12 +98,13 @@ $advs = ADVENTURES;
 <section><div class="wrap next">
   <img src="img/adv-berry-woods.jpg" alt="The Berry Woods Adventure" loading="lazy">
   <div><h2 class="title">Ready to see them on screen?</h2><p>Pick an adventure and add one photo. Your free preview comes by email.</p>
-  <a class="hb" href="#adventures">Create my free preview</a></div>
+  <a class="hb" href="#adventures">Create my free preview</a> <button type="button" class="share big" data-share>Share with a friend</button></div>
 </div></section>
 </main>
 
 <div class="wrap"><div class="foot"><span>Emma and Bailey</span><a href="https://doglovers.space/">The Magic Book coloring book</a></div></div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="player" id="player" role="dialog" aria-label="Scene"><button type="button" id="pclose" aria-label="Close">×</button><video id="pv" controls playsinline></video></div>
 
 <!-- the 4-step form -->
