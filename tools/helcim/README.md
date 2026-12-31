@@ -17,6 +17,15 @@ Services LLC, DBA App Planet USA. Stripe stays on everywhere; nothing here is li
 `{"api_token": "...", "webhook_verifier_token": "...", "enabled": {"movie": false}}`
 Working files: `/home1/thrypjmy/portal-data/helcim/` (open checkouts, used transactions, unmatched.log).
 
+## Plan (Joseph, 2026-12-31: "All sites will move at the same time keeping stripe as a backup")
+Every App Planet site moves to Helcim on the same day; Stripe stays as the backup button. Stripe checkouts to switch:
+- One-time: Spark credits (studio/api.php), AI books (studio/books.php), studio/watch.php, the movie site (movie/lib.php),
+  single Home Tours (appplanetusa portal listing-video.php, server only).
+- Monthly: Studio Pass (studio/pass.php), Coloring Club (docs/creator-books/coloring-club), Home Tours plans (listing-video.php).
+  These need Helcim's recurring payments, not just the card form: build that before switch day, or keep these on Stripe.
+- Not included: ClipNow (clipper/) belongs to CLIP NOW LLC, not Pegasus, so it needs its own Helcim account or stays on Stripe.
+  The Shopify store uses Shopify's own checkout.
+
 ## Turning it on (after Helcim approves the account)
 1. Joseph creates an API token in Helcim (All Tools > Integrations > API Access) and saves it through the secure credential form
    (never in chat). Webhook: All Tools > Integrations > Webhooks, event cardTransaction, URL = the site's pay.php (the URL must not
