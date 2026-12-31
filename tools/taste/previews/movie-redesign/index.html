@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Your child in their own Emma and Bailey movie (design preview)</title>
+<link rel="stylesheet" href="font.css">
+<style>
+:root{--ink:#1d3328;--soft:#4a5d52;--page:#fbf6ec;--paper:#fff;--berry:#b3263a;--berry2:#8f1c2e;--leaf:#2f6b45;--line:#e6dccb;--img:https://doglovers.space/movie/img/}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Familjen Grotesk",system-ui,sans-serif;font-size:19px;line-height:1.55}
+img,video{display:block;max-width:100%;height:auto}
+a{color:inherit}
+.note{background:var(--ink);color:#fff;text-align:center;font-size:15px;padding:8px 14px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.menu{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:17px}
+.menu .home{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:19px}
+.menu .home img{width:38px;height:38px;border-radius:50%}
+.menu .go{font-weight:600}
+.btn{display:inline-block;background:var(--berry);color:#fff;text-decoration:none;font-weight:600;font-size:20px;padding:17px 30px;border-radius:14px;border:0;cursor:pointer;transition:background .2s}
+.btn:hover,.btn:focus-visible{background:var(--berry2)}
+.btn.line{background:transparent;color:var(--ink);border:2px solid var(--ink);padding:13px 24px;font-size:18px}
+.title{font-weight:600;letter-spacing:-.022em;line-height:1.02;margin:0}
+/* 1 opening: the film first */
+.film{margin:0 calc(-1*clamp(18px,4vw,48px));position:relative}
+.film video{width:100%;max-height:72svh;object-fit:cover;border-radius:0}
+@media (min-width:900px){.film{margin:0}.film video{border-radius:22px}}
+.open{display:grid;gap:18px 40px;padding:28px 0 64px;grid-template-columns:1.3fr 1fr;align-items:end}
+.open .title{font-size:clamp(42px,6.2vw,86px)}
+.open p{margin:0 0 18px;font-size:21px;color:var(--soft);max-width:34ch}
+.open small{display:block;margin-top:12px;font-size:17px;color:var(--soft)}
+@media (max-width:760px){.open{grid-template-columns:1fr;padding-bottom:48px}}
+section{padding:72px 0;border-top:1px solid var(--line)}
+section h2{font-size:clamp(32px,4.4vw,56px);margin:0 0 14px}
+.lede{font-size:21px;color:var(--soft);max-width:46ch;margin:0 0 34px}
+/* 2 adventures: one wide scene each */
+.adv{display:grid;grid-template-columns:1.25fr 1fr;gap:28px 44px;align-items:center;padding:28px 0}
+.adv+.adv{border-top:1px solid var(--line)}
+.adv:nth-child(even) .pic{order:2}
+.adv .pic{border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:#e9e1d1}
+.adv .pic img,.adv .pic video{width:100%;height:100%;object-fit:cover}
+.adv h3{font-size:clamp(28px,3vw,40px);margin:0 0 10px}
+.adv p{margin:0 0 20px;color:var(--soft);max-width:36ch}
+.adv .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.adv .watch{background:none;border:0;font:inherit;font-size:18px;font-weight:600;text-decoration:underline;cursor:pointer;color:var(--leaf);padding:8px 4px}
+@media (max-width:760px){.adv{grid-template-columns:1fr}.adv:nth-child(even) .pic{order:0}}
+/* 3 two looks */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.4vw,28px)}
+.pair figure{margin:0}
+.pair video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#e9e1d1}
+.pair figcaption{margin-top:12px;font-size:20px;font-weight:600}
+.pair figcaption span{display:block;font-weight:400;font-size:17px;color:var(--soft)}
+@media (min-width:900px){.pair{max-width:760px}}
+/* 4 steps as a reading column */
+.steps{max-width:640px;margin:0;padding:0;list-style:none}
+.steps li{padding:18px 0;border-bottom:1px solid var(--line);font-size:21px}
+.steps b{display:block;font-size:24px}
+.steps span{color:var(--soft)}
+/* 5 gifts */
+.gifts{display:grid;grid-template-columns:1fr 1fr;gap:20px 44px;max-width:900px}
+.gifts h3{font-size:26px;margin:0 0 6px}
+.gifts p{margin:0;color:var(--soft)}
+@media (max-width:760px){.gifts{grid-template-columns:1fr}}
+/* 6 photo safety */
+.safe{background:var(--paper);border-radius:22px;padding:clamp(24px,4vw,48px);max-width:900px}
+.safe h2{font-size:clamp(28px,3.4vw,42px)}
+.safe p{margin:0;font-size:20px;color:var(--soft);max-width:56ch}
+/* 7 questions */
+details{border-bottom:1px solid var(--line);max-width:760px}
+summary{cursor:pointer;padding:20px 0;font-size:21px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;font-weight:400;font-size:26px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{margin:0 0 22px;color:var(--soft)}
+/* 8 next */
+.next{display:grid;grid-template-columns:1fr 1fr;gap:28px 44px;align-items:center}
+.next img{border-radius:20px}
+.next .title{font-size:clamp(36px,4.8vw,64px);margin-bottom:18px}
+.next p{color:var(--soft);margin:0 0 22px}
+@media (max-width:760px){.next{grid-template-columns:1fr}}
+footer{padding:36px 0 60px;border-top:1px solid var(--line);font-size:17px;color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.player{position:fixed;inset:0;background:rgba(15,25,20,.88);display:none;place-items:center;padding:20px;z-index:9}
+.player.on{display:grid}
+.player video{max-height:86svh;border-radius:16px}
+.player button{position:absolute;top:14px;right:16px;background:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:26px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="note">Design preview only. The live page has not changed.</div>
+<div class="wrap">
+<nav class="menu"><a class="home" rel="home" href="#"><img src="https://doglovers.space/movie/img/icon-512.png" alt="">Emma and Bailey</a><a class="go" href="#adventures">Pick an adventure</a></nav>
+
+<div class="film"><video src="https://doglovers.space/movie/img/adv-dinosaur-cartoon.mp4" poster="https://doglovers.space/movie/img/adv-dinosaur.jpg" autoplay muted loop playsinline aria-label="A scene from The Lost Baby Dinosaur"></video></div>
+<div class="open">
+  <h1 class="title">Your child stars in their own movie.</h1>
+  <div><p>One photo is all it takes. They go on an adventure with Emma and her puppy Bailey, and hear their own name on screen.</p>
+  <a class="btn" href="#adventures">Create my free preview</a>
+  <small>Free preview first. $39.99 only when you order. No card needed.</small></div>
+</div>
+</div>
+
+<section id="adventures"><div class="wrap">
+  <h2 class="title">Pick their adventure</h2>
+  <p class="lede">Tap a story to watch a scene. Your free preview shows your child in it before you pay anything.</p>
+  <div class="list" id="list"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="title">Cartoon or real. You see both.</h2>
+  <p class="lede">Every free preview comes in both looks, so you can pick the one you love when you order.</p>
+  <div class="pair">
+    <figure><video src="https://doglovers.space/movie/img/style-cartoon.mp4" poster="https://doglovers.space/movie/img/style-cartoon.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>Cartoon<span>3D animated, like the Emma and Bailey shows</span></figcaption></figure>
+    <figure><video src="https://doglovers.space/movie/img/style-real.mp4" poster="https://doglovers.space/movie/img/style-real.jpg" muted loop playsinline controls preload="metadata"></video><figcaption>Real movie<span>Looks like a real family film</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="title">How it works</h2>
+  <ol class="steps">
+    <li><b>Pick an adventure</b><span>Choose the story they will love most.</span></li>
+    <li><b>Add one clear photo</b><span>A photo of their face, looking at the camera.</span></li>
+    <li><b>Watch the free preview</b><span>We email you your child as the hero, in both looks.</span></li>
+    <li><b>Order the full movie</b><span>Love it? Order the full movie. It comes by email.</span></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="title">Two gifts come with every movie</h2>
+  <p class="lede">Printable files you download with the movie. Print them as many times as you like.</p>
+  <div class="gifts">
+    <div><h3>Their own coloring book</h3><p>20 pages where your child colors themselves into the adventure with Emma and Bailey. A $9.99 value.</p></div>
+    <div><h3>A poster with their name</h3><p>An Emma and Bailey poster made for your child. A $3.69 value.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="safe"><h2 class="title">Your child's photo stays private</h2>
+  <p>We use it only to create your child's movie. It is never made public, never sold and never used to train AI, and we delete it after the movie is delivered.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="title">Questions</h2>
+  <details><summary>How long does the preview take?</summary><p>Your free preview is usually ready the same day. The full movie follows after you order.</p></details>
+  <details><summary>What if we don't love it?</summary><p>You only pay after seeing the free preview, so you know what you are getting. If something in the movie isn't right, write to us and we will fix it.</p></details>
+  <details><summary>What is the difference between Cartoon and Real movie?</summary><p>Cartoon turns your child into a 3D animated character, like the Emma and Bailey shows. Real movie has a live-action look. Same story, same price, and your free preview shows both.</p></details>
+  <details><summary>Who are Emma and Bailey?</summary><p>Emma and her Cavapoo puppy Bailey are the stars of our animated series and The Magic Book coloring book.</p></details>
+</div></section>
+
+<section><div class="wrap next">
+  <img src="https://doglovers.space/movie/img/adv-superhero.jpg" alt="The Super Hero Adventure" loading="lazy">
+  <div><h2 class="title">Ready to see them on screen?</h2><p>Pick an adventure and add one photo. Your free preview comes by email.</p>
+  <a class="btn" href="#adventures">Create my free preview</a></div>
+</div></section>
+
+<div class="wrap"><footer><span>Emma and Bailey</span><a href="#">Contact us</a></footer></div>
+
+<div class="player" id="player" role="dialog" aria-label="Scene"><button type="button" id="pclose" aria-label="Close">×</button><video id="pv" controls playsinline></video></div>
+<script>
+const I='https://doglovers.space/movie/img/';
+const A=[
+ ['The Lost Baby Dinosaur','adv-dinosaur','A baby dinosaur is lost in Berry Woods. Your child, Emma and Bailey bring it home to its mom.'],
+ ['The Super Hero Adventure','adv-superhero','A shooting star gives your child super powers. With Emma and Bailey, they save Berry Town and rescue a little kitten.'],
+ ['The Berry Woods Adventure','adv-berry-woods','Your child joins Emma and Bailey in Berry Woods, where the Magic Book shows them the way home.'],
+ ['Christmas in Berry Woods','adv-christmas','Snow falls on Berry Woods and Santa needs a helper. Guess who Emma and Bailey pick?'],
+ ["Bailey's Big Birthday Party",'adv-birthday','Bailey is throwing a party and your child is the guest of honor.']];
+const L=document.getElementById('list');
+A.forEach(([t,f,b])=>{const d=document.createElement('div');d.className='adv';
+ d.innerHTML=`<div class="pic"><img src="${I+f}.jpg" alt="${t}" loading="lazy"></div><div><h3 class="title">${t}</h3><p>${b}</p><div class="row"><a class="btn" href="https://doglovers.space/movie/">Create their adventure</a><button type="button" class="watch" data-v="${I+f}-cartoon.mp4">Watch a scene</button></div></div>`;L.appendChild(d)});
+const P=document.getElementById('player'),V=document.getElementById('pv');
+document.addEventListener('click',e=>{const w=e.target.closest('.watch');if(w){V.src=w.dataset.v;P.classList.add('on');V.play().catch(()=>{});}});
+document.getElementById('pclose').onclick=()=>{V.pause();P.classList.remove('on')};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){const h=document.querySelector('.film video');h.removeAttribute('autoplay');h.pause();h.controls=true;}
+</script>
+</body>
+</html>
