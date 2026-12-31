@@ -8,7 +8,7 @@
 #   producer.sh preview-real KEY FILE nomail  post the Real movie preview first (no email)
 #   producer.sh preview KEY FILE [nomail] then the Cartoon preview (jpg/png/mp4); emails the customer unless "nomail".
 #                                        The page shows both and the parent picks a style when buying (order.style).
-#   producer.sh gift KEY coloring|poster FILE  attach a free gift (coloring book PDF / poster jpg/png) before deliver;
+#   producer.sh gift KEY coloring|poster FILE  attach a free gift (coloring book PDF / poster PDF, jpg or png: a picture is turned into a PDF) before deliver;
 #                                        no email; it goes out with the movie when Joseph approves
 #   producer.sh deliver KEY FILE         post the finished movie (mp4); status -> awaiting_approval, emails the OWNER
 #                                        a review link (Joseph approves each movie before it goes out, 2026-12-19)
@@ -30,6 +30,10 @@ case "$cmd" in
            notify=1; [ "${3:-}" = nomail ] && notify=0
            curl "${H[@]}" -F a=upload --form-string "k=$1" -F "kind=$kind" -F "notify=$notify" -F "file=@$2" "$API" ;;
   gift)    case "$2" in coloring|poster) ;; *) echo "gift kind must be coloring or poster"; exit 1 ;; esac
+           f="$3"
+           case "$f" in *.pdf|*.PDF) ;; *)   # gifts are PDF downloads (Joseph, 2026-12-31): a poster picture becomes a one-page PDF
+             pdf="$(mktemp --suffix=.pdf)"; python3 -c "import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').save(sys.argv[2],'PDF',resolution=300)" "$f" "$pdf" || exit 1
+             set -- "$1" "$2" "$pdf" ;; esac
            curl "${H[@]}" -F a=upload --form-string "k=$1" -F "kind=$2" -F notify=0 -F "file=@$3" "$API" ;;
   approve) curl "${H[@]}" -F a=approve --form-string "k=$1" "$API" ;;
   status)  curl "${H[@]}" -F a=status --form-string "k=$1" --form-string "status=$2" --form-string "note=${3:-}" "$API" ;;

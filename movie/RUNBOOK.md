@@ -142,3 +142,9 @@ tools/movie/stories.py `SUIT` for the chosen colors (keep those three the same),
 instead of "A golden super suit". Orders with no color (older orders, other adventures) keep purple.
 Instant start: movie/start.php launches `movie-preview.php --follow` the moment an order is sent; it keeps working until the preview
 is done (up to 14 min). Test previews on 2026-12-31: 2 and 3 children, both done about 5 min after starting, 124 credits ($1.24) each.
+Initials (Joseph, 2026-12-31: "uses the kids first Letter of their name on the chest of the costume"): the gold chest star carries
+each child's first initial (`mvk_initial` / `initials()`; accents dropped, a name not starting with a plain letter keeps a plain star).
+Only those super hero pictures allow that one letter; every other "no text" rule stays. Test picture 2026-12-31 (3 children, pink A,
+blue L, teal M): https://appplanetusa.com/studio/m/BnxP0GoJuHsrBBso.jpg
+Free gifts are PDF downloads (Joseph, 2026-12-31): the page, emails and order page say so, and `producer.sh gift KEY poster FILE`
+turns a jpg/png poster into a one-page PDF before uploading.

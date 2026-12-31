@@ -106,7 +106,7 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
         $s['adult'] = !empty($vj['adult']); $s['kids'] = [];
         foreach ($gs as $i => $g) {
           $lk = trim((string)($vj['looks'][$i] ?? '')); if ($lk === '') $lk = "a $g with the same face, hair and skin tone as their photo, in a simple plain outfit";
-          $s['kids'][] = ['kid' => $g, 'look' => $lk, 'suit' => (string)($kl[$i]['suit'] ?? '')];
+          $s['kids'][] = ['kid' => $g, 'look' => $lk, 'suit' => (string)($kl[$i]['suit'] ?? ''), 'name' => (string)($kl[$i]['name'] ?? '')];
         }
         if (!empty($s['adult'])) foreach ($s['kids'] as &$kk) $kk['look'] = 'a CHILD (NO facial hair) with the same face shape, skin tone and hair as their photo; ' . $kk['look'];
         unset($kk); $s['kid'] = $kid; $s['look'] = ''; $s['pics'] = [];
@@ -116,7 +116,7 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
       if (preg_match('/\{.*\}/s', (string)($v['body']['output'] ?? ''), $mm) && is_array($vj = json_decode($mm[0], true))) { $look = trim((string)($vj['look'] ?? '')); $s['adult'] = !empty($vj['adult']); }
       if ($look === '') $look = "a $kid of about " . (int)($o['child']['age'] ?? 6) . ' with the same face, hair and skin tone as the photo, in a simple plain outfit';
       if (!empty($s['adult'])) $look = 'a CHILD about 6 years old (NO facial hair) with the same face shape, skin tone and hair as the photo; ' . $look;
-      $s['kid'] = $kid; $s['look'] = $look; $s['kids'] = [['kid' => $kid, 'look' => $look, 'suit' => (string)($o['child']['suit'] ?? '')]]; $s['pics'] = [];
+      $s['kid'] = $kid; $s['look'] = $look; $s['kids'] = [['kid' => $kid, 'look' => $look, 'suit' => (string)($o['child']['suit'] ?? ''), 'name' => (string)($o['child']['name'] ?? '')]]; $s['pics'] = [];
       }
       foreach (['cartoon', 'real'] as $st) {
         $p = mvk_fill($T[$o['adventure']][$st]['pic'], $s['kids'], mv_vault($k));

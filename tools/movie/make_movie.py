@@ -261,11 +261,30 @@ def all_names(st, first):
     return n[0] if len(n) == 1 else ', '.join(n[:-1]) + ' and ' + n[-1]
 
 
+def initials(st):
+    """Each child's first initial for the chest star ('' if the name does not start with a plain letter)."""
+    import unicodedata
+    names = [k.get('name', '') for k in st.get('kids') or []] or [st.get('first') or st.get('name', '')]
+    out = []
+    for n in names:
+        ch = unicodedata.normalize('NFD', (n.strip() or ' ')[0])[0].upper()
+        out.append(ch if re.fullmatch('[A-Z]', ch) else '')
+    return out
+
+
 def suit_text(st):
-    """The Super Hero suit in each child's chosen color (same wording as mvk_suit in studio/movie-kids.php)."""
-    c = [re.sub('[^a-z]', '', x or '') or 'purple' for x in (st.get('suits') or [''])][:nkids(st)]
+    """The Super Hero suit in each child's chosen color with their initial on the chest star (same wording as mvk_suit
+    in studio/movie-kids.php)."""
+    c = [re.sub('[^a-z]', '', x or '') or 'purple' for x in (st.get('suits') or [''])]
+    c = (c + ['purple'] * 3)[:nkids(st)]
+    L = (initials(st) + [''] * 3)[:nkids(st)]
     if len(c) == 1:
-        return ST.SUIT.replace('purple', c[0])
+        t = ST.SUIT.replace('purple', c[0])
+        return t.replace('a big gold star on the chest', f"a big gold star on the chest with a bold capital letter {L[0]} in its center (the child's initial, the only letter on the suit)") if L[0] else t
+    if any(L):
+        return ("each wearing their own super suit with gold trim, a short gold cape, a big gold star on the chest with the child's own bold capital "
+                'initial in its center, gold star wristbands and boots in the suit color, NO masks, faces fully visible; ' + '; '.join(
+                    f'the {ORD[i]} child: {x} suit' + (f', letter {L[i]} on the chest star' if L[i] else ', plain gold star') for i, x in enumerate(c)))
     if len(set(c)) == 1:
         return ST.SUIT.replace('wearing a purple super suit', f'each wearing a {c[0]} super suit').replace(
             'plain purple boots, NO mask, face fully visible', f'plain {c[0]} boots, NO masks, faces fully visible')
@@ -328,7 +347,10 @@ def pic_spec(st, idx):
             cast.append(s['friend_cast'][t][style])
     p = ST.LOOK[style] + (('Only these characters are in the picture: ' + '; '.join(cast) + '. Nobody else: no other people, '
                            'children or dogs. ') if cast else 'No people and no dogs in this picture. ')
-    p += 'Scene: ' + hero_sub(st, text) + (' Everyone is photographed for real, nothing animated.' if style == 'real' else '') + ST.TAIL
+    tail = ST.TAIL
+    if ST.SUIT in text and any(initials(st)):   # the child's initial on the chest star is the one letter allowed
+        tail = tail.replace('No text, no letters, no logos anywhere.', 'No text, no words, no logos anywhere; the ONLY letter in the picture is the hero initial on each chest star.').replace('no text on clothes.', 'no other text on clothes.')
+    p += 'Scene: ' + hero_sub(st, text) + (' Everyone is photographed for real, nothing animated.' if style == 'real' else '') + tail
     if 'H' in tags and nkids(st) > 1:
         if style != 'real':   # same as studio/movie-kids.php: with 2-3 photos the photo realism wins unless spelled out
             p += (' STYLE: every character, the hero children included, is a stylized 3D animated cartoon character like a family animated '

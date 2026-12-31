@@ -35,10 +35,25 @@ const MVK_ORD = ['first', 'second', 'third'];
 // The Super Hero suit as tools/movie/stories.py SUIT writes it (keep the two the same); swapped for each child's chosen color.
 const MVK_SUIT = 'wearing a purple super suit with gold trim, a short gold cape, a big gold star on the chest and gold star wristbands, plain purple boots, NO mask, face fully visible';
 
-/** The suit text for the chosen colors ([] or no colors = the original purple). */
+/** The child's first initial for the chest star (Joseph, 2026-12-31), or '' when the name does not start with a plain letter. */
+function mvk_initial(array $k): string {
+  $n = trim((string)($k['name'] ?? ''));
+  $ch = strtoupper(mb_substr($n, 0, 1));
+  if (class_exists('Normalizer')) $ch = strtoupper(preg_replace('/\p{Mn}/u', '', (string)Normalizer::normalize($ch, Normalizer::FORM_D)));
+  return preg_match('/^[A-Z]$/', $ch) ? $ch : '';
+}
+/** The suit text for the chosen colors ([] or no colors = the original purple), with each child's first initial on the chest star. */
 function mvk_suit(array $kids): string {
   $c = array_map(fn($k) => preg_replace('/[^a-z]/', '', (string)($k['suit'] ?? '')) ?: 'purple', $kids);
-  if (count($c) <= 1) return str_replace('purple', $c[0] ?? 'purple', MVK_SUIT);
+  $l = array_map('mvk_initial', $kids);
+  if (count($c) <= 1) {
+    $t = str_replace('purple', $c[0] ?? 'purple', MVK_SUIT);
+    return ($l[0] ?? '') !== '' ? str_replace('a big gold star on the chest', "a big gold star on the chest with a bold capital letter {$l[0]} in its center (the child's initial, the only letter on the suit)", $t) : $t;
+  }
+  if (array_filter($l)) {   // 2-3 children: each child's own color and initial
+    return 'each wearing their own super suit with gold trim, a short gold cape, a big gold star on the chest with the child\'s own bold capital initial in its center, gold star wristbands and boots in the suit color, NO masks, faces fully visible; '
+      . implode('; ', array_map(fn($x, $i) => 'the ' . MVK_ORD[$i] . " child: $x suit" . ($l[$i] !== '' ? ", letter {$l[$i]} on the chest star" : ', plain gold star'), $c, array_keys($c)));
+  }
   if (count(array_unique($c)) === 1) return str_replace(['wearing a purple super suit', 'plain purple boots, NO mask, face fully visible'], ["each wearing a {$c[0]} super suit", "plain {$c[0]} boots, NO masks, faces fully visible"], MVK_SUIT);
   return 'each wearing their own super suit with gold trim, a short gold cape, a big gold star on the chest, gold star wristbands and boots in the suit color, NO masks, faces fully visible; suit colors: '
     . implode(', ', array_map(fn($x, $i) => 'the ' . MVK_ORD[$i] . " child $x", $c, array_keys($c)));
@@ -47,6 +62,8 @@ function mvk_suit(array $kids): string {
 /** Fills a movie-previews.json prompt. $kids: [['kid'=>'boy|girl|child','look'=>'...'], ...]. One child = the original wording. */
 function mvk_fill(string $p, array $kids, string $vault): string {
   $n = count($kids);
+  if (str_contains($p, MVK_SUIT) && array_filter(array_map('mvk_initial', $kids)))   // the initial is the one letter allowed
+    $p = str_replace(['No text, no letters, no logos anywhere.', 'no text on clothes.'], ['No text, no words, no logos anywhere; the ONLY letter in the picture is the hero initial on each chest star.', 'no other text on clothes.'], $p);
   $p = str_replace([MVK_SUIT . ',', MVK_SUIT], [mvk_suit($kids) . ',', mvk_suit($kids)], $p);
   if ($n <= 1) return strtr($p, ['@@KID@@' => $kids[0]['kid'] ?? 'child', '@@LOOK@@' => $kids[0]['look'] ?? '', 'Movie hero VAULT' => $vault]);
   $who = implode(' ', array_map(fn($k, $i) => 'the ' . MVK_ORD[$i] . ' (' . ($i === 0 ? 'left' : ($i === $n - 1 ? 'right' : 'middle')) . " of the photo), a {$k['kid']}: {$k['look']};", $kids, array_keys($kids)));
