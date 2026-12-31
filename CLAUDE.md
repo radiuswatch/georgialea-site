@@ -122,6 +122,15 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    before the cut) and blends shot to shot with a soft crossfade (about 0.6 s) rather than hard cuts. Narration lines start with
    their part. Example: `docs/spark-studio/ads/family-photos-2-2026-12-30/build.py` (XF, xfade chain).
 
+25. **Every website build gets the phone kit** (Joseph, 2026-12-31: "We will use these on every build", "Make it a rule"): every new
+   site, page set or template we build, and every App Planet demo template, includes (1) a Home Screen icon (apple-touch-icon 180 px +
+   192/512 px icons) and a web app manifest; (2) a Share button (navigator.share, copy-link fallback), because a page saved to the Home
+   Screen hides the address bar; (3) "Save to your Home Screen" steps at the bottom for iPhone/iPad (Safari Share > Add to Home Screen)
+   and Android (Chrome ⋮ > Add to Home screen / Install app); (4) free phone notifications (web push, no paid service) wherever the site
+   has something to tell people (an order is ready, a new post or event): bell button, sw.js, subscription saved server-side. Copy the
+   working version from the movie site (movie/p.php bell + Home Screen steps, movie/push.php, movie/sw.js, movie/manifest.php,
+   push_* functions in movie/lib.php). Text messages stay off until Joseph says sales support paying for them.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).
