@@ -117,3 +117,21 @@ details[open] summary::after{content:"–"}
 #wiz .choices.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #wiz .suits label[hidden]{display:none!important}
 #wiz .suits .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:6px;vertical-align:-3px;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.15)}
+/* New prices, big and easy to see (Joseph, 2026-12-31: "make the new pricing model very visible on the page and noticeable") */
+.pbadge{display:inline-block;margin:14px 0 4px;background:#fff3c4;color:var(--ink);border:2px solid #f0c33c;font-weight:700;font-size:17px;padding:8px 14px;border-radius:999px;text-decoration:none}
+.home2 main section.prices{text-align:center;border-top:0;background:linear-gradient(160deg,#b3263a,#7d1526);color:#fff;text-align:center;padding:clamp(44px,7vw,80px) 0}
+.home2 main section.prices h2{text-align:center;color:#fff;font-size:clamp(34px,5vw,60px)}
+.home2 main section.prices .lede{color:#ffe9ec;margin:12px auto 0;max-width:620px}
+.prices .pk{display:inline-block;background:#ffd34d;color:#5a1020;font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase;padding:6px 14px;border-radius:999px;margin:0 0 14px}
+.pcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:900px;margin:30px auto 22px}
+.pc{position:relative;background:#fff;color:var(--ink);border-radius:20px;padding:26px 14px 22px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.pc .pn{margin:0;font-weight:700;font-size:19px;color:var(--soft)}
+.pc .pval{margin:6px 0;font-weight:800;font-size:clamp(34px,4.4vw,48px);letter-spacing:-.02em;color:var(--berry)}
+.pc .ps{margin:0;font-size:16px;color:var(--soft)}
+.pc .ps.save{color:var(--leaf);font-weight:700}
+.pc.best{outline:4px solid #ffd34d;transform:scale(1.04)}
+.pc .tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#ffd34d;color:#5a1020;font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;white-space:nowrap}
+.pfree{font-weight:600;margin:0 0 22px;color:#fff}
+.prices .hb{background:#ffd34d;color:#5a1020}
+.prices .hb:hover,.prices .hb:focus-visible{background:#ffe27f}
+@media (max-width:620px){.pcards{grid-template-columns:1fr;max-width:340px;gap:20px}.pc.best{transform:none}}

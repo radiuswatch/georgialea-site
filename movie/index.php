@@ -34,10 +34,25 @@ $advs = ADVENTURES;
   <h1 class="title"><span class="w">Your child stars</span> <span class="w">in their own movie.</span></h1>
   <div><p>One photo is all it takes. They go on an adventure with Emma and her puppy Bailey, and hear their own name on screen.</p>
   <button type="button" class="hb" id="heroGo" data-adv="superhero">Create my free preview</button>
+  <a class="pbadge" href="#prices">1 child <?= '$' . number_format(KID_PRICES[1] / 100, 2) ?> · 2 children <?= '$' . number_format(KID_PRICES[2] / 100, 2) ?><?= MAX_KIDS > 2 ? ' · 3 children $' . number_format(KID_PRICES[3] / 100, 2) : '' ?></a>
   <small>Free preview first. <?= '$' . number_format(KID_PRICES[1] / 100, 2) ?> only when you order (<?= '$' . number_format(KID_PRICES[2] / 100, 2) ?> for two children<?= MAX_KIDS > 2 ? ', $' . number_format(KID_PRICES[3] / 100, 2) . ' for three' : '' ?>). No card needed.</small>
   <p class="gl">🎁 <?= h(GIFTS_LINE) ?></p></div>
 </div>
 </div>
+
+<?php $pp = fn($n) => '$' . number_format(KID_PRICES[$n] / 100, 2); $save = fn($n) => '$' . number_format(($n * KID_PRICES[1] - KID_PRICES[$n]) / 100, 0); ?>
+<section id="prices" class="prices"><div class="wrap">
+  <p class="pk">New: brothers and sisters together</p>
+  <h2 class="title">One movie. Up to <?= MAX_KIDS ?> stars.</h2>
+  <p class="lede">Every child in the family can be in the same movie, each with their own photo.</p>
+  <div class="pcards">
+    <div class="pc"><p class="pn">1 child</p><p class="pval"><?= $pp(1) ?></p><p class="ps">Their own movie</p></div>
+    <div class="pc"><p class="pn">2 children</p><p class="pval"><?= $pp(2) ?></p><p class="ps save">Save <?= $save(2) ?></p></div>
+    <?php if (MAX_KIDS > 2): ?><div class="pc best"><span class="tag">Best value</span><p class="pn">3 children</p><p class="pval"><?= $pp(3) ?></p><p class="ps save">Save <?= $save(3) ?></p></div><?php endif; ?>
+  </div>
+  <p class="pfree">✓ The preview is free &nbsp; ✓ No card needed &nbsp; ✓ Pay only if you love it</p>
+  <button type="button" class="hb" data-go="superhero">Create my free preview</button>
+</div></section>
 
 <section id="adventures"><div class="wrap">
   <h2 class="title">Pick their adventure</h2>
