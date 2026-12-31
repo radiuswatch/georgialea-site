@@ -10,6 +10,18 @@ Never run `auto.sh post` until Joseph has said OK in chat for that order.
 The movie admin key never comes into the session: `tools/movie/auto.sh` does those steps on the server.
 Never read `movie-orders/admin.key`, and never print or save customer emails.
 
+## Instant previews on the server (Joseph, 2026-12-31: "each order needs to start the time it comes in")
+`studio/movie-preview.php` runs every minute (server cron, log `studio-data/movie-preview.log`, state `studio-data/tmp/mvauto_KEY.json`).
+A new order (under 6 hours old, not MOVIETEST) starts within a minute: photo into the vault, the child described from the photo,
+both key pictures (about 1 min), both clips (about 4-5 min), label strip (SEI units dropped, video copied: a re-encode is killed on
+the server) and music, the review page, and an email to Joseph with the link, times and credits. Photo leaves the vault when the
+clips are done. Cap 130 credits; a failed picture is remade once, anything else stops it and emails Joseph.
+Prompts: `studio/movie-previews.json` from `tools/movie/preview_templates.py` (one scene per adventure; run it again after changing
+`stories.py`, then upload). First run (Joseph's sample, 2026-12-31): pictures 1 min, clips about 5 min, 124 credits ($1.24).
+In the hourly run below: "being made automatically" = leave it alone. A worker-made "review waiting for Joseph" order: download
+real.mp4 and cartoon.mp4 from its page, run qa.py and look at frames once, and tell Joseph what you saw (he already has the link).
+"automatic preview stopped": make it the hourly way below.
+
 ## Each run
 1. `bash tools/movie/auto.sh pending`. Empty: reply only "No movie orders." and stop.
 2. For each waiting order (owner tests with code MOVIETEST are already skipped):

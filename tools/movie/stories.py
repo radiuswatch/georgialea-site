@@ -40,7 +40,8 @@ CLIP = {
 }
 NOBODY_ELSE = (' Nobody else is in this shot: no other people, children, adults or dogs appear or walk into the frame at any '
                'time; only who is already in the first frame.')
-TAIL = ' No text, no letters, no logos anywhere. Plain clothes, no logos, no text on clothes.'
+TAIL = (' No text, no letters, no logos anywhere. Plain clothes, no logos, no text on clothes. The hero photo is ONLY for the child\'s face, '
+        'hair and skin tone: never copy its background, place, buildings, objects or vehicles; the setting is the scene described here.')
 
 PIP = {
     'real': ('Pip, a REAL living baby sauropod as in a dinosaur nature documentary (natural reptile anatomy, small realistic eyes, '
