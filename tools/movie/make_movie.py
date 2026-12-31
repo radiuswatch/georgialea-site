@@ -405,7 +405,11 @@ def pic_spec(st, idx):
     cast = []
     for t in tags:
         if t in ('H', 'E', 'B'):
-            cast.append(ST.CAST[style][t].format(hero=hero_text(st)))
+            c = ST.CAST[style][t].format(hero=hero_text(st))
+            if t == 'E' and s.get('outfit') and idx >= s.get('outfit_from', 99):   # costume adventures: no cardigan in her description
+                c = c.replace('navy cardigan, white top, green plaid skirt, white knee socks, black shoes, ', 'in the costume described below, ')
+                c = c.replace('only shows her outfit and hairstyle', 'shows her face and hairstyle')
+            cast.append(c)
         else:
             cast.append(s['friend_cast'][t][style])
     p = ST.LOOK[style] + (('Only these characters are in the picture: ' + '; '.join(cast) + '. Nobody else: no other people, '
