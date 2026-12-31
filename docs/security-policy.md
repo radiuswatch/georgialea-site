@@ -1,7 +1,9 @@
-# CLIP NOW LLC: Card and Data Security Policy
+# Card and Data Security Policy
 
-Adopted December 31, 2026. Applies to the owner and anyone who later works with CLIP NOW LLC (Spark Studios, App Planet USA,
-Dog Lovers / Emma and Bailey, ClipNow).
+Pegasus Community Health Services LLC (DBA App Planet USA) and CLIP NOW LLC
+
+Adopted December 31, 2026. Applies to the owner and anyone who later works with either company or their brands (App Planet USA,
+Spark Studios, Dog Lovers / Emma and Bailey, ClipNow).
 
 ## 1. Card numbers
 - We never see, type, store, email, text or write down a customer's full card number or security code.
