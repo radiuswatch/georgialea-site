@@ -88,6 +88,8 @@ foreach (array_slice(is_array($in['messages'] ?? null) ? $in['messages'] : [], -
   $role = ($x['role'] ?? '') === 'assistant' ? 'assistant' : 'user';
   $text = trim(mb_substr(preg_replace('/[^\P{C}\n]/u', '', (string)($x['content'] ?? '')), 0, CN_CHAT_MAX_CHARS));
   if ($text === '') continue;
+  // An answer only counts if this server wrote it (signed below), so nobody can put words in the assistant's mouth (2026-12-31).
+  if ($role === 'assistant' && !hash_equals(cn_chat_sig((string)($x['content'] ?? '')), (string)($x['sig'] ?? ''))) continue;
   if ($msgs && end($msgs)['role'] === $role) { $msgs[count($msgs) - 1]['content'] .= "\n\n" . $text; continue; }   // roles must alternate
   $msgs[] = ['role' => $role, 'content' => $text];
 }
@@ -124,7 +126,15 @@ foreach ((array)($r['content'] ?? []) as $b) if (($b['type'] ?? '') === 'text') 
 $reply = trim($reply);
 if (($r['stop_reason'] ?? '') === 'refusal' || $reply === '') $reply = 'Sorry, I can’t help with that one. For anything about ClipNow, email ' . CN_CHAT_HELP . '.';
 cn_chat_log(end($msgs)['content'], $reply, (string)($r['stop_reason'] ?? ''));
-cn_json_out(['ok' => true, 'reply' => $reply]);
+cn_json_out(['ok' => true, 'reply' => $reply, 'sig' => cn_chat_sig($reply)]);
+
+/** Signature for an answer this server wrote (secret kept in clipnow-data, made on first use). */
+function cn_chat_sig(string $text): string {
+  static $k = null;
+  if ($k === null) { $f = CN_DATA . '/chat-secret.txt'; $k = is_file($f) ? trim((string)file_get_contents($f)) : '';
+    if (strlen($k) < 32) { $k = bin2hex(random_bytes(32)); @file_put_contents($f, $k); @chmod($f, 0600); } }
+  return hash_hmac('sha256', $text, $k);
+}
 
 function cn_chat_log(string $q, string $a, string $note): void {
   $f = CN_DATA . '/chat-log.jsonl';

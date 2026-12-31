@@ -131,6 +131,12 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
    working version from the movie site (movie/p.php bell + Home Screen steps, movie/push.php, movie/sw.js, movie/manifest.php,
    push_* functions in movie/lib.php). Text messages stay off until Joseph says sales support paying for them.
 
+26. **Every build is secure from the start** (Joseph, 2026-12-31: "All builds we create for inhouse or a customer should cover all of
+   these possible issues so we don't have to every go back to check them"): every new site, page, app, tool or customer build passes
+   `docs/security/BUILD-CHECKLIST.md` (the 20 attacks from the security review: header login bypass, price tampering, promo and trial
+   reuse, unverified sign-ups, email enumeration, open databases, CDN scripts, file paths, server fetches, redirects, rate limits,
+   chatbot leaks, exposed files, subdomains) before it goes live, and reports attack signs to the security alerts.
+
 ## ClipNow ads
 Rules and voices: `docs/clipper-u/why-ads/VOICES.md` and `TODO.md`. Every finished ad also goes into the affiliate library
 (`clipper/promo/` + `clipper/promo/videos.json`).

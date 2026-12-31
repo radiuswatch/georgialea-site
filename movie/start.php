@@ -15,9 +15,10 @@ $ipHash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . 'movie');
 $rl = data_dir() . '/ratelimit.json';
 @mkdir(data_dir() . '/orders', 0700, true);
 $hits = json_decode((string)@file_get_contents($rl), true) ?: [];
-$hits = array_filter($hits, fn($t) => $t > time() - 3600);
+$hits = array_filter($hits, fn($t) => $t > time() - 86400);
 $mine = array_filter($hits, fn($t, $k) => str_starts_with((string)$k, $ipHash), ARRAY_FILTER_USE_BOTH);
-if (count($mine) >= ORDERS_PER_IP_PER_HOUR) out(429, ['ok' => false, 'error' => 'Too many tries. Please wait an hour and try again.']);
+if (count(array_filter($mine, fn($t) => $t > time() - 3600)) >= ORDERS_PER_IP_PER_HOUR || count($mine) >= ORDERS_PER_IP_PER_DAY)
+  { mv_sec('rate_limited', 'free preview form'); out(429, ['ok' => false, 'error' => 'Too many previews from this connection today. Please try again tomorrow, or use Contact us.']); }
 
 $adv = (string)($_POST['adventure'] ?? '');
 $name = clean_line((string)($_POST['name'] ?? ''), 40);
@@ -59,9 +60,17 @@ for ($i = 2; $i <= MAX_KIDS; $i++) {
 }
 if ($errs) out(422, ['ok' => false, 'error' => implode(' ', $errs)]);
 if (email_norm($email) !== email_norm(OWNER_EMAIL)) {
-  [$had, $paidBefore] = email_previews($email);
-  if (!$paidBefore && $had >= PREVIEWS_PER_EMAIL)
-    out(429, ['ok' => false, 'error' => "This email already has its free preview (Cartoon and Real). Please open it from the link in your email to choose your movie, or contact us if you need help."]);
+  [$had, $paidBefore, $lastKey] = email_previews($email);
+  if (!$paidBefore && $had >= PREVIEWS_PER_EMAIL) {
+    // Same answer as a new order, so the page never tells anyone whether an email has been used. The email itself explains.
+    send_mail($email, 'Your free Emma and Bailey preview',
+      "Hi!\n\nThis email already has its free preview (Cartoon and Real), so we did not create another one.\n\n" .
+      ($lastKey !== '' ? "Your preview page: " . preview_url($lastKey) . "\n\nOpen it to choose your movie." : 'Please use the link in our earlier email.') .
+      " If you need help, use Contact us on " . SITE_URL . "/\n\nEmma and Bailey\n");
+    mv_sec('free_reuse', 'second free preview for one email');
+    $hits[$ipHash . '-dup-' . bin2hex(random_bytes(4))] = time(); file_put_contents($rl, json_encode($hits), LOCK_EX);
+    out(200, ['ok' => true]);
+  }
 }
 
 /** Decodes an uploaded photo and re-encodes it (drops EXIF); returns the image or stops with a message. */
@@ -113,4 +122,4 @@ send_mail(OWNER_EMAIL, "New movie preview order: $all ($title)",
   implode('', array_map(fn($k, $i) => 'Child ' . ($i + 2) . ': ' . $k['name'] . ($k['pronunciation'] ? " ({$k['pronunciation']})" : '') . ", {$k['hero']}" . (!empty($k['suit']) ? ", {$k['suit']} suit" : '') . "\n", $more, array_keys($more))) .
   ($many ? 'Price: ' . price_text($o) . ' (' . count(kids($o)) . " children)\n" : '') . "From: $rel, occasion: $occ\nMessage: $msg\n" .
   "Email: $email\nKey: $key\nPreview page: " . preview_url($key) . "\n", $email);
-out(200, ['ok' => true, 'key' => $key, 'url' => 'p.php?k=' . $key]);
+out(200, ['ok' => true]);   // the preview link goes only to the email address (security review 2026-12-31)

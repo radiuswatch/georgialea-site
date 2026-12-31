@@ -143,8 +143,8 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
       if (!j.ok) throw new Error(j.error || 'Something went wrong.');
       const who = [v('name'), ...[2, 3].filter(i => i <= maxKids && kidOn(i)).map(i => v('name' + i))];
       const all = who.length > 1 ? who.slice(0, -1).join(', ') + ' and ' + who.at(-1) : who[0];
-      document.getElementById('donetext').textContent = `Thank you! We're creating ${all}'s free preview now. We'll email it to ${v('email')}, usually within 24 hours.`;
-      document.getElementById('donelink').href = j.url; show(5); if (window.mvT) mvT('start');
+      document.getElementById('donetext').textContent = `Thank you! We've emailed your preview link to ${v('email')}. Please check your inbox (and spam folder). ${all}'s preview is usually ready within 24 hours.`;
+      show(5); if (window.mvT) mvT('start');
     } catch (e) { err.textContent = e.message || 'Could not send. Please try again.'; }
     finally { next.disabled = false; if (step === 4) next.textContent = 'Create my free preview'; }
   };

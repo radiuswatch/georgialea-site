@@ -77,8 +77,7 @@ try {
     if (!$st && !empty($in['agree'])) { try { $storeNew = cn_store_join($a) !== ''; } catch (Throwable $e) {} }   // the same sign-up enrolls them in the stores
     $sent = cn_aff_send_link($a);
     // new: brand new everywhere · added: was a store affiliate, ClipNow added to the same account · already: had a ClipNow account
-    cn_json_out(['ok' => $sent, 'error' => $sent ? '' : 'We couldn’t send the email. Please try again.', 'new' => !$exists,
-      'kind' => $exists ? 'already' : ($st ? 'added' : 'new'), 'store_new' => $storeNew]);
+    cn_json_out(['ok' => $sent, 'error' => $sent ? '' : 'We couldn’t send the email. Please try again.', 'kind' => 'sent']);   // same answer for every email (security review 2026-12-31)
   }
 
   $a = cn_aff_current();

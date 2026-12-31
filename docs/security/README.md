@@ -1,0 +1,13 @@
+# Security
+
+- `BUILD-CHECKLIST.md`: what every build must cover (standing rule 26).
+- Alerts: sites write attack signs with `sec_event()` (`tools/security/sec_event.php`, server copy in
+  `/home1/thrypjmy/security/`, log `events.log` there, mode 600). `studio/sec-watch.php` runs every hour from `studio/watch.php`,
+  reads the visitor logs (`/home1/thrypjmy/access-logs`) and the event log, and emails the owner at once about: a private file
+  that really downloads (re-checked live), 30+ refused sign-in/admin requests from one address, 300+ attack requests from one
+  address, 3+ wrong admin keys/codes, and any "high" event (repeat free trial, self-referral, forged payment notice). Blocked
+  bot scans are one line in the daily tools check (`studio/health.php`).
+- Wired so far: Spark Studios (rate limits, admin codes), movie (producer key, free preview form), ClipNow (rate limits,
+  admin codes, repeat trials, same-card commissions). New builds add their own `sec_event` calls (checklist item 21).
+- Review of 2026-12-31 (20 attacks): fixes in the commits of that day; backups of the replaced live files in
+  `/home1/thrypjmy/site-backups/health-20261231/`.

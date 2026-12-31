@@ -5879,9 +5879,7 @@ window.Push = (function(){
       b.disabled = false;
       if (!j.ok) return say(msg, j.error || 'Something went wrong.', true);
       var check = ' Check your email for your sign-in link (and your spam folder). It works for 20 minutes.', same = ' Your code and links are the same on ClipNow and the Dog Lovers and Cat Lovers stores.';
-      if (j.kind === 'already') say(msg, 'You’re already registered, so there’s nothing more to sign up for.' + same + (j.store_new ? ' We also added the two stores to your account: store sales count once we approve it (usually within one business day).' : '') + check);
-      else if (j.kind === 'added') say(msg, 'You’re already registered as a store affiliate, so we added ClipNow to the same account.' + same + check);
-      else say(msg, 'Welcome! One sign-up covers ClipNow and the Dog Lovers and Cat Lovers stores, with one code on every site. Store sales count once we approve your store account (usually within one business day).' + check);
+      say(msg, 'Welcome! One sign-up covers ClipNow and the Dog Lovers and Cat Lovers stores, with one code on every site. Store sales count once we approve your store account (usually within one business day).' + check);
     });
   });
   $('#afCopy').addEventListener('click', function(){

@@ -179,7 +179,7 @@ function st_ref_join(array &$u, string $code): void {
   $r = st_user($rid);
   if (!$r || !empty($r['suspended'])) return;
   // Same network address as the person who shared, or this network/email already had a sign-up gift: no bonus.
-  if (($r['ip'] ?? '') === st_ip() || !empty($u['gift_skipped'])) { $u['ref_blocked'] = 'same network'; st_log('referral skipped', ['why' => 'same network']); return; }
+  if (($r['ip'] ?? '') === st_ip() || (($r['net'] ?? '') !== '' && $r['net'] === st_net()) || !empty($u['gift_skipped'])) { $u['ref_blocked'] = 'same network'; st_log('referral skipped', ['why' => 'same network']); return; }
   $u['ref_by'] = $rid;
   $u['credits'] += ST_REF_FRIEND; st_ledger($u, ST_REF_FRIEND, 'friend bonus (invited by a friend)', 'ref-join');
   $r['ref_joined'] = (int)($r['ref_joined'] ?? 0) + 1; st_save_user($r);

@@ -23,6 +23,12 @@ if (cn_config()['stripe_key'] !== '') {
   catch (Throwable $e) { echo 'Affiliates: ' . $e->getMessage() . "\n"; }
 }
 
+// One free trial per card (security review 2026-12-31)
+if (cn_config()['stripe_key'] !== '') {
+  try { $t = cn_trial_guard(); echo "Trials: {$t['checked']} checked, {$t['ended']} repeat trials ended\n"; }
+  catch (Throwable $e) { echo 'Trials: ' . $e->getMessage() . "\n"; }
+}
+
 if (cn_config()['stripe_key'] === '') { echo "Waiting for a Stripe key (admin portal → Settings).\n"; exit(0); }
 
 try {

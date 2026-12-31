@@ -404,14 +404,14 @@ function cn_promo_coupon(int $pct): string {
 }
 
 /** Make a new single-use promo code: CN25-XXXXXX or CN50-XXXXXX. It never expires. */
-function cn_create_promo_code(int $pct, string $note): array {
+function cn_create_promo_code(int $pct, string $note, array $extra = []): array {
   $coupon = cn_promo_coupon($pct);
   $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   for ($try = 0; $try < 5; $try++) {
     $code = "CN$pct-";
     for ($i = 0; $i < 6; $i++) $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
     try {
-      return cn_stripe('POST', '/v1/promotion_codes', ['coupon' => $coupon, 'code' => $code, 'max_redemptions' => 1,
+      return cn_stripe('POST', '/v1/promotion_codes', $extra + ['coupon' => $coupon, 'code' => $code, 'max_redemptions' => 1,
         'metadata' => ['purpose' => 'promo', 'pct' => (string)$pct, 'note' => mb_substr($note, 0, 200), 'created_by' => 'admin portal']]);
     } catch (RuntimeException $e) { if (!str_contains($e->getMessage(), 'already exists')) throw $e; }
   }
@@ -505,11 +505,16 @@ function cn_member_lookup(string $email): ?array {
 }
 
 /** Rate limit sign-in requests: $max per 15 minutes per key. */
+/** Security log (rule 26 / sec-watch.php): does nothing when the shared logger is not on this machine (local tests). */
+function cn_sec(string $kind, string $detail = '', string $level = 'info'): void {
+  static $on = null; if ($on === null) $on = is_file('/home1/thrypjmy/security/sec_event.php') && (require_once '/home1/thrypjmy/security/sec_event.php') !== false;
+  if ($on && function_exists('sec_event')) sec_event('clipnow', $kind, $detail, $level);
+}
 function cn_rate_ok(string $key, int $max): bool {
   $f = cn_dir('rate') . '/' . hash('sha256', $key) . '.json';
   $lk = cn_lock_open($f);   // security (2026-11-23): read-check-write under one lock, so parallel requests can't all slip through
   $hits = array_values(array_filter(cn_json_file($f, []), fn($t) => $t > time() - 900));
-  if (count($hits) >= $max) { cn_lock_close($lk); return false; }
+  if (count($hits) >= $max) { cn_lock_close($lk); if (count($hits) === $max) cn_sec('rate_limited', explode(':', $key)[0]); return false; }
   $hits[] = time();
   file_put_contents($f, json_encode($hits));
   cn_lock_close($lk);
@@ -1888,7 +1893,7 @@ function cn_waitlist(): array {
 function cn_aff_own_promo(array $a): array {
   $p = $a['own_promo'] ?? null;
   if (!$p) {
-    $pc = cn_create_promo_code(50, 'Affiliate member discount: ' . $a['email'] . ' (' . $a['code'] . ')');
+    $pc = cn_create_promo_code(50, 'Affiliate member discount: ' . $a['email'] . ' (' . $a['code'] . ')', ['restrictions' => ['first_time_transaction' => 'true']]);   // first-time customers only (2026-12-31)
     $p = ['id' => $pc['id'], 'code' => $pc['code'], 'created' => time()];
     cn_locked('affiliates.json', function (&$d) use ($a, $p) { if (isset($d['by_id'][$a['id']])) $d['by_id'][$a['id']]['own_promo'] = $p; });
   }
@@ -2029,6 +2034,16 @@ function cn_aff_sync(): array {
           $r['earned_at'] = (int)($i['status_transitions']['paid_at'] ?? $i['created']);
           $r['payable_at'] = $r['earned_at'] + CN_AFF_HOLD_DAYS * 86400;
           $r['status'] = 'earned'; $rep['earned']++;
+          // Same card (security review 2026-12-31): no commission when the buyer's card is the affiliate's own card, or a card
+          // that already paid for another of this affiliate's referrals (one person signing up again with new emails).
+          $r['fp'] = cn_charge_fp($r['charge']);
+          if ($r['fp'] !== '') {
+            $why = '';
+            if (in_array($r['fp'], cn_aff_own_fps($affs['by_id'][$r['aff']] ?? []), true)) $why = 'Bought with the affiliate’s own card';
+            else foreach ($refs as $sid2 => $o2) if ($sid2 !== $sid && ($o2['aff'] ?? '') === $r['aff'] && ($o2['fp'] ?? '') === $r['fp'] && ($o2['status'] ?? '') !== 'void') { $why = 'Same card as another of this affiliate’s referrals'; break; }
+            if ($why !== '') { $r['status'] = 'void'; $r['why'] = $why; $rep['earned']--; $rep['void']++;
+              cn_sec('self_referral', $why . ' (affiliate ' . ($affs['by_id'][$r['aff']]['code'] ?? '?') . ')', 'high'); }
+          }
         } elseif ($r['created'] < $now - 45 * 86400) {
           $r['status'] = 'void'; $r['why'] = 'No payment (trial ended or canceled)'; $rep['void']++;
         }
@@ -2044,6 +2059,50 @@ function cn_aff_sync(): array {
   unset($r);
   cn_write('referrals.json', $refs);
   cn_write('aff-sync.json', ['last' => $now, 'report' => $rep]);
+  return $rep;
+}
+
+/** Card fingerprint of a charge ('' if unknown): the same card gives the same fingerprint whatever email is typed. */
+function cn_charge_fp(string $charge): string {
+  if ($charge === '') return '';
+  try { $c = cn_stripe('GET', '/v1/charges/' . rawurlencode($charge)); return (string)($c['payment_method_details']['card']['fingerprint'] ?? ''); } catch (Throwable $e) { return ''; }
+}
+/** Fingerprints of cards the affiliate paid with themselves (their own ClipNow or store purchases under their email). */
+function cn_aff_own_fps(array $a): array {
+  static $memo = []; $em = strtolower((string)($a['email'] ?? '')); if ($em === '') return [];
+  if (isset($memo[$em])) return $memo[$em];
+  $fps = [];
+  try { foreach ((cn_stripe('GET', '/v1/customers', ['email' => $em, 'limit' => 5])['data'] ?? []) as $c)
+    foreach ((cn_stripe('GET', '/v1/charges', ['customer' => $c['id'], 'limit' => 20])['data'] ?? []) as $ch)
+      if (!empty($ch['payment_method_details']['card']['fingerprint'])) $fps[] = (string)$ch['payment_method_details']['card']['fingerprint'];
+  } catch (Throwable $e) {}
+  return $memo[$em] = array_values(array_unique($fps));
+}
+
+/** One free trial per card (security review 2026-12-31). A new trial on a card that already had a trial under another
+ *  customer is ended now, so the plan is charged at once like any paid sign-up, and the owner gets a security alert.
+ *  Run by the daily cron; remembers cards in trial-cards.json (fingerprints only, never card numbers). */
+function cn_trial_guard(): array {
+  $rep = ['checked' => 0, 'ended' => 0];
+  $seen = cn_read('trial-cards.json', []);
+  $r = cn_stripe('GET', '/v1/subscriptions', ['status' => 'all', 'limit' => 100, 'created' => ['gte' => time() - 10 * 86400], 'expand' => ['data.default_payment_method']]);
+  $subs = $r['data'] ?? []; usort($subs, fn($x, $y) => $x['created'] <=> $y['created']);
+  foreach ($subs as $s) {
+    if (empty($s['trial_end'])) continue;
+    $fp = (string)($s['default_payment_method']['card']['fingerprint'] ?? '');
+    if ($fp === '' && !empty($s['customer'])) { try { $fp = (string)(cn_stripe('GET', '/v1/payment_methods', ['customer' => $s['customer'], 'type' => 'card', 'limit' => 1])['data'][0]['card']['fingerprint'] ?? ''); } catch (Throwable $e) {} }
+    if ($fp === '') continue;
+    $rep['checked']++;
+    $cus = (string)($s['customer'] ?? '');
+    if (!isset($seen[$fp])) { $seen[$fp] = ['cus' => $cus, 'sub' => $s['id'], 't' => (int)$s['created']]; continue; }
+    if ($seen[$fp]['cus'] === $cus || $seen[$fp]['sub'] === $s['id']) continue;
+    if (($s['status'] ?? '') === 'trialing' && (int)$s['trial_end'] > time()) {
+      try { cn_stripe('POST', '/v1/subscriptions/' . rawurlencode($s['id']), ['trial_end' => 'now', 'proration_behavior' => 'none']); $rep['ended']++;
+        cn_sec('trial_repeat', 'ClipNow trial ' . substr($s['id'], 0, 12) . '… ended: this card already had a free trial', 'high'); }
+      catch (Throwable $e) { cn_sec('trial_repeat', 'repeat trial found but could not be ended: ' . $e->getMessage(), 'high'); }
+    }
+  }
+  cn_write('trial-cards.json', $seen);
   return $rep;
 }
 

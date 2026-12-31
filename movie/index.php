@@ -184,7 +184,7 @@ $advs = ADVENTURES;
   </fieldset>
 
   <fieldset class="step" data-step="5" hidden><h3>🎬 We're creating the preview!</h3>
-    <p id="donetext"></p><a class="btn" id="donelink" href="#">See the preview page</a></fieldset>
+    <p id="donetext"></p></fieldset>
 
   <p class="err" id="err" role="alert"></p>
   <div class="actions" id="actions"><button type="button" class="btn" id="next">Next →</button></div>

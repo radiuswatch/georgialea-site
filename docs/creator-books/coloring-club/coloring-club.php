@@ -91,6 +91,9 @@ function club_checkout(array $x): string {
         'tax_code' => 'txcd_10302000']]]],
     'success_url' => CLUB_URL . '?done={CHECKOUT_SESSION_ID}', 'cancel_url' => CLUB_URL . '?canceled=1#join'];
   $off = club_offer($plan);
+  // The $1 first month is once per email: anyone who was a member before (or is now) pays the plan price (security review 2026-12-31).
+  $em = strtolower(trim((string)$x['email']));
+  foreach (club_data()['members'] as $m) if ($m['id'] !== $x['id'] && strtolower(trim((string)$m['email'])) === $em && ($m['status'] ?? '') !== 'pending') { $off = 0; break; }
   if ($off <= 0) return (string)(cs_stripe('POST', '/v1/checkout/sessions', $q + ['allow_promotion_codes' => 'true'])['url'] ?? '');   // promo code box (2026-12-24)
   $cp = 'CLUB1-' . strtoupper($plan);
   $q['discounts'] = [['coupon' => $cp]];

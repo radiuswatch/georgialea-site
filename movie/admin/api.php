@@ -21,7 +21,7 @@ function out(int $c, $a): never { http_response_code($c); header('Content-Type: 
 
 $want = trim((string)@file_get_contents(data_dir() . '/admin.key'));
 $got = (string)($_SERVER['HTTP_X_ADMIN_KEY'] ?? '');
-if (strlen($want) < 24 || !hash_equals($want, $got)) { usleep(400000); out(403, ['ok' => false, 'error' => 'forbidden']); }
+if (strlen($want) < 24 || !hash_equals($want, $got)) { mv_sec('admin_key_bad', 'movie producer key'); usleep(400000); out(403, ['ok' => false, 'error' => 'forbidden']); }
 
 $a = $_REQUEST['a'] ?? '';
 $key = clean_key($_REQUEST['k'] ?? '');

@@ -13,6 +13,7 @@ const BRAND = 'Emma and Bailey';
 const PHOTO_DAYS_AFTER_DELIVERY = 7;              // promise on the site: photo deleted 7 days after delivery
 const MAX_UPLOAD = 15 * 1024 * 1024;
 const ORDERS_PER_IP_PER_HOUR = 6;
+const ORDERS_PER_IP_PER_DAY = 4;   // free previews cost studio credits (security review 2026-12-31)
 // Free preview orders per email (Joseph, 2026-12-31: "Allow 2 free preview per email that gives the both cartoon and real look", then "1"):
 // ONE free order per email, which already creates both previews (Cartoon and Real), about 124 studio credits, made before anyone looks.
 // A paid customer can always order another; the owner's own address is never limited.
@@ -127,15 +128,20 @@ function email_norm(string $e): string {
   return "$u@$d";
 }
 /** How many free previews this email already has, and whether it has ever paid. */
+/** Security log (rule 26 / sec-watch.php): does nothing when the shared logger is not on this machine (local tests). */
+function mv_sec(string $kind, string $detail = '', string $level = 'info'): void {
+  static $on = null; if ($on === null) $on = is_file('/home1/thrypjmy/security/sec_event.php') && (require_once '/home1/thrypjmy/security/sec_event.php') !== false;
+  if ($on && function_exists('sec_event')) sec_event('movie', $kind, $detail, $level);
+}
 function email_previews(string $email): array {
-  $n = email_norm($email); $c = 0; $paid = false;
+  $n = email_norm($email); $c = 0; $paid = false; $last = ''; $lastT = '';
   foreach (glob(data_dir() . '/orders/*/order.json') ?: [] as $f) {
     $o = json_decode((string)@file_get_contents($f), true) ?: [];
     if (email_norm((string)($o['email'] ?? '')) !== $n) continue;
     if (in_array($o['status'] ?? '', ['paid', 'in_production', 'awaiting_approval', 'redo_requested', 'delivered'], true)) $paid = true;
-    if (($o['status'] ?? '') !== 'cancelled') $c++;
+    if (($o['status'] ?? '') !== 'cancelled') { $c++; if ((string)($o['created'] ?? '') >= $lastT) { $lastT = (string)($o['created'] ?? ''); $last = (string)($o['key'] ?? ''); } }
   }
-  return [$c, $paid];
+  return [$c, $paid, $last];   // count, has a paid order, newest order key
 }
 // Shopify checkout (fallback since 2026-12-29, Stripe below is the main one) for the full movie: product "Personalized Emma and Bailey Movie" ($39.99 since 2026-12-19, was $29.99),
 // one variant per adventure. The cart link carries the order key as a line item property ("Movie order"), so each

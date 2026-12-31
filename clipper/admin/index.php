@@ -103,6 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       back();
     }
     if ($c) { $c['tries'] = ($c['tries'] ?? 0) + 1; cn_write($codeFile, $c); }
+    cn_sec('admin_code_bad', 'ClipNow admin');
     note_failed_attempt();
     flash('That code is not right or has expired. Check the newest email, or send a new code.', false); back();
   }

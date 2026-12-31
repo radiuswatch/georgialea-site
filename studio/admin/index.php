@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $em = (string)($_SESSION['admin_email'] ?? '');
     if (st_rate_ok('admin-verify:' . st_ip(), 10) && in_array($em, $admins, true) && st_check_code($em, (string)($_POST['code'] ?? ''))) {
       session_regenerate_id(true); $_SESSION['admin'] = $em; st_log('admin sign-in', ['who' => $em]);
-    } else $err = 'That code did not work. Ask for a new one.';
+    } else { $err = 'That code did not work. Ask for a new one.'; st_sec('admin_code_bad', 'Spark Studios admin'); }
   } elseif ($do === 'logout') { unset($_SESSION['admin']); }
   elseif (st_is_admin()) {
     if ($do === 'settings') {

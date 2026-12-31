@@ -217,6 +217,8 @@ foreach ($PAGES as $name => $url) {
   if ($issues) $heads("Security: $name " . implode('; ', $issues));
 }
 $pass('Security: page headers and outside scripts checked on ' . count($PAGES) . ' pages');
+// What the hourly security alerts saw (sec-watch.php): blocked attack tries since yesterday.
+try { require_once __DIR__ . '/sec-watch.php'; [$sl, $sa] = sw_daily_line(); if ($sl !== '') ($sa !== '' ? $heads("$sl ($sa: check your email)") : $pass($sl)); else $heads('Security alerts have not run yet (they run every hour with the safety watch)'); } catch (Throwable $e) { $heads('Security alerts summary failed: ' . $e->getMessage()); }
 // Secret settings files must not be readable by other accounts on the server (checks permissions only, never reads them).
 $loose = [];
 foreach (array_merge(glob(H_HOME . '/portal-data/*.json') ?: [], glob(H_HOME . '/studio-data/*.{json,txt,hex}', GLOB_BRACE) ?: [],

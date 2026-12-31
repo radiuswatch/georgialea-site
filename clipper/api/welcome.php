@@ -16,9 +16,9 @@ try {
   // Security (2026-11-23): Stripe lets the buyer type ANY email at checkout, so the email is not proof of ownership.
   // Sign in straight away only when this email has never been used before (no other Stripe customer, no member
   // record, no posting history). Anyone returning with an existing email signs in with the emailed code instead.
-  if (welcome_email_taken($email, (string)($cs['customer'] ?? ''))) throw new RuntimeException('existing email: code sign-in');
-  cn_start_session($email);
-  header('Location: ' . CN_SITE . '/studio?signin=welcome', true, 303);
+  // Security review 2026-12-31: even a brand-new email signs in with the emailed code, so nobody can open a session on an
+  // address they typed but don't own (welcome_email_taken is kept for reference).
+  throw new RuntimeException('code sign-in');
 } catch (Throwable $e) {
   // Payment may still have worked; ask them to sign in with their email instead.
   header('Location: ' . CN_SITE . '/studio?signin=needed', true, 303);

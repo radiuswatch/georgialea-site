@@ -95,7 +95,7 @@
       .then(function(r){ return r.json().catch(function(){ return { ok:false }; }); })
       .then(function(j){
         wait.remove();
-        if (j && j.ok && j.reply){ hist.push({ role:'assistant', content:j.reply }); save(); bubble('bot', j.reply); }
+        if (j && j.ok && j.reply){ hist.push({ role:'assistant', content:j.reply, sig:j.sig || '' }); save(); bubble('bot', j.reply); }
         else { hist.pop(); save(); bubble('err', (j && j.error) || 'Something went wrong. Please try again, or email helpdesk@clipnow.vip.'); }
       }, function(){ wait.remove(); hist.pop(); save(); bubble('err', 'You seem to be offline. Please try again.'); })
       .then(function(){ busy = false; send.disabled = false; });

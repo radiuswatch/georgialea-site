@@ -119,13 +119,24 @@ function st_same_origin(): bool {
 // The site is not behind Cloudflare or any proxy (DNS points straight at the web host), so CF-Connecting-IP / X-Forwarded-For
 // are set by the visitor and must never be trusted: they let anyone dodge every per-IP limit (security review 2026-12-25).
 function st_ip(): string { return (string)($_SERVER['REMOTE_ADDR'] ?? '?'); }
+/** The visitor's network for once-per-person checks: the whole /64 for IPv6 (one home gets millions of addresses), the address for IPv4. */
+function st_net(): string {
+  $ip = st_ip();
+  if (str_contains($ip, ':') && ($b = @inet_pton($ip)) !== false && strlen($b) === 16) return 'v6:' . bin2hex(substr($b, 0, 8));
+  return $ip;
+}
 
 /* ---------- rate limits ---------- */
+/** Security log (rule 26 / sec-watch.php): does nothing when the shared logger is not on this machine (local tests). */
+function st_sec(string $kind, string $detail = '', string $level = 'info'): void {
+  static $on = null; if ($on === null) $on = is_file('/home1/thrypjmy/security/sec_event.php') && (require_once '/home1/thrypjmy/security/sec_event.php') !== false;
+  if ($on && function_exists('sec_event')) sec_event('spark', $kind, $detail, $level);
+}
 function st_rate_ok(string $key, int $max, int $window = 900): bool {
   return st_locked('rate', function () use ($key, $max, $window) {
     $f = st_dir('rate') . '/' . hash('sha256', $key) . '.json';
     $hits = array_values(array_filter(st_read($f, []), fn($t) => $t > time() - $window));
-    if (count($hits) >= $max) return false;
+    if (count($hits) >= $max) { if (count($hits) === $max) st_sec('rate_limited', explode(':', $key)[0]); return false; }
     $hits[] = time();
     st_write($f, $hits);
     return true;
@@ -246,7 +257,7 @@ function st_user_for_email(string $email, string $ad = '', string $ref = ''): ar
   return st_locked('credits', function () use ($email, $ad, $ref) {
     $idx = st_email_index();
     if (isset($idx[$email]) && ($u = st_user($idx[$email]))) return $u;
-    $u = ['id' => st_id(9), 'email' => $email, 'credits' => 0, 'created' => date('c'), 'ip' => st_ip(), 'jobs' => [], 'checkouts' => []];
+    $u = ['id' => st_id(9), 'email' => $email, 'credits' => 0, 'created' => date('c'), 'ip' => st_ip(), 'net' => st_net(), 'jobs' => [], 'checkouts' => []];
     if ($ad !== '') $u['ad'] = $ad;
     // Family accounts the owner named pay only what the AI service charges (list kept on the server: studio-data/at-cost.json).
     if (in_array($email, array_map('strtolower', (array)st_read(ST_DATA . '/at-cost.json', [])), true)) $u['at_cost'] = true;
@@ -256,7 +267,7 @@ function st_user_for_email(string $email, string $ad = '', string $ref = ''): ar
     $u['gift_skipped'] = false;
     if ($gift > 0) {
       $seen = st_read(ST_DATA . '/gift-ips.json', []);
-      $ipk = hash('sha256', st_ip());
+      $ipk = hash('sha256', st_net());   // IPv6: whole /64 (security review 2026-12-31)
       $gone = st_read(ST_DATA . '/deleted-emails.json', []);   // no second gift after deleting an account
       if (($seen[$ipk] ?? 0) > time() - 30 * 86400 || isset($gone[hash('sha256', $email)])) $u['gift_skipped'] = true;
       else { $seen[$ipk] = time(); st_write(ST_DATA . '/gift-ips.json', $seen); $u['credits'] = $gift; st_ledger($u, $gift, 'sign-up gift', 'signup'); }
