@@ -96,6 +96,7 @@ switch ($a) {
       $o['history'][] = ['at' => gmdate('c'), 'status' => $o['status'], 'note' => "gift $kind attached"]; $mailed = false;
     } elseif ($kind !== 'movie') {
       if (in_array($o['status'], ['new', 'preview_ready'], true)) $log($o, 'preview_ready');
+      if (($_POST['notify'] ?? '1') === '1') @send_sms($o, "$name's free Emma and Bailey preview is ready! See it here: " . preview_url($key));
       $mailed = ($_POST['notify'] ?? '1') === '1' && send_mail($o['email'], "$name's free preview is ready! 🎬",
         "Hi!\n\n$name's free preview for $adv is ready:\n" . preview_url($key) . (media_file($key, 'preview') && media_file($key, 'preview_real') ? "\n\nSee $name in both styles, a 3D cartoon and a real-looking movie, then pick your favorite." : '') .
         "\n\nIf you love it, you can order the full movie from that page." .

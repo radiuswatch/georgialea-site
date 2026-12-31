@@ -90,6 +90,8 @@ foreach ($imgs as $j => $im) imagejpeg($im, "$dir/photo" . ($j + 2) . '.jpg', 92
 $o = ['key' => $key, 'status' => 'new', 'created' => gmdate('c'), 'adventure' => $adv, 'style' => $style,
   'child' => ['name' => $name, 'pronunciation' => $pron, 'hero' => $hero] + ($suit !== '' ? ['suit' => $suit] : []), 'more_kids' => $more,
   'relationship' => $rel, 'occasion' => $occ, 'message' => $msg, 'email' => $email,
+  'sms' => (SMS_ON && ($_POST['sms_ok'] ?? '') === 'yes' && ($ph = sms_phone((string)($_POST['phone'] ?? ''))) !== '')
+    ? ['ok' => true, 'phone' => $ph, 'at' => gmdate('c'), 'text' => 'Text me when my preview and movie are ready (up to 3 texts per order; message and data rates may apply; reply STOP to opt out)'] : ['ok' => false],
   'consent' => ['given' => true, 'at' => gmdate('c'), 'text' => "I confirm I have permission to use this child's photo to create their adventure."],
   'youtube' => ['share' => ($_POST['yt_optout'] ?? '') !== 'yes', 'at' => gmdate('c'), 'via' => 'order form'],
   'history' => [['at' => gmdate('c'), 'status' => 'new']]];

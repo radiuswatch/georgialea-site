@@ -176,6 +176,10 @@ $advs = ADVENTURES;
 
   <fieldset class="step" data-step="4" hidden><p class="stepn">Step 4 of 4</p><h3>Where should we send the preview?</h3>
     <label>Your email *<input type="email" name="email" maxlength="120" placeholder="you@example.com" autocomplete="email"></label>
+<?php if (SMS_ON): ?>
+    <label>Mobile number (optional)<input type="tel" name="phone" maxlength="20" placeholder="(555) 555-1234" autocomplete="tel"></label>
+    <label class="chk"><input type="checkbox" name="sms_ok" value="yes"> Text me when my preview and movie are ready (up to 3 texts per order; message and data rates may apply; reply STOP to opt out)</label>
+<?php endif; ?>
     <p class="tip">We'll email your free preview here. No card needed.</p>
   </fieldset>
 

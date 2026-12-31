@@ -400,3 +400,10 @@ driver waits. Finale: gold medal on the winners stage, balloons and confetti (fr
   email_norm, email_previews; checked in start.php). Daily safety cap: at most 40 previews started per day (about 4,960 credits ($49.60)),
   in studio/movie-preview.php MV_DAY_CAP. Past it, orders wait in studio-data/movie-preview-held.json, start the next day automatically,
   and Joseph gets one email that day. Backup: site-backups/movie-2026-12-31-before-preview-limits.
+- Text messages: BUILT, SWITCHED OFF, NOT UPLOADED (Joseph, 2026-12-31: "Build it for later on don't add it when sales pick up we will
+  include it it's no other way to do it without paying"). Optional mobile number + an unticked opt-in box on the form, a text when the
+  preview is ready (admin/api.php) and when the movie is delivered (deliver_to_customer), each ending "Reply STOP to opt out", sent
+  through the same Brevo account as the emails. While SMS_ON is false the form has no phone field and nothing is sent, so uploading
+  these files with it off is harmless. To turn on: (1) Joseph buys SMS credits in Brevo and gets a verified US toll-free sender;
+  (2) put it in SMS_SENDER and set SMS_ON = true in movie/lib.php; (3) sync and upload lib.php, start.php, index.php, admin/api.php;
+  (4) test one order with Joseph's own phone.

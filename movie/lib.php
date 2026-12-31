@@ -17,6 +17,33 @@ const ORDERS_PER_IP_PER_HOUR = 6;
 // ONE free order per email, which already creates both previews (Cartoon and Real), about 124 studio credits, made before anyone looks.
 // A paid customer can always order another; the owner's own address is never limited.
 const PREVIEWS_PER_EMAIL = 1;
+// Text messages (Joseph, 2026-12-31: "Build it for later on don't add it when sales pick up we will include it"). BUILT BUT OFF.
+// To turn on: buy SMS credits in Brevo, get a verified US toll-free sender, put it in SMS_SENDER, set SMS_ON = true, upload
+// lib.php, start.php, index.php, admin/api.php. While off, the form shows no phone field and nothing is ever sent.
+const SMS_ON = false;
+const SMS_SENDER = '';                                          // the verified Brevo sender (US toll-free number), e.g. '18885551234'
+const SMS_KEY_FILE = '/home1/thrypjmy/studio-data/brevo-key.txt'; // same Brevo account as the studio emails (never print it)
+/** US numbers only: 10 digits, or 11 starting with 1. Returns '1XXXXXXXXXX' or ''. */
+function sms_phone(string $p): string {
+  $d = preg_replace('/\D/', '', $p);
+  if (strlen($d) === 10) $d = "1$d";
+  return (strlen($d) === 11 && $d[0] === '1' && $d[1] >= '2') ? $d : '';
+}
+/** Texts the customer only if texts are on, they ticked the box and gave a good number. Never stops the order if it fails. */
+function send_sms(array $o, string $text): bool {
+  if (!SMS_ON || SMS_SENDER === '' || empty($o['sms']['ok']) || ($to = sms_phone((string)($o['sms']['phone'] ?? ''))) === '') return false;
+  $key = trim((string)@file_get_contents(SMS_KEY_FILE)); if ($key === '') return false;
+  $text .= ' Reply STOP to opt out.';
+  if ($f = getenv('MOVIE_MAIL_FILE')) return (bool)file_put_contents($f, "SMS to $to: $text
+-----
+", FILE_APPEND);
+  $ch = curl_init('https://api.brevo.com/v3/transactionalSMS/sms');
+  curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+    CURLOPT_HTTPHEADER => ['api-key: ' . $key, 'Content-Type: application/json', 'Accept: application/json'],
+    CURLOPT_POSTFIELDS => json_encode(['sender' => SMS_SENDER, 'recipient' => $to, 'content' => $text, 'type' => 'transactional', 'tag' => 'movie'])]);
+  curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  return $code >= 200 && $code < 300;
+}
 /** The same mailbox written different ways counts once: lower case, no +tag, and no dots for Gmail. */
 function email_norm(string $e): string {
   $e = strtolower(trim($e)); [$u, $d] = array_pad(explode('@', $e, 2), 2, '');
@@ -240,6 +267,7 @@ function deliver_to_customer(array &$o, string $note = ''): bool {
   $name = names_of($o); $adv = ADVENTURES[$o['adventure']]['title'] ?? 'your adventure';
   $o['status'] = 'delivered'; $o['delivered_at'] = gmdate('c');
   $o['history'][] = ['at' => gmdate('c'), 'status' => 'delivered'] + ($note !== '' ? ['note' => $note] : []);
+  @send_sms($o, "$name's Emma and Bailey movie is ready! Watch and download it here: " . preview_url($o['key']));
   return send_mail($o['email'], "$name's movie is ready! 🎉",
     "Hi!\n\n$name's movie $adv is ready to watch and download:\n" . preview_url($o['key']) .
     (gifts_of($o['key']) ? "\n\nYour free gifts are on the same page: " . implode(' and ', array_map(fn($g) => ['coloring' => "$name's personalized coloring book", 'poster' => "Emma and Bailey posters with $name in both Cartoon and Real"][$g], gifts_of($o['key']))) . " (PDF downloads). Print them as often as you like!" : '') .
