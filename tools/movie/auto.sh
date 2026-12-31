@@ -31,7 +31,8 @@ foreach (glob('/home1/thrypjmy/movie-orders/orders/*/order.json') ?: [] as $f) {
   $n++; $age = (int)round((time() - strtotime((string)($o['created'] ?? 'now'))) / 60);
   $rv = is_file('/home1/thrypjmy/studio-data/tmp/mv_' . basename($d) . '_page.txt') ? ' | review waiting for Joseph' : '';
   $ma = json_decode((string)@file_get_contents('/home1/thrypjmy/studio-data/tmp/mvauto_' . basename($d) . '.json'), true) ?: [];
-  if ($rv === '' && $ma && ($ma['stage'] ?? '') !== 'failed') $rv = ' | being made automatically (' . ($ma['stage'] ?? '?') . ')';
+  if (($ma['stage'] ?? '') === 'declined') $rv = ' | Joseph declined the preview: leave it';
+  elseif ($rv === '' && $ma && ($ma['stage'] ?? '') !== 'failed') $rv = ' | being made automatically (' . ($ma['stage'] ?? '?') . ')';
   if ($ma && ($ma['stage'] ?? '') === 'failed') $rv .= ' | automatic preview stopped: ' . ($ma['error'] ?? '?');
   echo basename($d), ' | ', $o['adventure'] ?? '?', ' | hero ', $o['child']['hero'] ?? '?', ' | photo ', is_file("$d/photo.jpg") ? 'yes' : 'NO', " | waiting {$age} min$rv\n";
 }

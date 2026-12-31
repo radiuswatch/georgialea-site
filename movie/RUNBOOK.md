@@ -18,6 +18,8 @@ the server) and music, the review page, and an email to Joseph with the link, ti
 clips are done. Cap 130 credits; a failed picture is remade once, anything else stops it and emails Joseph.
 Prompts: `studio/movie-previews.json` from `tools/movie/preview_templates.py` (one scene per adventure; run it again after changing
 `stories.py`, then upload). First run (Joseph's sample, 2026-12-31): pictures 1 min, clips about 5 min, 124 credits ($1.24).
+The review page has three buttons (`studio/movie-review.php`, secret link per order, each asks once to confirm): **Approve and send**
+(posts both clips like `auto.sh post` and emails the customer), **Create again** (worker starts over, at most 2 redos), **Decline** (nothing sent).
 In the hourly run below: "being made automatically" = leave it alone. A worker-made "review waiting for Joseph" order: download
 real.mp4 and cartoon.mp4 from its page, run qa.py and look at frames once, and tell Joseph what you saw (he already has the link).
 "automatic preview stopped": make it the hourly way below.

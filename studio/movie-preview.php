@@ -150,12 +150,16 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
         copy($out, "$dir/$st.mp4");
       }
       file_put_contents("$dir/.htaccess", "Header set X-Robots-Tag \"noindex, nofollow\"\nOptions -Indexes\n");
+      $s['token'] = $s['token'] ?? bin2hex(random_bytes(16));
+      $u = 'https://appplanetusa.com/studio/movie-review.php?k=' . $k . '&amp;t=' . $s['token'] . '&amp;a=';
+      $btns = '<div class="btns"><a class="ok" href="' . $u . 'approve">Approve and send</a><a class="re" href="' . $u . 'redo">Create again</a><a class="no" href="' . $u . 'decline">Decline</a></div>';
       file_put_contents("$dir/index.html", '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         . '<meta name="robots" content="noindex,nofollow"><title>Movie preview for review</title><style>body{font-family:-apple-system,system-ui,sans-serif;background:#111;color:#fff;margin:0;padding:16px;text-align:center}'
         . 'h1{font-size:20px}.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}figure{margin:0;max-width:340px;width:100%}video{width:100%;border-radius:14px;background:#000}figcaption{margin:8px 0 18px;font-weight:600}</style></head><body>'
-        . '<h1>Free preview, waiting for your OK</h1><p>Nothing has been sent to the customer yet.</p><div class="row">'
-        . '<figure><video src="real.mp4" controls playsinline preload="metadata"></video><figcaption>Real movie</figcaption></figure>'
-        . '<figure><video src="cartoon.mp4" controls playsinline preload="metadata"></video><figcaption>Cartoon</figcaption></figure></div></body></html>');
+        . '<style>.btns{margin:22px 0 8px}.btns a{display:inline-block;margin:6px;padding:14px 24px;border-radius:999px;font-size:18px;font-weight:700;text-decoration:none}.ok{background:#2f9e5b;color:#fff}.re{background:#f7c948;color:#1b1f3a}.no{background:#c0392b;color:#fff}</style>'
+        . '<h1>Free preview, waiting for your OK</h1><p>Nothing has been sent to the customer yet.</p>' . $btns . '<div class="row">'
+        . '<figure><video src="real.mp4#t=0.1" controls playsinline preload="metadata"></video><figcaption>Real movie</figcaption></figure>'
+        . '<figure><video src="cartoon.mp4#t=0.1" controls playsinline preload="metadata"></video><figcaption>Cartoon</figcaption></figure></div>' . $btns . '</body></html>');
       file_put_contents("$TMP/mv_{$k}_page.txt", "$page\n");
       $s['page'] = "https://appplanetusa.com/concepts/$page/"; $s['t_done'] = date('c'); $s['stage'] = 'done'; mv_save($s);
       $mins = fn($a, $b) => round((strtotime($b) - strtotime($a)) / 60, 1);
