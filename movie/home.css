@@ -1,0 +1,99 @@
+/* Movie home page, 3D version (Joseph, 2026-12-31: "Put the 3D version live"). Built with the Taste, GSAP and 3D UI skills
+   (tools/taste, tools/gsap, tools/three-ui). Loaded after movie.css + premiere.css, which still style the order form. */
+:root{--hb:1;--ink:#1d3328;--soft:#4a5d52;--page:#fbf6ec;--paper:#fff;--berry:#b3263a;--berry2:#8f1c2e;--leaf:#2f6b45;--line:#e6dccb;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body.home2{margin:0;background:var(--page);color:var(--ink);font-family:"Familjen Grotesk",system-ui,sans-serif;font-size:19px;line-height:1.55}
+.home2 main img,.home2 main video{display:block;max-width:100%;height:auto}
+.home2 main a,.home2 .menu a,.home2 .foot a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+.menu{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-size:17px}
+.menu .home{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:19px}
+.menu .home img{width:38px;height:38px;border-radius:50%}
+.menu .go{font-weight:600}
+.hb{display:inline-block;background:var(--berry);color:#fff;text-decoration:none;font-weight:600;font-size:20px;padding:17px 30px;border-radius:14px;border:0;cursor:pointer;transition:background .2s}
+.hb:hover,.hb:focus-visible{background:var(--berry2)}
+.hb:active{transform:translateY(1px)}
+.cards-hidden{display:none}
+.gl{margin:14px 0 0;font-size:17px;color:var(--leaf);font-weight:600}
+.hb.line{background:transparent;color:var(--ink);border:2px solid var(--ink);padding:13px 24px;font-size:18px}
+.title{font-weight:600;letter-spacing:-.022em;line-height:1.02;margin:0}
+/* 1 opening: the film first */
+.film{margin:0 calc(-1*clamp(18px,4vw,48px));position:relative}
+.film video{width:100%;max-height:72svh;object-fit:cover;border-radius:0}
+@media (min-width:900px){.film{margin:0}.film video{border-radius:22px}}
+.open{display:grid;gap:18px 40px;padding:28px 0 64px;grid-template-columns:1.3fr 1fr;align-items:end}
+.home2 .open .title{text-align:left;color:var(--ink);max-width:none;font-size:clamp(42px,6.2vw,86px)}
+.open p{margin:0 0 18px;font-size:21px;color:var(--soft);max-width:34ch}
+.open small{display:block;margin-top:12px;font-size:17px;color:var(--soft)}
+@media (max-width:760px){.open{grid-template-columns:1fr;padding-bottom:48px}}
+.home2 main section{padding:72px 0;border-top:1px solid var(--line);background:none;text-align:left}
+.home2 main section h2{text-align:left;color:var(--ink);font-family:inherit;font-size:clamp(32px,4.4vw,56px);margin:0 0 14px}
+.lede{font-size:21px;color:var(--soft);max-width:46ch;margin:0 0 34px}
+/* 2 adventures: one wide scene each */
+.adv{display:grid;grid-template-columns:1.25fr 1fr;gap:28px 44px;align-items:center;padding:28px 0}
+.adv+.adv{border-top:1px solid var(--line)}
+.adv:nth-child(even) .pic{order:2}
+.adv .pic{border-radius:20px;overflow:hidden;aspect-ratio:4/3;background:#e9e1d1}
+.adv .pic img,.adv .pic video{width:100%;height:100%;object-fit:cover}
+.home2 .adv h3{text-align:left;color:var(--ink);font-family:inherit;font-size:clamp(28px,3vw,40px);margin:0 0 10px}
+.adv p{margin:0 0 20px;color:var(--soft);max-width:36ch}
+.adv .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.adv .watch{background:none;border:0;font:inherit;font-size:18px;font-weight:600;text-decoration:underline;cursor:pointer;color:var(--leaf);padding:8px 4px}
+@media (max-width:760px){.adv{grid-template-columns:1fr}.adv:nth-child(even) .pic{order:0}}
+/* 3 two looks */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2.4vw,28px)}
+.pair figure{margin:0}
+.pair video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:18px;background:#e9e1d1}
+.pair figcaption{margin-top:12px;font-size:20px;font-weight:600}
+.pair figcaption span{display:block;font-weight:400;font-size:17px;color:var(--soft)}
+@media (min-width:900px){.pair{max-width:760px}}
+/* 4 steps as a reading column */
+.steps{max-width:640px;margin:0;padding:0;list-style:none}
+.steps li{padding:18px 0;border-bottom:1px solid var(--line);font-size:21px}
+.steps b{display:block;font-size:24px}
+.steps span{color:var(--soft)}
+/* 5 gifts */
+.gft{display:grid;grid-template-columns:1fr 1fr;gap:20px 44px;max-width:900px}
+.home2 .gft h3{text-align:left;color:var(--ink);font-family:inherit;font-size:26px;margin:0 0 6px}
+.gft p{margin:0;color:var(--soft)}
+@media (max-width:760px){.gft{grid-template-columns:1fr}}
+/* 6 photo safety */
+.safe{background:var(--paper);border-radius:22px;padding:clamp(24px,4vw,48px);max-width:900px}
+.safe h2{font-size:clamp(28px,3.4vw,42px)}
+.safe p{margin:0;font-size:20px;color:var(--soft);max-width:56ch}
+/* 7 questions */
+.home2 main details{background:none;border:0;border-radius:0;padding:0;margin:0;border-bottom:1px solid var(--line);max-width:760px}
+.home2 main summary{color:var(--ink);cursor:pointer;padding:20px 0;font-size:21px;font-weight:600;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;font-weight:400;font-size:26px;line-height:1}
+details[open] summary::after{content:"–"}
+.home2 main details p{margin:0 0 22px;color:var(--soft)}
+/* 8 next */
+.next{display:grid;grid-template-columns:1fr 1fr;gap:28px 44px;align-items:center}
+.next img{border-radius:20px}
+.home2 .next .title{font-size:clamp(36px,4.8vw,64px);margin-bottom:18px}
+.next p{color:var(--soft);margin:0 0 22px}
+@media (max-width:760px){.next{grid-template-columns:1fr}}
+.home2 .foot{padding:36px 0 60px;border-top:1px solid var(--line);font-size:17px;color:var(--soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.film video,.adv .pic,.pair figure{will-change:transform}
+/* 3D adventure carousel */
+.stage{position:relative;margin:0 calc(-1*clamp(18px,4vw,48px)) 10px;touch-action:pan-y;cursor:grab}
+.stage canvas{height:min(84vw,480px)!important}
+.stage canvas{width:100%;height:100%;display:block}
+.stage .cap{text-align:center;padding:6px 18px 0}
+.stage .cap b{display:block;font-size:24px;font-weight:600}
+.stage .nav{position:static;flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:26px;box-shadow:0 2px 10px rgba(0,0,0,.15);cursor:pointer}
+.stage .crow{display:flex;align-items:center;justify-content:center;gap:14px}.stage .crow b{min-width:0;flex:0 1 420px}
+.stage .go{margin-top:12px}
+.hint{text-align:center;color:var(--soft);font-size:16px;margin:4px 0 28px}
+.no3d .stage,.no3d .hint{display:none}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .adv .pic,.next img{transition:transform .5s ease,box-shadow .5s ease;transform:perspective(900px) rotateY(0) rotateX(0)}
+ .adv:hover .pic,.next img:hover{transform:perspective(900px) rotateX(3deg) rotateY(-5deg) translateZ(18px);box-shadow:0 18px 40px rgba(29,51,40,.22)}
+ .adv:nth-child(even):hover .pic{transform:perspective(900px) rotateX(3deg) rotateY(5deg) translateZ(18px)}}
+.player{position:fixed;inset:0;background:rgba(15,25,20,.88);display:none;place-items:center;padding:20px;z-index:9}
+.player.on{display:grid}
+.player video{max-height:86svh;border-radius:16px}
+.player button{position:absolute;top:14px;right:16px;background:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:26px;cursor:pointer}

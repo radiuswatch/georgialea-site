@@ -349,3 +349,13 @@ gold cape. Berry Town: clock-tower view, a runaway balloon cart, Mittens the kit
   occasion (at most 150 characters, one emoji at most). Same AI writing service as the studio; the key is read on the server
   from studio-data/config.json and never leaves it. Free for parents, no sign-in; 8 tries per visitor per 15 min, 400 a day.
 - Backup before: site-backups/movie-2026-12-31-before-ai-message (index.php, movie.js, movie.css).
+
+## New home page design live (Joseph, 2026-12-31: "Put the 3D version live", "Let's use the new website design")
+- index.php now uses the Taste + GSAP + 3D design (`home.css`, `home.js`, `home-3d.js`, `font.css` + `OFL.txt`); notes in
+  `tools/taste`, `tools/gsap`, `tools/three-ui`. The 4-step order form (dialog), `movie.js`, tracking and the gift and photo
+  wording are unchanged; the order buttons open the form through hidden `.card` elements (movie.js still listens to `.card`).
+  The 3D ring's arrows are `#rprev`/`#rnext` (the form already owns `#next`).
+- Kids-safe rule (Joseph, 2026-12-31: "the first video shows the dinosaur licking Bailey in the mouth ... this is for kids"):
+  the opening video is now `adv-superhero-cartoon.mp4` (poster `img/hero-superhero.jpg`) and the dinosaur scene clip is not
+  shown anywhere on the page. Check every scene clip frame by frame for anything that could be taken the wrong way.
+- Backup of the old page: `/home1/thrypjmy/site-backups/movie-2026-12-31-before-3d/index.php` (old css still on the server).

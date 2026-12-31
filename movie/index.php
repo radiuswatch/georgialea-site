@@ -5,7 +5,7 @@ header('Cache-Control: no-cache');
 $advs = ADVENTURES;
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d0b10">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fbf6ec">
 <title>Star in an Emma and Bailey Movie | Personalized animated adventure</title>
 <meta name="description" content="Turn your child into the hero of their own animated Emma and Bailey adventure. One photo, a free preview, and you only pay if you love it.">
 <meta property="og:title" content="Your child, starring in an Emma and Bailey movie">
@@ -18,62 +18,91 @@ $advs = ADVENTURES;
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="movie.css?v=<?= filemtime(__DIR__ . '/movie.css') ?>">
 <link rel="stylesheet" href="premiere.css?v=<?= filemtime(__DIR__ . '/premiere.css') ?>">
+<link rel="stylesheet" href="font.css?v=<?= filemtime(__DIR__ . '/font.css') ?>">
+<link rel="stylesheet" href="home.css?v=<?= filemtime(__DIR__ . '/home.css') ?>">
 </head>
-<body>
-<header class="top"><a class="logo" href="./"><img src="img/icon-512.png" alt="">Emma <span>and</span> Bailey</a>
-<a class="btn small" href="#adventures">Start</a></header>
+<body class="home2">
+<div class="wrap">
+<nav class="menu"><a class="home" rel="home" href="./"><img src="img/icon-512.png" alt="">Emma and Bailey</a><a class="go" href="#adventures">Pick an adventure</a></nav>
+</div>
+<main>
+<div class="wrap">
+<div class="film"><video src="img/adv-superhero-cartoon.mp4" poster="img/hero-superhero.jpg" autoplay muted loop playsinline preload="auto" aria-label="A scene from The Super Hero Adventure"></video></div>
+<div class="open">
+  <h1 class="title"><span class="w">Your child stars</span> <span class="w">in their own movie.</span></h1>
+  <div><p>One photo is all it takes. They go on an adventure with Emma and her puppy Bailey, and hear their own name on screen.</p>
+  <button type="button" class="hb" id="heroGo" data-adv="superhero">Create my free preview</button>
+  <small>Free preview first. $39.99 only when you order. No card needed.</small>
+  <p class="gl">🎁 <?= h(GIFTS_LINE) ?></p></div>
+</div>
+</div>
 
-<section class="hero" id="home">
-  <h1>Your child + a lost<br><em>baby dinosaur.</em></h1>
-  <p class="lead short">Your child stars in their own Emma and Bailey movie, made from one photo, and hears their name on screen.</p>
-  <button type="button" class="btn big" id="heroGo" data-adv="dinosaur">Make my free preview →</button>
-  <p class="heroprice">Free preview first · $39.99 only when you order · No card needed</p>
-  <div class="hero-clip"><video src="img/adv-dinosaur-cartoon.mp4" poster="img/adv-dinosaur.jpg" autoplay muted loop playsinline preload="auto" aria-label="The Lost Baby Dinosaur, a scene from the movie"></video></div>
-  <a class="other" href="#adventures">Or pick another adventure ↓</a>
-  <p class="giftline">🎁 <?= h(GIFTS_LINE) ?></p>
-</section>
-
-<section id="adventures" class="adventures">
-  <span class="kicker">Now showing</span>
-  <h2>Which adventure will they star in?</h2>
-  <p class="sub">Tap one, then see your child in the movie before you pay.</p>
-  <div class="grid">
+<section id="adventures"><div class="wrap">
+  <h2 class="title">Pick their adventure</h2>
+  <p class="lede">Tap a story to watch a scene. Your free preview shows your child in it before you pay anything.</p>
+  <div class="stage" id="stage" aria-hidden="true"><canvas id="c3d"></canvas>
+    <div class="cap"><div class="crow"><button type="button" class="nav rprev" id="rprev" tabindex="-1" aria-label="Previous">‹</button><b id="capt"></b><button type="button" class="nav rnext" id="rnext" tabindex="-1" aria-label="Next">›</button></div><a class="hb go" id="capgo" href="#list">See this adventure</a></div></div>
+  <p class="hint">Swipe or use the arrows to turn the posters.</p>
+  <div class="list" id="list">
   <?php foreach ($advs as $id => $a): ?>
-    <div class="card" role="button" tabindex="0" data-adv="<?= h($id) ?>" data-title="<?= h($a['title']) ?>">
-      <span class="advmedia"><img src="img/<?= h($a['img']) ?>" alt="" loading="lazy"><?php if (!empty($a['clips'])): ?><span class="pvrow"><?php foreach ($a['clips'] as $st => $clip): ?><button type="button" class="pv" data-clip="img/<?= h($clip) ?>">▶︎ <?= h(STYLES[$st]['label']) ?></button><?php endforeach; ?></span><?php endif; ?></span>
-      <?php if ($a['badge']): ?><span class="badge"><?= h($a['badge']) ?></span><?php endif; ?>
-      <strong><?= h($a['title']) ?></strong><span class="blurb"><?= h($a['blurb']) ?></span>
-      <span class="btn small">Create their adventure →</span>
-    </div>
+    <div class="adv" data-title="<?= h($a['title']) ?>" data-img="<?= h($a['img']) ?>"><div class="pic"><img src="img/<?= h($a['img']) ?>" alt="<?= h($a['title']) ?>" loading="lazy"></div>
+    <div><h3 class="title"><?= h($a['title']) ?></h3><p><?= h($a['blurb']) ?></p>
+    <div class="row"><button type="button" class="hb" data-open="<?= h($id) ?>">Create their adventure</button><?php if (!empty($a['clips']['cartoon']) && $id !== 'dinosaur'): ?><button type="button" class="watch pv" data-v="img/<?= h($a['clips']['cartoon']) ?>">Watch a scene</button><?php endif; ?></div></div></div>
   <?php endforeach; ?>
   </div>
-</section>
+  <div class="cards-hidden"><?php foreach ($advs as $id => $a): ?><div class="card" data-adv="<?= h($id) ?>" data-title="<?= h($a['title']) ?>"></div><?php endforeach; ?></div>
+</div></section>
 
-<section class="how styles-show">
-  <span class="kicker">Two styles</span>
-  <h2>One free preview, both looks</h2>
-  <p class="sub">We make your child's preview in both styles. Pick the one you love when you order.</p>
-  <div class="choices two styles"><?php foreach (STYLES as $s): ?><span><span class="media"><img src="img/<?= h($s['img']) ?>" alt="<?= h($s['long']) ?> example: Emma and Bailey" loading="lazy"><button type="button" class="play" data-clip="img/<?= h($s['clip']) ?>" aria-label="Play the <?= h($s['label']) ?> preview">▶︎ Preview</button></span><b><?= h($s['label']) ?></b><small><?= h($s['long']) ?></small></span><?php endforeach; ?></div>
-</section>
+<section><div class="wrap">
+  <h2 class="title">Cartoon or real. You see both.</h2>
+  <p class="lede">Every free preview comes in both looks, so you can pick the one you love when you order.</p>
+  <div class="pair"><?php foreach (STYLES as $s): ?>
+    <figure><video src="img/<?= h($s['clip']) ?>" poster="img/<?= h($s['img']) ?>" muted loop playsinline controls preload="metadata"></video><figcaption><?= h($s['label']) ?><span><?= h($s['long']) ?></span></figcaption></figure>
+  <?php endforeach; ?></div>
+</div></section>
 
-<section class="how">
-  <span class="kicker">How it works</span>
-  <h2>From one photo to their own movie</h2>
-  <ol><li><b>Pick an adventure</b>Choose the story they'll love most.</li>
-  <li><b>Add one photo</b>A clear photo of their face is all it takes.</li>
-  <li><b>See the free preview</b>We email you a preview of your child as the hero, as a cartoon and as a real-looking movie.</li>
-  <li><b>Get the full movie</b>Love it? Order the full movie, delivered by email.</li></ol>
-</section>
+<section><div class="wrap">
+  <h2 class="title">How it works</h2>
+  <ol class="steps">
+    <li><b>Pick an adventure</b><span>Choose the story they will love most.</span></li>
+    <li><b>Add one clear photo</b><span>A photo of their face is all it takes.</span></li>
+    <li><b>Watch the free preview</b><span>We email you your child as the hero, as a cartoon and as a real-looking movie.</span></li>
+    <li><b>Order the full movie</b><span>Love it? Order the full movie, delivered by email.</span></li>
+  </ol>
+</div></section>
 
-<section class="faq">
-  <h2>Questions</h2>
-  <details><summary>Is my child's photo safe?</summary><p>Yes. We use it only to make your child's movie. It is never made public, never sold and never used to train AI. We delete it <?= PHOTO_DAYS_AFTER_DELIVERY ?> days after the movie is delivered, or 30 days after the preview if you don't order.</p></details>
+<section><div class="wrap">
+  <h2 class="title">Two gifts come with every movie</h2>
+  <p class="lede">Printable files you download with the movie. Print them as many times as you like.</p>
+  <div class="gft">
+    <div><h3>Their own coloring book</h3><p>20 pages where your child colors themselves into the adventure with Emma and Bailey. A <?= h(GIFTS['coloring']['value']) ?> value.</p></div>
+    <div><h3>A poster with their name</h3><p>An Emma and Bailey poster with your child's name on it. A <?= h(GIFTS['poster']['value']) ?> value.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="safe"><h2 class="title">Your child's photo stays private</h2>
+  <p>We use it only to create your child's movie. It is never made public, never sold and never used to train AI. We delete it <?= PHOTO_DAYS_AFTER_DELIVERY ?> days after the movie is delivered, or 30 days after the preview if you don't order.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="title">Questions</h2>
   <details><summary>How long does it take?</summary><p>Your free preview is usually ready within 24 hours. The full movie follows after you order.</p></details>
   <details><summary>What if we don't love it?</summary><p>You only pay after seeing the free preview, so you know what you're getting. If something in the movie isn't right, write to us and we'll fix it.</p></details>
-  <details><summary>What's the difference between Cartoon and Real movie?</summary><p><b>Cartoon</b> turns your child into a 3D animated character, like the Emma and Bailey shows. <b>Real movie</b> has a live-action look: your child, Emma and Bailey look like real people in a family film. Same story, same price, and your free preview shows both.</p></details>
-  <details><summary>What are the free gifts?</summary><p>Every movie comes with two free gifts: a 20-page <b>personalized coloring book</b> where your child colors themselves into the adventure with Emma and Bailey ($9.99 value), and an <b>Emma and Bailey poster with your child's name</b> on it ($3.69 value). Both are printable files you download with the movie, so you can print them again and again.</p></details>
+  <details><summary>What's the difference between Cartoon and Real movie?</summary><p>Cartoon turns your child into a 3D animated character, like the Emma and Bailey shows. Real movie has a live-action look: your child, Emma and Bailey look like real people in a family film. Same story, same price, and your free preview shows both.</p></details>
   <details><summary>Who are Emma and Bailey?</summary><p>Emma and her Cavapoo puppy Bailey are the stars of our animated series and The Magic Book coloring book.</p></details>
-</section>
+</div></section>
+
+<section><div class="wrap next">
+  <img src="img/adv-berry-woods.jpg" alt="The Berry Woods Adventure" loading="lazy">
+  <div><h2 class="title">Ready to see them on screen?</h2><p>Pick an adventure and add one photo. Your free preview comes by email.</p>
+  <a class="hb" href="#adventures">Create my free preview</a></div>
+</div></section>
+</main>
+
+<div class="wrap"><div class="foot"><span>Emma and Bailey</span><a href="https://doglovers.space/">The Magic Book coloring book</a></div></div>
+
+<div class="player" id="player" role="dialog" aria-label="Scene"><button type="button" id="pclose" aria-label="Close">×</button><video id="pv" controls playsinline></video></div>
 
 <!-- the 4-step form -->
 <dialog id="wiz">
@@ -124,7 +153,11 @@ $advs = ADVENTURES;
 </form>
 </dialog>
 
-<footer><p>Emma and Bailey · <a href="https://doglovers.space/">The Magic Book coloring book</a></p></footer>
 <script src="movie.js?v=<?= filemtime(__DIR__ . '/movie.js') ?>"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="home.js?v=<?= filemtime(__DIR__ . '/home.js') ?>"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module" src="home-3d.js?v=<?= filemtime(__DIR__ . '/home-3d.js') ?>"></script>
 <?= track_js('home') ?>
 </body></html>
