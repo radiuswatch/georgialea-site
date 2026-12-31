@@ -24,9 +24,9 @@ const PRICE = '$39.99';
 // before `deliver`; shown on the review page and, after approval, on the customer's page.
 const GIFTS = [
   'coloring' => ['label' => 'Personalized coloring book', 'value' => '$9.99', 'icon' => '🖍️'],
-  'poster' => ['label' => 'Emma and Bailey poster with your child', 'value' => '$3.69', 'icon' => '🖼️'],
+  'poster' => ['label' => 'Emma and Bailey posters with your child (Cartoon and Real)', 'value' => '$3.69', 'icon' => '🖼️'],
 ];
-const GIFTS_LINE = 'Free with every movie, as PDF downloads: a 20-page personalized coloring book ($9.99 value) and an Emma and Bailey poster with your child ($3.69 value).';
+const GIFTS_LINE = 'Free with every movie, as PDF downloads: a 20-page personalized coloring book ($9.99 value) and Emma and Bailey posters with your child in both Cartoon and Real ($3.69 value).';
 function gifts_of(string $key): array { $g = []; foreach (GIFTS as $k => $_) if (media_file($key, $k)) $g[] = $k; return $g; }
 const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274',
   'dinosaur' => '68511527567530'];
@@ -92,7 +92,7 @@ function stripe_settle(array &$o, string $sid = ''): bool {
   save_order($o);
   $name = names_of($o); $adv = ADVENTURES[$o['adventure']]['title'] ?? 'the adventure'; $st = STYLES[style_of($o)]['movie'];
   @send_mail($o['email'], "Thank you! We're creating $name's movie 🎬",
-    "Thank you for your order!\n\nWe're now creating $name's full $st, \"$adv\". We'll email you as soon as it's ready, along with your free gifts (a personalized coloring book and an Emma and Bailey poster with $name, both PDF downloads).\n\nYou can check on it any time here:\n" . preview_url($o['key']) . "\n\nEmma and Bailey");
+    "Thank you for your order!\n\nWe're now creating $name's full $st, \"$adv\". We'll email you as soon as it's ready, along with your free gifts (a personalized coloring book and Emma and Bailey posters with $name in both Cartoon and Real, all PDF downloads).\n\nYou can check on it any time here:\n" . preview_url($o['key']) . "\n\nEmma and Bailey");
   @send_mail(OWNER_EMAIL, "Movie paid by card: $name ($amt)", "A movie was paid through Stripe.\n\nChild: $name\nAdventure: $adv\nStyle: $st\nAmount: $amt\nOrder: " . $o['key'] . "\n\nThe hourly movie run will start it.");
   return true;
 }
@@ -219,7 +219,7 @@ function deliver_to_customer(array &$o, string $note = ''): bool {
   $o['history'][] = ['at' => gmdate('c'), 'status' => 'delivered'] + ($note !== '' ? ['note' => $note] : []);
   return send_mail($o['email'], "$name's movie is ready! 🎉",
     "Hi!\n\n$name's movie $adv is ready to watch and download:\n" . preview_url($o['key']) .
-    (gifts_of($o['key']) ? "\n\nYour free gifts are on the same page: " . implode(' and ', array_map(fn($g) => ['coloring' => "$name's personalized coloring book", 'poster' => "an Emma and Bailey poster with $name"][$g], gifts_of($o['key']))) . " (PDF downloads). Print them as often as you like!" : '') .
+    (gifts_of($o['key']) ? "\n\nYour free gifts are on the same page: " . implode(' and ', array_map(fn($g) => ['coloring' => "$name's personalized coloring book", 'poster' => "Emma and Bailey posters with $name in both Cartoon and Real"][$g], gifts_of($o['key']))) . " (PDF downloads). Print them as often as you like!" : '') .
     "\n\nWe hope $name " . (kid_count($o) > 1 ? 'love' : 'loves') . " it! As promised, we'll delete " . (kid_count($o) > 1 ? 'the photos' : "$name's photo") . " in " . PHOTO_DAYS_AFTER_DELIVERY . " days.\n\nEmma and Bailey\n");
 }
 function media_file(string $key, string $kind): ?string {

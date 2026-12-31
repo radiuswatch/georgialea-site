@@ -370,3 +370,15 @@ driver waits. Finale: gold medal on the winners stage, balloons and confetti (fr
 - Story `tools/movie/stories.py` S['race']; posters scenes 15 and 29; coloring pages in `coloring-book.py`; preview code mvk_race.
 - Card `movie/img/adv-race.jpg` (free). Still needed: `img/adv-race-cartoon.mp4` / `-real.mp4`, then upload lib.php, index.php,
   start.php, movie.js and the studio files.
+- Samples (2026-12-31, "Go 272", used 274 credits ($2.74): 24 scene pictures, 2 remakes, 3 card pictures, 2 Kling 3 Pro card clips):
+  appplanetusa.com/concepts/race-scenes/ (noindex). Fixed in the tool after the samples: a Berry Woods `setting` line (several came out
+  on a beach), plain winners-stage steps (the first ones had 1/2/3), calmer driving words (two real pictures were refused for "zooming off
+  the starting line" and "the giant loop", now "drives away" and "a big swooping curve").
+- Emma and Bailey wear costumes for the WHOLE movie (Joseph, 2026-12-31: "Put her and Bailey in racing uniforms also", "With helmets also",
+  "Emma and Bailey should wear the costumes for the full movie"): story `outfit` + `outfit_from=0`, used by pic_spec, the free preview
+  and the coloring book. Race: Emma navy racing suit with yellow stripes, plain chest patch, navy helmet; Bailey tiny red racing jacket and
+  red helmet with goggles. Super Hero (same day, "Do the same for the super hero adventure"): Emma navy super suit with gold trim, short
+  gold cape, plain gold star, no mask; Bailey tiny navy super suit with a gold star and gold cape. Live in previews since 2026-12-31.
+- Card clips `movie/img/adv-race-cartoon.mp4` / `-real.mp4` (QA PASS, hero march). The Real card girl came out lighter-skinned than Emma
+  (made without the Emma reference, as the reference turns Real pictures cartoon): remake before going live if Joseph wants.
+- Free posters now come in both styles for every adventure (Joseph, 2026-12-31: "Add both version posters cartoon and real free").

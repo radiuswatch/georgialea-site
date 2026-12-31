@@ -76,11 +76,11 @@ partway through. qa.py cannot see that. Before a movie is put together:
 4. Then the whole-movie contact sheet (one frame every 2.5 s) by eye, then qa.py, then owner approval.
 
 ## Paid orders: the full movie (Joseph, 2026-12-28: "Just build out these new tools so they are in place for the next order")
-Every paid order gets a 3-minute movie (30 scenes) plus two free gifts: **2 posters starring the child** (Joseph,
+Every paid order gets a 3-minute movie (30 scenes) plus two free gifts: **4 posters starring the child (the 2 poster scenes in both Cartoon and Real; Joseph, 2026-12-31: "Add both version posters cartoon and real free")** (Joseph,
 2026-12-28: "The free poster that we give to them should have their child from the movie in it") and the **20-page
 personalized coloring book**. Joseph approves every movie before the customer gets it.
 Cost at Spark Studios cost: 30 pictures 180 + 30 clips 1,680 + 10 narration lines 190 + 20 coloring pages 120 +
-2 poster sharpens 2 = **about 2,172 credits ($21.72)**; `--cap 3000` ($30.00) leaves room for remakes.
+2 other-style poster pictures 12 + 4 poster sharpens 4 = **about 2,186 credits ($21.86)**; `--cap 3000` ($30.00) leaves room for remakes.
 **Standing OK: up to 3,000 credits ($30.00) per paid movie** (Joseph, 2026-12-28: "Make it max $30"). An order that would need more: tell Joseph and wait for "Go N".
 
 0. **Stripe orders turn paid by themselves** (checkout moved to Stripe on 2026-12-29). The order becomes paid when the

@@ -18,7 +18,7 @@ for error".) Docs: movie/RUNBOOK.md, "Paid orders".
              push on its checked picture (no strangers possible). Then rechecked.
           4. Evie reads 10 lines (title, 8 story lines, the message), one creation each; every line is heard back by
              speech-to-text and must match the words, and must fit its slot. A failed line is remade once.
-          5. Gifts: 2 posters starring the child (two movie pictures, sharpened, name drawn on) and a 20-page coloring book.
+          5. Gifts: 4 posters starring the child (two movie pictures plus the same two scenes in the other style, sharpened, name drawn on) and a 20-page coloring book.
           6. The movie (3:00), then qa.py, then contact sheets. Spending never goes over --cap (credits at cost).
         Running it again carries on where it stopped (state in ~/movie-work/KEY).
     make_movie.py deliver KEY
@@ -235,7 +235,7 @@ def plan(key, args):
               message=args.get('message', st.get('message', body)), sign=args.get('sign', st.get('sign', sign)))
     st.save()
     s = ST.S[st['adventure']]
-    n = 30 * COST['image'] + 30 * COST['video'] + 10 * COST['voice'] + 20 * COST['image'] + 2 * COST['upscale']
+    n = 30 * COST['image'] + 30 * COST['video'] + 10 * COST['voice'] + 20 * COST['image'] + 2 * COST['image'] + 4 * COST['upscale']
     say(f'Order {key[:6]}: {s["title"]} ({style}), hero {st["name"]} ({st["hero_kid"]}): {st["hero_look"]}')
     if nkids(st) > 1:
         say(f'{nkids(st)} CHILDREN: ' + '; '.join(f'{k["name"]} ({k["kid"]}): {k["look"]}' for k in st['kids']))
@@ -308,7 +308,7 @@ def scene(st, idx):
         return w, text, motion
     kid = lambda d: f'the {ORD[d - 1]} child'
     pit = lambda d: 'Emma, Bailey' + ''.join((' and ' if k == n - 2 else ', ') + kid(i + 1) for k, i in enumerate(x for x in range(n) if x != d - 1))
-    suits = f'; all the children {ST.RACESUIT}.'
+    suits = f'; all the hero children {ST.RACESUIT}; Emma wears her own navy racing suit (no letter), not the children\'s colors.'
     if idx in RACE_SWAPS[n]:
         a, b = RACE_SWAPS[n][idx]
         rest = [i + 1 for i in range(n) if i + 1 not in (a, b)]
@@ -413,7 +413,7 @@ def pic_spec(st, idx):
     tail = ST.TAIL
     if any(u in text for u in (ST.SUIT, ST.RACESUIT, ST.CAR)) and any(initials(st)):   # the child's initial is the one letter allowed
         tail = tail.replace('No text, no letters, no logos anywhere.', 'No text, no words, no logos anywhere; the ONLY letter in the picture is the hero initial on the suit' + (' and car' if ST.CAR in text and nkids(st) == 1 else '') + '.').replace('no text on clothes.', 'no other text on clothes.')
-    p += 'Scene: ' + hero_sub(st, text) + (' Everyone is photographed for real, nothing animated.' if style == 'real' else '') + tail
+    p += 'Scene: ' + hero_sub(st, text) + s.get('setting', '') + (s.get('outfit', '') if idx >= s.get('outfit_from', 99) and ('E' in tags or 'B' in tags) else '') + (' Everyone is photographed for real, nothing animated.' if style == 'real' else '') + tail
     if 'H' in tags and nkids(st) > 1:
         if style != 'real':   # same as studio/movie-kids.php: with 2-3 photos the photo realism wins unless spelled out
             p += (' STYLE: every character, the hero children included, is a stylized 3D animated cartoon character like a family animated '
@@ -730,25 +730,30 @@ def run(key, cap, accept=()):
         vo.update(run_jobs(st, 'voice_redo', [spec[i] for i in bad], cap))
     say('NARRATION OK: 10 lines heard back and timed')
 
-    # 5. gifts: two posters starring the child and the coloring book
+    # 5. gifts: posters starring the child, in both styles (Joseph, 2026-12-31: "Add both version posters cartoon and real free"):
+    # the two poster scenes from the movie plus the same two scenes created in the other style, then the coloring book
     a, b = POSTERS[st['adventure']]
-    up = run_jobs(st, 'posters', [{'label': f'u{i}', 'tool': 'upscale', 'model': 'crisp', 'prompt': 'Upscale',
-                                   'photo': 'https://sparkstudiosai.com/m/' + pics[f's{i + 1:02d}']['file']} for i in (a, b)], cap)
+    other = 'real' if st['style'] == 'cartoon' else 'cartoon'
+    alt_st = dict(st, style=other)
+    alt = run_jobs(st, 'posters_alt', [dict(pic_spec(alt_st, i), label=f'a{i}') for i in (a, b)], cap)
+    files = {f'u{i}': pics[f's{i + 1:02d}']['file'] for i in (a, b)}
+    files.update({f'x{i}': alt[f'a{i}']['file'] for i in (a, b) if alt[f'a{i}']['status'] == 'done'})
+    up = run_jobs(st, 'posters', [{'label': l, 'tool': 'upscale', 'model': 'crisp', 'prompt': 'Upscale',
+                                   'photo': 'https://sparkstudiosai.com/m/' + fl} for l, fl in files.items()], cap)
     src = []
-    for i in (a, b):
-        j = up[f'u{i}']; f = st.p('gifts', f'u{i}.img')
-        if j['status'] == 'done':
-            dl('https://sparkstudiosai.com/m/' + j['file'], f)
-        else:
-            f = st.p('pics', f's{i + 1:02d}.jpg')
+    for l, fl in files.items():
+        j = up.get(l, {}); f = st.p('gifts', f'{l}.img')
+        dl('https://sparkstudiosai.com/m/' + (j['file'] if j.get('status') == 'done' else fl), f)
         src.append(f)
+    if len(src) < 4:
+        say(f'POSTERS: only {len(src)} of 4 (an other-style picture failed); remake it before delivery if you can')
     wl = lambda i: 'with ' + (', '.join(['Emma', 'Bailey']) + ' and ' + s['friends'][-1].split()[-1] if [t for t in who(s['scenes'][i][0]) if t in s['refs']] else 'Emma and Bailey')
-    subprocess.run([sys.executable, H + '/poster_scene.py', st['name'], f'{wl(a)}|{wl(b)}', st.p('gifts', 'posters.pdf')] + src, check=True)
+    subprocess.run([sys.executable, H + '/poster_scene.py', st['name'], '|'.join(wl(int(l[1:])) for l in files), st.p('gifts', 'posters.pdf')] + src, check=True)
     cb = importlib.util.spec_from_file_location('cb', H + '/coloring-book.py'); cbm = importlib.util.module_from_spec(cb); cb.loader.exec_module(cbm)
     scenes = ['HERO, Emma and Bailey waving happily under a berry tree'] + cbm.PAGES[st['adventure']]
     extra = ['Pip'] if st['adventure'] == 'dinosaur' else []
     pg = run_jobs(st, 'coloring', [{'label': f'p{i:02d}', 'tool': 'image', 'model': 'gptimg', 'shape': 'tall', 'chars': [vault(st), 'Emma and Bailey'] + extra,
-                                    'prompt': cbm.PAGE_PROMPT.format(scene=(lambda x: x[0].upper() + x[1:])(hero_sub(st, sc)) + '. ' + (DRESS[st['hero_kid']] if nkids(st) == 1 else DRESS['many']))} for i, sc in enumerate(scenes)], cap)
+                                    'prompt': cbm.PAGE_PROMPT.format(scene=(lambda x: x[0].upper() + x[1:])(hero_sub(st, sc)) + '. ' + (DRESS[st['hero_kid']] if nkids(st) == 1 else DRESS['many']) + s.get('outfit', ''))} for i, sc in enumerate(scenes)], cap)
     pages = []
     for i in range(len(scenes)):
         j = pg[f'p{i:02d}']
@@ -758,7 +763,7 @@ def run(key, cap, accept=()):
         stop(f'only {len(pages)} coloring pages came back')
     subprocess.run([sys.executable, H + '/coloring-book.py', st['name'], st.p('gifts', 'coloring.pdf')] + pages +
                    ['--font', H + '/fonts/LuckiestGuy.ttf'], check=True)
-    say(f'GIFTS OK: 2 posters, {len(pages)}-page coloring book')
+    say(f'GIFTS OK: {len(src)} posters (Cartoon and Real), {len(pages)}-page coloring book')
 
     # 6. the movie, qa.py and contact sheets
     build(st)
