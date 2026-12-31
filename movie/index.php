@@ -183,7 +183,7 @@ $advs = ADVENTURES;
     <p class="tip">We'll email your free preview here. No card needed.</p>
   </fieldset>
 
-  <fieldset class="step" data-step="5" hidden><h3>🎬 We're making the preview!</h3>
+  <fieldset class="step" data-step="5" hidden><h3>🎬 We're creating the preview!</h3>
     <p id="donetext"></p><a class="btn" id="donelink" href="#">See the preview page</a></fieldset>
 
   <p class="err" id="err" role="alert"></p>

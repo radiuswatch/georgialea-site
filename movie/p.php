@@ -33,11 +33,42 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0d0b10">
 <meta name="robots" content="noindex,nofollow,noarchive"><title><?= h($name) ?>'s movie · Emma and Bailey</title>
 <link rel="icon" href="img/icon-512.png">
+<link rel="manifest" href="manifest.php?k=<?= $key ?>"><link rel="apple-touch-icon" href="img/icon-home-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="<?= h(mb_substr((string)($o['child']['name'] ?? 'Emma and Bailey'), 0, 14)) ?>'s movie">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="movie.css?v=<?= filemtime(__DIR__ . '/movie.css') ?>">
 <link rel="stylesheet" href="premiere.css?v=<?= filemtime(__DIR__ . '/premiere.css') ?>"></head><body>
 <header class="top"><a class="logo" href="./"><img src="img/icon-512.png" alt="">Emma <span>and</span> Bailey</a></header>
 <main class="page">
+<?php $bellOn = !in_array($o['status'] ?? '', ['delivered', 'cancelled'], true); if ($bellOn): ?>
+<div id="bell" class="bell" hidden>
+  <button type="button" id="bellBtn">🔔 Notify me on this phone when it's ready</button>
+  <p id="bellTip" hidden>📲 Want a notification on this iPhone or iPad? Tap <b>Share</b>, then <b>Add to Home Screen</b>. Open <?= h($name) ?>'s movie from your Home Screen and tap the bell.</p>
+  <p id="bellOk" hidden>✓ Notifications are on for this phone.</p>
+  <p id="bellErr" hidden></p>
+</div>
+<style>.bell{margin:14px auto;max-width:520px;text-align:center}.bell button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 18px;background:#ffd54a;color:#1d2a5c;cursor:pointer}.bell p{margin:8px 0;line-height:1.45;font-size:15px}#bellOk{color:#2f6b45;font-weight:700}#bellErr{color:#b3263a}</style>
+<script>
+(function(){var box=document.getElementById('bell');if(!box||!('serviceWorker' in navigator))return;
+var $=function(i){return document.getElementById(i)};var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function show(id){['bellBtn','bellTip','bellOk','bellErr'].forEach(function(x){$(x).hidden=x!==id&&!(id==='bellErr'&&x==='bellBtn')});box.hidden=false}
+if(!('PushManager' in window)||!('Notification' in window)){if(ios&&!standalone)show('bellTip');return}
+if(Notification.permission==='denied')return;
+var key=<?= json_encode($key) ?>;
+navigator.serviceWorker.register('sw.js').then(function(reg){return reg.pushManager.getSubscription()}).then(function(s){
+  if(s&&Notification.permission==='granted'){show('bellOk');send(s,true)}else show('bellBtn')}).catch(function(){show('bellBtn')});
+function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
+function send(s,quiet){return fetch('push.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:key,sub:s.toJSON(),quiet:!!quiet})}).then(function(r){return r.json()})}
+$('bellBtn').addEventListener('click',function(){$('bellBtn').disabled=true;
+  Notification.requestPermission().then(function(p){if(p!=='granted')throw new Error('Notifications were not allowed. You can still count on our email.');
+    return Promise.all([navigator.serviceWorker.ready,fetch('push.php?vapid=1').then(function(r){return r.json()})])})
+  .then(function(a){return a[0].pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(a[1].key)})})
+  .then(function(s){return send(s)}).then(function(j){if(!j.ok)throw new Error(j.error||'Something went wrong.');show('bellOk')})
+  .catch(function(e){$('bellErr').textContent=e.message;show('bellErr');$('bellBtn').disabled=false})});
+})();
+</script>
+<?php endif; ?>
 <p class="pill">✦ <?= h($adv) ?><?= $open && count($kinds) !== 1 ? '' : ' · ' . h(STYLES[style_of($o)]['label']) ?></p>
 <?php if ($movie): ?>
   <h1 style="color:var(--navy)"><?= h($name) ?>'s movie is here! 🎬</h1>
@@ -52,7 +83,7 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
   <?php if ($open && $buy): ?><p class="giftline">🎁 <?= h(GIFTS_LINE) ?></p><?php endif; ?>
   <?php if (!$open): $k = $kinds[style_of($o)] ?? reset($kinds); ?>
     <?= $media(media_file($key, $k), $k) ?>
-    <?php if ($o['status'] !== 'cancelled'): ?><p class="status">Thank you for your order! We're making the full <?= h(STYLES[style_of($o)]['movie']) ?> now.</p><?php endif; ?>
+    <?php if ($o['status'] !== 'cancelled'): ?><p class="status">Thank you for your order! We're creating the full <?= h(STYLES[style_of($o)]['movie']) ?> now.</p><?php endif; ?>
   <?php elseif (count($kinds) === 2): ?>
     <p>Here's the same moment in both styles. Which one do you love?</p>
     <?php foreach ($kinds as $st => $k): ?><div class="stylepick">
@@ -71,9 +102,9 @@ $media = fn($f, $kind) => str_ends_with($f, '.mp4')
     <p>Love it? Reply to our email and we'll send your payment link for the full movie.</p>
   <?php endif; ?>
 <?php else: ?>
-  <h1 style="color:var(--navy)">We're making <?= h($name) ?>'s preview…</h1>
+  <h1 style="color:var(--navy)">We're creating <?= h($name) ?>'s preview…</h1>
   <p class="status">Usually ready within 24 hours</p>
   <p>We'll email you at <b><?= h(preg_replace('/(?<=.).(?=[^@]*@)/', '•', $o['email'])) ?></b> as soon as it's ready. You can keep this page: it will show the preview too.</p>
 <?php endif; ?>
-<p class="tip">We use <?= h($name) ?>'s photo only to make this movie and delete it <?= PHOTO_DAYS_AFTER_DELIVERY ?> days after delivery.</p>
+<p class="tip">We use <?= h($name) ?>'s photo only to create this movie and delete it <?= PHOTO_DAYS_AFTER_DELIVERY ?> days after delivery.</p>
 </main><?php if (($o['status'] ?? '') !== 'delivered') echo track_js('preview'); ?></body></html>

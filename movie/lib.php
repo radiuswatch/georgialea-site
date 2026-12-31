@@ -23,6 +23,80 @@ const PREVIEWS_PER_EMAIL = 1;
 const SMS_ON = false;
 const SMS_SENDER = '';                                          // the verified Brevo sender (US toll-free number), e.g. '18885551234'
 const SMS_KEY_FILE = '/home1/thrypjmy/studio-data/brevo-key.txt'; // same Brevo account as the studio emails (never print it)
+// Free phone notifications (Joseph, 2026-12-31: "Yes build the free notifications"). Web push straight to Apple's and Google's free
+// notification services: no company in between, no cost per message. A customer who saves their order page to the Home Screen
+// taps the bell (p.php), the phone's subscription is kept in the order folder (push.json), and they get a notification when the
+// preview is ready (admin/api.php) and when the movie is delivered (deliver_to_customer). Keys: data_dir()/vapid.json (server only).
+const PUSH_HOSTS = ['fcm.googleapis.com', 'web.push.apple.com', 'push.apple.com', 'updates.push.services.mozilla.com', 'push.services.mozilla.com', 'notify.windows.com'];
+function b64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+function b64u_dec(string $s): string { return (string)base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4)); }
+function ec_raw_public($k): string { $d = openssl_pkey_get_details($k)['ec']; return "\x04" . str_pad($d['x'], 32, "\0", STR_PAD_LEFT) . str_pad($d['y'], 32, "\0", STR_PAD_LEFT); }
+function ec_public_pem(string $raw): string {   // 65-byte P-256 point -> PEM public key
+  return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode(hex2bin('3059301306072a8648ce3d020106082a8648ce3d030107034200') . $raw), 64, "\n") . "-----END PUBLIC KEY-----\n";
+}
+/** The site's own notification keys, created once and kept outside the website folder. */
+function push_keys(): array {
+  $f = data_dir() . '/vapid.json'; $v = json_decode((string)@file_get_contents($f), true);
+  if (!empty($v['private']) && !empty($v['public'])) return $v;
+  $k = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+  openssl_pkey_export($k, $pem);
+  $v = ['private' => $pem, 'public' => b64u(ec_raw_public($k)), 'created' => gmdate('c')];
+  file_put_contents($f, json_encode($v), LOCK_EX); @chmod($f, 0600);
+  return $v;
+}
+function push_host_ok(string $url): bool {
+  $p = parse_url($url); if (($p['scheme'] ?? '') !== 'https' || empty($p['host'])) return false;
+  foreach (PUSH_HOSTS as $h) if ($p['host'] === $h || str_ends_with($p['host'], ".$h")) return true;
+  return false;
+}
+/** DER signature -> the 64-byte r||s form a web token needs. */
+function der_to_raw(string $der): string {
+  $o = 3; $rl = ord($der[$o]); $r = substr($der, $o + 1, $rl); $o += 1 + $rl + 1; $sl = ord($der[$o]); $s = substr($der, $o + 1, $sl);
+  return str_pad(ltrim($r, "\0"), 32, "\0", STR_PAD_LEFT) . str_pad(ltrim($s, "\0"), 32, "\0", STR_PAD_LEFT);
+}
+/** Encrypts the message for one phone (the standard aes128gcm web push format). */
+function push_encrypt(string $payload, string $uaPub, string $auth): string {
+  $eph = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+  $asPub = ec_raw_public($eph);
+  $shared = openssl_pkey_derive(openssl_pkey_get_public(ec_public_pem($uaPub)), $eph, 32);
+  $ikm = hash_hkdf('sha256', $shared, 32, "WebPush: info\0" . $uaPub . $asPub, $auth);
+  $salt = random_bytes(16);
+  $cek = hash_hkdf('sha256', $ikm, 16, "Content-Encoding: aes128gcm\0", $salt);
+  $nonce = hash_hkdf('sha256', $ikm, 12, "Content-Encoding: nonce\0", $salt);
+  $ct = openssl_encrypt($payload . "\x02", 'aes-128-gcm', $cek, OPENSSL_RAW_DATA, $nonce, $tag);
+  return $salt . pack('N', 4096) . chr(65) . $asPub . $ct . $tag;
+}
+/** Sends one notification. Returns the HTTP code (201 = delivered to Apple/Google; 404/410 = that phone unsubscribed). */
+function push_send(array $sub, array $msg): int {
+  $ep = (string)($sub['endpoint'] ?? ''); if (!push_host_ok($ep)) return 0;
+  $uaPub = b64u_dec((string)($sub['keys']['p256dh'] ?? '')); $auth = b64u_dec((string)($sub['keys']['auth'] ?? ''));
+  if (strlen($uaPub) !== 65 || strlen($auth) !== 16) return 0;
+  $v = push_keys(); $p = parse_url($ep);
+  $jwt = b64u(json_encode(['typ' => 'JWT', 'alg' => 'ES256'])) . '.' . b64u(json_encode(['aud' => "https://{$p['host']}", 'exp' => time() + 12 * 3600, 'sub' => SITE_URL . '/']));
+  openssl_sign($jwt, $der, openssl_pkey_get_private($v['private']), OPENSSL_ALGO_SHA256);
+  $jwt .= '.' . b64u(der_to_raw($der));
+  $body = push_encrypt(json_encode($msg), $uaPub, $auth);
+  if ($f = getenv('MOVIE_MAIL_FILE')) { file_put_contents($f, "PUSH to {$p['host']}: " . json_encode($msg) . "\n-----\n", FILE_APPEND); return 201; }
+  $ch = curl_init($ep);
+  curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_POSTFIELDS => $body,
+    CURLOPT_HTTPHEADER => ['Content-Type: application/octet-stream', 'Content-Encoding: aes128gcm', 'TTL: 172800', 'Urgency: high',
+      "Authorization: vapid t=$jwt, k={$v['public']}"]]);
+  curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  return $code;
+}
+function push_subs(string $key): array { return json_decode((string)@file_get_contents(order_dir($key) . '/push.json'), true) ?: []; }
+/** Notifies every phone that turned on notifications for this order; drops phones that unsubscribed. Never stops anything. */
+function push_notify(array $o, string $title, string $body, string $url): int {
+  $key = (string)($o['key'] ?? ''); $subs = push_subs($key); if (!$subs) return 0;
+  $sent = 0; $keep = [];
+  foreach ($subs as $s) {
+    $c = push_send($s, ['title' => $title, 'body' => $body, 'url' => $url]);
+    if ($c >= 200 && $c < 300) $sent++;
+    if (!in_array($c, [404, 410], true)) $keep[] = $s;
+  }
+  if (count($keep) !== count($subs)) file_put_contents(order_dir($key) . '/push.json', json_encode(array_values($keep)), LOCK_EX);
+  return $sent;
+}
 /** US numbers only: 10 digits, or 11 starting with 1. Returns '1XXXXXXXXXX' or ''. */
 function sms_phone(string $p): string {
   $d = preg_replace('/\D/', '', $p);
@@ -268,6 +342,7 @@ function deliver_to_customer(array &$o, string $note = ''): bool {
   $o['status'] = 'delivered'; $o['delivered_at'] = gmdate('c');
   $o['history'][] = ['at' => gmdate('c'), 'status' => 'delivered'] + ($note !== '' ? ['note' => $note] : []);
   @send_sms($o, "$name's Emma and Bailey movie is ready! Watch and download it here: " . preview_url($o['key']));
+  @push_notify($o, "$name's movie is ready! 🎉", 'Tap to watch and download it.', preview_url($o['key']));
   return send_mail($o['email'], "$name's movie is ready! 🎉",
     "Hi!\n\n$name's movie $adv is ready to watch and download:\n" . preview_url($o['key']) .
     (gifts_of($o['key']) ? "\n\nYour free gifts are on the same page: " . implode(' and ', array_map(fn($g) => ['coloring' => "$name's personalized coloring book", 'poster' => "Emma and Bailey posters with $name in both Cartoon and Real"][$g], gifts_of($o['key']))) . " (PDF downloads). Print them as often as you like!" : '') .

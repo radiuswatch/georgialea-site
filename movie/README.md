@@ -407,3 +407,13 @@ driver waits. Finale: gold medal on the winners stage, balloons and confetti (fr
   these files with it off is harmless. To turn on: (1) Joseph buys SMS credits in Brevo and gets a verified US toll-free sender;
   (2) put it in SMS_SENDER and set SMS_ON = true in movie/lib.php; (3) sync and upload lib.php, start.php, index.php, admin/api.php;
   (4) test one order with Joseph's own phone.
+- Free phone notifications: LIVE (Joseph, 2026-12-31: "Yes build the free notifications"). Standard web push, sent straight to Apple's
+  and Google's free notification services (no company in between, nothing to pay). The customer's order page (p.php) shows a bell:
+  "Notify me on this phone when it's ready". On iPhone/iPad Safari it instead says to Share > Add to Home Screen first (Apple only
+  allows notifications for saved pages); manifest.php?k=KEY makes the saved icon open that customer's own order page. push.php keeps
+  the phone's subscription in the order folder (push.json, at most 5 phones) and sends a "Notifications are on" test; sw.js shows the
+  notification and opens the page when tapped. Notifications go out next to the "free preview is ready" email (admin/api.php, only when
+  the email is sent) and the "movie is ready" email (deliver_to_customer). Keys: movie-orders/vapid.json, created once, chmod 600,
+  outside the website; never commit or print it, and never delete it (every subscribed phone would stop working).
+  Backup before upload: site-backups/movie-2026-12-31-before-push-notifications. Also switched "We're making" to "We're creating"
+  on p.php and the form (rule 13).
