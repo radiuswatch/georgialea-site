@@ -58,4 +58,4 @@ free-gift line still calls it a "$9.99 value" (doglovers-space/movie/lib.php), n
 2026-12-31: the Personalized Coloring Book is $6.99 on Dog Lovers and Cat Lovers (was $3.69; Joseph: "Update personalized coloring book
 to $6.99"). Items dlcustom and clcustom in portal-data/creator-store.json, nothing else changed. Backup:
 `site-backups/creator-store.json.bak-2026-12-31-pers-699`. Side effect: fundraiser prices only replace items priced at $3.69, so in a
-fundraiser visit the personalized book now shows $6.99 and earns the group nothing. The movie gift line still says "$9.99 value".
+fundraiser visit the personalized book now shows $6.99 and earns the group nothing. The movie gift line was changed to "$6.99 value" the same day (Joseph: "Yes").

@@ -147,10 +147,10 @@ const PRICE = '$39.99';
 // photo (PDF) and an Emma and Bailey poster with the child in it (Joseph, 2026-12-31: "Emma and Bailey poster with your child") (PDF: producer.sh turns a jpg/png into a PDF; Joseph 2026-12-31: gifts are PDF downloads). Uploaded with `producer.sh gift KEY coloring|poster FILE`
 // before `deliver`; shown on the review page and, after approval, on the customer's page.
 const GIFTS = [
-  'coloring' => ['label' => 'Personalized coloring book', 'value' => '$9.99', 'icon' => '🖍️'],
+  'coloring' => ['label' => 'Personalized coloring book', 'value' => '$6.99', 'icon' => '🖍️'],
   'poster' => ['label' => 'Emma and Bailey posters with your child (Cartoon and Real)', 'value' => '$3.69', 'icon' => '🖼️'],
 ];
-const GIFTS_LINE = 'Free with every movie, as PDF downloads: a 20-page personalized coloring book ($9.99 value) and Emma and Bailey posters with your child in both Cartoon and Real ($3.69 value).';
+const GIFTS_LINE = 'Free with every movie, as PDF downloads: a 20-page personalized coloring book ($6.99 value) and Emma and Bailey posters with your child in both Cartoon and Real ($3.69 value).';
 function gifts_of(string $key): array { $g = []; foreach (GIFTS as $k => $_) if (media_file($key, $k)) $g[] = $k; return $g; }
 const VARIANTS = ['berry-woods' => '68506479853738', 'christmas' => '68506479886506', 'birthday' => '68506479919274',
   'dinosaur' => '68511527567530'];
