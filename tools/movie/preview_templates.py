@@ -7,7 +7,7 @@ sys.argv = ['make_movie.py']
 import stories as ST
 import make_movie as MM
 
-PICK = {'dinosaur': 9, 'superhero': 21}   # dinosaur scene 10 (Pip sniffs the hero's hand); super hero scene 22 (hero in the suit, Emma and Bailey cheer)
+PICK = {'dinosaur': 9, 'superhero': 21, 'race': 28}   # race scene 29: the medal on the winners stage, balloons and confetti   # dinosaur scene 10 (Pip sniffs the hero's hand); super hero scene 22 (hero in the suit, Emma and Bailey cheer)
 
 
 def pick(adv):

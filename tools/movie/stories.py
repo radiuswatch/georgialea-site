@@ -316,5 +316,68 @@ S['superhero'] = dict(
         ('HEB', f'HERO ({SUIT}), Emma and Bailey walk home along a path at sunset, turning to wave at the camera.', 'They walk away, turn and wave goodbye, the sun sets behind them.'),
     ])
 
+# The Big Race Adventure (Joseph, 2026-12-31: "an adventure with racing cars ... driving uniform same choices for boys and girls
+# ... the kids drive the race car and at the end they stand on the stage and get the medal around their neck with balloons and
+# confetti falling"). Our own race cars and track: never a toy brand name or logo, no flame logo, no orange toy track.
+# One child: Emma rides in the passenger seat with Bailey on her lap (Joseph, 2026-12-31). 2-3 children: they drive one at a time and
+# the others cheer in the pit with Emma and Bailey (make_movie.scene).
+# RACESUIT and CAR use the same color choices as the super suit (SUITS in movie/lib.php); "purple" is swapped for the chosen color.
+RACESUIT = ('wearing a purple racing suit with white racing stripes and a white chest patch, matching purple racing gloves, '
+            'a purple racing helmet with the visor up, face fully visible')
+CAR = ('a small shiny purple kid-size two-seat race car (a driver seat and a passenger seat side by side) with white racing stripes and '
+       'a big white circle on the hood, open cockpit, chunky black tires, no writing or logos on the car')
+TURT = {
+    'real': 'Shelly, a REAL small green turtle with a patterned shell (a real turtle, not a toy or cartoon)',
+    'cartoon': 'Shelly, a small cute 3D animated green turtle with a patterned shell and big friendly eyes',
+}
+
+S['race'] = dict(
+    title='The Big Race Adventure', card=['{NAME}', 'and the', 'Big Race', 'Adventure'], friends=['Emma', 'Bailey', 'and Shelly'],
+    friend_cast={'turt': TURT}, refs={},
+    music=['6-hero-march.mp3', '5-magic-book-reveal.mp3', '3-storm-chase.mp3', '6-hero-march.mp3'],
+    lines=[
+        '{name} and the Big Race Adventure.',
+        'One sunny morning in Berry Town, {name}, Emma and Bailey heard engines humming. The Berry Woods Grand Race was today!',
+        "Emma's Magic Book began to sparkle, and whoosh! A racing suit, a helmet, and {name}'s very own race car!",
+        'Emma and Bailey hopped into the passenger seat. Engines on! Ready, set, go! {name} zoomed off down the twisty track.',
+        'Around the bends, through Berry Woods, and up and around the giant loop! The crowd cheered and cheered.',
+        'Oh no! A little turtle named Shelly was crossing the track. {name} slowed right down and waited, so Shelly was safe.',
+        'Then {name} sped up again, past the berry trees, faster and faster toward the finish line!',
+        'The checkered flag waved, and {name} crossed the finish line first! Emma and Bailey cheered and cheered.',
+        'On the winners stage, {name} got a shiny gold medal. Balloons floated up and confetti fell everywhere. What a race, {name}!',
+    ],
+    scenes=[
+        ('', 'Sunrise over Berry Woods: a colorful race track with red and white curbs winds through the trees past a little town, checkered flags fluttering. No characters.', 'Slow aerial glide along the winding track toward the little town as the sun rises.'),
+        ('EB', 'Emma and Bailey walk down a sunny little town street hung with checkered race flags and bunting.', 'Emma skips along, Bailey trots beside her, flags flutter overhead.'),
+        ('H', 'HERO runs down the sunny town street waving both arms, big smile.', 'HERO runs toward the camera waving excitedly, camera pulls back.'),
+        ('HEB', 'HERO, Emma and Bailey look through a fence at a shiny race track with colorful flags, amazed.', 'The kids lean on the fence and point, Bailey stands up on his back legs to see.'),
+        ('E', 'Emma pulls a glowing old Magic Book from her satchel; golden light spills out.', 'Emma opens the book and golden sparkles swirl up around her face.'),
+        ('H', 'HERO stands in a swirl of golden sparkles beside the race track, eyes wide with wonder.', 'Golden sparkles swirl faster and faster around HERO, light glows brighter.'),
+        ('H', f'HERO stands proud beside the race track, now {RACESUIT}, hands on hips, big smile.', 'HERO grins and gives a thumbs up; the last sparkles fade away.'),
+        ('', f'Close-up of {CAR}, gleaming on the starting grid as golden sparkles fade. No people.', 'Sparkles drift off the shiny car, sunlight glints along the stripes.'),
+        ('B', 'Bailey proudly wears tiny round racing goggles, sitting up straight, tail wagging.', 'Bailey tilts his head, the goggles glint, tail wags.'),
+        ('HEB', f'HERO, {RACESUIT}, sits in the driver seat of {CAR} on the starting line with Emma in the passenger seat holding Bailey on her lap, Bailey in tiny goggles.', 'HERO grips the wheel and grins, Emma bounces in her seat, Bailey barks happily.'),
+        ('', 'A big race start light on a pole beside the track glows red, then yellow, then green. No people.', 'The lights switch from red to yellow to green.'),
+        ('E', 'Emma waves a small green flag high in the air, cheering, at the start of a race.', 'Emma swings the little green flag in a big arc.'),
+        ('HEB', f'HERO, {RACESUIT}, drives {CAR} zooming off the starting line with Emma in the passenger seat holding Bailey on her lap, Bailey\'s ears flapping.', 'The car zooms forward toward the camera, Emma cheers, Bailey\'s ears flap in the wind.'),
+        ('HEB', f'HERO, {RACESUIT}, drives {CAR} around a twisty bend through tall Berry Woods trees with Emma in the passenger seat holding Bailey on her lap.', 'The car leans into the bend and speeds through the trees, leaves swirl.'),
+        ('HEB', f'HERO, {RACESUIT}, drives {CAR} up a giant loop in the race track with Emma in the passenger seat holding Bailey on her lap, everyone smiling.', 'The car climbs up and around the big loop and comes back down smoothly.'),
+        ('', 'A colorful grandstand full of flags and balloons beside the race track, flags waving. No people.', 'Flags wave and balloons bob along the grandstand.'),
+        ('HEB', f'HERO, {RACESUIT}, drives {CAR} past berry trees, waving at the camera with Emma in the passenger seat holding Bailey on her lap.', 'The car zips past, HERO and Emma wave, berry trees blur by.'),
+        ('turt', 'A little green turtle slowly crosses the race track. No people.', 'The turtle takes slow little steps across the track.'),
+        ('HEB turt', f'HERO, {RACESUIT}, has stopped {CAR} gently, waiting kindly while a little turtle crosses the track in front with Emma in the passenger seat holding Bailey on her lap.', 'HERO smiles and waits, the turtle steps slowly past, Bailey tilts his head.'),
+        ('H turt', f'HERO, {RACESUIT}, kneels on the grass beside the track smiling at the little turtle.', 'HERO waves gently, the turtle blinks and nods.'),
+        ('E', 'Emma claps proudly and gives a big thumbs up, at a race track.', 'Emma claps and gives a big thumbs up.'),
+        ('HEB', f'HERO, {RACESUIT}, drives {CAR} fast down a long straight of the race track with Emma in the passenger seat holding Bailey on her lap.', 'The car speeds toward the camera, wind rushing past.'),
+        ('', 'The finish line: a big checkered arch over the race track with flags on both sides, sunny. No people.', 'Flags flutter on the checkered arch, sunshine sparkles.'),
+        ('HEB', f'HERO, {RACESUIT}, drives {CAR} across the finish line under the checkered arch, a checkered flag waving with Emma in the passenger seat holding Bailey on her lap.', 'The car crosses the line, the checkered flag waves, HERO and Emma throw their fists up.'),
+        ('HEB', f'HERO, {RACESUIT}, and Emma climb out of {CAR} and hug while Bailey jumps happily.', 'Emma hugs HERO, Bailey jumps around them, everyone laughs.'),
+        ('', 'A winners stage with three steps, the top step highest, decorated with gold stars and bunches of balloons, sunny. No people.', 'Balloons bob gently in the breeze around the winners stage.'),
+        ('H', f'HERO, {RACESUIT}, stands on the top step of the winners stage, waving both arms.', 'HERO waves and grins, balloons bob behind.'),
+        ('HE', f'Emma hangs a shiny gold medal on a ribbon around HERO\'s neck on the top step of the winners stage, HERO {RACESUIT}.', 'Emma gently places the medal, HERO looks down at it and beams.'),
+        ('HEB', f'HERO ({RACESUIT}) holds up a shiny gold medal on the top step of the winners stage while colorful balloons float up and confetti falls everywhere, Emma and Bailey cheering below.', 'Confetti rains down, balloons float up, HERO lifts the medal high, Emma and Bailey cheer.'),
+        ('HEB', f'HERO ({RACESUIT}), Emma and Bailey stand beside {CAR} at sunset, the gold medal shining, turning to wave at the camera.', 'They wave goodbye, the medal glints, the sun sets behind the track.'),
+    ])
+
 LAYOUT = [(0, 6), (6, 12), (12, 18), (18, 24), (24, 30)]  # opener + 4 story parts (scene index ranges)
 assert all(len(v['scenes']) == 30 and len(v['lines']) == 9 for v in S.values())

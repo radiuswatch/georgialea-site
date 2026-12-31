@@ -48,7 +48,7 @@ THEME = R + '/docs/emma-bailey/theme/theme-version-2.mp3'
 FONT = R + '/docs/listing-videos/fonts/Montserrat-ExtraBold.ttf'
 V = "fps=24,scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1,format=yuv420p"
 ENC = ["-c:v", "libx264", "-crf", "19", "-preset", "medium", "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2"]
-POSTERS = {'dinosaur': (4, 17), 'berry-woods': (5, 27), 'christmas': (3, 27), 'birthday': (5, 26), 'superhero': (16, 28)}  # scene indexes
+POSTERS = {'dinosaur': (4, 17), 'berry-woods': (5, 27), 'christmas': (3, 27), 'birthday': (5, 26), 'superhero': (16, 28), 'race': (14, 28)}  # scene indexes
 
 
 def say(*a):
@@ -292,9 +292,71 @@ def suit_text(st):
             'in the suit color, NO masks, faces fully visible; suit colors: ' + ', '.join(f'the {ORD[i]} child {x}' for i, x in enumerate(c)))
 
 
+# The Big Race with 2-3 children (Joseph, 2026-12-31: "If it's more the one kid they each drive a lap and the other kids gets in to
+# drive a lap then the checkered flag as the winner"): one shared car, each child drives a lap, they swap at a pit stop, and the
+# last driver takes the checkered flag for the team. Scene index -> driver number (1-based); SWAPS are pit-stop scenes.
+RACE_DRIVERS = {2: {9: 1, 12: 1, 13: 1, 14: 1, 16: 2, 18: 2, 21: 2, 23: 2},
+                3: {9: 1, 12: 1, 13: 1, 14: 1, 16: 2, 18: 2, 21: 3, 23: 3}}
+RACE_SWAPS = {2: {15: (1, 2)}, 3: {15: (1, 2), 20: (2, 3)}}
+
+
+def scene(st, idx):
+    """The scene (who, picture text, motion), with the Big Race laps rewritten for 2-3 children."""
+    w, text, motion = ST.S[st['adventure']]['scenes'][idx]
+    n = nkids(st)
+    if st['adventure'] != 'race' or n < 2:
+        return w, text, motion
+    kid = lambda d: f'the {ORD[d - 1]} child'
+    pit = lambda d: 'Emma, Bailey' + ''.join((' and ' if k == n - 2 else ', ') + kid(i + 1) for k, i in enumerate(x for x in range(n) if x != d - 1))
+    suits = f'; all the children {ST.RACESUIT}.'
+    if idx in RACE_SWAPS[n]:
+        a, b = RACE_SWAPS[n][idx]
+        rest = [i + 1 for i in range(n) if i + 1 not in (a, b)]
+        return ('HEB', f'Pit stop beside the race track: {kid(a)} climbs out of the driver seat of {ST.CAR} and high-fives {kid(b)}, who climbs in to '
+                f'drive the next lap, while Emma' + (f', {kid(rest[0])}' if rest else '') + ' and Bailey cheer beside them in the pit' + suits,
+                f'A quick high five, {kid(a)} hops out and {kid(b)} jumps in, Emma and Bailey cheer.')
+    if idx in RACE_DRIVERS[n]:
+        d = RACE_DRIVERS[n][idx]
+        t = text.replace(f'HERO, {ST.RACESUIT}, ', f'{kid(d)} ', 1).replace(' with Emma in the passenger seat holding Bailey on her lap', ', driving alone')
+        t = t.replace(", Bailey\'s ears flapping", '').replace(', Bailey in tiny goggles', '').replace(', everyone smiling', '')
+        t = t.rstrip('.') + f', while {pit(d)} cheer from the pit beside the track' + suits
+        mo = (motion.replace('HERO and Emma throw their fists up', f'{kid(d)} throws a fist up').replace('HERO and Emma wave', f'{kid(d)} waves')
+              .replace(', Emma bounces in her seat, Bailey barks happily', '').replace(', Emma cheers, Bailey\'s ears flap in the wind', '')
+              .replace(', Bailey tilts his head', '').replace('HERO', kid(d)))
+        return 'HEB' + w[3:] if w.startswith('HEB') else w, t, mo
+    if idx == 24:
+        return ('HEB', f'{kid(n).capitalize()} climbs out of {ST.CAR} as Emma, Bailey and the other children run up for a big group hug' + suits,
+                'Everyone hugs and jumps for joy, Bailey hops around them.')
+    return w, text, motion
+
+
+def race_text(st, base):
+    """The Big Race racing suit (ST.RACESUIT) or car (ST.CAR) in each child's color, with their initial (same wording as
+    mvk_race in studio/movie-kids.php)."""
+    c = [re.sub('[^a-z]', '', x or '') or 'purple' for x in (st.get('suits') or [''])]
+    c = (c + ['purple'] * 3)[:nkids(st)]
+    L = (initials(st) + [''] * 3)[:nkids(st)]
+    if len(c) == 1:
+        t = base.replace('purple', c[0])
+        if L[0]:
+            t = t.replace('a white chest patch', f'a white chest patch with a bold capital letter {L[0]} on it').replace(
+                'a big white circle on the hood', f'a big white circle on the hood with a bold capital letter {L[0]} in it')
+        return t
+    each = '; '.join(f'the {ORD[i]} child: {x}' + (f', letter {L[i]}' if L[i] else '') for i, x in enumerate(c))
+    if base == ST.CAR:   # 2-3 children share one car and take turns (RACE_DRIVERS)
+        return (f'one shared small shiny {c[0]} kid-size race car with white racing stripes and a plain white circle on the hood, '
+                'one open cockpit for a single driver, chunky black tires, no writing or logos on the car')
+    return ('each wearing their own racing suit with white racing stripes and a white chest patch with their initial, matching gloves and '
+            'a matching racing helmet with the visor up, faces fully visible (' + each + ')')
+
+
+def uniform_sub(st, text):
+    return text.replace(ST.SUIT, suit_text(st)).replace(ST.RACESUIT, race_text(st, ST.RACESUIT)).replace(ST.CAR, race_text(st, ST.CAR))
+
+
 def hero_sub(st, text, generic=False):
     """Puts the hero child (or children) in place of HERO in scene text, with plural verbs for 2-3 children."""
-    text = text.replace(ST.SUIT, suit_text(st))
+    text = uniform_sub(st, text)
     n = nkids(st)
     if n == 1:
         return text.replace('HERO', 'the hero child' if generic else 'the ' + st['hero_kid'])
@@ -307,7 +369,8 @@ def hero_sub(st, text, generic=False):
         if w.endswith('ies') and len(w) > 4: return w[:-3] + 'y'
         if re.search(r'(ch|sh|ss|x)es$', w): return w[:-2]
         return w[:-1] if w.endswith('s') and not w.endswith('ss') else w
-    text = re.sub(r"HERO's (outstretched )?(hand|ear|eye|face)\b", lambda m: f"{who}'s {m.group(1) or ''}{m.group(2)}s", text)
+    text = text.replace('a shiny gold medal', 'shiny gold medals')
+    text = re.sub(r"HERO's (outstretched )?(hand|ear|eye|face|neck)\b", lambda m: f"{who}'s {m.group(1) or ''}{m.group(2)}s", text)
     text = re.sub(r"HERO((?: gently| slowly)?) ([a-z]+s)\b", lambda m: who + m.group(1) + ' ' + verb(m.group(2)), text)
     text = text.replace("HERO's", who + "'s").replace('HERO', who)
     return re.sub(r"(children's \w+s) (looks|is|glows|shines)\b", lambda m: m.group(1) + ' ' + {'looks': 'look', 'is': 'are', 'glows': 'glow', 'shines': 'shine'}[m.group(2)], text)
@@ -337,7 +400,7 @@ def who(tags):
 
 
 def pic_spec(st, idx):
-    s = ST.S[st['adventure']]; style = st['style']; w, text, _ = s['scenes'][idx]
+    s = ST.S[st['adventure']]; style = st['style']; w, text, _ = scene(st, idx)
     tags = who(w)
     cast = []
     for t in tags:
@@ -348,8 +411,8 @@ def pic_spec(st, idx):
     p = ST.LOOK[style] + (('Only these characters are in the picture: ' + '; '.join(cast) + '. Nobody else: no other people, '
                            'children or dogs. ') if cast else 'No people and no dogs in this picture. ')
     tail = ST.TAIL
-    if ST.SUIT in text and any(initials(st)):   # the child's initial on the chest star is the one letter allowed
-        tail = tail.replace('No text, no letters, no logos anywhere.', 'No text, no words, no logos anywhere; the ONLY letter in the picture is the hero initial on each chest star.').replace('no text on clothes.', 'no other text on clothes.')
+    if any(u in text for u in (ST.SUIT, ST.RACESUIT, ST.CAR)) and any(initials(st)):   # the child's initial is the one letter allowed
+        tail = tail.replace('No text, no letters, no logos anywhere.', 'No text, no words, no logos anywhere; the ONLY letter in the picture is the hero initial on the suit' + (' and car' if ST.CAR in text and nkids(st) == 1 else '') + '.').replace('no text on clothes.', 'no other text on clothes.')
     p += 'Scene: ' + hero_sub(st, text) + (' Everyone is photographed for real, nothing animated.' if style == 'real' else '') + tail
     if 'H' in tags and nkids(st) > 1:
         if style != 'real':   # same as studio/movie-kids.php: with 2-3 photos the photo realism wins unless spelled out
@@ -363,12 +426,12 @@ def pic_spec(st, idx):
 
 
 def expect(st, idx):
-    s = ST.S[st['adventure']]; w, text, _ = s['scenes'][idx]
+    s = ST.S[st['adventure']]; w, text, _ = scene(st, idx)
     names = {'H': (f'one {st["hero_kid"]} (the hero child)' if nkids(st) == 1 else
                    f'exactly {nkids(st)} hero children: ' + ', '.join(f'a {k["kid"]}' for k in st['kids'])), 'E': 'Emma, a girl with black braids in a navy cardigan and plaid skirt',
              'B': 'Bailey, a white and chestnut puppy', 'pip': 'Pip, a baby long-necked dinosaur', 'mom': "Pip's big mother dinosaur",
              'santa': 'Santa Claus', 'deer': "Santa's reindeer",
-             'kit': 'Mittens, a tiny orange tabby kitten'}
+             'kit': 'Mittens, a tiny orange tabby kitten', 'turt': 'Shelly, a small green turtle'}
     tags = who(w)
     return ('Exactly these and nobody else: ' + '; '.join(names[t] for t in tags) + '.') if tags else 'No people and no dogs at all.'
 
@@ -381,7 +444,7 @@ PIC_RULES = ('You check one picture for a family movie before it is animated. Re
 
 
 def clip_spec(st, idx, file):
-    s = ST.S[st['adventure']]; _, _, motion = s['scenes'][idx]
+    s = ST.S[st['adventure']]; _, _, motion = scene(st, idx)
     m = hero_sub(st, motion)
     return {'label': f'c{idx + 1:02d}', 'tool': 'video', 'model': 'kling3pro', 'shape': 'tall', 'secs': 5,
             'prompt': ST.CLIP[st['style']].format(m=m) + ST.NOBODY_ELSE, 'photo': 'https://sparkstudiosai.com/m/' + file}
@@ -397,13 +460,27 @@ def lines(st):
                ('the best helper of all', 'the best helpers of all'), ('chooses a hero with a kind heart', 'chooses heroes with kind hearts'),
                ('A golden super suit, and a cape', 'Golden super suits, and a cape'), (f'{nm} held up both hands', f'{nm} held up their hands'),
                ('a cupcake and a wish', 'cupcakes and wishes'), ('Being a super hero means', 'Being super heroes means'),
-               (f'{nm} and the ', f'{nm}, and the ')]
+               (f'{nm} and the ', f'{nm}, and the '),
+               (f"{nm}'s very own race car", 'their very own race car'), (f'{nm} got a shiny gold medal', f'{nm} each got a shiny gold medal'),
+               ('A racing suit, a helmet, and their very own race car', 'Racing suits, helmets, and their very own race car')]
         for a, b in fix:
             out = [l.replace(a, b) for l in out]
+        if st['adventure'] == 'race':   # they take turns, one lap each (RACE_DRIVERS)
+            k = [x['name'] for x in st['kids']]
+            lap = {'Emma and Bailey hopped into the passenger seat. Engines on! Ready, set, go! ': f'They would take turns, one lap each, while Emma and Bailey cheered from the pit! {k[0]} drove first. Ready, set, go! ',
+                   f'{nm} zoomed off down the twisty track.': f'{k[0]} zoomed off down the twisty track.',
+                   'The crowd cheered and cheered.': f'Then {k[0]} pulled into the pit stop, and {k[1]} hopped in for the next lap!',
+                   f'{nm} slowed right down and waited': f'{k[1]} slowed right down and waited',
+                   f'Then {nm} sped up again,': (f'Then {k[2]} took the wheel for the last lap,' if len(k) > 2 else f'Then {k[1]} sped up again,'),
+                   f'{nm} crossed the finish line first!': f'{k[-1]} crossed the finish line first! The whole team won!'}
+            for a, b in lap.items():
+                out = [l.replace(a, b) for l in out]
     cs = [x for x in (st.get('suits') or []) if x][:nkids(st)]
     if cs:   # a chosen suit color: the narration names it instead of "golden"
         say = f'A {cs[0]} super suit' if len(set(cs)) == 1 and nkids(st) == 1 else (f'{cs[0].capitalize()} super suits' if len(set(cs)) == 1 else 'Super suits')
         out = [l.replace('Golden super suits', say).replace('A golden super suit', say) for l in out]
+        if len(set(cs)) == 1:
+            out = [l.replace('A racing suit, a helmet', f'A {cs[0]} racing suit, a helmet').replace('Racing suits, helmets', f'{cs[0].capitalize()} racing suits, helmets') for l in out]
     out.append(f'A message for {nm}. {st["message"]}' + (f' {st["sign"]}.' if st['sign'] else ''))
     return out
 

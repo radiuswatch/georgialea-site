@@ -124,6 +124,9 @@ const ADVENTURES = [
   'superhero' => ['title' => 'The Super Hero Adventure', 'badge' => 'New', 'img' => 'adv-superhero.jpg',
     'clips' => ['cartoon' => 'adv-superhero-cartoon.mp4', 'real' => 'adv-superhero-real.mp4'],
     'blurb' => 'A shooting star gives your child super powers. With Emma and Bailey, they save Berry Town and rescue a little kitten.'],
+  'race' => ['title' => 'The Big Race Adventure', 'badge' => 'New', 'img' => 'adv-race.jpg',
+    'clips' => ['cartoon' => 'adv-race-cartoon.mp4', 'real' => 'adv-race-real.mp4'],
+    'blurb' => 'Your child gets a racing suit and their own race car, races through Berry Woods with Bailey as co-pilot, and wins a gold medal on the winners stage.'],
   'christmas' => ['title' => 'Christmas in Berry Woods', 'badge' => 'Hot this month', 'img' => 'adv-christmas.jpg',
     'clips' => ['cartoon' => 'adv-christmas-cartoon.mp4', 'real' => 'adv-christmas-real.mp4'],
     'blurb' => 'Snow falls on Berry Woods and Santa needs a helper. Guess who Emma and Bailey pick?'],
@@ -145,7 +148,9 @@ const OCCASIONS = ['Birthday', 'Christmas', 'Just because', 'A big achievement',
 // look that can be chosen for each kid red blue for boys and pink and any other color for girls"). Gold trim, cape and star stay.
 const SUITS = ['boy' => ['red' => 'Red', 'blue' => 'Blue', 'purple' => 'Purple'], 'girl' => ['pink' => 'Pink', 'purple' => 'Purple', 'teal' => 'Teal']];
 const SUIT_DOTS = ['red' => '#d7262e', 'blue' => '#1f5fd6', 'pink' => '#ec3f9a', 'purple' => '#6e2bb5', 'teal' => '#0f9a8e'];
-function suit_ok(string $adv, string $hero, string $suit): bool { return $adv !== 'superhero' || isset(SUITS[$hero][$suit]); }
+// The Big Race uses the same colors for the racing suit and car (Joseph, 2026-12-31: "driving uniform same choices for boys and girls").
+const SUIT_ADVS = ['superhero', 'race'];
+function suit_ok(string $adv, string $hero, string $suit): bool { return !in_array($adv, SUIT_ADVS, true) || isset(SUITS[$hero][$suit]); }
 const RELATIONSHIPS = ['Parent', 'Grandparent', 'Aunt or Uncle', 'Sibling', 'Family friend', 'Other'];
 const STATUSES = ['new', 'preview_ready', 'paid', 'in_production', 'awaiting_approval', 'redo_requested', 'delivered', 'cancelled'];
 

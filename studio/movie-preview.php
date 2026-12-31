@@ -23,7 +23,7 @@ const MV_CAP = 130;
 const MV_MUSIC = ST_DATA . '/movie-music.mp3';   // first 5 s of docs/emma-bailey/music/5-magic-book-reveal.mp3
 const MV_CONCEPTS = '/home1/thrypjmy/public_html/appplanetusa/concepts';
 const ADV_TITLES = ['dinosaur' => 'The Lost Baby Dinosaur', 'berry-woods' => 'The Berry Woods Adventure', 'christmas' => 'Christmas in Berry Woods',
-  'birthday' => "Bailey's Big Birthday Party", 'superhero' => 'The Super Hero Adventure'];
+  'birthday' => "Bailey's Big Birthday Party", 'superhero' => 'The Super Hero Adventure', 'race' => 'The Big Race Adventure'];
 $TMP = ST_DATA . '/tmp'; @mkdir($TMP, 0700, true);
 $lock = fopen("$TMP/mvauto.lock", 'c'); if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) exit;   // one run at a time
 function mv_log(string $m): void { echo gmdate('c'), " $m\n"; }

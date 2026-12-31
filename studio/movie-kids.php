@@ -35,6 +35,10 @@ const MVK_ORD = ['first', 'second', 'third'];
 // The Super Hero suit as tools/movie/stories.py SUIT writes it (keep the two the same); swapped for each child's chosen color.
 const MVK_SUIT = 'wearing a purple super suit with gold trim, a short gold cape, a big gold star on the chest and gold star wristbands, plain purple boots, NO mask, face fully visible';
 
+// The Big Race racing suit and car (tools/movie/stories.py RACESUIT / CAR), same colors as the super suit (Joseph, 2026-12-31).
+const MVK_RACESUIT = 'wearing a purple racing suit with white racing stripes and a white chest patch, matching purple racing gloves, a purple racing helmet with the visor up, face fully visible';
+const MVK_CAR = 'a small shiny purple kid-size two-seat race car (a driver seat and a passenger seat side by side) with white racing stripes and a big white circle on the hood, open cockpit, chunky black tires, no writing or logos on the car';
+
 /** The child's first initial for the chest star (Joseph, 2026-12-31), or '' when the name does not start with a plain letter. */
 function mvk_initial(array $k): string {
   $n = trim((string)($k['name'] ?? ''));
@@ -60,11 +64,26 @@ function mvk_suit(array $kids): string {
 }
 
 /** Fills a movie-previews.json prompt. $kids: [['kid'=>'boy|girl|child','look'=>'...'], ...]. One child = the original wording. */
+/** The Big Race suit or car for the chosen colors, with each child's initial (mirrors race_text in tools/movie/make_movie.py). */
+function mvk_race(array $kids, string $base): string {
+  $c = array_map(fn($k) => preg_replace('/[^a-z]/', '', (string)($k['suit'] ?? '')) ?: 'purple', $kids ?: [[]]);
+  $l = array_map('mvk_initial', $kids ?: [[]]);
+  if (count($c) === 1) {
+    $t = str_replace('purple', $c[0], $base);
+    return $l[0] !== '' ? str_replace(['a white chest patch', 'a big white circle on the hood'], ["a white chest patch with a bold capital letter {$l[0]} on it", "a big white circle on the hood with a bold capital letter {$l[0]} in it"], $t) : $t;
+  }
+  $each = implode('; ', array_map(fn($x, $i) => 'the ' . MVK_ORD[$i] . " child: $x" . ($l[$i] !== '' ? ", letter {$l[$i]}" : ''), $c, array_keys($c)));
+  return $base === MVK_CAR
+    ? "one shared small shiny {$c[0]} kid-size race car with white racing stripes and a plain white circle on the hood, one open cockpit for a single driver, chunky black tires, no writing or logos on the car"
+    : "each wearing their own racing suit with white racing stripes and a white chest patch with their initial, matching gloves and a matching racing helmet with the visor up, faces fully visible ($each)";
+}
 function mvk_fill(string $p, array $kids, string $vault): string {
   $n = count($kids);
-  if (str_contains($p, MVK_SUIT) && array_filter(array_map('mvk_initial', $kids)))   // the initial is the one letter allowed
-    $p = str_replace(['No text, no letters, no logos anywhere.', 'no text on clothes.'], ['No text, no words, no logos anywhere; the ONLY letter in the picture is the hero initial on each chest star.', 'no other text on clothes.'], $p);
+  $race = str_contains($p, MVK_RACESUIT) || str_contains($p, MVK_CAR);
+  if ((str_contains($p, MVK_SUIT) || $race) && array_filter(array_map('mvk_initial', $kids)))   // the initial is the one letter allowed
+    $p = str_replace(['No text, no letters, no logos anywhere.', 'no text on clothes.'], ['No text, no words, no logos anywhere; the ONLY letter in the picture is the hero initial on ' . ($race ? 'the suit' . (str_contains($p, MVK_CAR) ? ' and car' : '') : 'each chest star') . '.', 'no other text on clothes.'], $p);
   $p = str_replace([MVK_SUIT . ',', MVK_SUIT], [mvk_suit($kids) . ',', mvk_suit($kids)], $p);
+  $p = str_replace([MVK_RACESUIT, MVK_CAR], [mvk_race($kids, MVK_RACESUIT), mvk_race($kids, MVK_CAR)], $p);
   if ($n <= 1) return strtr($p, ['@@KID@@' => $kids[0]['kid'] ?? 'child', '@@LOOK@@' => $kids[0]['look'] ?? '', 'Movie hero VAULT' => $vault]);
   $who = implode(' ', array_map(fn($k, $i) => 'the ' . MVK_ORD[$i] . ' (' . ($i === 0 ? 'left' : ($i === $n - 1 ? 'right' : 'middle')) . " of the photo), a {$k['kid']}: {$k['look']};", $kids, array_keys($kids)));
   $p = preg_replace_callback('/the @@KID@@ from the "Movie hero VAULT" photo as a (REAL child|3D animated child with the same face, hair and skin tone): @@LOOK@@;/',
@@ -74,6 +93,9 @@ function mvk_fill(string $p, array $kids, string $vault): string {
     "the @@KID@@'s outstretched hand" => "the children's outstretched hands",
     'the @@KID@@ grins' => 'the children grin',
     'beside the @@KID@@ (wearing a ' => 'beside the children (each wearing a matching ',
+    ') holds up a shiny gold medal' => ') hold up shiny gold medals',
+    'holds up a shiny gold medal' => 'hold up shiny gold medals',
+    'the @@KID@@ lifts the medal high' => 'the children lift their medals high',
     '@@KID@@' => 'children',
     'The hero photo is ONLY for the child\'s face' => 'The hero photo is ONLY for the children\'s faces',
     'Movie hero VAULT' => $vault,

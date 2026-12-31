@@ -59,7 +59,9 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
   const v = n => (f.elements[n]?.value || '').trim();
   // Super suit color (Super Hero Adventure only): the three colors for a boy or a girl, under each child's boy/girl choice
   function suitSync() {
-    const sh = document.getElementById('adventure').value === 'superhero';
+    const adv = document.getElementById('adventure').value, sh = adv === 'superhero' || adv === 'race';
+    f.querySelectorAll('.suitname').forEach(x => x.textContent = adv === 'race' ? 'Racing suit' : 'Super suit');
+    f.querySelectorAll('.suittip').forEach(x => x.textContent = adv === 'race' ? '🏁 Their first letter goes on their racing suit.' : '⭐ Their first letter goes on the gold star on their chest.');
     ['', ...Array.from({length: maxKids - 1}, (_, k) => String(k + 2))].forEach(sfx => {
       const box = document.getElementById('suits' + sfx); if (!box) return;
       const on = sfx === '' || kidOn(+sfx), g = (f.querySelector('input[name="hero' + sfx + '"]:checked') || {}).value || '';
@@ -68,10 +70,10 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
         l.hidden = !fit; inp.disabled = !fit; if (!fit) inp.checked = false; });
     });
   }
-  function suitMissing(sfx) { return document.getElementById('adventure').value === 'superhero' && !f.querySelector('input[name="suit' + sfx + '"]:checked'); }
+  function suitMissing(sfx) { return ['superhero', 'race'].includes(document.getElementById('adventure').value) && !f.querySelector('input[name="suit' + sfx + '"]:checked'); }
   const checks = {
     1: () => !v('name') ? "Enter your child's first name." : !/^[\p{L}\p{M}' .-]+$/u.test(v('name')) ? 'Use letters only for the name.'
-      : !v('hero') ? 'Choose boy or girl.' : suitMissing('') ? 'Choose a super suit color.' : kidCheck() || (!v('relationship') ? 'Choose your relationship.' : ''),
+      : !v('hero') ? 'Choose boy or girl.' : suitMissing('') ? (document.getElementById('adventure').value === 'race' ? 'Choose a racing suit color.' : 'Choose a super suit color.') : kidCheck() || (!v('relationship') ? 'Choose your relationship.' : ''),
     2: () => !v('occasion') ? 'Choose the occasion.' : '',
     3: () => !photoBlob ? 'Add a photo of your child.' : extraMissing() || (!f.elements.consent.checked ? "Please confirm you have permission to use the photos." : ''),
     4: () => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')) ? 'Enter a valid email address.' : '',
@@ -80,7 +82,7 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
     for (let i = 2; i <= maxKids; i++) { if (!kidOn(i)) continue; const n = v('name' + i);
       if (!n) return `Enter child ${i}'s first name, or tap Remove.`; if (!/^[\p{L}\p{M}' .-]+$/u.test(n)) return `Use letters only for child ${i}'s name.`;
       if (!(f.querySelector('input[name="hero' + i + '"]:checked'))) return `Choose boy or girl for ${n}.`;
-      if (suitMissing(i)) return `Choose a super suit color for ${n}.`; }
+      if (suitMissing(i)) return `Choose a ${document.getElementById('adventure').value === 'race' ? 'racing' : 'super'} suit color for ${n}.`; }
     return '';
   }
   function extraMissing() { for (let i = 2; i <= maxKids; i++) if (kidOn(i) && !extra[i]) return `Add a photo of ${v('name' + i)}.`; return ''; }

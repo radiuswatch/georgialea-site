@@ -23,7 +23,7 @@ $adv = (string)($_POST['adventure'] ?? '');
 $name = clean_line((string)($_POST['name'] ?? ''), 40);
 $pron = clean_line((string)($_POST['pronunciation'] ?? ''), 60);
 $hero = (string)($_POST['hero'] ?? '');
-$suit = $adv === 'superhero' ? (string)($_POST['suit'] ?? '') : '';
+$suit = in_array($adv, SUIT_ADVS, true) ? (string)($_POST['suit'] ?? '') : '';
 $style = (string)($_POST['style'] ?? 'cartoon'); // picked on the preview page now (both styles are previewed)
 $rel = (string)($_POST['relationship'] ?? '');
 $occ = (string)($_POST['occasion'] ?? '');
@@ -33,7 +33,7 @@ $errs = [];
 if (!isset(ADVENTURES[$adv])) $errs[] = 'Pick an adventure.';
 if ($name === '' || !preg_match('/^[\p{L}\p{M}\' .-]+$/u', $name)) $errs[] = "Enter the child's first name (letters only).";
 if (!in_array($hero, ['boy', 'girl'], true)) $errs[] = 'Choose boy or girl.';
-elseif (!suit_ok($adv, $hero, $suit)) $errs[] = 'Choose a super suit color.';
+elseif (!suit_ok($adv, $hero, $suit)) $errs[] = $adv === 'race' ? 'Choose a racing suit color.' : 'Choose a super suit color.';
 if (!isset(STYLES[$style])) $errs[] = 'Choose a movie style.';
 if (!in_array($rel, RELATIONSHIPS, true)) $errs[] = 'Choose your relationship to the child.';
 if (!in_array($occ, OCCASIONS, true)) $errs[] = 'Choose the occasion.';
@@ -48,10 +48,10 @@ for ($i = 2; $i <= MAX_KIDS; $i++) {
   $n = clean_line((string)($_POST["name$i"] ?? ''), 40);
   if ($n === '') break;                       // child 3 only counts when child 2 is there
   $o2 = ['name' => $n, 'pronunciation' => clean_line((string)($_POST["pronunciation$i"] ?? ''), 60), 'hero' => (string)($_POST["hero$i"] ?? '')];
-  if ($adv === 'superhero') $o2['suit'] = (string)($_POST["suit$i"] ?? '');
+  if (in_array($adv, SUIT_ADVS, true)) $o2['suit'] = (string)($_POST["suit$i"] ?? '');
   if (!preg_match('/^[\p{L}\p{M}\' .-]+$/u', $n)) $errs[] = "Enter child $i's first name (letters only).";
   if (!in_array($o2['hero'], ['boy', 'girl'], true)) $errs[] = "Choose boy or girl for child $i.";
-  elseif (!suit_ok($adv, $o2['hero'], (string)($o2['suit'] ?? ''))) $errs[] = "Choose a super suit color for $n.";
+  elseif (!suit_ok($adv, $o2['hero'], (string)($o2['suit'] ?? ''))) $errs[] = ($adv === 'race' ? 'Choose a racing suit color' : 'Choose a super suit color') . " for $n.";
   $u = $_FILES["photo$i"] ?? null;
   if (!$u || ($u['error'] ?? 1) !== UPLOAD_ERR_OK) $errs[] = "Add a photo of $n.";
   elseif ($u['size'] > MAX_UPLOAD) $errs[] = "The photo of $n is too large (15 MB max).";

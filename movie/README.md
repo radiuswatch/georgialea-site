@@ -359,3 +359,14 @@ gold cape. Berry Town: clock-tower view, a runaway balloon cart, Mittens the kit
   the opening video is now `adv-superhero-cartoon.mp4` (poster `img/hero-superhero.jpg`) and the dinosaur scene clip is not
   shown anywhere on the page. Check every scene clip frame by frame for anything that could be taken the wrong way.
 - Backup of the old page: `/home1/thrypjmy/site-backups/movie-2026-12-31-before-3d/index.php` (old css still on the server).
+
+## New adventure: "The Big Race Adventure" (Joseph, 2026-12-31, NOT LIVE until the sample clips are made and Joseph says go)
+Our own race cars and track (never a toy brand, logo or orange toy track). Racing suit + helmet and the car use the super suit colors
+(SUITS; form label switches to "Racing suit color"); the child's initial is on the chest patch and the car hood. One child: a two-seat
+car, Emma rides in the passenger seat with Bailey on her lap. 2-3 children (Joseph: "they each drive a lap ... Emma and Bailey and the
+other kid or kids are in the pit cheering"): one shared car, each child drives a lap alone, pit-stop swaps (make_movie.RACE_DRIVERS /
+RACE_SWAPS / scene()), the last driver takes the checkered flag ("The whole team won!"). Shelly the turtle crosses the track and the
+driver waits. Finale: gold medal on the winners stage, balloons and confetti (free preview = scene 29).
+- Story `tools/movie/stories.py` S['race']; posters scenes 15 and 29; coloring pages in `coloring-book.py`; preview code mvk_race.
+- Card `movie/img/adv-race.jpg` (free). Still needed: `img/adv-race-cartoon.mp4` / `-real.mp4`, then upload lib.php, index.php,
+  start.php, movie.js and the studio files.
