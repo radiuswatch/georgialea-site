@@ -98,7 +98,7 @@ $advs = ADVENTURES;
   <fieldset class="step" data-step="2" hidden><p class="stepn">Step 2 of 4</p><h3>What's the occasion? ✨</h3>
     <div class="choices"><?php foreach (OCCASIONS as $r): ?><label><input type="radio" name="occasion" value="<?= h($r) ?>"><span><?= h($r) ?></span></label><?php endforeach; ?></div>
     <label>A message at the end of the movie <em>(optional)</em><textarea name="message" maxlength="150" rows="3" placeholder="e.g. Happy birthday, Ava! We love you so much."></textarea></label>
-    <p class="tip"><span id="mcount">0</span> / 150</p>
+    <p class="tip aiwrow"><button type="button" class="aiw" id="aiw">✨ Let AI help me write it</button><span><span id="mcount">0</span> / 150</span></p>
   </fieldset>
 
   <fieldset class="step" data-step="3" hidden><p class="stepn">Step 3 of 4</p><h3>Upload their photo</h3>

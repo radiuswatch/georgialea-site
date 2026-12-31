@@ -42,6 +42,20 @@ try { document.cookie = 'humans_21909=1; path=/; max-age=31536000; SameSite=Lax'
   };
   f.addEventListener('input', () => err.textContent = ''); f.addEventListener('change', () => err.textContent = '');
   f.message.addEventListener('input', () => document.getElementById('mcount').textContent = f.message.value.length);
+  // "Let AI help me write it": writes (or improves) the end message from the name, relationship and occasion
+  const aiw = document.getElementById('aiw');
+  if (aiw) aiw.addEventListener('click', async () => {
+    const label = aiw.textContent; aiw.disabled = true; aiw.textContent = '✨ Writing…';
+    const pick = n => (f.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
+    const fd = new FormData(); fd.append('name', f.name.value); fd.append('relationship', pick('relationship'));
+    fd.append('occasion', pick('occasion')); fd.append('text', f.message.value);
+    try {
+      const j = await (await fetch('write.php', {method: 'POST', body: fd})).json();
+      if (j.ok) { f.message.value = j.text.slice(0, 150); f.message.dispatchEvent(new Event('input')); }
+      else alert(j.error || 'Sorry, that did not work. Please try again.');
+    } catch (e) { alert('Sorry, that did not work. Please try again.'); }
+    aiw.disabled = false; aiw.textContent = label;
+  });
   document.getElementById('photo').addEventListener('change', async e => {
     const file = e.target.files[0]; if (!file) return;
     err.textContent = '';

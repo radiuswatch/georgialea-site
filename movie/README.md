@@ -343,3 +343,9 @@ gold cape. Berry Town: clock-tower view, a runaway balloon cart, Mittens the kit
 - Sample scenes for Joseph (2026-12-30, "Go 360", used 144 credits ($1.44)): 12 scenes x Cartoon + Real with a made-up boy,
   appplanetusa.com/concepts/superhero-scenes/ (noindex). The Real clock tower picture was refused with the boy "on the stone ledge":
   say "on the railed balcony" for anything high up.
+
+## "Let AI help me write it" under the end message (Joseph, 2026-12-31: "Can we add the ask AI to help write under the message box")
+- Button under the message box (step 2). `write.php` writes or improves the message from the child's name, relationship and
+  occasion (at most 150 characters, one emoji at most). Same AI writing service as the studio; the key is read on the server
+  from studio-data/config.json and never leaves it. Free for parents, no sign-in; 8 tries per visitor per 15 min, 400 a day.
+- Backup before: site-backups/movie-2026-12-31-before-ai-message (index.php, movie.js, movie.css).
