@@ -436,6 +436,9 @@ def expect(st, idx):
              'B': 'Bailey, a white and chestnut puppy', 'pip': 'Pip, a baby long-necked dinosaur', 'mom': "Pip's big mother dinosaur",
              'santa': 'Santa Claus', 'deer': "Santa's reindeer",
              'kit': 'Mittens, a tiny orange tabby kitten', 'turt': 'Shelly, a small green turtle'}
+    if s.get('outfit') and idx >= s.get('outfit_from', 99):   # costume adventures: Emma and Bailey are in costume, not her cardigan (fix 2026-12-31)
+        names['E'] = 'Emma, a girl with black braids in the costume this scene describes (NOT her navy cardigan and plaid skirt)'
+        names['B'] = 'Bailey, a white and chestnut puppy in the little costume this scene describes'
     tags = who(w)
     return ('Exactly these and nobody else: ' + '; '.join(names[t] for t in tags) + '.') if tags else 'No people and no dogs at all.'
 

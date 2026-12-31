@@ -388,3 +388,9 @@ driver waits. Finale: gold medal on the winners stage, balloons and confetti (fr
 - Fixed on the way (live 2026-12-31, backup site-backups/studio-2026-12-31-before-real-clip-fix): mvk_fill added the cartoon STYLE
   line to every prompt without the words "REAL child", so Real CLIPS for 2-3 children (all adventures) were told to be cartoon. It now
   adds it only to prompts starting "Classic 3D animated".
+- The Big Race is LIVE on doglovers.space/movie (Joseph "Go", 2026-12-31). Backup: site-backups/movie-2026-12-31-before-race-live.
+  Card rebuilt in the house style (title, Emma and Bailey cutout from img/hero.png, checkered strip). Note: tools/cpanel/upload.mjs
+  drops folder names, so upload img/ files with UPDIR=.../movie/img (stray copies of the 3 race files sit in movie/, harmless).
+- Customer orders (Joseph: "Add all fixes to effect customer orders"): the paid-movie picture checker (make_movie.py expect()) now
+  expects Emma and Bailey in costume in costume adventures instead of the cardigan. The cartoon style line was already cartoon-only
+  in make_movie.py; the free previews got the same fix on the server (movie-kids.php).
