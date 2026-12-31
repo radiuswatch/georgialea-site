@@ -54,3 +54,8 @@ Joseph: "the sponsor sets the price of each coloring book everything over $3.69 
 Same day: the Personalized Coloring Book is $3.69 on Dog Lovers and Cat Lovers (was $9.99; Joseph: "All coloring books, all
 posters, $3.69 on the dog and cat store"). Backup: `site-backups/creator-store.json.bak-2026-12-28-pers-369`. The movie site's
 free-gift line still calls it a "$9.99 value" (doglovers-space/movie/lib.php), not changed.
+
+2026-12-31: the Personalized Coloring Book is $6.99 on Dog Lovers and Cat Lovers (was $3.69; Joseph: "Update personalized coloring book
+to $6.99"). Items dlcustom and clcustom in portal-data/creator-store.json, nothing else changed. Backup:
+`site-backups/creator-store.json.bak-2026-12-31-pers-699`. Side effect: fundraiser prices only replace items priced at $3.69, so in a
+fundraiser visit the personalized book now shows $6.99 and earns the group nothing. The movie gift line still says "$9.99 value".

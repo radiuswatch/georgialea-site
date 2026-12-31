@@ -421,3 +421,5 @@ driver waits. Finale: gold medal on the winners stage, balloons and confetti (fr
   test: one sign-up per device (the phone keeps a random device number in localStorage, push.php replaces that device's old sign-up).
   Test page for future checks (order IPADTEST..., status preview_ready, no preview build): https://doglovers.space/movie/p.php?k=IPADTESTabbfa6ff99f2
   tools/marketing/ck.sh now also runs in the movie folder.
+- Preview page (p.php) now ends with "Save <name>'s movie to your Home Screen": steps for iPhone/iPad (Safari Share > Add to Home Screen)
+  and Android (Chrome ⋮ > Add to Home screen / Install app) (Joseph, 2026-12-31). Backup: site-backups/movie-2026-12-31-before-push-notifications/p-before-homesave.php.

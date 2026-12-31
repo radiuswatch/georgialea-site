@@ -108,4 +108,23 @@ $('bellBtn').addEventListener('click',function(){$('bellBtn').disabled=true;
   <p>We'll email you at <b><?= h(preg_replace('/(?<=.).(?=[^@]*@)/', '•', $o['email'])) ?></b> as soon as it's ready. You can keep this page: it will show the preview too.</p>
 <?php endif; ?>
 <p class="tip">We use <?= h($name) ?>'s photo only to create this movie and delete it <?= PHOTO_DAYS_AFTER_DELIVERY ?> days after delivery.</p>
+<section class="homesave" id="homesave">
+  <h2>📲 Save <?= h($name) ?>'s movie to your Home Screen</h2>
+  <p>One tap brings you back to this page anytime.<?= !empty($bellOn) ? " Then tap the bell above to get a notification when it's ready." : '' ?></p>
+  <div class="hs-cols">
+    <div class="hs-col"><h3>iPhone or iPad (Safari)</h3><ol>
+      <li>Tap the <b>Share</b> button (the square with an arrow pointing up) at the bottom or top of the screen.</li>
+      <li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+      <li>Tap <b>Add</b>. Open <?= h($name) ?>'s movie from your Home Screen.</li></ol></div>
+    <div class="hs-col"><h3>Android (Chrome)</h3><ol>
+      <li>Tap the <b>⋮</b> menu (three dots) at the top right.</li>
+      <li>Tap <b>Add to Home screen</b> (or <b>Install app</b>).</li>
+      <li>Tap <b>Add</b>. Open <?= h($name) ?>'s movie from your Home Screen.</li></ol></div>
+  </div>
+</section>
+<style>.homesave{margin:34px auto 10px;max-width:760px;padding:20px 18px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,213,74,.35);text-align:left}
+.homesave h2{margin:0 0 6px;font-size:21px;text-align:center}.homesave>p{margin:0 0 14px;text-align:center;opacity:.85;line-height:1.45}
+.hs-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hs-col h3{margin:0 0 6px;font-size:16px;color:#ffd54a}
+.hs-col ol{margin:0;padding-left:20px;line-height:1.5;font-size:15px}.hs-col li{margin:4px 0}
+@media (max-width:620px){.hs-cols{grid-template-columns:1fr}}</style>
 </main><?php if (($o['status'] ?? '') !== 'delivered') echo track_js('preview'); ?></body></html>
