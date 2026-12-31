@@ -11,7 +11,7 @@ The movie admin key never comes into the session: `tools/movie/auto.sh` does tho
 Never read `movie-orders/admin.key`, and never print or save customer emails.
 
 ## Instant previews on the server (Joseph, 2026-12-31: "each order needs to start the time it comes in")
-`studio/movie-preview.php` runs every minute (server cron, log `studio-data/movie-preview.log`, state `studio-data/tmp/mvauto_KEY.json`).
+`studio/movie-preview.php` starts the moment an order is sent (movie/start.php launches it, one run at a time by lock) and also runs every minute (server cron, log `studio-data/movie-preview.log`, state `studio-data/tmp/mvauto_KEY.json`).
 A new order (under 6 hours old, not MOVIETEST) starts within a minute: photo into the vault, the child described from the photo,
 both key pictures (about 1 min), both clips (about 4-5 min), label strip (SEI units dropped, video copied: a re-encode is killed on
 the server) and music, the review page, and an email to Joseph with the link, times and credits. Photo leaves the vault when the
@@ -132,3 +132,4 @@ Set in `movie/lib.php` (`KID_PRICES`, `MAX_KIDS = 3`); the site, order page and 
 - Check every scene for the right number of children (the picture check lists them). A scene that merges or drops a child is remade.
 - `auto.sh pending` shows "CHILDREN 2/3" on those orders. Admin photo: `api.php?a=photo&k=KEY&i=1` (2nd child), `&i=2` (3rd).
 - Backup of the one-child version: /home1/thrypjmy/site-backups/movie-2026-12-31-before-more-children/
+- 2026-12-31: the cron had been changed to every 18 minutes (unknown when); put back to every minute at Joseph's ask. Backup of the old crontab: /home1/thrypjmy/site-backups/crontab-2026-12-31-before-every-minute.txt

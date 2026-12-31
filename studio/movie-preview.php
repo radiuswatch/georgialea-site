@@ -12,6 +12,10 @@ require_once __DIR__ . '/lib.php';
 require_once __DIR__ . '/drama.php';
 require_once __DIR__ . '/movie-kids.php';
 set_time_limit(280);
+// One run at a time: the every-minute cron and the instant start from movie/start.php can overlap (Joseph, 2026-12-31:
+// "Make it start as soon as it possibly can"). A second run waits up to 50 s for the first, then leaves it to the next minute.
+$mvLock = fopen(sys_get_temp_dir() . '/movie-preview-' . getmyuid() . '.lock', 'c');
+for ($i = 0; !flock($mvLock, LOCK_EX | LOCK_NB); $i++) { if ($i >= 25) exit(0); sleep(2); }
 
 const MV_OWNER = 'loTjysFyvVtY';
 const MV_ORDERS = '/home1/thrypjmy/movie-orders/orders';

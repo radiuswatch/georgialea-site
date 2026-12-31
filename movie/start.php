@@ -85,6 +85,8 @@ $o = ['key' => $key, 'status' => 'new', 'created' => gmdate('c'), 'adventure' =>
   'youtube' => ['share' => ($_POST['yt_optout'] ?? '') !== 'yes', 'at' => gmdate('c'), 'via' => 'order form'],
   'history' => [['at' => gmdate('c'), 'status' => 'new']]];
 save_order($o);
+// Start the free preview right now instead of waiting for the next cron minute (studio/movie-preview.php, locked against overlap).
+if (function_exists('exec')) @exec('nohup /usr/local/bin/php /home1/thrypjmy/public_html/appplanetusa/studio/movie-preview.php >> /home1/thrypjmy/studio-data/movie-preview.log 2>&1 &');
 $hits[$ipHash . '-' . $key] = time();
 file_put_contents($rl, json_encode($hits), LOCK_EX);
 
