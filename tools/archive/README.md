@@ -24,3 +24,8 @@ already holds (`up_job` or `yt_id` set) right away (the poster restores any of t
 First run: 208 files, 1,112 MB archived; the plan went to about 8.2 GB used (77%). Still on the server: booked posts not
 handed over yet (~620 MB), preview pages in concepts/ (~1 GB), lip-check program, full-show episodes, backups.
 Old script: site-backups/cleanup-2026-12-31-before-2day/.
+- **Preview pages (Joseph, 2026-12-31: "Yes older than 3 days"):** 28 folders in `appplanetusa/concepts/` whose newest file was
+  over 3 days old were copied to the archive (`concepts/<folder>/<file>`), then replaced by a short "This preview was archived"
+  page. Kept: maya-ugc, plugin-ads, prayday-ads, superhero-scenes (used by live pages) and movie-review-*. 525 MB freed; the plan
+  went to about 7.7 GB used (72%). List: `portal-data/archived-concepts.json`. Bring one back: `ar_restore("concepts/<folder>/<file>", dest)`
+  for each file (the list has the file count).
