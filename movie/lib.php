@@ -13,6 +13,29 @@ const BRAND = 'Emma and Bailey';
 const PHOTO_DAYS_AFTER_DELIVERY = 7;              // promise on the site: photo deleted 7 days after delivery
 const MAX_UPLOAD = 15 * 1024 * 1024;
 const ORDERS_PER_IP_PER_HOUR = 6;
+// Free preview orders per email (Joseph, 2026-12-31: "Allow 2 free preview per email that gives the both cartoon and real look", then "1"):
+// ONE free order per email, which already creates both previews (Cartoon and Real), about 124 studio credits, made before anyone looks.
+// A paid customer can always order another; the owner's own address is never limited.
+const PREVIEWS_PER_EMAIL = 1;
+/** The same mailbox written different ways counts once: lower case, no +tag, and no dots for Gmail. */
+function email_norm(string $e): string {
+  $e = strtolower(trim($e)); [$u, $d] = array_pad(explode('@', $e, 2), 2, '');
+  $u = explode('+', $u, 2)[0];
+  if ($d === 'googlemail.com') $d = 'gmail.com';
+  if ($d === 'gmail.com') $u = str_replace('.', '', $u);
+  return "$u@$d";
+}
+/** How many free previews this email already has, and whether it has ever paid. */
+function email_previews(string $email): array {
+  $n = email_norm($email); $c = 0; $paid = false;
+  foreach (glob(data_dir() . '/orders/*/order.json') ?: [] as $f) {
+    $o = json_decode((string)@file_get_contents($f), true) ?: [];
+    if (email_norm((string)($o['email'] ?? '')) !== $n) continue;
+    if (in_array($o['status'] ?? '', ['paid', 'in_production', 'awaiting_approval', 'redo_requested', 'delivered'], true)) $paid = true;
+    if (($o['status'] ?? '') !== 'cancelled') $c++;
+  }
+  return [$c, $paid];
+}
 // Shopify checkout (fallback since 2026-12-29, Stripe below is the main one) for the full movie: product "Personalized Emma and Bailey Movie" ($39.99 since 2026-12-19, was $29.99),
 // one variant per adventure. The cart link carries the order key as a line item property ("Movie order"), so each
 // Shopify order says which movie it pays for. SELLING is true since 2026-12-18 (product ACTIVE on the Online Store).

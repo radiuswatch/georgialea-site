@@ -58,6 +58,11 @@ for ($i = 2; $i <= MAX_KIDS; $i++) {
   $more[] = $o2; $moreUp[] = $u;
 }
 if ($errs) out(422, ['ok' => false, 'error' => implode(' ', $errs)]);
+if (email_norm($email) !== email_norm(OWNER_EMAIL)) {
+  [$had, $paidBefore] = email_previews($email);
+  if (!$paidBefore && $had >= PREVIEWS_PER_EMAIL)
+    out(429, ['ok' => false, 'error' => "This email already has its free preview (Cartoon and Real). Please open it from the link in your email to choose your movie, or contact us if you need help."]);
+}
 
 /** Decodes an uploaded photo and re-encodes it (drops EXIF); returns the image or stops with a message. */
 function read_photo(array $up, string $who): GdImage {

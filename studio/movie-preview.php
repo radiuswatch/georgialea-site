@@ -20,6 +20,10 @@ for ($i = 0; !flock($mvLock, LOCK_EX | LOCK_NB); $i++) { if ($i >= 25) exit(0); 
 const MV_OWNER = 'loTjysFyvVtY';
 const MV_ORDERS = '/home1/thrypjmy/movie-orders/orders';
 const MV_CAP = 130;
+// Daily safety cap on free previews (Joseph, 2026-12-31: "Yes add both"): at most 40 started per day (about 4,960 credits ($49.60)).
+// Past it, new orders wait (listed in MV_HELD) and start the next day; Joseph gets one email a day about it.
+const MV_DAY_CAP = 40;
+const MV_HELD = ST_DATA . '/movie-preview-held.json';
 const MV_MUSIC = ST_DATA . '/movie-music.mp3';   // first 5 s of docs/emma-bailey/music/5-magic-book-reveal.mp3
 const MV_CONCEPTS = '/home1/thrypjmy/public_html/appplanetusa/concepts';
 const ADV_TITLES = ['dinosaur' => 'The Lost Baby Dinosaur', 'berry-woods' => 'The Berry Woods Adventure', 'christmas' => 'Christmas in Berry Woods',
@@ -29,6 +33,14 @@ $lock = fopen("$TMP/mvauto.lock", 'c'); if (!$lock || !flock($lock, LOCK_EX | LO
 function mv_log(string $m): void { echo gmdate('c'), " $m\n"; }
 function mv_state_file(string $k): string { return ST_DATA . "/tmp/mvauto_$k.json"; }
 function mv_save(array $s): void { st_write(mv_state_file($s['key']), $s); }
+function mv_started_today(): int {
+  $n = 0; $today = date('Y-m-d');
+  foreach (glob(ST_DATA . '/tmp/mvauto_*.json') ?: [] as $f) if (filemtime($f) > time() - 2 * 86400) {
+    $x = json_decode((string)@file_get_contents($f), true) ?: [];
+    if (substr((string)($x['t_start'] ?? ''), 0, 10) === $today) $n++;
+  }
+  return $n;
+}
 function mv_mail(string $subject, string $text): void { foreach ((array)st_config()['admin_emails'] as $to) st_mail((string)$to, $subject, $text); }
 function mv_vault(string $k): string { return 'Movie hero ' . substr($k, 0, 5); }
 
@@ -77,10 +89,20 @@ foreach (glob(MV_ORDERS . '/*/order.json') ?: [] as $f) {
   $s = st_read(mv_state_file($k), []);
   if (!$s) {
     if (($o['status'] ?? '') !== 'new' || glob("$d/preview*.*") || is_file("$TMP/mv_{$k}_page.txt")) continue;
-    if (time() - strtotime((string)($o['created'] ?? '2000-01-01')) > 6 * 3600) continue;      // older orders stay with the hourly run
+    $held = st_read(MV_HELD, []);
+    if (time() - strtotime((string)($o['created'] ?? '2000-01-01')) > 6 * 3600 && !isset($held[$k])) continue;      // older orders stay with the hourly run (held ones start here)
     if (preg_match('/^MOVIETEST/i', (string)($o['code'] ?? ''))) continue;
     foreach (st_user(MV_OWNER)['chars'] ?? [] as $c) if ($c['name'] === mv_vault($k)) continue 2;   // the hourly run is already making this one
     if (!isset($T[$o['adventure'] ?? ''])) continue;
+    if (mv_started_today() >= MV_DAY_CAP) {   // daily safety cap: hold it for tomorrow and tell Joseph once a day
+      if (!isset($held[$k])) { $held[$k] = date('c'); st_write(MV_HELD, $held); mv_log("$k held: daily cap of " . MV_DAY_CAP . " reached"); }
+      $flag = ST_DATA . '/tmp/mv_capmail_' . date('Ymd');
+      if (!is_file($flag)) { @touch($flag); mv_mail('Movie previews: daily limit reached', 'Today ' . MV_DAY_CAP . ' free movie previews have been created, the daily safety limit (about '
+        . number_format(MV_DAY_CAP * 124) . ' credits ($' . number_format(MV_DAY_CAP * 1.24, 2) . ')). New orders are saved and will start tomorrow automatically. '
+        . 'If this is real demand, reply and we can raise the limit.'); }
+      continue;
+    }
+    if (isset($held[$k])) { unset($held[$k]); st_write(MV_HELD, $held); }
     $s = ['key' => $k, 'adventure' => $o['adventure'], 'stage' => 'start', 'spent' => 0, 'jobs' => [], 't_order' => (string)($o['created'] ?? ''), 't_start' => date('c')];
     mv_save($s); mv_log("$k started ({$o['adventure']})");
   }

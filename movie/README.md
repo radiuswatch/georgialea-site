@@ -394,3 +394,9 @@ driver waits. Finale: gold medal on the winners stage, balloons and confetti (fr
 - Customer orders (Joseph: "Add all fixes to effect customer orders"): the paid-movie picture checker (make_movie.py expect()) now
   expects Emma and Bailey in costume in costume adventures instead of the cardigan. The cartoon style line was already cartoon-only
   in make_movie.py; the free previews got the same fix on the server (movie-kids.php).
+- Free preview limits (Joseph, 2026-12-31: "Yes add both", "Allow 2 free preview per email that gives the both cartoon and real look", "1"):
+  ONE free preview order per email (it already gives both the Cartoon and Real previews). Gmail dots, +tags and googlemail count as the
+  same address; anyone who has paid before can always order again; the owner address is never limited (movie/lib.php PREVIEWS_PER_EMAIL,
+  email_norm, email_previews; checked in start.php). Daily safety cap: at most 40 previews started per day (about 4,960 credits ($49.60)),
+  in studio/movie-preview.php MV_DAY_CAP. Past it, orders wait in studio-data/movie-preview-held.json, start the next day automatically,
+  and Joseph gets one email that day. Backup: site-backups/movie-2026-12-31-before-preview-limits.

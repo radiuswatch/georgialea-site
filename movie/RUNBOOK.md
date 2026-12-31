@@ -24,6 +24,11 @@ In the hourly run below: "being made automatically" = leave it alone. A worker-m
 real.mp4 and cartoon.mp4 from its page, run qa.py and look at frames once, and tell Joseph what you saw (he already has the link).
 "automatic preview stopped": make it the hourly way below.
 
+## Limits on free previews (Joseph, 2026-12-31)
+- One free preview order per email (it gives both Cartoon and Real). The form refuses a second one, unless that email has paid before.
+- At most 40 previews start per day on the server. Orders past that are "held" (studio-data/movie-preview-held.json) and start the
+  next day by themselves: do NOT create a held order by hand in the hourly run unless Joseph says so.
+
 ## Each run
 1. `bash tools/movie/auto.sh pending`. Empty: reply only "No movie orders." and stop.
 2. For each waiting order (owner tests with code MOVIETEST are already skipped):
