@@ -241,6 +241,28 @@ else $pass('Security: no PHP files hiding in picture or upload folders');
 if ($new) $heads('Security: PHP files changed in the last day (fine if we uploaded them, check any you do not recognise): ' . implode(', ', array_slice($new, 0, 15)) . (count($new) > 15 ? ' and ' . (count($new) - 15) . ' more' : ''));
 else $pass('Security: no PHP files changed in the last day');
 
+/* 10. Domains and subdomains (2026-12-31): every site name must reach our server, and every name that points to an outside
+ *  service must still exist there (a name pointing at a deleted service can be taken over by a stranger). Add new names here. */
+$OUR_IP = '50.6.108.209';
+$NAMES = ['appplanetusa.com', 'www.appplanetusa.com', 'sites.appplanetusa.com', 'clipnow.vip', 'www.clipnow.vip', 'doglovers.space',
+  'www.doglovers.space', 'sparkstudiosai.com', 'www.sparkstudiosai.com', 'happycats.website', 'www.happycats.website',
+  'mlslisting.store', 'www.mlslisting.store', 'ejspro.georgialea.com', 'tabzero.georgialea.com'];
+$OUTSIDE = ['brevo1._domainkey.appplanetusa.com', 'brevo2._domainkey.appplanetusa.com', 'send.clipnow.vip', 'rsend.clipnow.vip',
+  'mail.georgialea.com'];
+$wrongDns = [];
+foreach ($NAMES as $n) {
+  $ips = array_column(@dns_get_record($n, DNS_A) ?: [], 'ip');
+  if (!in_array($OUR_IP, $ips, true)) $wrongDns[] = "$n goes to " . ($ips ? implode(', ', $ips) : 'nowhere') . " (should be our server $OUR_IP)";
+}
+foreach ($OUTSIDE as $n) {
+  $c = @dns_get_record($n, DNS_CNAME) ?: [];
+  $t = $c ? (string)$c[0]['target'] : '';
+  if ($t !== '' && !(@dns_get_record($t, DNS_A) ?: []) && !(@dns_get_record($t, DNS_TXT) ?: []) && !(@dns_get_record($t, DNS_MX) ?: []))
+    $wrongDns[] = "$n points to $t, which no longer exists (remove it, or someone could take it over)";
+}
+if ($wrongDns) $heads('Domains: ' . implode('; ', $wrongDns) . '. Check the domain in Bluehost (Domains) or ask Claude.');
+else $pass('Domains: all ' . count($NAMES) . ' site names reach our server, outside mail records still valid');
+
 /* Report */
 $n = count($ok) + count($bad) + count($warn);
 $subject = $bad ? 'Daily tools check: ' . count($bad) . ' problem' . (count($bad) > 1 ? 's' : '') . ' found'

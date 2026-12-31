@@ -11,3 +11,8 @@
   admin codes, repeat trials, same-card commissions). New builds add their own `sec_event` calls (checklist item 21).
 - Review of 2026-12-31 (20 attacks): fixes in the commits of that day; backups of the replaced live files in
   `/home1/thrypjmy/site-backups/health-20261231/`.
+- DNS check of 2026-12-31: all DNS is at Bluehost (ns1/ns2.bluehost.com; Cloudflare holds no zones). No forgotten subdomains: every
+  name points at our server (50.6.108.209) or at mail services in use (Brevo DKIM, Resend send/rsend for ClipNow, Titan mail for
+  georgialea.com). Found: mlslisting.store answers with Bluehost's 204.11.56.246 "Page cannot be displayed" instead of our server
+  (registration issue at Bluehost, Joseph to check). The daily tools check (studio/health.php section 10) now checks every site name
+  and outside record; add new names to its lists.
