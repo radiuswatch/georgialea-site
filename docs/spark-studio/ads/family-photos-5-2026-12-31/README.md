@@ -7,3 +7,4 @@ Joseph: "Bring to life", "Make them smile and wave do same before and after", "C
   smile-and-wave 56 (the two on the right looked down), final smile-and-wave with them looking at the camera 56.
 - Known: the girl in rollers and the person in blue were turned away in the photo, so their faces in the last shot are filled in.
 - Preview: https://appplanetusa.com/concepts/photo-ad-5/ (noindex). Not posted. Family photos are not committed.
+- Joseph "Can we make it larger on screen": photo nearly edge to edge (1044 wide, thinner frame) and a bigger player on the preview page.

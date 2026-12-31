@@ -13,7 +13,7 @@ LABEL = {'old': 'Before', 'fix': 'Restored', 'live': 'Brought to life'}
 SUB = {'old': 'The photo as it is today', 'fix': 'Clear and bright, in seconds', 'live': 'Smiling and waving'}
 
 def box_for(n):
-    im = Image.open(P(f'r{n}.png')); bw = 980; bh = int(bw * im.height / im.width)
+    im = Image.open(P(f'r{n}.png')); bw = 1044; bh = int(bw * im.height / im.width)
     if bh > 1180: bh = 1180; bw = int(bh * im.width / im.height)
     bw -= bw % 2; bh -= bh % 2
     return (W - bw) // 2, 470 + (1180 - bh) // 2, bw, bh
@@ -30,7 +30,7 @@ def frame(kind, n, photo=None):
     E.gradient_text(img, (int((W - tw) / 2), 190), t, f)
     d.text((W // 2, 340), SUB[kind], font=E.font(E.F_SB, 48), fill=(75, 85, 99), anchor='ma')
     x, y, bw, bh = box_for(n)
-    E.card(img, (x - 18, y - 18, x + bw + 18, y + bh + 18), 30)
+    E.card(img, (x - 12, y - 12, x + bw + 12, y + bh + 12), 26)
     if photo is not None: img.paste(cover(photo, bw, bh).convert('RGB'), (x, y))
     d.text((W // 2, 1770), 'sparkstudiosai.com', font=E.font(E.F_SB, 44), fill=(75, 85, 99), anchor='ma')
     return img.convert('RGB')
