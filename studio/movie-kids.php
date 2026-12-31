@@ -100,7 +100,7 @@ function mvk_fill(string $p, array $kids, string $vault): string {
     'The hero photo is ONLY for the child\'s face' => 'The hero photo is ONLY for the children\'s faces',
     'Movie hero VAULT' => $vault,
   ]);
-  if (!str_contains($p, 'REAL child'))   // with 2-3 photos the photo realism wins unless the style is spelled out (test 2026-12-31)
+  if (str_starts_with($p, 'Classic 3D animated'))   // cartoon only: with 2-3 photos the photo realism wins unless the style is spelled out (test 2026-12-31). Real clips have no "REAL child" words, so test the cartoon opening instead (fix 2026-12-31: Real clips were getting the cartoon line)
     $p .= ' STYLE: every character, the hero children included, is a stylized 3D animated cartoon character like a family animated feature film: big expressive eyes, smooth soft-shaded skin, rounded simplified features. NOT a photo, NOT realistic people: turn the photos into cartoon versions of those children.';
   return $p . ' ' . ($n === 2 ? 'Both' : "All $n") . " hero children are clearly in the picture, each looks different, exactly like their own photo; never merge or swap their faces.";
 }

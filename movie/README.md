@@ -382,3 +382,9 @@ driver waits. Finale: gold medal on the winners stage, balloons and confetti (fr
 - Card clips `movie/img/adv-race-cartoon.mp4` / `-real.mp4` (QA PASS, hero march). The Real card girl came out lighter-skinned than Emma
   (made without the Emma reference, as the reference turns Real pictures cartoon): remake before going live if Joseph wants.
 - Free posters now come in both styles for every adventure (Joseph, 2026-12-31: "Add both version posters cartoon and real free").
+- Free-preview test for the race ("Go 372", 2026-12-31): 6 pictures + 6 Kling 3 Pro clips (372 credits ($3.72)) for 1, 2 and 3 made-up
+  children in both styles, from the live templates (mvk_fill) with the photo text swapped for written looks. All QA PASS, colors and
+  letters right, Emma and Bailey in racing outfits. Page: appplanetusa.com/concepts/race-previews/ (noindex).
+- Fixed on the way (live 2026-12-31, backup site-backups/studio-2026-12-31-before-real-clip-fix): mvk_fill added the cartoon STYLE
+  line to every prompt without the words "REAL child", so Real CLIPS for 2-3 children (all adventures) were told to be cartoon. It now
+  adds it only to prompts starting "Classic 3D animated".
