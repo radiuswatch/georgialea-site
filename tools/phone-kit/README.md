@@ -17,7 +17,7 @@ Joseph, 2026-12-31: "We will use these on every build" / "Make it a rule". Every
 <script src="/phone-kit.js?v=1" data-accent="#ea580c" data-name="Business Name" defer></script>
 ```
 
-It skips `/admin` pages and is hidden when printing. Bump `?v=` when the file changes.
+It skips `/admin` pages and is hidden when printing. Optional `data-ink` (button text colour, for light accents) and `data-heading` (step heading colour). Bump `?v=` when the file changes.
 
 ## Where it is live (2026-12-31)
 
