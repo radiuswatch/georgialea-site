@@ -58,8 +58,9 @@ if(Notification.permission==='denied')return;
 var key=<?= json_encode($key) ?>;
 navigator.serviceWorker.register('sw.js').then(function(reg){return reg.pushManager.getSubscription()}).then(function(s){
   if(s&&Notification.permission==='granted'){show('bellOk');send(s,true)}else show('bellBtn')}).catch(function(){show('bellBtn')});
+function dev(){try{var d=localStorage.getItem('eb_dev');if(!d){d=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('eb_dev',d)}return d}catch(_){return ''}}
 function b64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var r=atob(s),a=new Uint8Array(r.length);for(var i=0;i<r.length;i++)a[i]=r.charCodeAt(i);return a}
-function send(s,quiet){return fetch('push.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:key,sub:s.toJSON(),quiet:!!quiet})}).then(function(r){return r.json()})}
+function send(s,quiet){return fetch('push.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:key,sub:s.toJSON(),quiet:!!quiet,dev:dev()})}).then(function(r){return r.json()})}
 $('bellBtn').addEventListener('click',function(){$('bellBtn').disabled=true;
   Notification.requestPermission().then(function(p){if(p!=='granted')throw new Error('Notifications were not allowed. You can still count on our email.');
     return Promise.all([navigator.serviceWorker.ready,fetch('push.php?vapid=1').then(function(r){return r.json()})])})

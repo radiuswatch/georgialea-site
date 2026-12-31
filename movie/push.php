@@ -16,8 +16,9 @@ if (!$o) out(404, ['ok' => false, 'error' => 'Order not found.']);
 $sub = $in['sub'] ?? null; $ep = (string)($sub['endpoint'] ?? '');
 if (!is_array($sub) || strlen($ep) > 1000 || !push_host_ok($ep) || strlen(b64u_dec((string)($sub['keys']['p256dh'] ?? ''))) !== 65
     || strlen(b64u_dec((string)($sub['keys']['auth'] ?? ''))) !== 16) out(422, ['ok' => false, 'error' => 'This phone did not give a usable subscription.']);
-$clean = ['endpoint' => $ep, 'keys' => ['p256dh' => (string)$sub['keys']['p256dh'], 'auth' => (string)$sub['keys']['auth']], 'at' => gmdate('c')];
-$subs = array_values(array_filter(push_subs($key), fn($s) => ($s['endpoint'] ?? '') !== $ep));
+$dev = substr(preg_replace('/[^a-z0-9]/', '', (string)($in['dev'] ?? '')), 0, 40);   // one sign-up per device: a new one replaces that device's old one (2026-12-31)
+$clean = ['endpoint' => $ep, 'keys' => ['p256dh' => (string)$sub['keys']['p256dh'], 'auth' => (string)$sub['keys']['auth']], 'at' => gmdate('c'), 'dev' => $dev];
+$subs = array_values(array_filter(push_subs($key), fn($s) => ($s['endpoint'] ?? '') !== $ep && ($dev === '' || ($s['dev'] ?? '') !== $dev)));
 $subs[] = $clean; $subs = array_slice($subs, -5);   // at most 5 phones per order
 file_put_contents(order_dir($key) . '/push.json', json_encode($subs), LOCK_EX);
 $name = names_of($o);

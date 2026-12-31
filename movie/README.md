@@ -417,3 +417,7 @@ driver waits. Finale: gold medal on the winners stage, balloons and confetti (fr
   outside the website; never commit or print it, and never delete it (every subscribed phone would stop working).
   Backup before upload: site-backups/movie-2026-12-31-before-push-notifications. Also switched "We're making" to "We're creating"
   on p.php and the form (rule 13).
+- Notifications tested on Joseph's iPad 2026-12-31 ("It works"): "Notifications are on" and "preview is ready" both arrived. Fix after the
+  test: one sign-up per device (the phone keeps a random device number in localStorage, push.php replaces that device's old sign-up).
+  Test page for future checks (order IPADTEST..., status preview_ready, no preview build): https://doglovers.space/movie/p.php?k=IPADTESTabbfa6ff99f2
+  tools/marketing/ck.sh now also runs in the movie folder.
