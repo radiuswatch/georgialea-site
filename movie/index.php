@@ -93,7 +93,7 @@ $advs = ADVENTURES;
   <p class="lede">Both are PDF downloads that come with the movie. Print them as many times as you like.</p>
   <div class="gft">
     <div><h3>Their own coloring book</h3><p>20 pages where your child colors themselves into the adventure with Emma and Bailey. A <?= h(GIFTS['coloring']['value']) ?> value.</p></div>
-    <div><h3>A poster with their name</h3><p>An Emma and Bailey poster with your child's name on it. A <?= h(GIFTS['poster']['value']) ?> value.</p></div>
+    <div><h3>A poster with your child</h3><p>An Emma and Bailey poster with your child in it, next to Emma and Bailey. A <?= h(GIFTS['poster']['value']) ?> value.</p></div>
   </div>
 </div></section>
 
