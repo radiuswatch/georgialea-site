@@ -6,7 +6,9 @@
  * Checks: every site and key page opens (and shows no PHP error), web security certificates, every scheduled job ran on time
  * (by its log file), recent errors in those logs, every PHP file on the sites still loads (no broken uploads), the hosting disk,
  * creations failing in Spark Studios, Stripe answers, movie and tour orders stuck without a preview, the nightly backup, and
- * that the order and preview settings files still read. It only reads; it changes nothing and spends no credits.
+ * that the order and preview settings files still read, and security (private files hidden, frame protection, outside scripts,
+ * source maps, secret file permissions, PHP files that appear in upload folders or change unexpectedly). It only reads; it changes
+ * nothing and spends no credits.
  * State: studio-data/health.json (last result). Log: studio-data/health.log. Not reachable from the web. */
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
@@ -172,6 +174,70 @@ if (is_file($bl)) {
   $tail = implode('', array_slice(file($bl) ?: [], -30));
   if (preg_match('/(error|failed|could not)/i', $tail, $m) && filemtime($bl) > time() - 86400) $heads('Nightly backup log mentions "' . $m[1] . '" (look at backup-jobs/backup.log)');
 }
+
+/* 9. Security (Joseph, 2026-12-31: "Add these checks to the daily system checks also"): the attacks from the "vibe coded app"
+ * video that can be tested from outside, plus signs of a break-in on the server. Reads only. */
+$SEC_FILES = ['/.git/HEAD', '/.git/config', '/.env', '/.env.local', '/composer.json', '/package.json', '/backup.zip', '/backup.sql',
+  '/db.sql', '/.htpasswd', '/wp-config.php.bak', '/config.json', '/.DS_Store'];
+$secHosts = array_unique(array_map(fn($u) => parse_url($u, PHP_URL_HOST), $PAGES));
+foreach ($secHosts as $host) {
+  $open = [];
+  foreach ($SEC_FILES as $p) {
+    $ch = curl_init("https://$host$p");
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15, CURLOPT_FOLLOWLOCATION => false, CURLOPT_RANGE => '0-300',
+      CURLOPT_COOKIE => 'humans_21909=1', CURLOPT_USERAGENT => 'Mozilla/5.0 (daily tools check)']);
+    $b = (string)curl_exec($ch); $c = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    // A real hit, not a "page not found" page that answers 200: look for what the file itself would start with.
+    if (($c === 200 || $c === 206) && preg_match('/^(ref: refs\/|\[core\]|[A-Z_]{2,}=|\{\s*"|PK\x03\x04|-- |CREATE TABLE|[a-z0-9_.-]+:\$|<\?php|\x00\x00\x00\x01Bud1)/', $b)) $open[] = $p;
+  }
+  if ($open) $fail("Security: $host lets anyone download " . implode(', ', $open) . ' (block these at once)');
+  else $pass("Security: $host hides its private files (.git, .env, backups)");
+}
+foreach ($PAGES as $name => $url) {
+  $ch = curl_init($url);
+  curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_TIMEOUT => 20, CURLOPT_FOLLOWLOCATION => true,
+    CURLOPT_COOKIE => 'humans_21909=1', CURLOPT_USERAGENT => 'Mozilla/5.0 (daily tools check)']);
+  $r = (string)curl_exec($ch); $hs = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE); $c = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  if ($c !== 200) continue;
+  $hdr = strtolower(substr($r, 0, $hs)); $body = substr($r, $hs);
+  $issues = [];
+  if (!str_contains($hdr, 'x-frame-options') && !preg_match('/content-security-policy:[^\n]*frame-ancestors/', $hdr)) $issues[] = 'can be hidden inside another site (no frame protection)';
+  if (!str_contains($hdr, 'strict-transport-security')) $issues[] = 'no forced https (HSTS)';
+  if (str_contains($body, 'sourceMappingURL=')) $issues[] = 'publishes source maps';
+  // Outside scripts with no tamper check (a hacked CDN could inject malware). Payment and bot-check scripts are expected.
+  preg_match_all('/<script[^>]+src=["\'](https?:)?\/\/([^\/"\']+)[^>]*>/i', $body, $m, PREG_SET_ORDER);
+  $own = parse_url($url, PHP_URL_HOST); $ext = [];
+  foreach ($m as $t) {
+    $h = strtolower($t[2]);
+    if ($h === $own || str_ends_with($h, '.' . $own) || stripos($t[0], 'integrity=') !== false) continue;
+    if (preg_match('/(^|\.)(stripe\.com|helcim\.app|cloudflare\.com|challenges\.cloudflare\.com|google\.com|googletagmanager\.com|gstatic\.com|youtube\.com|appplanetusa\.com|sparkstudiosai\.com|doglovers\.space|clipnow\.vip|georgialea\.com)$/', $h)) continue;
+    $ext[$h] = true;
+  }
+  if ($ext) $issues[] = 'loads scripts from ' . implode(', ', array_keys($ext)) . ' with no tamper check';
+  if ($issues) $heads("Security: $name " . implode('; ', $issues));
+}
+$pass('Security: page headers and outside scripts checked on ' . count($PAGES) . ' pages');
+// Secret settings files must not be readable by other accounts on the server (checks permissions only, never reads them).
+$loose = [];
+foreach (array_merge(glob(H_HOME . '/portal-data/*.json') ?: [], glob(H_HOME . '/studio-data/*.{json,txt,hex}', GLOB_BRACE) ?: [],
+    glob(H_HOME . '/clipnow-data/config.json') ?: [], glob(H_HOME . '/movie-orders/*.{json,key}', GLOB_BRACE) ?: []) as $f) {
+  if (preg_match('/(key|secret|token|config|stripe|vapid|youtube|upload-post|helcim|brevo)/i', basename($f)) && (fileperms($f) & 0004)) $loose[] = str_replace(H_HOME . '/', '', $f);
+}
+if ($loose) $heads('Security: secret files anyone on the server could read (set to 600): ' . implode(', ', array_slice($loose, 0, 12)));
+else $pass('Security: secret settings files are private');
+// Signs of a break-in: PHP files that appeared or changed in the web folders in the last day, and PHP inside upload folders.
+$new = []; $inUploads = [];
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(H_HOME . '/public_html', FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::LEAVES_ONLY);
+foreach ($it as $fi) {
+  if (strtolower($fi->getExtension()) !== 'php' && !preg_match('/\.(phtml|php\d|phar)$/i', $fi->getFilename())) continue;
+  $p = str_replace(H_HOME . '/public_html/', '', $fi->getPathname());
+  if (preg_match('#(^|/)(uploads?|m|media|files|tmp|cache|images?|img)/#i', $p) && !preg_match('#/(vendor|node_modules)/#', $p)) $inUploads[] = $p;
+  if ($fi->getMTime() > time() - 86400 && !(str_starts_with($fi->getFilename(), 'ck-mk-') && $fi->getSize() < 64)) $new[] = $p;   // ck-mk- = spent one-off check scripts, already emptied
+}
+if ($inUploads) $fail('Security: PHP files inside picture or upload folders (a common sign of a break-in): ' . implode(', ', array_slice($inUploads, 0, 10)));
+else $pass('Security: no PHP files hiding in picture or upload folders');
+if ($new) $heads('Security: PHP files changed in the last day (fine if we uploaded them, check any you do not recognise): ' . implode(', ', array_slice($new, 0, 15)) . (count($new) > 15 ? ' and ' . (count($new) - 15) . ' more' : ''));
+else $pass('Security: no PHP files changed in the last day');
 
 /* Report */
 $n = count($ok) + count($bad) + count($warn);

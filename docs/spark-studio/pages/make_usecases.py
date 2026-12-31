@@ -276,9 +276,9 @@ def topup_page():
                 f'<p class="c">{credits}</p><a class="go" href="./?buy={id}">{name}</a></div>')
     packs = ''.join(card(*x, '') for x in [('p10', '$10', 'Top up $10', '1,000 credits', 'Standard rate', ''), ('p25', '$25', 'Top up $25', '2,500 credits', 'Standard rate', 'Most popular'),
                                            ('p50', '$50', 'Top up $50', '5,000 credits', 'Standard rate', ''), ('p100', '$100', 'Top up $100', '10,500 credits', '5% bonus', 'Best value')])
-    passes = ''.join(card(*x, 'ps') for x in [('starter', '$9.99', 'Get the Starter Pass', '1,100 credits a month', '10% more than top-ups', ''),
-                                             ('creator', '$24.99', 'Get the Creator Pass', '2,900 credits a month', '16% more than top-ups', 'Most popular'),
-                                             ('business', '$49.99', 'Get the Business Pass', '6,000 credits a month', '20% more, plus 10% off the Business suite', 'Best for business')])
+    passes = ''.join(card(*x, 'ps') for x in [('starter', '$1.99', 'Get the Starter Pass', '220 credits a month', '10% more than top-ups', ''),
+                                             ('creator', '$2.99', 'Get the Creator Pass', '350 credits a month', '17% more than top-ups', 'Most popular'),
+                                             ('business', '$3.99', 'Get the Business Pass', '480 credits a month', '20% more, plus 10% off the Business suite', 'Best for business')])
     faq = [('Do credits expire?', 'No. Credits from top-ups and from a Studio Pass never expire, even if you cancel the pass.'),
            ('What if a creation fails?', 'Its credits go back into your account automatically.'),
            ('How do I cancel a Studio Pass?', 'Tap your pass in the studio (next to Share &amp; earn), then Manage or cancel. The pass stops at the end of the month you already paid for. It renews every month until you cancel.'),

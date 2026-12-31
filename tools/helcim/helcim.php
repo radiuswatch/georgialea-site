@@ -88,7 +88,8 @@ function helcim_hash_ok(array $data, string $hash, string $secret): bool {
 
 /**
  * Confirms a payment after the card form says SUCCESS. Never trusts the browser: the transaction is
- * fetched from Helcim and must be APPROVED, a purchase, in USD, for at least the order amount, and unused.
+ * signed with this checkout's secret (Helcim's hash), then fetched from Helcim and must be APPROVED, a purchase, in USD,
+ * for at least the order amount, and unused.
  * Returns ['ok' => true, 'site', 'ref', 'transactionId', 'cents', 'hash_ok'] or ['error' => ...].
  */
 function helcim_confirm(string $checkoutToken, $eventMessage): array {
@@ -100,6 +101,8 @@ function helcim_confirm(string $checkoutToken, $eventMessage): array {
   [$data, $hash] = helcim_parse_event($eventMessage);
   $tx = (int)($data['transactionId'] ?? 0);
   if ($tx <= 0) return ['error' => 'no transaction'];
+  // The result must be signed with THIS checkout's secret, so another customer's payment id can't be passed off as this order's.
+  if (!is_array($data) || !helcim_hash_ok($data, $hash, (string)$open['secret'])) { error_log("helcim confirm {$open['ref']}: hash did not match"); return ['error' => 'payment could not be verified'];}
   $used = helcim_data_dir() . "/used/$tx.json";
   if (is_file($used)) return ['error' => 'transaction already used'];
   $t = helcim_api('GET', '/v2/card-transactions/' . $tx);
@@ -109,8 +112,7 @@ function helcim_confirm(string $checkoutToken, $eventMessage): array {
     error_log("helcim confirm {$open['ref']} tx $tx not accepted: " . json_encode(['status' => $t['status'] ?? null, 'type' => $t['type'] ?? null, 'amount' => $t['amount'] ?? null, 'errors' => $t['errors'] ?? null]));
     return ['error' => 'payment not approved'];
   }
-  $hashOk = is_array($data) && helcim_hash_ok($data, $hash, (string)$open['secret']);
-  $rec = ['site' => $open['site'], 'ref' => $open['ref'], 'transactionId' => $tx, 'cents' => $cents, 'hash_ok' => $hashOk, 'at' => gmdate('c')];
+  $rec = ['site' => $open['site'], 'ref' => $open['ref'], 'transactionId' => $tx, 'cents' => $cents, 'hash_ok' => true, 'at' => gmdate('c')];
   if (!@file_put_contents($used, json_encode($rec), LOCK_EX)) return ['error' => 'could not record payment'];
   @unlink($f);
   return ['ok' => true] + $rec;

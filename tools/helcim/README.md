@@ -1,5 +1,9 @@
 # Helcim card checkout (switched off)
 
+> **Status 2026-12-31: Helcim declined the application, so this checkout will not be used.** It stays switched off. Stripe stays the
+> payment service; Joseph may apply to Square later (much of this code, server-side confirm and webhook checks, would carry over).
+
+
 Built 2026-12-31 at Joseph's request ("Build the Helcim checkout switched off for now"). Account: Pegasus Community Health
 Services LLC, DBA App Planet USA. Stripe stays on everywhere; nothing here is live or uploaded yet.
 

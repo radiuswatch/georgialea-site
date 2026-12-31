@@ -193,10 +193,10 @@ $advs = ADVENTURES;
 </dialog>
 
 <script src="movie.js?v=<?= filemtime(__DIR__ . '/movie.js') ?>"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="vendor/gsap.min.js?v=3.13.0"></script>
+<script src="vendor/ScrollTrigger.min.js?v=3.13.0"></script>
 <script src="home.js?v=<?= filemtime(__DIR__ . '/home.js') ?>"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js?v=0.170.0"}}</script>
 <script type="module" src="home-3d.js?v=<?= filemtime(__DIR__ . '/home-3d.js') ?>"></script>
 <?= track_js('home') ?>
 </body></html>

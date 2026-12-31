@@ -13,10 +13,11 @@
  *   if the friend's payment is refunded or disputed. */
 declare(strict_types=1);
 
+// Prices lowered on 2026-12-31 (Joseph: "$1.99 2.99 and 3.99"; 220 / 350 / 480 credits). New Stripe prices in pass-stripe.json.
 const ST_PASSES = [
-  'starter'  => ['label' => 'Starter',  'cents' => 999,  'credits' => 1100],
-  'creator'  => ['label' => 'Creator',  'cents' => 2499, 'credits' => 2900],
-  'business' => ['label' => 'Business', 'cents' => 4999, 'credits' => 6000],
+  'starter'  => ['label' => 'Starter',  'cents' => 199,  'credits' => 220],
+  'creator'  => ['label' => 'Creator',  'cents' => 299,  'credits' => 350],
+  'business' => ['label' => 'Business', 'cents' => 399,  'credits' => 480],
 ];
 const ST_PASS_KIT_OFF = 10;     // Business pass: % off the Business suite
 const ST_REF_FRIEND = 100;      // extra welcome credits for a friend who signs up through a share link
