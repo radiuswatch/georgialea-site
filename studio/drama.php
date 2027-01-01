@@ -13,12 +13,17 @@
  *   4. check  -> every finished shot gets the cast check (right people, signature looks); a shot that fails is
  *                refunded once so it can be created again at no charge; a second failure is shown with "Create again"
  *   5. episode -> the finished shots go into the Episode builder (episode.php)
+ * Props (Joseph, 2027-01-01: "add all three" -> "1 and 3 only"): up to 4 key objects (a ring, a car, a shoeshine box) saved
+ *   as "place or thing" pictures in the Brand Vault, so the same object shows in every shot that uses it.
+ * Quick mode (same day): the page writes the script, creates and saves the missing cast and prop pictures, then creates
+ *   every shot in one go after one price confirmation (drama.js drQuick). Opening pictures still wait for the OK.
  * Data: ST_DATA/drama/<user id>/<drama id>.json (the person's own scripts). */
 declare(strict_types=1);
 
 const ST_DRAMA_MAX = 30;            // dramas kept per person
 const ST_DRAMA_SHOTS = 24;          // shots per episode at most
 const ST_DRAMA_CAST = 4;            // speaking roles at most
+const ST_DRAMA_PROPS = 4;           // key objects (props) at most
 const ST_DRAMA_TALK = 'seed25';     // talking shots: Seedance 2.5 (the only talking model; rule 12)
 const ST_DRAMA_MOVE = 'kling3pro';  // moving shots: Kling 3 Pro
 const ST_DRAMA_LLM = 'google/gemini-2.5-pro';
@@ -74,6 +79,14 @@ function st_drama_clean(array $s): array|string {
     $n = st_drama_line($p['name'] ?? '', 60);
     if ($n !== '') $d['places'][] = ['name' => $n, 'look' => st_drama_line($p['look'] ?? '', 300), 'char' => preg_replace('/[^A-Za-z0-9_-]/', '', (string)($p['char'] ?? ''))];
   }
+  $propNames = [];
+  foreach (array_slice((array)($s['props'] ?? []), 0, ST_DRAMA_PROPS) as $p) {
+    $n = st_drama_line($p['name'] ?? '', 30);
+    if ($n === '' || isset($propNames[mb_strtolower($n)]) || isset($names[mb_strtolower($n)])) continue;
+    $propNames[mb_strtolower($n)] = $n;
+    $d['props'][] = ['name' => $n, 'look' => st_drama_line($p['look'] ?? '', 300), 'char' => preg_replace('/[^A-Za-z0-9_-]/', '', (string)($p['char'] ?? ''))];
+  }
+  $d['props'] = $d['props'] ?? [];
   $placeNames = array_column($d['places'], 'name');
   foreach (array_slice((array)($s['shots'] ?? []), 0, ST_DRAMA_SHOTS) as $x) {
     $who = [];
@@ -96,6 +109,9 @@ function st_drama_clean(array $s): array|string {
     $shot = ['kind' => $kind, 'who' => $who, 'place' => in_array($place, $placeNames, true) ? $place : ($placeNames[0] ?? ''),
       'action' => st_drama_line($x['action'] ?? '', 300), 'line' => $kind === 'talk' ? $line : '', 'speaker' => $kind === 'talk' ? $speaker : '',
       'secs' => $kind === 'talk' && mb_strlen($line) > 90 ? 10 : 5] + ($listener !== '' ? ['listener' => $listener] : []);
+    $sp = [];
+    foreach ((array)($x['props'] ?? []) as $w) if (isset($propNames[mb_strtolower(trim((string)$w))])) $sp[] = $propNames[mb_strtolower(trim((string)$w))];
+    if ($sp) $shot['props'] = array_slice(array_values(array_unique($sp)), 0, 2);
     // Keep what the person already created for this shot when they edit the script.
     foreach (['job', 'check', 'redos', 'tries'] as $k) if (isset($x[$k])) $shot[$k] = $x[$k];
     if ($shot['action'] === '' && $shot['line'] === '') continue;
@@ -112,7 +128,8 @@ function st_drama_write(string $idea, int $minutes, string $tone, array $vault, 
     'cast' => [['name' => 'Marcus', 'role' => 'billionaire, 60s', 'look' => 'Black man, 62, silver beard, navy three-piece suit', 'voice' => 'deep, calm Atlanta voice'],
                ['name' => 'Eli', 'role' => 'shoeshine man, 20', 'look' => 'Black man, 20, short dark twists, gray hoodie, tan canvas apron', 'voice' => 'warm, gentle young voice']],
     'places' => [['name' => 'Lobby', 'look' => 'marble office tower lobby, morning light']],
-    'shots' => [['who' => ['Eli'], 'place' => 'Lobby', 'action' => 'Eli sets up his shoeshine box by the window.'],
+    'props' => [['name' => 'Shoeshine box', 'look' => 'worn wooden shoeshine box with a brass handle and a red cloth']],
+    'shots' => [['who' => ['Eli'], 'place' => 'Lobby', 'action' => 'Eli sets up his shoeshine box by the window.', 'props' => ['Shoeshine box']],
                 ['who' => ['Marcus', 'Eli'], 'place' => 'Lobby', 'action' => 'Marcus sits in the chair.', 'speaker' => 'Marcus', 'line' => 'Morning, Eli. Same as always.'],
                 ['who' => ['Marcus', 'Eli'], 'place' => 'Lobby', 'action' => 'Eli smiles up at him.', 'speaker' => 'Eli', 'line' => 'Best shine in Atlanta, Mr. Hale.']]]);
   $shots = $minutes >= 2 ? '18 to 22' : '9 to 12';
@@ -121,13 +138,14 @@ function st_drama_write(string $idea, int $minutes, string $tone, array $vault, 
     . "Rules:\n- 2 to " . ST_DRAMA_CAST . " characters, all original: never real or famous people, never characters from films, shows, books or games.\n"
     . "- Each character: name, role in the story, look (age, build, skin tone, hair, the exact outfit they keep all episode) and voice (age, accent, warmth).\n"
     . "- 1 to 4 places, each with a look (what the camera sees, light, time of day).\n"
+    . "- 0 to 3 props: only objects that matter to the story and show in more than one shot (a ring, a letter, a car), each with a look (shape, colour, material, one detail).\n"
     . "- Each shot: who is in it (1 to 3 of the characters), place, action (what the camera sees, in one sentence), and either one spoken line"
     . " (speaker + line, at most 14 words, natural and easy to say) or no line (a silent, moving shot).\n"
     . "- Hook in the first shot, a twist near the end, end on a cliffhanger. Family-friendly: no violence, no gore, no sexual content.\n"
     . "- Only the characters who are in a shot appear in it. When someone speaks to another character, put that character in 'who' too (they can be seen from behind).\n"
     . "Reply with JSON only, no other text, exactly this shape:\n"
     . '{"title":"","logline":"","cast":[{"name":"","role":"","look":"","voice":""}],"places":[{"name":"","look":""}],'
-    . '"shots":[{"who":[""],"place":"","action":"","speaker":"","line":""}]}';
+    . '"props":[{"name":"","look":""}],"shots":[{"who":[""],"place":"","action":"","props":[""],"speaker":"","line":""}]}';
   $prompt = "Story idea: $idea\nTone: " . ($tone !== '' ? $tone : 'heartfelt drama') . ($vault ? "\nThe creator asked for these saved characters: keep their names exactly: " . implode('; ', $vault) : '')
     . ($avoid ? "\nEvery other character gets a new name, never one of these: " . implode(', ', $avoid) : '');
   foreach ([ST_DRAMA_LLM, ST_DRAMA_LLM_FAST] as $model) {
@@ -156,6 +174,14 @@ function st_drama_shot_plan(array $u, array $d, int $i): array|string {
     if ($cid === '' || !isset($mine[$cid])) return "Pick a saved character for $n first (step 2).";
     $chars[] = $cid;
   }
+  // Props in this shot: their saved pictures go in after the people (at most ST_MAX_CHARS pictures in all), their looks in the words.
+  $propBy = array_column($d['props'] ?? [], null, 'name'); $propText = [];
+  foreach ($s['props'] ?? [] as $n) {
+    $p = $propBy[$n] ?? null; if (!$p) continue;
+    if ($p['char'] !== '' && isset($mine[$p['char']]) && count($chars) < ST_MAX_CHARS) $chars[] = $p['char'];
+    $propText[] = $n . ($p['look'] !== '' ? ': ' . $p['look'] : '');
+  }
+  $props = $propText ? ' Props: ' . implode('; ', $propText) . ' (exactly the same object in every shot).' : '';
   $place = null;
   foreach ($d['places'] as $p) if ($p['name'] === $s['place']) $place = $p;
   if ($place && $place['char'] !== '' && isset($mine[$place['char']]) && count($chars) < ST_MAX_CHARS) $chars[] = $place['char'];
@@ -166,11 +192,11 @@ function st_drama_shot_plan(array $u, array $d, int $i): array|string {
     $prompt = 'Realistic vertical drama scene, static camera. ' . ($where !== '' ? "Setting: $where. " : '') . $s['action'] . ' '
       . $s['speaker'] . ' says' . ($voice !== '' ? ", in the voice of $voice" : '') . ': "' . $s['line'] . '" '
       . (($s['listener'] ?? '') !== '' ? $s['listener'] . ' is in the shot too, listening, seen over the shoulder or from behind, and does not speak. ' : '')
-      . ST_LOOK_RULE . ' ' . $looks . ' Only these people are in the shot. Natural room sound, no music.';
+      . ST_LOOK_RULE . ' ' . $looks . $props . ' Only these people are in the shot. Natural room sound, no music.';
     return ['tool' => 'video', 'model' => ST_DRAMA_TALK, 'prompt' => mb_substr($prompt, 0, 1400), 'chars' => implode(',', $chars), 'secs' => $s['secs'], 'shape' => 'tall', 'check' => 1, 'voice' => ''];
   }
   $prompt = 'Realistic cinematic vertical shot. ' . ($where !== '' ? "Setting: $where. " : '') . $s['action']
-    . ' Natural, realistic movement. ' . $looks . ' Same faces and clothes throughout; only these people are in the shot, no one else enters. No text, no music.';
+    . ' Natural, realistic movement. ' . $looks . $props . ' Same faces and clothes throughout; only these people are in the shot, no one else enters. No text, no music.';
   return ['tool' => 'video', 'model' => ST_DRAMA_MOVE, 'prompt' => mb_substr($prompt, 0, 1400), 'chars' => implode(',', $chars), 'secs' => 5, 'shape' => 'tall'];
 }
 
@@ -316,6 +342,7 @@ function st_drama_api(array $u, array $in): array {
     foreach ($u['chars'] ?? [] as $c) if (in_array($c['name'], $named, true) || st_vault_kind((string)($c['kind'] ?? '')) !== 'char') $vaultIds[mb_strtolower($c['name'])] = $c['id'];
     foreach ($d['cast'] as $k => $c) $d['cast'][$k]['char'] = $vaultIds[mb_strtolower($c['name'])] ?? '';
     foreach ($d['places'] as $k => $p) $d['places'][$k]['char'] = $vaultIds[mb_strtolower($p['name'])] ?? '';
+    foreach ($d['props'] as $k => $p) $d['props'][$k]['char'] = $vaultIds[mb_strtolower($p['name'])] ?? '';
     $d = ['id' => st_id(9), 'idea' => $idea, 'created' => date('c')] + $d;
     st_drama_save($u, $d);
     return ['ok' => true, 'drama' => st_drama_public($u, $d)];

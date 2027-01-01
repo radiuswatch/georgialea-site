@@ -110,3 +110,16 @@ are joined as they are, each part's sound is cut/padded to exactly its picture's
 once. Tested on the 9 re-test clips: 0 ms at every shot (was -309 ms by shot 9). The re-test preview was rebuilt the same way.
 lipcheck.py now also reports the final phrase (move_end, open_end, end_from/end_to) and quiet stretches per face, for a planned
 automatic "cut to the listener" on weak last words. Mini Dramas does not use them yet.
+
+### Props and Quick mode (2027-01-01)
+Joseph compared Mini Dramas with the iPhone app "Drma: AI Short Drama Maker" and picked two of its ideas ("1 and 3 only"):
+- **Props**: the script now has up to 4 key objects (`props`: name, look, saved picture) and each shot lists the props in
+  it. A prop saved as "place or thing" in the Brand Vault goes into the shot's reference pictures after the people (at most 3
+  pictures per shot), and its look is written into the prompt ("exactly the same object in every shot"). The screen has a
+  Props section: pick a saved picture, or Create picture and Save it (kind `prop`).
+- **Quick mode**: "⚡ Quick mode: create the whole drama" on the start screen (writes the script, then runs quick mode) and
+  "⚡ Quick mode: create everything left" on a drama. One confirmation shows the full price (missing cast and prop pictures +
+  every shot), then it creates and saves the pictures one at a time and creates every shot. Talking shots still stop at their
+  opening picture; "They all look right: create the videos" approves every waiting picture at once.
+- Skipped for now: "what happens next" episodes with returning characters (item 2).
+- Still private (st_beta). Backup of the replaced files: site-backups/studio-2027-01-01-before-drama-props. drama.js?v=4, sw spark-147.

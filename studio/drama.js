@@ -1,6 +1,8 @@
 /* Mini Dramas tool (drama.php). PRIVATE BUILD: app.js loads this file only for accounts the server allows
    (S.beta.drama); everyone else keeps the coming-soon page. Gets app.js helpers through window.SparkAPI
-   ($, api, esc, S, cs, ep, crender, toast, watch, saveChar). Steps: 1 story -> 2 cast -> 3 shots (create, picture OK, cast check) -> 4 episode. */
+   ($, api, esc, S, cs, ep, crender, toast, watch, saveChar). Steps: 1 story -> 2 cast -> 3 shots (create, picture OK, cast check) -> 4 episode.
+   Props: key objects saved as "place or thing" pictures so they look the same in every shot. Quick mode (drQuick): one price
+   confirmation, then the missing cast and prop pictures are created and saved and every shot is created. */
 'use strict';
 const A = window.SparkAPI, {$, api, esc, toast, watch, saveChar, crender} = A;
 const DR = {list: null, cur: null, busy: '', checking: new Set(), portrait: {}, open: new Set()};
@@ -32,7 +34,9 @@ function drRenderStart(box) {
     <label><b>1. Your story idea</b><textarea id="drIdea" maxlength="1200" placeholder="For example: A billionaire finds out the young man who has shined his shoes for 5 years is his long-lost son."></textarea></label>
     <div class="two"><label>Length<select id="drMin"><option value="1">About 1 minute (9 to 12 shots)</option><option value="2">About 2 minutes (18 to 22 shots)</option></select></label>
     <label>Feeling <span class="bkn">(optional)</span><input id="drTone" maxlength="60" placeholder="For example: heartfelt, suspense, romance"></label></div>
-    <button type="button" class="btn pri" id="drWrite" style="justify-self:start">✨ Write my script · free</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn pri" id="drWrite">✨ Write my script · free</button>
+    <button type="button" class="btn" id="drQuickNew">⚡ Quick mode: create the whole drama</button></div>
+    <p class="bkn" style="margin:0">Quick mode writes the script, creates and saves your cast and props, then creates every shot. You see the full price before anything is charged, and talking shots still show you their opening picture first.</p>
     <div id="drList"></div></div>`;
   drRenderList();
 }
@@ -65,13 +69,15 @@ function drRenderDrama(box) {
       <p class="bkn" style="margin:0">${esc(d.logline || '')}</p>
       <div><b>2. Your cast</b> <span class="bkn">(each actor is a saved Brand Vault character, so the face and the voice stay the same in every shot)</span><div id="drCast" style="display:grid;gap:10px;margin-top:8px"></div><p class="bkn" id="drCastNote" style="margin:8px 0 0"></p></div>
       <div><b>Places</b> <span class="bkn">(optional: save a place picture as "place or thing" in your Brand Vault to keep the same set)</span><div id="drPlaces" style="display:grid;gap:8px;margin-top:8px"></div></div>
+      <div><b>Props</b> <span class="bkn">(key objects saved as "place or thing" in your Brand Vault, so the same ring, car or letter shows in every shot)</span><div id="drProps" style="display:grid;gap:8px;margin-top:8px"></div></div>
+      <div id="drQuickBox"></div>
       <div><b>3. Shots</b> <span class="bkn">(edit any words, then Save. Each shot is checked: the opening picture waits for your OK, the words are checked, and the cast is checked face by face, and the lips are checked against the voice. A shot that fails the cast check is created again once at no charge.)</span>
         <div id="drShots" style="display:grid;gap:10px;margin-top:8px"></div></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="drSave">Save script changes</button>
         <button type="button" class="btn pri" id="drAll"></button></div>
       <div><b>4. Your episode</b><p class="bkn" id="drEpNote" style="margin:4px 0"></p><button type="button" class="btn pri" id="drEp">Build the episode</button></div></div>`;
   }
-  drRenderCast(); drRenderShots(keep);
+  drRenderCast(); drRenderProps(); drRenderShots(keep); drRenderQuick();
   const missing = drCastMissing();
   $('drCastNote').innerHTML = missing.length ? `<b style="color:#e0353b">Step 2 first:</b> create and save ${missing.map(esc).join(', ')}. Shots unlock when every actor has a saved picture, so nobody in your episode is guessed.` : '<span style="color:#1a9e55">✓ Your whole cast is saved. Shots are unlocked.</span>';
   const todo = d.shots.filter(s => !(s.check && s.check.pass) && !drBusyShot(s)).length;
@@ -101,6 +107,85 @@ function drRenderCast() {
     <select data-drplace="${i}"><option value="">No saved picture</option>${places.map(x => `<option value="${x.id}"${x.id === p.char ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('') || '<span class="bkn">No places in this script.</span>';
 }
 
+function drRenderProps() {
+  const d = DR.cur, things = drVault('prop'), P = d.props || [];
+  $('drProps').innerHTML = P.map((p, i) => {
+    const pick = things.find(x => x.id === p.char), pj = DR.portrait['prop:' + p.name] ? A.S.jobs.find(j => j.id === DR.portrait['prop:' + p.name]) : null;
+    return `<div class="row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      ${pick ? `<img src="${pick.url}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px">` : ''}<b>${esc(p.name)}</b><span class="bkn" style="flex:1;min-width:200px">${esc(p.look)}</span>
+      <select data-drprop="${i}"><option value="">No saved picture</option>${things.map(x => `<option value="${x.id}"${x.id === p.char ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+      ${!pick ? (pj ? (pj.status === 'done' ? `<img src="${pj.url}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px"> <button type="button" class="chip" data-drpropsave="${pj.id}" data-drname="${i}">★ Save as ${esc(p.name)}</button>`
+        : `<span class="bkn">Creating the picture…</span>`) : `<button type="button" class="chip" data-drproppic="${i}">Create picture · ${drMoney(drImgPrice())}</button>`) : ''}</div>`;
+  }).join('') || '<span class="bkn">No props in this script.</span>';
+}
+
+/* Quick mode box: one button that does everything left; "approve all" when opening pictures are waiting. */
+function drRenderQuick() {
+  const d = DR.cur, el = $('drQuickBox'); if (!el) return;
+  const waiting = d.shots.map(s => drJob(s)).filter(j => j && j.status === 'review' && j.pic);
+  const left = d.shots.filter(s => !(s.check && s.check.pass) && !drBusyShot(s)).length;
+  el.innerHTML = (DR.busy === 'quick' ? `<p class="bkn" style="margin:0"><b>⚡ Quick mode:</b> ${esc(DR.quickStep || 'working…')}</p>`
+    : left ? `<button type="button" class="btn" id="drQuick">⚡ Quick mode: create everything left · ${drMoney(drQuickPrice(d))}</button>` : '')
+    + (waiting.length ? `<div class="card" style="padding:10px;margin-top:8px"><b>${waiting.length} opening picture${waiting.length > 1 ? 's' : ''} waiting for your OK.</b> <span class="bkn">Look at each one under its shot, or:</span>
+      <button type="button" class="btn pri" id="drOkAll" style="margin-top:6px">They all look right: create the videos</button></div>` : '');
+}
+function drMissingProps() { const ids = new Set(drVault('prop').map(c => c.id)); return (DR.cur.props || []).filter(p => !p.char || !ids.has(p.char)); }
+function drQuickPrice(d) { return (drCastMissing().length + drMissingProps().length) * drImgPrice() + d.quote; }
+
+/* Waits until a job is no longer running (watch() keeps A.S.jobs up to date). */
+function drWait(id, ms = 300000) {
+  watch(id);
+  return new Promise(res => { const t0 = Date.now(); const tick = () => { const j = A.S.jobs.find(x => x.id === id);
+    if (j && !['running', 'new'].includes(j.status)) return res(j); if (Date.now() - t0 > ms) return res(j || null); setTimeout(tick, 3000); }; setTimeout(tick, 3000); });
+}
+
+/* Creates one picture (actor portrait or prop), saves it in the Brand Vault and gives it to that role. */
+async function drMakeSaved(kind, i) {
+  const d = DR.cur, c = kind === 'char' ? d.cast[i] : d.props[i];
+  const prompt = kind === 'char' ? `Photo-real portrait of ${c.name}: ${c.look}. Head to waist, facing the camera, natural expression, soft even light, plain light background.`
+    : `Photo-real product-style picture of one object, ${c.name}: ${c.look}. The whole object, centered, soft even light, plain light background, no people, no text.`;
+  const r = await api('create', {tool: 'image', model: 'gptimg', shape: kind === 'char' ? 'tall' : 'square', style: 'photo', prompt});
+  if (!r.ok) throw new Error(r.error || `The picture of ${c.name} did not work.`);
+  A.S.credits = r.credits; A.S.jobs.unshift(r.job); DR.portrait[(kind === 'char' ? '' : 'prop:') + c.name] = r.job.id;
+  const j = await drWait(r.job.id);
+  if (!j || j.status !== 'done') throw new Error(`The picture of ${c.name} did not work${j && j.status === 'failed' ? ' (your credits are back)' : ''}.`);
+  return drSaveToVault(kind, i, j.id);
+}
+async function drSaveToVault(kind, i, jobId) {
+  const d = DR.cur, c = kind === 'char' ? d.cast[i] : d.props[i], f = new FormData();
+  f.append('name', c.name.slice(0, 30)); f.append('kind', kind); f.append('job', jobId);
+  const r = await api('char_add', f, true);
+  if (!r.ok) throw new Error(r.error || `${c.name} could not be saved.`);
+  A.S.chars = r.chars;
+  const added = [...r.chars].reverse().find(x => x.name === c.name.slice(0, 30) && (x.kind || 'char') === kind);
+  if (added) { const s = drCollect(); (kind === 'char' ? s.cast : s.props)[i].char = added.id; await drCall({do: 'save', id: DR.cur.id, script: JSON.stringify(s)}); }
+}
+
+/* Quick mode: one confirmation with the full price, then pictures, saving and every shot, in order. */
+async function drQuick() {
+  const d = DR.cur, cast = drCastMissing(), props = drMissingProps();
+  const todo = d.shots.filter(s => !(s.check && s.check.pass) && !drBusyShot(s)).length;
+  const parts = [cast.length ? `${cast.length} cast picture${cast.length > 1 ? 's' : ''}` : '', props.length ? `${props.length} prop picture${props.length > 1 ? 's' : ''}` : '', todo ? `${todo} shots` : ''].filter(Boolean);
+  if (!parts.length) return toast('Everything is already created.');
+  if (!confirm(`Quick mode creates ${parts.join(', ')} for ${drMoney(drQuickPrice(d))} in all. Talking shots still show you their opening picture first. Go ahead?`)) return;
+  DR.busy = 'quick';
+  const step = t => { DR.quickStep = t; drRenderQuick(); };
+  try {
+    if (!(await drSave(true))) throw new Error('The script could not be saved.');
+    const jobs = [];
+    DR.cur.cast.forEach((c, i) => { if (cast.includes(c.name)) jobs.push(['char', i]); });
+    (DR.cur.props || []).forEach((p, i) => { if (props.some(x => x.name === p.name)) jobs.push(['prop', i]); });
+    if (jobs.length) { step(`creating ${jobs.length} picture${jobs.length > 1 ? 's' : ''} for your cast and props (about a minute)…`);
+      for (const [k, i] of jobs) await drMakeSaved(k, i); }   // one at a time: each save rewrites the script
+    if (drCastMissing().length) throw new Error('Some of the cast could not be saved. Create them in step 2, then try again.');
+    step('creating your shots…');
+    const list = DR.cur.shots.map((s, i) => [s, i]).filter(([s]) => !(s.check && s.check.pass) && !drBusyShot(s));
+    for (const [, i] of list) { step(`creating shot ${i + 1} of ${DR.cur.shots.length}…`); if (!(await drCreateShot(i, true))) throw new Error(`Shot ${i + 1} could not be started.`); }
+    toast('Everything is being created. Opening pictures of talking shots will wait for your OK here.');
+  } catch (err) { toast(err.message, 1); }
+  DR.busy = ''; DR.quickStep = ''; $('dramaBox').dataset.view = ''; window.renderDrama();
+}
+
 function drImgPrice() { const t = A.S.catalog.tools.image, m = t && t.models.find(x => x.id === 'gptimg'); return m ? m.price : 12; }
 function drBusyShot(s) { const j = drJob(s); return j && (j.status === 'running' || j.status === 'review' || j.status === 'new'); }
 
@@ -121,7 +206,7 @@ function drRenderShots(keep) {
   if (!keep || el.children.length !== d.shots.length) {
     el.innerHTML = d.shots.map((s, i) => `<div class="card" style="padding:10px;display:grid;gap:6px" data-shot="${i}">
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Shot ${i + 1}</b><span class="tag">${s.kind === 'talk' ? 'Talking' : 'Moving'}</span>
-        <span class="bkn">${esc(s.who.join(', '))}${s.place ? ' · ' + esc(s.place) : ''} · ${s.secs} s</span><span class="drst" style="margin-left:auto"></span></div>
+        <span class="bkn">${esc(s.who.join(', '))}${s.place ? ' · ' + esc(s.place) : ''}${s.props && s.props.length ? ' · ' + esc(s.props.join(', ')) : ''} · ${s.secs} s</span><span class="drst" style="margin-left:auto"></span></div>
       <label class="bkn">What the camera sees<textarea data-drf="action" maxlength="300" rows="2">${esc(s.action)}</textarea></label>
       ${s.kind === 'talk' ? `<label class="bkn">${esc(s.speaker)} says<input data-drf="line" maxlength="160" value="${esc(s.line)}"></label>` : ''}
       <div class="drvid"></div>
@@ -232,6 +317,38 @@ document.addEventListener('click', async e => {
     else { t.disabled = false; t.textContent = '✨ Write my script · free'; }
     window.renderDrama();
   }
+  else if (t.id === 'drQuickNew') {
+    const idea = $('drIdea').value.trim();
+    if (idea.length < 10) return toast('Tell us the story idea in a sentence or two.', 1);
+    t.disabled = true; t.textContent = 'Writing your script… (about 30 seconds)';
+    const r = await drCall({do: 'write', idea, minutes: +$('drMin').value, tone: $('drTone').value});
+    if (!r.ok) { t.disabled = false; t.textContent = '⚡ Quick mode: create the whole drama'; return; }
+    DR.list = null; $('dramaBox').dataset.view = ''; window.renderDrama();
+    drQuick();
+  }
+  else if (t.id === 'drQuick') drQuick();
+  else if (t.id === 'drOkAll') {
+    const waiting = DR.cur.shots.map(s => drJob(s)).filter(j => j && j.status === 'review' && j.pic);
+    if (!confirm(`Create the videos from all ${waiting.length} opening pictures?`)) return;
+    t.disabled = true;
+    for (const j of waiting) { const r = await api('pic_review', {id: j.id, do: 'go', change: ''});
+      if (!r.ok) { toast(r.error || 'That did not work.', 1); break; }
+      A.S.credits = r.credits; const k = A.S.jobs.findIndex(x => x.id === j.id); if (k >= 0) A.S.jobs[k] = r.job; if (r.job.status === 'running') watch(j.id); }
+    toast('Creating the videos. It takes about 2 to 6 minutes.'); crender(); window.renderDrama();
+  }
+  else if (d.drproppic !== undefined) {
+    const p = DR.cur.props[+d.drproppic];
+    if (!confirm(`Create a picture of ${p.name} for ${drMoney(drImgPrice())}? Then save it to your Brand Vault.`)) return;
+    const r = await api('create', {tool: 'image', model: 'gptimg', shape: 'square', style: 'photo',
+      prompt: `Photo-real product-style picture of one object, ${p.name}: ${p.look}. The whole object, centered, soft even light, plain light background, no people, no text.`});
+    if (!r.ok) return toast(r.error || 'That did not work.', 1);
+    A.S.credits = r.credits; A.S.jobs.unshift(r.job); DR.portrait['prop:' + p.name] = r.job.id; watch(r.job.id); window.renderDrama();
+  }
+  else if (d.drpropsave) {
+    try { await drSaveToVault('prop', +d.drname, d.drpropsave); toast(`${DR.cur.props[+d.drname].name} is saved in your Brand Vault and used in this episode.`); }
+    catch (err) { toast(err.message, 1); }
+    window.renderDrama();
+  }
   else if (d.dropen) { await drCall({do: 'get', id: d.dropen}); window.renderDrama(); }
   else if (d.drdel) { if (confirm('Delete this Mini Drama script? Your created shots stay in Your creations.')) { await drCall({do: 'delete', id: d.drdel}); window.renderDrama(); } }
   else if (t.id === 'drBack') { DR.cur = null; DR.list = null; $('dramaBox').dataset.view = ''; window.renderDrama(); }
@@ -265,9 +382,11 @@ document.addEventListener('click', async e => {
 
 document.addEventListener('change', async e => {
   const t = e.target;
-  if (t.dataset.drcast !== undefined || t.dataset.drplace !== undefined) {
+  if (t.dataset.drcast !== undefined || t.dataset.drplace !== undefined || t.dataset.drprop !== undefined) {
     const s = drCollect();
-    if (t.dataset.drcast !== undefined) s.cast[+t.dataset.drcast].char = t.value; else s.places[+t.dataset.drplace].char = t.value;
+    if (t.dataset.drcast !== undefined) s.cast[+t.dataset.drcast].char = t.value;
+    else if (t.dataset.drprop !== undefined) s.props[+t.dataset.drprop].char = t.value;
+    else s.places[+t.dataset.drplace].char = t.value;
     const r = await drCall({do: 'save', id: DR.cur.id, script: JSON.stringify(s)});
     if (r.ok) window.renderDrama();
   }
