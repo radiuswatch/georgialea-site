@@ -26,7 +26,8 @@ PROBES = ["/.git/HEAD", "/.env", "/config.json", "/error_log", "/.htaccess", "/p
 KNOWN_CRONS = ["mitchell/deadline-alerts.php", "admin/cron.php", "admin/views-cron.php", "portal/stripe-sync.php",
                "church-push-tick.sh", "portal/creator-poster.php", "portal/creator-replies.php", "security-watch",
                "studio/followup.php", "portal/design-alarm.php", "backup-jobs/nightly-backup.php", "studio/watch.php",
-               "backup-jobs/nightly-cleanup.php"]
+               "backup-jobs/nightly-cleanup.php",
+               "studio/movie-preview.php", "studio/health.php"]  # both added 2026-12-31 (movie previews, daily tools check)
 KNOWN_FTP = {"thrypjmy", "thrypjmy_logs", "ftp", "anonymous"}
 # Private folders: must exist outside public_html.
 PRIVATE = ["portal-data", "clipnow-data", "family-videos", "site-backups", "security-watch", "card-studio",

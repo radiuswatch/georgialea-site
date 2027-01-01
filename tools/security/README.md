@@ -38,6 +38,9 @@
 - Reports are NOT committed (public repo). They are saved on the server in `/home1/thrypjmy/security-watch/reports/`
   (outside public_html) and summarized to Joseph. The check never fixes anything by itself: fixes that touch live sites,
   DNS or databases are proposed and wait for Joseph's OK.
+- 2027-01-01 (Joseph: "Yes fix both"): Force HTTPS Redirect turned on for ejspro.georgialea.com and tabzero.georgialea.com
+  (cPanel SSL toggle; both now 301 to https, tabzero dispatch.html still opens). `studio/movie-preview.php` and `studio/health.php`
+  (our 2026-12-31 cron jobs) added to the known cron list.
 - First run 2026-12-07: 0 high, 0 medium, 6 low (report on the server). Expected on purpose: tabzero.georgialea.com has no
   index page (403), sites.appplanetusa.com root is 404, georgialea.com sits behind Cloudflare's bot challenge.
 
