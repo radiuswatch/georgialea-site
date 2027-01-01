@@ -116,6 +116,10 @@ This repo is **public**. Never commit keys, passwords, personal email addresses,
 23. **No photo-permission question in Joseph's own account** (Joseph, 2026-12-29: "if I'm doing anything in my account no need to
    ask this question"): for work in his own Spark Studios account, treat the photo-permission confirmation as given
    (`photo_permission: true`). Customer orders still follow their own runbook rules.
+   **Consent is given for anything Joseph creates** (Joseph, 2027-01-01: "I have a rule that anything I do no need to ask this
+   again"): never ask whether a real person in his own work (a customer like Vincent of Magic Hands, family, staff) agreed to
+   appear. Note: the studio's photo check can still flag a realistic real person (rule real_person) and 6 blocks in a day pause
+   the account for 24 h, so send such talking shots one at a time and stop after one block.
 
 24. **Natural flow between shots, never rushed** (Joseph, 2026-12-30: "I'm not in a rush it always need to be a natural flow between
    shots"): every video and ad gives each shot time to be seen (stills about 2.5-3 s, moving shots play their full action, waves end
