@@ -307,7 +307,7 @@ case 'free':
   if (ST_TOOLS[$tool]['photo'] === 'required' && $photo === '') st_json(['ok' => false, 'error' => 'Please add the photo to change.'], 422);
   // Content check (2026-12-22): uploaded photos need the person's OK, then words and photos are checked before charging.
   if ((!empty($_FILES['photo']['size']) || !empty($_FILES['endphoto']['size'])) && empty($in['consent'])) st_json(['ok' => false, 'error' => 'Please confirm you own this photo and anyone in it agreed to its use (the box that appears when you add it).'], 422);
-  if (($bad = st_safety($u, $prompt, $extUrl === '' ? [$photo, $endpic] : [], $free ? 'free' : $tool)) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
+  if (($bad = st_safety($u, $prompt, $extUrl === '' ? [$photo, $endpic] : [], $free ? 'free' : $tool, !empty($in['consent']) || !empty($chars))) !== null) st_json(['ok' => false, 'error' => $bad, 'blocked' => true], 422);
   // Safety limits (plan: anti-abuse): per person, per network address, and money sent to the AI service per day.
   if (!st_rate_ok('create:' . $u['id'] . ':' . $ip, 30, 600)) st_json(['ok' => false, 'error' => 'That is a lot at once. Please wait a few minutes.'], 429);
   if (!st_demo() && !st_at_cost($u) && st_spent_today() + $cost > (int)$cfg['daily_spend_cap_cents']) {

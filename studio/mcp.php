@@ -63,8 +63,12 @@ if (isset($_GET['wk'])) {
 $o = (string)($_GET['oauth'] ?? '');
 function oauth_err(string $err, string $desc, int $code = 400): never { mcp_out(['error' => $err, 'error_description' => $desc], $code); }
 function oauth_redirect_ok(string $u): bool {
+  // Browsers and PHP can read an odd address as two different sites, so only plain characters, no backslash and no
+  // user@ part are allowed (security fix 2026-12-26). Checked when an app registers and again on the Allow page.
+  if (!preg_match('/^[\x21-\x5B\x5D-\x7E]+$/D', $u)) return false;
   $p = parse_url($u);
-  if (!$p || empty($p['scheme']) || isset($p['fragment'])) return false;
+  if (!$p || empty($p['scheme']) || isset($p['fragment']) || isset($p['user']) || isset($p['pass'])) return false;
+  if (isset($p['host']) && !preg_match('/^([A-Za-z0-9._-]+|\[[0-9A-Fa-f:.]+\])$/D', $p['host'])) return false;
   if ($p['scheme'] === 'https') return !empty($p['host']);
   if ($p['scheme'] === 'http') return in_array($p['host'] ?? '', ['localhost', '127.0.0.1', '[::1]'], true);
   return (bool)preg_match('/^[a-z][a-z0-9+.-]*\.[a-z0-9+.-]+$/', $p['scheme']);   // app links like com.example.app:/callback
@@ -126,7 +130,7 @@ h1{font-size:22px;margin:0 0 10px}p{color:var(--mut);margin:0 0 14px}b{color:var
 .y{background:var(--acc);color:#fff}.n{background:transparent;color:var(--acc)}.logo{font-weight:800;color:var(--acc);margin-bottom:14px}</style></head>
 <body><main class="c"><div class="logo">✦ Spark Studios</div><h1><?= mcp_h($title) ?></h1><?= $body ?></main></body></html>
 <?php exit; };
-  if (!$client || !in_array($redirect, $client['redirect_uris'], true))
+  if (!$client || !in_array($redirect, $client['redirect_uris'], true) || !oauth_redirect_ok($redirect))
     $page('This link is not right', '<p>The app that sent you here is not set up correctly. Go back to it and try connecting again.</p>');
   $back = function (array $params) use ($redirect) {
     header('Location: ' . $redirect . (str_contains($redirect, '?') ? '&' : '?') . http_build_query($params), true, 302); exit;
@@ -416,7 +420,7 @@ case 'tools/call':
     if (mcp_spent_today($u, $client) + $p0 > $limit) $text("This app has reached today's limit of " . number_format($limit) . ' credits. The person can keep creating on ' . ST_SITE . '/ or try again tomorrow.', true);
     $max = (int)($args['max_credits'] ?? 0);
     if ($max < $p0 && $cf === '' && empty($args['check_picture'])) $text("This costs $p0 credits (" . trim(preg_replace('/\s*\((most|best|better|top)[^)]*\)/i', '', $m['name'])) . ($secs ? ", {$secs}s" : '') . "). Ask the person, then call again with max_credits of at least $p0.", true, ['price' => $p0]);
-    if (($bad = st_safety($u, $prompt, [$photo], 'app:' . $tool)) !== null) $text($bad, true);
+    if (($bad = st_safety($u, $prompt, [$photo], 'app:' . $tool, !empty($args['photo_permission']) || !empty($args['characters']))) !== null) $text($bad, true);
     // Continue one of the person's talking clips from the video itself (Seedance extension).
     $after = ''; $extUrl = '';
     if ($cf !== '' && $tool === 'video') {

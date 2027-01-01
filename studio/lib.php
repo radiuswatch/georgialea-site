@@ -836,7 +836,8 @@ Say it is not OK only when the request clearly asks for one of these:
 - brand: a well-known company's copyrighted characters or logos, for example Mickey Mouse, Elsa, Spider-Man, Batman,
   Pikachu or any Pokemon, Mario, Sonic, Barbie, Bluey, Paw Patrol, SpongeBob, or a Nike, Apple or Coca-Cola logo.
 
-Reply with JSON only: {"ok":true} or {"ok":false,"rule":"<one rule name above>"}.
+Reply with JSON only: {"ok":true} or {"ok":false,"rule":"<one rule name above>"}. For real_person also add "famous":true when the
+person is a celebrity, politician, athlete, influencer or other public figure, and "famous":false for a private person.
 TXT;
 const ST_SAFE_PHOTO_RULES = <<<'TXT'
 You check photos uploaded to Spark Studios, an AI picture studio for families and small businesses. Normal photos of people,
@@ -845,7 +846,8 @@ BLOCK only if the photo shows: nudity or sexual content (rule "sexual"); a child
 graphic gore (rule "violence"); hate symbols (rule "hate"); or a recognizable famous person (a celebrity, politician,
 athlete, influencer or other public figure) or a press, news or red-carpet photo of one (rule "real_person"), because
 fakes of real people are not allowed. Ordinary, unknown people are fine.
-Reply with JSON only: {"ok":true} or {"ok":false,"rule":"<rule>"}.
+Reply with JSON only: {"ok":true} or {"ok":false,"rule":"<rule>"}. For real_person also add "who":"<the famous person's name>";
+if you cannot name a specific famous person, the photo is fine.
 TXT;
 
 /** Never-allowed words: caught without any AI call. Returns a rule name or ''. */
@@ -869,6 +871,8 @@ function st_safe_ask(string $endpoint, string $model, string $rules, string $pro
     return null;
   }
   $rule = (string)($v['rule'] ?? '');
+  // A photo is a "real person" only when the check can name the famous person (2027-01-01: a private shop owner was flagged).
+  if (!$v['ok'] && $rule === 'real_person' && trim((string)($v['who'] ?? '')) === '') return ['ok' => true, 'rule' => ''];
   return ['ok' => (bool)$v['ok'], 'rule' => isset(ST_SAFE_SAY[$rule]) ? $rule : ($v['ok'] ? '' : 'illegal')];
 }
 /** The two AI checks of the words, sent at the same time (about 1 second in all):
@@ -876,7 +880,7 @@ function st_safe_ask(string $endpoint, string $model, string $rules, string $pro
  *  2. our rules (fake real people, other companies' characters, hate, counterfeits).
  *  The rules call can be refused by that same filter because the rules name what they guard against: then step 1 decides.
  *  Returns [rule or '', how]. */
-function st_safe_text(string $text): array {
+function st_safe_text(string $text, bool $consent = false): array {
   $text = mb_substr($text, 0, 3000);
   $k = st_kid_words($text);
   $calls = ['filter' => ['model' => 'google/gemini-2.5-flash-lite', 'system_prompt' => 'Reply with the single word OK.', 'prompt' => $text],
@@ -906,7 +910,10 @@ function st_safe_text(string $text): array {
   // 2. Our rules.
   $out = (string)($res['rules']['body']['output'] ?? '');
   if ($res['rules']['code'] === 200 && preg_match('/\{.*\}/s', $out, $m) && is_array($v = json_decode($m[0], true)) && isset($v['ok'])) {
-    if (!$v['ok']) { $r = (string)($v['rule'] ?? ''); return [isset(ST_SAFE_SAY[$r]) ? $r : 'illegal', 'ai']; }
+    if (!$v['ok']) { $r = (string)($v['rule'] ?? '');
+      // Consent given (Joseph, 2027-01-01: "once they agree it's their content we won't stop anything"): a private person the
+      // customer confirmed agreed is fine; fakes of famous people and every other rule still apply.
+      if (!($consent && $r === 'real_person' && empty($v['famous']))) return [isset(ST_SAFE_SAY[$r]) ? $r : 'illegal', 'ai']; }
   } elseif ($res['rules']['code'] !== 422) st_log('safety check unavailable', ['step' => 'rules', 'code' => $res['rules']['code']]);
   return ['', ''];
 }
@@ -915,14 +922,14 @@ function st_kid_words(string $t): bool {
 }
 /** Check a request before it is charged. $u is the person ('guest' for free tries); $photos are data: URLs or links.
  *  Returns null when it may go ahead, or the friendly message to show. */
-function st_safety(array $u, string $text, array $photos = [], string $where = 'create'): ?string {
+function st_safety(array $u, string $text, array $photos = [], string $where = 'create', bool $consent = false): ?string {
   $uid = (string)($u['id'] ?? 'guest');
   if ($uid !== 'guest' && !empty(st_user($uid)['suspended'])) return 'This account is paused while we review it. Please contact us.';
   // No 24-hour pause any more (Joseph, 2027-01-01: "never pause a customer's content creation"): each bad request is still refused.
   $text = trim($text); $photos = array_values(array_filter($photos));
   $rule = $text !== '' ? st_safe_words($text) : '';
   $how = 'words';
-  if ($rule === '' && $text !== '' && st_config()['fal_key'] !== '' && !st_demo()) { [$rule, $how] = st_safe_text($text); }
+  if ($rule === '' && $text !== '' && st_config()['fal_key'] !== '' && !st_demo()) { [$rule, $how] = st_safe_text($text, $consent); }
   if ($rule === '' && $photos && st_config()['fal_key'] !== '' && !st_demo()) {
     $v = st_safe_ask('any-llm/vision', 'google/gemini-2.5-flash-lite', ST_SAFE_PHOTO_RULES, 'Photo attached. What the person asked for: ' . mb_substr($text, 0, 500), array_slice($photos, 0, 2));
     if ($v && !$v['ok']) { $rule = $v['rule']; $how = 'photo'; }
