@@ -16,3 +16,8 @@
   georgialea.com). Found: mlslisting.store answers with Bluehost's 204.11.56.246 "Page cannot be displayed" instead of our server
   (registration issue at Bluehost, Joseph to check). The daily tools check (studio/health.php section 10) now checks every site name
   and outside record; add new names to its lists.
+
+### Blocked addresses
+- 2027-01-01: 35.220.229.97 (Google Cloud scanner; 556 requests to sparkstudiosai.com on 2026-12-31 hunting for .env and .git
+  files, all refused). Joseph: "Yes block it". Blocked with cPanel IP Blocker (UAPI `BlockIP/add_ip`), which writes
+  `deny from` into public_html/.htaccess, so it covers every site on the account. Undo: `BlockIP/remove_ip?ip=...`.
