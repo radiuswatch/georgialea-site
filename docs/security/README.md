@@ -21,3 +21,5 @@
 - 2027-01-01: 35.220.229.97 (Google Cloud scanner; 556 requests to sparkstudiosai.com on 2026-12-31 hunting for .env and .git
   files, all refused). Joseph: "Yes block it". Blocked with cPanel IP Blocker (UAPI `BlockIP/add_ip`), which writes
   `deny from` into public_html/.htaccess, so it covers every site on the account. Undo: `BlockIP/remove_ip?ip=...`.
+- 2027-01-01: 35.205.8.35 (Google Cloud scanner; 1,345 requests to clipnow.vip on 2027-01-01 around 1 am, all refused; the only
+  normal answers were the public home page and two public scripts). Blocked the same way.
