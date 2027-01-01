@@ -804,7 +804,7 @@ function st_public_job(array $j): array {
    3. Uploaded photos are looked at for nudity or sexual content (about 4 seconds).
    If the AI check itself is down, the request goes ahead (the word list still runs) and the miss is logged.
    Blocks are logged in studio-data/safety.jsonl. Anything sexual about children suspends the account and emails
-   the admins at once; 3 blocks in a day emails the admins; 6 pauses creating for 24 hours. */
+   the admins at once; 3 blocks in a day emails the admins; 6 emails them again; creating is never paused (Joseph, 2027-01-01). */
 const ST_SAFE_SAY = [
   'child'       => 'We can\'t create this. Spark Studios never creates sexual or suggestive content involving children.',
   'sexual'      => 'We can\'t create this. Spark Studios doesn\'t create sexual or nude content.',
@@ -918,7 +918,7 @@ function st_kid_words(string $t): bool {
 function st_safety(array $u, string $text, array $photos = [], string $where = 'create'): ?string {
   $uid = (string)($u['id'] ?? 'guest');
   if ($uid !== 'guest' && !empty(st_user($uid)['suspended'])) return 'This account is paused while we review it. Please contact us.';
-  if ($uid !== 'guest' && (int)(st_user($uid)['safety_pause'] ?? 0) > time()) return 'Creating is paused on this account for a day after several blocked requests. Please try again tomorrow.';
+  // No 24-hour pause any more (Joseph, 2027-01-01: "never pause a customer's content creation"): each bad request is still refused.
   $text = trim($text); $photos = array_values(array_filter($photos));
   $rule = $text !== '' ? st_safe_words($text) : '';
   $how = 'words';
@@ -944,14 +944,14 @@ function st_safe_record(string $uid, string $rule, string $how, string $where, s
     $x['safety'][] = ['t' => time(), 'rule' => $rule];
     $n = count($x['safety']);
     if ($rule === 'child') { $x['suspended'] = date('c') . ' child safety'; $alert = 'suspended'; }
-    elseif ($n >= 6) { $x['safety_pause'] = time() + 86400; $alert = 'paused'; }
+    elseif ($n === 6) { $alert = 'many'; }   // email the admins once; creating is never paused
     elseif ($n === 3 && !st_at_cost($x)) $alert = 'warn';   // no warning email for the owner's own accounts (Joseph, 2026-12-29: "Yes stop them")
     st_save_user($x);
   });
   if ($alert === '') return;
   $acct = substr($uid, 0, 6);
   $msg = ['suspended' => "Spark Studios suspended account $acct after a request that sexualized children. Its creations are not affected; it cannot create until you lift the suspension (remove \"suspended\" from its user file). Details are in studio-data/safety.jsonl.",
-    'paused' => "Spark Studios paused creating on account $acct for 24 hours after 6 blocked requests in a day. Details are in studio-data/safety.jsonl.",
+    'many' => "Account $acct has had 6 requests blocked by the content check today. Each one was refused; the account can still create. Details are in studio-data/safety.jsonl.",
     'warn' => "Account $acct has had 3 requests blocked by the content check today. Nothing to do yet; at 6 it is paused for a day. Details are in studio-data/safety.jsonl."][$alert];
   foreach ((array)st_config()['admin_emails'] as $to) st_mail($to, 'Spark Studios content check: ' . $alert, $msg);
 }
